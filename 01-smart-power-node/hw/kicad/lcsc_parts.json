@@ -1,0 +1,116 @@
+{
+  "board": "power_node",
+  "parts": {
+    "C1": {
+      "lcsc": "C14663",
+      "mpn": "CC0603KRX7R9BB104",
+      "value": "100n",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "footprint_package_token": "0603",
+      "package": "0603",
+      "description": "100nF 50V X7R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS",
+      "basic": true,
+      "stock": null,
+      "checked": "2026-11-14",
+      "note": "Basic 100nF 50V X7R; differential INA219 input-filter cap across the shunt (5 V common mode); board gives no dielectric/voltage."
+    },
+    "C2": {
+      "lcsc": "C14663",
+      "mpn": "CC0603KRX7R9BB104",
+      "value": "100n",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "footprint_package_token": "0603",
+      "package": "0603",
+      "description": "100nF 50V X7R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS",
+      "basic": true,
+      "stock": null,
+      "checked": "2026-11-14",
+      "note": "Basic 100nF 50V X7R; INA219 VS decoupling on 3V3."
+    },
+    "C3": {
+      "lcsc": "C14663",
+      "mpn": "CC0603KRX7R9BB104",
+      "value": "100n",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "footprint_package_token": "0603",
+      "package": "0603",
+      "description": "100nF 50V X7R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS",
+      "basic": true,
+      "stock": null,
+      "checked": "2026-11-14",
+      "note": "Basic 100nF 50V X7R; OLED 3V3 decoupling."
+    },
+    "R2": {
+      "lcsc": "C22859",
+      "mpn": "0603WAF100JT5E",
+      "value": "10",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "footprint_package_token": "0603",
+      "package": "0603",
+      "description": "-55℃~+155℃ 100mW 10Ω 75V Thick Film Resistor ±1% ±400ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+      "basic": true,
+      "stock": null,
+      "checked": "2026-11-14",
+      "note": "0603 1% thick-film, JLC Basic; INA219 input-filter resistor (10 Ω + 10 Ω + 100 nF), far under 100 mW."
+    },
+    "R3": {
+      "lcsc": "C22859",
+      "mpn": "0603WAF100JT5E",
+      "value": "10",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "footprint_package_token": "0603",
+      "package": "0603",
+      "description": "-55℃~+155℃ 100mW 10Ω 75V Thick Film Resistor ±1% ±400ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+      "basic": true,
+      "stock": null,
+      "checked": "2026-11-14",
+      "note": "0603 1% thick-film, JLC Basic; INA219 input-filter resistor (10 Ω + 10 Ω + 100 nF), far under 100 mW."
+    },
+    "R4": {
+      "lcsc": "C4190",
+      "mpn": "0603WAF2201T5E",
+      "value": "2.2k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "footprint_package_token": "0603",
+      "package": "0603",
+      "description": "-55℃~+155℃ 100mW 2.2kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+      "basic": true,
+      "stock": null,
+      "checked": "2026-11-14",
+      "note": "0603 1% thick-film, JLC Basic; I2C pull-up to 3V3."
+    },
+    "R5": {
+      "lcsc": "C4190",
+      "mpn": "0603WAF2201T5E",
+      "value": "2.2k",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "footprint_package_token": "0603",
+      "package": "0603",
+      "description": "-55℃~+155℃ 100mW 2.2kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS",
+      "basic": true,
+      "stock": null,
+      "checked": "2026-11-14",
+      "note": "0603 1% thick-film, JLC Basic; I2C pull-up to 3V3."
+    },
+    "U2": {
+      "lcsc": "C138706",
+      "mpn": "INA219AIDR",
+      "value": "INA219AxD",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "footprint_package_token": "SOIC-8",
+      "package": "SOIC-8",
+      "description": "-40℃~+125℃ 0.1uV/℃ 0V~26V 1 10uV 120dB 20nA 3V~5.5V 700uA ±26V SOIC-8 Current Sense Amplifiers ROHS",
+      "basic": false,
+      "stock": null,
+      "checked": "2026-11-14",
+      "note": "TI INA219AIDR, the A-grade SOIC-8 (D) part named by the INA219AxD symbol; Extended. API gave no stock figure. INA219AIDCNR (C87469) is SOT-23-8, wrong package, not used."
+    }
+  },
+  "excluded": {
+    "J1": "Through-hole 2.54 mm pin header; hand-soldered, outside JLC standard SMT assembly.",
+    "J2": "Through-hole 2.54 mm pin header; hand-soldered, outside JLC standard SMT assembly.",
+    "J3": "Through-hole 2.54 mm pin header (SSD1306 OLED module); hand-soldered, outside JLC standard SMT assembly.",
+    "R1": "No 4-terminal Kelvin 2512 50 mOhm 1 W found on 2026-11-14 (resistors list resistance=0.05: 34 parts in package 2512, all 2-terminal, e.g. WSL2512R0500FEA C413486; none fit the 4-pad WSK2512 footprint); text search returned 'search_unavailable'. Re-query WSK2512R0500FEA by MPN, or hand-place/consign.",
+    "U1": "Through-hole ESP32-DevKitC-V4 socket headers (module plugs in); hand-soldered, outside JLC standard SMT assembly."
+  }
+}
