@@ -510,6 +510,9 @@ def export():
     run([KICAD_CLI, "pcb", "export", "drill", "--format", "excellon", "--drill-origin", "plot",
          "--excellon-units", "mm", "--excellon-separate-th", "--generate-map", "--map-format", "gerberx2",
          "-o", fab + os.sep, PCB])
+    # JLCPCB assembly files (BOM + CPL) from the board and the LCSC picks
+    run([sys.executable, os.path.join(HERE, "..", "..", "..", "tools", "jlc", "export_jlc.py"),
+         PCB, os.path.join(HERE, "lcsc_parts.json"), fab])
     for side in ("top", "bottom"):
         run([KICAD_CLI, "pcb", "render", "--side", side, "--width", "1600", "--height", "1100", "--zoom", "1.15",
              "--quality", "basic", "--background", "opaque", "-o", os.path.join(hw, "pcb_%s.png" % side), PCB])

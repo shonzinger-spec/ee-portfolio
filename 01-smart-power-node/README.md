@@ -463,6 +463,18 @@ Freerouting 2.5.0 is on Maven Central (app.freerouting:freerouting:2.5.0, file f
 - Routing: gen_pcb.py draws and locks the power path, ground return, Kelvin lines, filter, decoupling and address straps; Freerouting 2.5.0 routed +3V3 (0.4 mm), SDA and SCL (0.25 mm) around them, single-threaded and with neck-down off. GND is a pour on each layer (0.3 mm clearance) tied by 50 vias: a row along the keep-out, a grid across the board, two at U2, and 16 that the script adds where routing cut a patch off one pour.
 - Fabrication files (hw/fab/): Gerber X2 for both copper, mask, paste and silkscreen layers plus the outline, a Gerber job file, and Excellon drill files with drill maps (plated: 46 x 1.0 mm socket and header pins, 53 x 0.3 mm vias; non-plated: 4 x 3.2 mm), origin at the bottom-left board corner. Not sent to a fab.
 
+### Ordering an assembled board from JLCPCB
+
+Upload three things: a zip of the Gerber and drill files from `hw/fab`, `hw/fab/power_node-BOM-JLCPCB.csv` and `hw/fab/power_node-CPL-JLCPCB.csv`. The part numbers live only in `hw/kicad/lcsc_parts.json` (picked 2026-11-14), so the schematic-to-board parity check stays clean.
+
+- 8 SMT parts are machine-placed: U2 INA219AIDR, C1-C3, R2-R5.
+- R1, the 50 mOhm 4-terminal Kelvin shunt, is not in the BOM yet: no 4-terminal part could be confirmed on LCSC (the part search was down). Hand-place it, or add it once matched (look up WSK2512R0500FEA).
+- U1 (DevKitC socket) and J1-J3 are through-hole and hand-soldered.
+
+Regenerate with `cd hw/kicad && <KiCad python3> gen_pcb.py --export`, or only the BOM and CPL with `python3 ../../../tools/jlc/export_jlc.py power_node.kicad_pcb lcsc_parts.json ../fab`. Check with `python3 ../../../tools/jlc/check_jlc.py .` from `hw/kicad`.
+
+The exporter in `tools/jlc` is adapted from copper-kicad-mcp (MIT).
+
 ## Wokwi simulation + INA219 model
 
 Wokwi has no INA219 part, so sim/wokwi/ has a custom chip (ina219.chip.c / ina219.chip.json) modelling the TI SBOS448 registers: pointer; CONFIG reset 0x399F; SHUNT 10 uV LSB clamped to the PGA range; BUS 4 mV LSB with CNVR/OVF; CURRENT = SHUNT*CAL/4096; POWER = CURRENT*BUS/5000 (unsigned); CAL bit 0 masked. A "Load current (mA)" slider (0-3200) sets the load.
