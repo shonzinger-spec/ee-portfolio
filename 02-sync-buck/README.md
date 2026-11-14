@@ -700,6 +700,19 @@ The cycle counter times every update.
 
 These files have not been sent to a fab.
 
+### Ordering an assembled board from JLCPCB
+
+Upload three things: a zip of the Gerber and drill files from `hw/fab`, `hw/fab/sync_buck-BOM-JLCPCB.csv` and `hw/fab/sync_buck-CPL-JLCPCB.csv`. The part numbers come from `hw/kicad/lcsc_parts.json` (picked 2026-11-14) and sit in the schematic as a hidden `LCSC` field.
+
+- 25 SMT parts are machine-placed.
+- Not in the BOM yet, so hand-place them or add them once matched: U1 UCC27211DR, U2 INA181A3IDBVR, L1 SRP1245A-150M and R6, the WSK2512R0050FEA 4-terminal shunt (the part search was down when the picks were made). The through-hole C3 and J1-J3 are also hand-placed.
+- Q1 and Q2 are picked as AOD4184A, a 40 V part. The Value text on the board still says 30V; the pick is the one that matches the 12 V design.
+- Confirm C7's ESR against the datasheet before ordering.
+
+Regenerate the files with `cd hw/kicad && python3 gen_pcb.py --export` (KiCad's Python), or only the BOM and CPL with `python3 ../../../tools/jlc/export_jlc.py sync_buck.kicad_pcb lcsc_parts.json ../fab`. Check them with `python3 ../../../tools/jlc/check_jlc.py .` from `hw/kicad`.
+
+The exporter in `tools/jlc` is adapted from copper-kicad-mcp (MIT).
+
 ## Pin map (ESP32 header J3)
 
 | J3 pin | Signal | ESP32 |
