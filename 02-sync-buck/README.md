@@ -702,7 +702,7 @@ These files have not been sent to a fab.
 
 ### Ordering an assembled board from JLCPCB
 
-Upload three things: a zip of the Gerber and drill files from `hw/fab`, `hw/fab/sync_buck-BOM-JLCPCB.csv` and `hw/fab/sync_buck-CPL-JLCPCB.csv`. The part numbers come from `hw/kicad/lcsc_parts.json` (picked 2026-11-14) and sit in the schematic as a hidden `LCSC` field.
+Upload three things: a zip of the Gerber and drill files from `hw/fab`, `hw/fab/sync_buck-BOM-JLCPCB.csv` and `hw/fab/sync_buck-CPL-JLCPCB.csv`. The part numbers come from `hw/kicad/lcsc_parts.json` (picked 2026-11-14). They stay out of the schematic and board on purpose, so the schematic-to-board parity check stays clean.
 
 - 25 SMT parts are machine-placed.
 - Not in the BOM yet, so hand-place them or add them once matched: U1 UCC27211DR, U2 INA181A3IDBVR, L1 SRP1245A-150M and R6, the WSK2512R0050FEA 4-terminal shunt (the part search was down when the picks were made). The through-hole C3 and J1-J3 are also hand-placed.
