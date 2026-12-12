@@ -1,0 +1,15 @@
+$ python3 tools/negative_gate.py   # 2026-12-12, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+
+EMG muscle-fatigue monitor 09 - negative gate (each mutant breaks one safeguard)
+baseline: all checks pass
+  M1   mains notches removed from the chain             caught      failing: E01, E02
+  M2   artefact mask never fires                        caught      failing: E03, E04
+  M3   channel-quality gate disarmed                    caught      failing: E06, E07
+  M4   slope estimator is least squares, not Theil-Sen  caught      failing: S08, E05
+  M5   MNF/MDF tracker halves the drift                 caught      failing: F01
+  M6   inter-channel agreement check removed            caught      failing: E12
+  M7   SNR gate removed (reading always shown)          caught      failing: E08, E09
+  M8   calibration sign flipped                         caught      failing: F04, F05, F06
+
+8/8 mutants caught
+exit code 0

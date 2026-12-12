@@ -1,0 +1,100 @@
+$ python3 main.py   # 2026-12-12, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+EMG muscle-fatigue monitor 09 - main.py (synthetic contractions; simulation only, no hardware, no human data, no compliance claim)
+Configuration
+  recording: 6 channels (IED 10 mm linear array around the innervation zone), 1000 Hz, 36 s contractions, ADC step 0.15 uV, rails +/- 5 mV, input noise 2 uV sd
+  pool: 40 active + 12 background motor units, conduction velocity 3.0-5.6 m/s (size-ordered), firing 8-32 Hz onion-shell, dose-response lambda = 0.0031 /s at 40 %MVC x (%MVC/40)^1.5
+  signal chain: 20 Hz high-pass, notches at 50/60/100/120 Hz (Q 30), 450 Hz low-pass (all zero-phase SOS); STFT Hann 0.512 s / 50% overlap / nfft 2048, band 20-400 Hz; Theil-Sen trends; array consensus = median channel index
+  gates: detach if sub-Hz drift pp > 2500 uV or RMS > 8x array median; dropout if RMS < 4 uV; artefact window > 50% masked, flag at 2%, withhold at 30%; SNR flag < 22 dB, withhold < 12 dB; agreement >= 60% of channels within 35% of the median
+  cohorts: 20 synthetic subjects each; linear calibration (eq. 32) fitted on cohort A (seed 8101), validated on held-out cohort B (seed 8102); limits: |mean rel err| <= 0.08, SD <= 0.2, worst of 3 dose bands <= 0.15
+  seeds: thresholds and limits chosen on design seeds 8090-8099; cohort A 8101, cohort B 8102, edge cases 8203, repeats 8104, model checks 8105, dose 8106, multiplier sweep 8300 - reported results use no design seed
+
+[1] Physiology and signal model
+  P01 MUAP kernel: spectrum and time scale with conduction velocity MNF ratio at 0.8 v0: 0.808, 0.811, 0.809 (0.800 +/- 0.03); peak lag 4 -> 6 samples (1.25x +/- 1.5) PASS
+METRIC kernel_mnf_ratio_worst 0.0108716
+  P02 STFT moments of 80 Hz + 0.5x(160 Hz) tones           MNF 96.00 Hz (96.00), MDF 80.13 Hz (80.00), worst window error 0.13 Hz PASS
+METRIC two_tone_moment_err_hz 0.128937
+  P03 onion-shell firing law: hand-computed rates, saturation clip worst rate error at D = 0.5: 0.0e+00 Hz (hand equation 4); max rate at D = 1.05: 32.00 Hz (R_MAX 32) PASS
+METRIC firing_law_err_hz 0
+  P04 conduction-velocity model v = v0 (1 - fatigue), 50% floor worst model error 0.0e+00 m/s at fatigue 0.3; at the fatigue cap the floor is 0.500 x v0 (0.500) PASS
+  P05 force servo: bisection targets, hold, exhaustion sag target errors 2.2e-16 (limit 1e-3); held force 0.599 (target 0.600 +/- 0.03); exhausted force 0.079 < 0.510 after the drive cap collapses PASS
+METRIC servo_hold_err 0.000798555
+  P06 planted truth: pool CV drop matches the dose law over the contraction pool CV 4.02 -> 3.35 m/s (16.7% drop vs 17.1% planted mean dose, size-boost weighting) PASS
+METRIC planted_cv_drop_frac 0.167084
+  P07 same seed reproduces the recording exactly, a new seed differs bit-identical re-run; new seed re-rolls spikes and noise PASS
+
+[2] Signal chain
+  S01 filter chain: flat band, mains and band edges rejected 150/200/300 Hz -0.03/-0.01/-0.00 dB; 10 Hz -24.1, 50 Hz -240, 60 Hz -240, 490 Hz -56.2 dB PASS
+METRIC chain_150hz_db -0.0303781
+METRIC chain_10hz_db -24.134
+METRIC chain_490hz_db -56.1936
+  S02 mains detector: clean quiet, 50 and 60 Hz flagged    line ratio clean 1.14 (< 6), +50 Hz 2344, +60 Hz 2309 (> 100) PASS
+METRIC line_ratio_clean 1.13917
+METRIC line_ratio_50hz 2343.8
+  S03 notches remove the mains tone from the analysis chain RMS with 300 uV 50 Hz after notching 49.79 uV vs clean 49.12 uV (+1.3%, limit 5%) PASS
+METRIC notch_residual_frac 0.0134586
+  S04 artefact mask covers a tap burst, quiet EMG stays clean masked share in the burst core 100% (>= 95%), dilation past the burst True, quiet stretch 0.00%, clean EMG 0.00% (<= 1%) PASS
+METRIC mask_burst_share 1
+  S05 ECG-crosstalk detector: cardiac train found, EMG and stochastic taps not ECG on EMG True, plain EMG False, 1 Hz regular taps True, irregular taps False PASS
+  S06 SNR estimator falls monotonically as sensor noise grows noise x1 34.0 dB, x4 27.0 dB, x16 15.7 dB (drop 18.3 dB) PASS
+  S07 STFT grid and window RMS hand-computed               10 windows for 3 s (times 0.256..2.560 s); RMS(const 3) 3.0, RMS(2 uV sine) 1.414 (2/sqrt(2) = 1.414) PASS
+  S08 trend estimator survives 2 corrupted windows out of 20 Theil-Sen slope -0.6200 vs clean -0.6200 Hz/s (0.0%, limit 2%); least squares would give -0.7375 (18.9%) PASS
+METRIC ts_robust_err_frac 7.16273e-16
+
+[3] Fatigue estimation on simulated contractions
+  F01 healthy contraction: index recovers the planted fatigue rate planted 0.00450 /s, measured 0.00492 /s (+9.4%, limit 40%); MNF slope -0.760, MDF -0.767 Hz/s; status OK PASS
+METRIC fi_single_rel_err 0.0938391
+METRIC fi_single_mnf0_hz 149.793
+  F02 dose-response: measured index rises monotonically with %MVC median index 0.00084, 0.00218, 0.00670, 0.01059 /s at 20/40/60/80 %MVC; Spearman rho 0.972 (limit 0.9) PASS
+METRIC dose_rho 0.971625
+METRIC dose_median_fi_20mvc 0.00083697
+METRIC dose_median_fi_40mvc 0.00218086
+METRIC dose_median_fi_60mvc 0.00669615
+METRIC dose_median_fi_80mvc 0.0105889
+  F03 planted CV drop vs measured MNF slope move together  CV drop 0.063, 0.110, 0.150, 0.230 vs MNF slope -0.235, -0.425, -0.624, -0.972 Hz/s at x0.4/0.7/1/1.5; rho(CV) 0.976, rho(slope) -0.976 PASS
+METRIC mult_rho_cvdrop 0.9759
+METRIC mult_rho_mnfslope -0.9759
+  F04 calibration fit describes its own cohort (A)         19/20 verdicts; slope 0.8801, intercept +0.000161 /s; worst |rel err| 13.5% PASS
+METRIC cal_slope 0.880123
+METRIC cal_intercept_per_s 0.000160932
+  F05 held-out cohort B: |mean| <= 0.08, SD <= 0.20 relative error 20/20 verdicts; mean -0.0342, SD 0.0648 relative PASS
+  F06 no dose band biased beyond 0.15 relative (3 bands)   worst band |mean| 0.0488 (limit 0.15); min p 0.029 vs Bonferroni alpha 0.0125 (0.05/4) PASS
+METRIC cohortB_mean_rel_err -0.0342285
+METRIC cohortB_sd_rel_err 0.0648015
+METRIC cohortB_t_pvalue 0.028991
+METRIC cohortB_band_0.0018_0.0023_mean -0.0487731
+METRIC cohortB_band_0.0024_0.0046_mean -0.0435948
+METRIC cohortB_band_0.0047_0.0097_mean -0.0123955
+      info: raw (uncalibrated) index on cohort B: mean +0.0393 relative - the calibration removes the estimator's systematic over-read
+  F07 amplitude marker: RMS rises with fatigue on cohort B ln(RMS) slope median +0.00193 /s, positive for 100% of 20 verdicts (MUAPs broaden as CV falls) PASS
+METRIC cohortB_rms_slope_median 0.00192661
+  F08 test-retest over 10 seeds: CV of the index           index 0.00452 +/- 0.00031 /s (CV 6.9%, limit 10%), same fixed subject pool PASS
+METRIC retest_cv 0.0689541
+  F09 reported seeds never used for tuning                 all report seeds outside the design block 8090-8099 PASS
+
+[4] Edge cases and conditions (each: detectable condition + status flag)
+  E01 mains 50 Hz: POWERLINE flag, reading kept            status POWERLINE; index shift vs clean run -9.1% (limit 20%) - the notches protect the estimate PASS
+METRIC edge_powerline_50_rel -0.0914302
+  E02 mains 60 Hz: POWERLINE flag, reading kept            status POWERLINE; index shift vs clean run -2.6% (limit 20%) - the notches protect the estimate PASS
+METRIC edge_powerline_60_rel -0.0264279
+  E03 moderate motion (2 taps): ARTEFACT flag, reading kept status ARTEFACT; 5.1% of samples masked; index shift +4.7% (limit 20%) PASS
+METRIC edge_motion_moderate_rel 0.0474706
+  E04 severe motion (14 taps): reading withheld, ARTEFACT flag status ARTEFACT; 32.0% masked (withhold above 30%), no reading shown PASS
+  E05 ECG crosstalk (2 mV QRS): flagged, reading kept      status ECG_CROSSTALK; index shift -9.5% (limit 20%); QRS trains do not mask as motion PASS
+METRIC edge_ecg_rel -0.0952297
+  E06 one detached electrode: DETACHMENT flag, channel excluded status DETACHMENT; 5/6 channels usable; index shift +8.0% (limit 20%) PASS
+METRIC edge_detach_rel 0.0800163
+  E07 two dropped-out electrodes: DROPOUT flag, reading kept status CHANNEL_DROPOUT; 4/6 usable; index shift +0.8% (limit 25%) PASS
+METRIC edge_dropout_rel 0.00810497
+  E08 8x sensor noise: LOW_SNR flag, reading kept          status LOW_SNR; SNR 20.9 dB (flag < 22); index shift +4.7% PASS
+METRIC edge_lowsnr_flag_rel 0.0469816
+  E09 35x sensor noise: LOW_SNR, reading withheld          status LOW_SNR; SNR 9.8 dB (withhold < 12), no reading shown PASS
+  E10 task exhaustion at 20 s: TASK_EXHAUSTED, reading withheld status TASK_EXHAUSTED; force sags below 85% of target, no reading shown PASS
+  E11 6 s recording (minimum 8 s): TOO_SHORT, reading withheld status TOO_SHORT; no spectral trend is estimable, no reading shown PASS
+  E12 channels disagree (half-fatigued array): LOW_AGREEMENT, withheld status LOW_AGREEMENT; agreement 0% (require >= 60%), no reading shown PASS
+
+[5] Configuration validation
+  V01 invalid configurations and parameters rejected       28/28 raised ValueError                      PASS
+
+37/37 checks passed
+figures written to docs/img/
+exit code 0
