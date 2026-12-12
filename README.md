@@ -1,6 +1,6 @@
 # EE Portfolio - Shon Zinger
 
-Electrical engineering projects by Shon Zinger, a York University EE graduate. Each project is fully virtual and reproducible with free tools: a standalone Python model runs with numpy and matplotlib (project 06 also uses scipy), and the simulation, schematic and firmware checks are documented with real output pasted into the project README. No hardware was built.
+Electrical engineering projects by Shon Zinger, a York University EE graduate. Each project is fully virtual and reproducible with free tools: a standalone Python model runs with numpy and matplotlib (projects 06-08 also use scipy), and the simulation, schematic and firmware checks are documented with real output pasted into the project README. No hardware was built.
 
 ## Start here
 
@@ -11,6 +11,7 @@ Electrical engineering projects by Shon Zinger, a York University EE graduate. E
 - 05 - [A brushless motor controller, tested against a software model of the motor](05-bldc-hil-sim/)
 - 06 - [The signal processing of a fingertip blood-oxygen sensor, tested on synthetic signals](06-ppg-spo2/)
 - 07 - [A risk calculator for a hypothetical insulin pump, using fault trees and Monte Carlo](07-fault-tree-risk/)
+- 08 - [The signal processing of an automatic arm blood-pressure cuff, tested on synthetic subjects](08-nibp-oscillometric/)
 
 Each project folder has a plain-words summary at the top and the full evidence below.
 
@@ -23,6 +24,7 @@ Each project folder has a plain-words summary at the top and the full evidence b
 | 05 | [BLDC motor controller, hardware-in-the-loop](05-bldc-hil-sim/) | 24 V BLDC with Hall 6-step commutation: timer-interrupt PWM in C with firmware dead-time insertion, cascaded speed/current PI on a sampled DC-link shunt, over-current/Hall/stall protection, run against a switch-level inverter and motor model | main.py 26/26, host test 33/33 + negative gate 7/7, ngspice dead-time sweep and full inverter (within 1.5 % of the plant), KiCad ERC 0 errors |
 | 06 | [PPG pulse-oximetry engine](06-ppg-spo2/) | Red/IR photoplethysmography DSP in Python: synthetic signals with room-light flicker and motion, ambient subtraction, AC/DC filters, beat tracking with quality checks, ratio-of-ratios calibration fitted on one synthetic desaturation cohort and tested on another, SpO2 and pulse rate with status flags | main.py 28/28, pytest 47/47, negative gate 10/15 (the five overlapping motion checks are caught together), A_rms 1.34 % on 10 held-out synthetic subjects (ISO 80601-2-61 limit 4.0 %) |
 | 07 | [Fault tree and Monte Carlo risk simulator](07-fault-tree-risk/) | ISO 14971 style quantitative risk analysis of a hypothetical insulin pump in Python: fault tree with vote gates and common cause, exact BDD probabilities, drift / wear-out / latent-fault models, Monte Carlo of component state transitions for hazard rates and MTBF, risk evaluation before and after one risk control | main.py 23/23, pytest 68/68, negative gate 15/15, Monte Carlo cross-checked against analytic and Markov results (MTBF 12901 h exact vs 12878 h simulated) |
+| 08 | [Oscillometric blood-pressure (NIBP) analyzer](08-nibp-oscillometric/) | The signal processing of an automated arm cuff in Python: synthetic cuff pneumatics and arterial physiology with respiration and ectopy, median baseline + 0.5-8 Hz band-pass + Hilbert envelope, Maximum-Oscillation-Amplitude readings with characteristic ratios fitted on one synthetic cohort and tested on a held-out one, and a safety state machine (overpressure stop, leak/kink aborts, re-inflation) whose status flags withhold readings instead of guessing | main.py 27/27, pytest 70/70, negative gate 7/7, held-out cohort of 85 synthetic subjects mean +1.65 / +0.85 / +0.27 mmHg, SD 6.48 / 6.07 / 6.53 mmHg (SBP/MAP/DBP; ISO 81060-2 shape limits 5 / 8) |
 
 Highlights of project 01:
 

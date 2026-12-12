@@ -1,0 +1,13 @@
+$ python3 tools/negative_gate.py   # 2026-12-12, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+NIBP oscillometric analyzer 08 - negative gate (each mutant breaks one safeguard)
+baseline: all checks pass
+  M1   motion-artefact mask never fires                 caught      failing: C18, C19
+  M2   insufficient-occlusion / re-inflate removed      caught      failing: C10, C13, C14, C15, C23
+  M3   software overpressure stop at 350 not 300        caught      failing: C26
+  M4   leak (fast deflation) abort limit removed        caught      failing: C22
+  M5   weak-pulse floor removed (reading always shown)  caught      failing: C21
+  M6   SBP/DBP ratio levels swapped at the MOA peak     caught      failing: C11, C13, C14, C15, C23
+  M7   ratio fit returns textbook 0.55/0.85             caught      failing: C10, C13, C14, C15
+
+7/7 mutants caught
+exit code 0
