@@ -1,0 +1,18 @@
+$ python3 -m pytest -v   # 2026-12-13, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+============================= test session starts ==============================
+platform darwin -- Python 3.13.2, pytest-9.0.2, pluggy-1.6.0
+rootdir: /Users/shonzinger/Career/ee-portfolio-projects/16-hearingaid
+configfile: pytest.ini
+testpaths: tests
+plugins: asyncio-1.4.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 70 items
+
+tests/test_compression.py ................                               [ 22%]
+tests/test_crossovers.py ............                                    [ 40%]
+tests/test_envelopes.py ..............                                   [ 60%]
+tests/test_pipeline.py ................                                  [ 82%]
+tests/test_synth.py ............                                         [100%]
+
+============================== 70 passed in 0.91s ==============================
+exit code 0

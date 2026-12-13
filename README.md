@@ -1,6 +1,6 @@
 # EE Portfolio - Shon Zinger
 
-Electrical engineering projects by Shon Zinger, a York University EE graduate. Each project is fully virtual and reproducible with free tools: a standalone Python model runs with numpy and matplotlib (projects 06-09 also use scipy), and the simulation, schematic and firmware checks are documented with real output pasted into the project README. No hardware was built.
+Electrical engineering projects by Shon Zinger, a York University EE graduate. Each project is fully virtual and reproducible with free tools: a standalone Python model runs with numpy and matplotlib (projects 06-16 also use scipy), and the simulation, schematic and firmware checks are documented with real output pasted into the project README. No hardware was built.
 
 ## Start here
 
@@ -14,6 +14,7 @@ Electrical engineering projects by Shon Zinger, a York University EE graduate. E
 - 08 - [The signal processing of an automatic arm blood-pressure cuff, tested on synthetic subjects](08-nibp-oscillometric/)
 - 09 - [A muscle-fatigue meter that reads the EMG spectrum of a simulated sustained contraction](09-emg-fatigue/)
 - 15 - [A relaxation meter that reads the alpha rhythm of a simulated EEG and withholds the verdict when the signal is untrustworthy](15-eeg-alpha/)
+- 16 - [The audio path of a hearing aid: seven bands that raise whispers and hold down slams within a latency budget](16-hearingaid/)
 
 Each project folder has a plain-words summary at the top and the full evidence below.
 
@@ -29,6 +30,7 @@ Each project folder has a plain-words summary at the top and the full evidence b
 | 08 | [Oscillometric blood-pressure (NIBP) analyzer](08-nibp-oscillometric/) | The signal processing of an automated arm cuff in Python: synthetic cuff pneumatics and arterial physiology with respiration and ectopy, median baseline + 0.5-8 Hz band-pass + Hilbert envelope, Maximum-Oscillation-Amplitude readings with characteristic ratios fitted on one synthetic cohort and tested on a held-out one, and a safety state machine (overpressure stop, leak/kink aborts, re-inflation) whose status flags withhold readings instead of guessing | main.py 27/27, pytest 70/70, negative gate 7/7, held-out cohort of 85 synthetic subjects mean +1.65 / +0.85 / +0.27 mmHg, SD 6.48 / 6.07 / 6.53 mmHg (SBP/MAP/DBP; ISO 81060-2 shape limits 5 / 8) |
 | 09 | [EMG muscle-fatigue monitor](09-emg-fatigue/) | Surface-EMG fatigue estimation in Python: a synthetic motor-unit pool whose conduction velocity falls with a dose-response fatigue law, driving a 6-channel electrode array under a force servo to exhaustion; STFT-based MNF/MDF tracking with a Theil-Sen trend fatigue index and median array consensus, calibrated on one synthetic cohort and tested on a held-out one; quality gates (mains, artefact, ECG crosstalk, detachment, dropout, SNR, agreement) that flag or withhold the verdict | main.py 37/37, pytest 106/106, negative gate 8/8, held-out cohort of 20 synthetic subjects mean -0.0342, SD 0.0648 relative error (limits 0.08 / 0.20), dose-response Spearman rho 0.972 |
 | 15 | [EEG alpha-wave neurofeedback isolator](15-eeg-alpha/) | Real-time alpha-rhythm detection in Python: a synthetic 10-electrode (10-20 subset) cortex with Berger-effect alpha reactivity, 1/f background, blink artefacts and hardware faults, read by a strictly causal chain of 50/60 Hz notches, an order-8 Butterworth 8-12 Hz band-pass (-50 dB at the theta edge), a rolling-RMS envelope with posterior-weighted fusion, quality gates (blink storm, dead electrode, rails, drift, pop, mains, drowsiness) that withhold the verdict, and a dwell + hysteresis alert against a Youden-calibrated threshold fitted on one synthetic cohort and frozen before the held-out one | main.py 32/32, pytest 64/64, negative gate 8/8, held-out cohort of 12 synthetic sessions detection 82.2% / false alarm 4.5% (limits 70% / 10%), rates holding at 30/60/120 s sessions, alert onset 2.65 s inside a 2.83 s latency budget |
+| 16 | [Hearing-aid multi-band dynamic range compressor](16-hearingaid/) | Hearing-aid audio DSP in Python: mono 16 kHz synthetic audio split by a seven-band Linkwitz-Riley crossover tree, per-band look-ahead envelopes, soft-knee 2:1 compression with attack/release smoothing and NAL-R-style prescription gains, followed by a look-ahead output limiter and explicit fault flags | main.py 28/28, pytest 70/70, negative gate 8/8, crossover power-sum error 9.77e-14, measured compression ratio 2.00:1, worst latency 4.81 ms within a 7.82 ms budget, whisper gain up to +16.6 dB and impulse peak held at 0.8913 |
 
 Highlights of project 01:
 

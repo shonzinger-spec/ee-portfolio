@@ -1,0 +1,14 @@
+$ python3 tools/negative_gate.py   # 2026-12-13, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+Hearing-aid multiband compressor 16 - negative gate (each mutant breaks one safeguard)
+baseline: all checks pass
+  M1   look-ahead removed (gain no longer anticipates)      caught      failing: A03, E03
+  M2   attack time constant 8 ms instead of 5 ms            caught      failing: A02, E03
+  M3   release time constant 30 ms instead of 100 ms        caught      failing: A02, A04
+  M4   soft knee removed (hard knee at the threshold)       caught      failing: C01, C03
+  M5   compression ratio 2.2:1 instead of 2:1               caught      failing: C01
+  M6   output limiter disarmed (transparent passthrough)    caught      failing: E03, E04
+  M7   crossover pair skewed: HP corner 1.2x LP at 1200 Hz  caught      failing: S01, S02, S03, S04
+  M8   reduction ceiling trimmed 18 dB -> 16 dB             caught      failing: C01, C02, C04
+
+8/8 mutants caught
+exit code 0
