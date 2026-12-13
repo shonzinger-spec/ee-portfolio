@@ -1,0 +1,93 @@
+$ python3 main.py   # 2026-12-12, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+EEG alpha-neurofeedback engine 15 - main.py (synthetic sessions; simulation only, no hardware, no human data, no compliance claim)
+Configuration
+  recording: 10 electrodes (FP1, FP2, F3, F4, C3, C4, P3, P4, O1, O2; 10-20 subset, FP1/FP2 = EOG pair), 250 Hz, 60 s standard sessions, ADC step 0.1 uV, rails +/- 8 mV, sensor noise 1.2-1.9 uV sd
+  generator: delta/theta/alpha/beta oscillators (6 sinusoids per band, common-source mix kappa 0.45 for alpha), 1/f background (3.8-5.2 uV rms), Berger reactivity x4.0-5.5, occipital-dominant alpha, blinks 9-15/min x 120-260 uV at FP1/FP2
+  real-time chain: causal notches 50/60 Hz (Q 30), order-8 Butterworth 8-12 Hz, rolling RMS 0.5 s window / 0.125 s hop, posterior-weighted fusion (O1/O2 dominant), settle 2.0 s
+  alert logic: dwell 1.0 s engage / 0.25 s release, hysteresis 0.18 (thr_off = thr_on x 0.82), drowsy gate theta/alpha > 2.4 for 3.0 s
+  quality gates: blink contamination > 0.25 over 2.0 s withholds; flat < 0.6 uV sd; rail share > 0.30; drift pp > 70.0 uV / 5.0 s; raw std > 350 uV; isolated pop jump > 60 uV/sample, hold 2.0 s; mains ratio > 6
+  cohorts: 12 sessions each; threshold = max Youden J on steady-state cohort A hops (transitions excluded from the fit, guard 2.5 s; floor = steady open p99.9 + 0.3 uV; steady FPR <= 0.02), evaluated on held-out cohort B; limits detection >= 0.7, false alarm <= 0.1
+  seeds: thresholds and limits chosen on design seeds 8500-8509; cohort A 8511, cohort B 8550, sweep 8565/8575, edge cases 8516, model checks 8517, latency 8518 - reported results use no design seed
+
+[1] Physiology and generator
+  P01 band peaks inside their cores; 1/f background slope -1 delta 1.8 Hz (x2); theta 6.9 Hz (x6); alpha 8.8 Hz (x3); beta 21.5 Hz (x19); background PSD slope -1.05 (1/f ideal -1.00) PASS
+METRIC bg_psd_slope -1.05052
+  P02 Berger effect: alpha rises with eyes closed (O1)     eyes-closed/open amplitude ratio 3.84 vs model 3.59 (planted reactivity x4.4, limit 15%) PASS
+METRIC berger_ratio_measured 3.83667
+METRIC berger_ratio_model 3.59046
+  P03 posterior alpha gradient and inter-channel correlation O1 8.2 > P3 3.5 > C3 1.6 > F3 1.4 uV; corr O1-O2 0.47, P3-P4 0.38, C3-C4 0.18, F3-F4 0.16, FP1-O2 0.23 (common source kappa 0.45, diluted by the independent background where the alpha gain is small) PASS
+METRIC fp_o_alpha_corr 0.225987
+  P04 blink artefact: >100 uV at FP1, frontal spread, sub-second FP1 depth 199 uV (>= 100), F4/FP1 0.32 (model gain 0.28), largest-blink width 0.20 s PASS
+METRIC blink_amp_fp1_uv 198.6
+  P05 same seed reproduces the recording bit-for-bit, new seed differs bit-identical re-run; new seed re-rolls everything PASS
+
+[2] Filter network and real-time chain
+  S01 alpha band-pass: flat centre, theta/beta edges rejected 10 Hz +0.0 dB (corners -3 dB); 6.5 Hz -50, 7 Hz -36, 13.9 Hz -39, 15 Hz -54 dB; roll-off 12->24 Hz 111 dB/oct PASS
+METRIC bandpass_6p5_db -50.314
+METRIC bandpass_13p9_db -39.0637
+METRIC bandpass_rolloff_db_oct 110.549
+METRIC bandpass_group_delay_s 0.401093
+  S02 causal streaming equals batch; no output before the input blockwise sosfilt with carried state bit-identical to one batch call; impulse response starts exactly at the impulse (zero before) PASS
+  S03 mains: notches surgical, detector quiet clean / fires on 50+60 notch 50/60 Hz -240/-240 dB (10 Hz -0.00); ratio clean 2.09 (< 3), +50 Hz 469977, +60 Hz 459033 (> 100) PASS
+METRIC mains_ratio_clean 2.09256
+METRIC mains_ratio_50hz 469977
+  S04 rolling RMS hand-computed, window = 125 samples at 250 Hz RMS(const 3 uV) 3.000; RMS(2 uV sine) 1.414 (2/sqrt(2) = 1.414); window 125 samples PASS
+METRIC rms_window_samples 125
+  S05 first alert obeys the latency budget (ringup+window+dwell) measured onset 2.65 s after relax start; budget 3 x tau_g 0.40 + window 0.5 + dwell 1.0 + hop 0.125 = 2.83 s (+0.4 slack) PASS
+METRIC alert_onset_lag_s 2.648
+METRIC latency_budget_s 2.82828
+  S06 state machine: dwell required, hysteresis holds, reset on gap 0.5 s blip -> no alert; engage after 1.0 s above thr_on; between thr_off/thr_on stays ON; release after 0.25 s below thr_off; unscored hop resets PASS
+
+[3] Quality gates
+  Q01 blink contamination estimator: fires on blinks, quiet stays 0 150 uV blink > 65 uV threshold: detected; 10 uV alpha tone: 0 blinks; hand fraction 50/500 = 0.10 PASS
+  Q02 channel gates: flat electrode, rail pinning, amplitude range dead channel (sd < 0.6 uV) -> CHANNEL_OFF; rail share 1.0 -> SATURATED; 500 uV std > 350 uV -> AMPLITUDE_RANGE PASS
+  Q03 impedance-proxy drift: ramp detected, real alpha does not fire 1500 uV/60 s ramp gives 5-s pp 125 uV (> 70); 30 s of eyes-closed alpha through the 0.5 Hz low-pass: pp 0.3 uV PASS
+  Q04 pop detector: step fires isolated; blinks and 50 Hz stay quiet pop jump 1500 uV/sample isolated (limit 60); blink slope 5.2, 50 Hz slope 294 uV/sample -> no pop; all hops withheld for 2.0 s after a pop: True PASS
+
+[4] Threshold calibration and cohort study
+METRIC threshold_uv 4.41662
+METRIC threshold_off_uv 3.62163
+METRIC cal_youden_j 0.829937
+METRIC cal_steady_tpr 0.829937
+METRIC cal_steady_fpr 0
+METRIC cal_dprime 2.75109
+  C01 cohort A: threshold separates steady relax from eyes-open threshold 4.42 uV (off 3.62); steady TPR 0.830, FPR 0.000; medians 6.20 / 1.97 uV (ratio 3.15, limit 1.8); d' 2.75 PASS
+METRIC cal_separation_ratio 3.14899
+  C02 held-out cohort B: detection rate >= 0.7             2859/3477 scored relax hops alerted (82.2%); per-session min 0.50 PASS
+  C03 held-out cohort B: false-alarm rate <= 0.1           88/1976 scored eyes-open hops alerted (4.5%); per-session max 0.05 PASS
+METRIC cohortB_detection 0.822261
+METRIC cohortB_false_alarm 0.0445344
+METRIC cohortB_withheld_frac_mean 0.0611226
+METRIC cohortB_switch_max 11
+METRIC sweep_30s_detection 0.828767
+METRIC sweep_30s_false_alarm 0
+METRIC sweep_60s_detection 0.822261
+METRIC sweep_60s_false_alarm 0.0445344
+METRIC sweep_120s_detection 0.858562
+METRIC sweep_120s_false_alarm 0.0540084
+  C04 detection/false alarm hold at 30/60/120 s sessions   detection 0.83, 0.82, 0.86; false alarm 0.000, 0.045, 0.054 at 30/60/120 s (limits 0.7/0.12) PASS
+  C05 each length's FA < 0.12 (binomial, Bonferroni 0.017) p 1.78e-40, 1.73e-31, 4.59e-41 (one-sided exact, alpha 0.05/3) PASS
+METRIC bonferroni_alpha 0.0166667
+  C06 reported seeds never used for tuning                 all report seeds outside the design block 8500-8509 PASS
+
+[5] Edge cases and conditions (each: detectable condition + status flag)
+  E01 eyes-open session: relaxation alert never engages    0 alert hops over 2 x 60 s eyes-open (threshold 4.42 uV above the steady eyes-open envelope) PASS
+  E02 blink storm: BLINK flag, verdict withheld, no alert while blind status BLINK; withheld 49% of hops (contamination > 0.25); 220 BLINK hops; alert shown while withheld: 0 PASS
+METRIC edge_blink_storm_withheld 0.487603
+  E03 one dead electrode: CHANNEL_OFF, excluded, verdict continues status BLINK|CHANNEL_OFF; 7/8 scoring electrodes usable (C4 flat); withheld 5%; detection 0.70 (limit 0.65) PASS
+METRIC edge_dead_channel_detection 0.695205
+  E04 50/60 Hz mains: POWERLINE flagged, verdict kept, rates hold 50 Hz: det 0.81, FA 0.03, withheld 3%; 60 Hz: det 0.83, FA 0.05 (the notches protect the alpha band) PASS
+  E05 electrode pop: ELECTRODE_POP, verdict withheld for the hold status BLINK|ELECTRODE_POP|IMPEDANCE_DRIFT|AMPLITUDE_RANGE; 17 POP hops; all hops withheld for 2.0 s after the 1500 uV step: True PASS
+  E06 rail-saturated front end: SATURATED, verdict withheld status POWERLINE|BLINK|SATURATED|ELECTRODE_POP|IMPEDANCE_DRIFT|AMPLITUDE_RANGE; 240 SATURATED hops; no scored verdict after 31.5 s (rails pinned from 30 s) PASS
+  E07 impedance drift: IMPEDANCE_DRIFT, verdict withheld once over limit status IMPEDANCE_DRIFT; 218 DRIFT hops; clean before the 30 s ramp onset: True; no verdict after 42 s (5-s pp = 800x5/30 = 133 uV > 70): True PASS
+  E08 10 s session (< 20 s minimum): TOO_SHORT, nothing scored status TOO_SHORT; 0 of 81 hops scored, no verdict shown - too short for the dwell logic to mean anything PASS
+  E09 drowsiness (theta dominance): DROWSY, never relaxation status DROWSY; 232 DROWSY hops; alert hops 0 (theta envelope 11.1 uV vs threshold 4.42 uV - theta leakage into 8-12 Hz must not count) PASS
+METRIC edge_drowsy_alert_hops 0
+  E10 alert stability: <= 16 toggles per 60 s session      max 11 alert toggles over 12 held-out sessions (dwell + hysteresis working; the schedule has 3 state changes) PASS
+
+[6] Configuration validation
+  V01 invalid configurations and parameters rejected       30/30 raised ValueError                        PASS
+
+32/32 checks passed
+figures written to docs/img/
+exit code 0
