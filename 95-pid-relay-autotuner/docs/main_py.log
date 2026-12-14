@@ -1,0 +1,61 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+Relay-feedback PID autotuner 95 - main.py (synthetic heating process; simulation only, no hardware, no compliance claim)
+Relay-feedback PID autotuner 95 - main.py (synthetic heating process; simulation only, no hardware, no compliance claim)
+Configuration
+  process: FOPDT K 5.0 degC/%, tau 120 s, dead time 15 s, dt 0.10 s
+  relay: amplitude +/-3.0 %, hysteresis 0.20 degC, bias 50 degC, min 6 cycles, drift tol 2%
+  step test: 50 -> 60 degC, 2500 s; rules: Ziegler-Nichols (0.6Ku/0.5Pu/0.125Pu) and Tyreus-Luyben (Ku/2.2/2.2Pu/Pu/6.3)
+  seeds: transmitter noise 9500 only; all other results deterministic
+
+[1] Relay feedback test (Astrom-Hagglund)
+    METRIC relay_cycles = 7
+    METRIC relay_amplitude_deg_c = 1.94532
+    METRIC relay_drift_frac = 8.6353e-05
+  M01 sustained limit cycle established                    7 cycles, drift 0.0% (tol 2%), converged True  PASS
+
+[2] Ultimate point identification
+  M02 ultimate gain matches analytic (DF bias disclosed)   Ku 1.964 vs analytic 2.485 (21.00%, lim 25% - DF bias) PASS
+  M03 ultimate period matches analytic                     Pu 62.6 s vs analytic 60.9 s (2.85%, lim 8%)   PASS
+    METRIC ku_identified = 1.96355
+    METRIC ku_analytic = 2.48543
+    METRIC pu_identified_s = 62.6018
+    METRIC pu_analytic_s = 60.8695
+    METRIC ku_error_frac = 0.209979
+    METRIC pu_error_frac = 0.0284603
+
+[3] Tuning rules (Ziegler-Nichols, Tyreus-Luyben)
+  M04 Ziegler-Nichols terms follow the rule                Kp 1.178 = 0.6*Ku, Ti 31.3 s, Td 7.8 s         PASS
+  M05 Tyreus-Luyben terms follow the rule                  Kp 0.893 = Ku/2.2, Ti 137.7 s, Td 9.9 s        PASS
+    METRIC zn_kp = 1.17813
+    METRIC zn_ti_s = 31.3009
+    METRIC zn_td_s = 7.82523
+    METRIC tl_kp = 0.892521
+    METRIC tl_ti_s = 137.724
+    METRIC tl_td_s = 9.9368
+
+[4] Closed-loop step tests (50 -> 60 degC)
+    METRIC zn_overshoot_percent = 40.3785
+    METRIC zn_decay_ratio = 0.0237638
+    METRIC zn_settling_s = 187.3
+    METRIC tl_overshoot_percent = 2.2404
+    METRIC tl_decay_ratio = 0
+    METRIC tl_settling_s = 190.4
+  R01 ZN loop aggressive but decaying and settling         overshoot 40.4 % (window 15-45), final 500 s within 50 mm span: True PASS
+  R02 TL loop gentler than ZN and stable                   TL overshoot 2.2% < ZN 40.4%, steady err 0.000 degC PASS
+  R03 TL overshoot within industrial band                  overshoot 2.2 % (lim 20)                       PASS
+
+[5] Robustness (noise, relay sizing, fast process)
+  E01 hysteresis >= 4 sigma prevents chatter under noise   switches 34 vs clean 16 (lim 2x+4); Ku vs own analytic 19.7% (lim 25% DF bias) PASS
+    METRIC noisy_ku_err_frac = 0.196586
+    METRIC relay_switches_clean = 16
+    METRIC relay_switches_noisy = 34
+  E02 h/2 run matches its own analytic point               h/2: Ku 1.799 vs its analytic 2.355 (23.59%, lim 25%) PASS
+    METRIC ku_half_relay = 1.79911
+    METRIC ku_half_analytic = 2.3546
+    METRIC ku_half_relay_err_frac = 0.235915
+  E03 fast process (tau 30 s, theta 4 s) identified        Ku 4.096 vs analytic 5.448 (24.81%, lim 25% - DF bias) PASS
+    METRIC fast_ku_err_frac = 0.248072
+  V01 invalid configurations rejected                      8/8 raised ValueError                          PASS
+
+12/12 checks passed
+exit code 0

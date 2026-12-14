@@ -1,0 +1,37 @@
+$ python3 -m pytest -v   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+============================= test session starts ==============================
+platform darwin -- Python 3.13.2, pytest-9.0.2, pluggy-1.6.0 -- /Library/Frameworks/Python.framework/Versions/3.13/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/shonzinger/Career/ee-portfolio-projects/95-pid-relay-autotuner
+plugins: asyncio-1.4.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 25 items
+
+tests/test_pid_tuner.py::test_proportional_action_sign PASSED            [  4%]
+tests/test_pid_tuner.py::test_integral_drives_to_setpoint PASSED         [  8%]
+tests/test_pid_tuner.py::test_no_derivative_kick_on_setpoint_change PASSED [ 12%]
+tests/test_pid_tuner.py::test_output_clamped_to_span PASSED              [ 16%]
+tests/test_pid_tuner.py::test_integral_clamped_within_headroom PASSED    [ 20%]
+tests/test_pid_tuner.py::test_tuning_rules_formulas PASSED               [ 24%]
+tests/test_pid_tuner.py::test_tl_gentler_than_zn PASSED                  [ 28%]
+tests/test_pid_tuner.py::test_step_metrics_shapes PASSED                 [ 32%]
+tests/test_pid_tuner.py::test_invalid_pid_configs_rejected PASSED        [ 36%]
+tests/test_process.py::test_fopdt_steady_state_gain PASSED               [ 40%]
+tests/test_process.py::test_fopdt_time_constant PASSED                   [ 44%]
+tests/test_process.py::test_dead_time_holds_output PASSED                [ 48%]
+tests/test_process.py::test_sopdt_smaller_initial_slope PASSED           [ 52%]
+tests/test_process.py::test_analytic_ultimate_satisfies_phase_condition PASSED [ 56%]
+tests/test_process.py::test_analytic_ultimate_hysteresis_lowers_frequency PASSED [ 60%]
+tests/test_process.py::test_relay_hysteresis_transitions PASSED          [ 64%]
+tests/test_process.py::test_invalid_process_configs_rejected PASSED      [ 68%]
+tests/test_relay.py::test_limit_cycle_converges PASSED                   [ 72%]
+tests/test_relay.py::test_period_accuracy PASSED                         [ 76%]
+tests/test_relay.py::test_ku_within_describing_function_bias PASSED      [ 80%]
+tests/test_relay.py::test_extraction_is_deterministic PASSED             [ 84%]
+tests/test_relay.py::test_local_extrema_finds_peaks_valleys PASSED       [ 88%]
+tests/test_relay.py::test_max_time_flags_unconverged PASSED              [ 92%]
+tests/test_relay.py::test_noisy_run_with_wide_hysteresis PASSED          [ 96%]
+tests/test_relay.py::test_invalid_relay_configs_rejected PASSED          [100%]
+
+============================== 25 passed in 3.34s ==============================
+exit code 0
