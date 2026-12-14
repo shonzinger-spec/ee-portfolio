@@ -1,0 +1,41 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+SiPh MZI modulator 85 - main.py (simulated device; textbook model, no hardware, no PDK claim)
+Configuration
+  MZI: one 1 mm phase-shifter arm, quadrature bias pi/2, lambda 1550 nm, C = 1.0e+17 cm^-3/V, carrier lifetime tau = 10 ns
+  plasma model (Soref-Bennett): dn = -(8.8e-22 dN + 8.5e-18 dN^0.8); dalpha = 8.5e-18 dN + 6.2e-18 dN^0.8 cm^-1
+  deterministic: closed-form + FFT, no randomness
+
+[1] Carrier-plasma dispersion (Soref-Bennett)
+  C01 dn(1e18 cm^-3) matches the plasma formula            dn = -3.0151e-03 (expected -3.0151e-03)        PASS
+    METRIC dn_1e18 = -0.0030151
+  C02 phase shift per volt = k0*dn*L (negative)            -1.7284 rad/V (expected -1.7284)               PASS
+    METRIC dphi_per_V_rad = -1.72845
+  C03 insertion-loss penalty = 4.343*dalpha*L_cm (positive) 0.369 dB/V (expected 0.369)                    PASS
+    METRIC loss_dB_per_V = 0.369262
+
+[2] MZI DC transfer, modulation depth, insertion loss
+  M01 quadrature bias gives P_out = P_in/2                 P(0 V) = 0.500000 (P_in = 1)                   PASS
+  M02 modulation depth over +/-1 V swing >= 0.95           MD = 0.9998                                    PASS
+    METRIC md_dc = 0.999813
+  X01 extinction at the null is deep                       P_min = 9.17e-05                               PASS
+    METRIC p_min = 9.17378e-05
+  M03 insertion loss at 0.5 V bias reduces output below the lossless transfer at the same phase IL 0.185 dB, P(0.5 V) = 0.9018 < lossless 0.9114 PASS
+    METRIC il_0.5V_dB = 0.184639
+
+[3] Dynamic free-carrier response (lifetime low-pass)
+  D01 MD(1 GHz)/MD(10 MHz) matches the first-order low-pass ratio (small-signal drive) measured 0.019, analytic 0.019                 PASS
+    METRIC md_10MHz = 0.041124
+    METRIC md_1GHz = 0.000768847
+  D02 modulation depth strictly decreases with RF frequency 3.22e-01 -> 2.41e-01 -> 3.81e-02 -> 3.84e-03 -> 3.85e-04 PASS
+
+[4] Chirp factor
+  CH01 pure-phase single-arm MZI at quadrature: chirp = -1  alpha_H = -0.9929                              PASS
+    METRIC chirp_pure = -0.992867
+  CH02 carrier-plasma absorption shifts the chirp away from the pure-phase value with absorption alpha_H = -1.0009 vs -0.9929   PASS
+    METRIC chirp_with_loss = -1.00087
+  H01 material Henry factor grows with carrier density     alpha_H(1e17) = 9.838e-04, alpha_H(1e18) = 1.391e-03 PASS
+    METRIC henry_1e17 = 0.000983827
+    METRIC henry_1e18 = 0.00139116
+
+12/12 checks passed
+exit code 0

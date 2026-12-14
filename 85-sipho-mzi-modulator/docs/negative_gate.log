@@ -1,0 +1,14 @@
+$ python3 tools/negative_gate.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+SiPh MZI modulator 85 - negative gate (each mutant breaks one safeguard)
+baseline: all checks pass
+  M1   dN^0.8 term dropped from dn              caught      failing: C01, M02, X01, H01
+  M2   phase-shift sign flipped                 caught      failing: C02
+  M3   loss computed from dn, not dalpha        caught      failing: C03
+  M4   quadrature bias ignored                  caught      failing: M01, M02, X01
+  M5   carrier lifetime low-pass removed        caught      failing: D01, D02
+  M6   chirp frequency factor wrong             caught      failing: CH01
+  M7   RF depth measured on voltage             caught      failing: D01, D02
+  M8   shifter length dropped from phase        caught      failing: C02, CH01
+
+8/8 mutants caught
+exit code 0
