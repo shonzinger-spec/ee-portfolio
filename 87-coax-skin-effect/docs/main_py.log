@@ -1,0 +1,42 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+Coax skin-effect transmission line 87 - main.py (simulated cable; textbook models, no hardware, no compliance claim)
+Configuration
+  cable: a=0.50 mm, b=1.75 mm, eps_r=2.25, tan_delta=0.0002, copper rho=1.68e-08 ohm m
+  pulse sims: 16384 points at 40 GS/s; lengths 1/10/50 m; 1 ns and 10 ns edges
+  deterministic: closed-form models + FFT, no randomness
+
+[1] Skin-effect conductor model
+  K01 skin depth falls as 1/sqrt(f): delta(1 MHz)/delta(1 GHz) = sqrt(1000) 65.23 um vs 2.063 um, ratio 31.62              PASS
+    METRIC skin_depth_1MHz_um = 65.2341
+    METRIC skin_depth_1GHz_um = 2.06288
+  K02 R'(f) grows as sqrt(f) in the skin regime            R'(10 MHz)=0.2592 ohm/m, R'(1 GHz)=2.592 ohm/m, ratio 10.00 (sqrt(100)=10) PASS
+    METRIC R_10MHz_ohm_m = 0.25923
+    METRIC R_1GHz_ohm_m = 2.5923
+  K03 R'(1 kHz) recovers the DC value                      R'(1 kHz)=0.02139 vs R_dc=0.02139 ohm/m        PASS
+    METRIC R_dc_ohm_m = 0.0213904
+
+[2] Telegrapher parameters
+  T01 Z0 ~ 50 ohm in the quasi-TEM regime (1 MHz)          |Z0(1 MHz)| = 50.08 ohm                        PASS
+    METRIC z0_ohm = 50.0782
+  T02 alpha(1 GHz) matches first-order R/2Z0 + GZ0/2       full 0.02903 Np/m vs approx 0.02903 Np/m (0.252 dB/m) PASS
+    METRIC alpha_1GHz_db_m = 0.252129
+  D01 dielectric conductance G'(f) is linear in f          G'(1 GHz)=1.256e-04 S/m, G'(100 MHz)=1.256e-05 S/m PASS
+    METRIC G_1GHz_S_m = 0.00012556
+
+[3] Transient pulse degradation over the cable
+  P01 |H(1 GHz, 10 m)| = exp(-alpha*l)                     2.521 dB over 10 m (expected 2.521)            PASS
+    METRIC att_1GHz_10m_db = 2.52129
+  P02 1 ns pulse through 50 m rises much slower at the far end rise 1.000 ns -> 1.600 ns over 50 m            PASS
+    METRIC rise_in_ns = 1
+    METRIC rise_out_50m_ns = 1.6
+  P03 rise-time degradation grows with cable length        1.03 ns -> 1.07 ns -> 1.60 ns                  PASS
+    METRIC rise_1ns_1m_ns = 1.025
+    METRIC rise_1ns_10m_ns = 1.075
+    METRIC rise_1ns_50m_ns = 1.6
+  P04 relative rise-time degradation of a 10 ns pulse over 10 m is far below that of a 1 ns pulse (skin effect is frequency-dependent) 1 ns pulse: +7.5%; 10 ns pulse: +2.3%          PASS
+    METRIC rise_10ns_out_ns = 10.225
+  P05 pulse peak after 10 m is attenuated but not destroyed peak ratio 0.891 (|H(1 GHz)| = 0.748)          PASS
+    METRIC peak_ratio_10m = 0.890688
+
+11/11 checks passed
+exit code 0
