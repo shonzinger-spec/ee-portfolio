@@ -1,0 +1,41 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+IEC 61131-3 ST conveyor sorter 91 - main.py (virtual conveyor; simulation only, no PLC, no compliance claim)
+Configuration
+  program: sorter.st (5403 B), scan cycle 1 ms, debounce window 50 ms, gate confirm timeout 200 ms, parked-item jam timeout 3000 ms
+  virtual conveyor: 4 optical sensors, 3 pneumatic gates, piston actuation delay 10 ms; sensors/gates scripted per scenario
+  deterministic: no randomness anywhere
+
+[1] ST program structure
+  C01 sorter.st parses: 1 PROGRAM + 2 FUNCTION_BLOCKs      program 'SorterMain', FBs ['DebounceFB', 'GateFB'] PASS
+    METRIC st_units = 3
+  C02 all SCADA-facing inputs/outputs are declared         18/18 present                                  PASS
+  C03 malformed ST rejected with a line number (bad keyword and illegal character) ParseError: line 157: expected assignment or FB call, got 'END_PROGRM' | ParseError: line 3: unexpected character '@' PASS
+
+[2] Debounced optical sensors (50 ms window)
+  D01 3 x 20 ms flicker pulses rejected                    d1.out_bit = False after flicker               PASS
+  D02 stable 80 ms block passes, rise latency ~50 ms       rise after 50.0 ms                             PASS
+    METRIC debounce_rise_ms = 50
+  D03 release after ~50 ms stable low, fall latency ~50 ms fall after 50.0 ms                             PASS
+    METRIC debounce_fall_ms = 50
+
+[3] Gate state machines and divert logic
+  S01 gate 1 latches solenoid on item+divert, then retracts and counts the bin solenoid latched=True, bin1=1, jam=False, run=True PASS
+    METRIC bin1_after_one_item = 1
+  S02 flicker at a diverting gate fires nothing            sol2=False, bin2=0                             PASS
+  S03 pattern 7 diverts one item per gate                  bins=(1,1,1)                                   PASS
+
+[4] Jam detection and safety interlock
+  J01 missing extend feedback latches a jam in ~200 ms and the interlock stops the belt and forces gates safe jam after 199 ms, run=False, sols=(False,False,False) PASS
+    METRIC jam_feedback_latency_ms = 199
+  J02 jam_reset clears the latch and restarts the belt     jam=False, run=True                            PASS
+  J03 parked item jams after the 3000 ms timeout, not before jam at 2.9 s=False, at 3.1 s=True              PASS
+    METRIC jam_parked_latency_ms = 3000
+
+[5] Bin / pass counters
+  N01 one end-sensor item counts exactly once              pass_count=1 after 600 ms hold                 PASS
+  N02 three items through the end sensor count 3           pass_count=3                                   PASS
+    METRIC pass_count_final = 3
+    METRIC scan_cycle_ms = 1
+
+14/14 checks passed
+exit code 0
