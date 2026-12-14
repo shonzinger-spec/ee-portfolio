@@ -84,12 +84,9 @@ $ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matp
 `python3 -m pytest` (docs/pytest.log): 27 tests across MBAP parsing, per-function-code rules and bounds, exception framing, hex ingestion, generator truth consistency, length preservation of injected faults, monitor statistics and pairing, and stream edges.
 
 ```
-tests/test_frames.py::test_fc3_response_parses_with_values PASSED         [ 11%]
-tests/test_frames.py::test_quantity_bounds PASSED                        [ 22%]
-tests/test_frames.py::test_exception_frames PASSED                       [ 37%]
-tests/test_traffic_monitor.py::test_all_corruptions_length_preserving PASSED [ 59%]
-tests/test_traffic_monitor.py::test_truth_labels_match_parser PASSED     [ 66%]
-tests/test_traffic_monitor.py::test_resync_skips_leading_ff_garbage PASSED [ 88%]
+tests/test_frames.py ..................                                  [ 66%]
+tests/test_traffic_monitor.py .........                                  [100%]
+
 ============================== 27 passed in 0.07s ==============================
 ```
 
