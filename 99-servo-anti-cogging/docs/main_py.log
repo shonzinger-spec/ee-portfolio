@@ -1,0 +1,66 @@
+$ python3 main.py   # 2026-12-13, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+Servo anti-cogging feed-forward calibration 99 - main.py (synthetic axis; simulation only, no hardware, no compliance claim)
+Configuration
+  plant: J 2.4 mkg*m^2, viscous b 0.900 mN*m*s/rad, Coulomb 6.0 mN*m, torque limit +/-1.20 N*m
+  cogging truth: 12-slot 10-pole PMSM, LCM 60 periods/rev, harmonics (60, 120, 180)/rev, amplitudes 22.0, 9.5, 4.2 mN*m, RMS 17.20 mN*m
+  encoder: 1048576-count absolute (20-bit), velocity feedback 2 ms finite difference (LSB 3.00 mrad/s)
+  drive: 10 kHz, Kp 0.360 N*m/(rad/s), Ki 13.5 N*m/rad, integral clamp 0.60 N*m, conditional anti-windup
+  calibration: 1440 bins (0.25 deg), 0.3 rad/s drag, 16 revs/direction (2 skipped), 2 learning passes, 2 kHz, transducer sigma 2.0 mN*m, seed 9900
+  scenarios: sweep 60 rpm for 3 s; move 20 rad/s at 300 rad/s^2; step 100 rad/s
+  seeds: calibration noise 9900 only; all other results deterministic
+
+[1] Plant model (cogging + friction + energy)
+  P01 cogging spectrum matches pinned harmonics            worst line err 6.94e-15 mN*m, worst spurious 1.72e-13 mN*m (lim 1e-6 mN*m each) PASS
+    METRIC cogging_harmonic_worst_err_nm = 6.93889e-18
+  P02 CW drag torque = b*w + T_c at 2 rad/s                measured 7.742 mN*m vs law 7.800 mN*m (tol 0.3) PASS
+    METRIC drag_mean_nm = 0.00774184
+  P03 spin-down: dE + integral(P_diss) = 0                 |dE+P_diss| 5.249e-06 J vs dissipated 2.805e-02 J (tol 0.1%) PASS
+    METRIC spindown_energy_err_j = 5.24892e-06
+
+[2] Calibration cycle (bidirectional drag, 1440 bins, 2 passes)
+  C01 map recovers cogging harmonic amplitudes             worst |A_hat-A| 0.2294 mN*m (lim 0.35), bin residual RMS 0.2107 mN*m (lim 0.30; a 1-pass cal sits at ~1.1) PASS
+    METRIC map_harmonic_worst_err_nm = 0.00022943
+    METRIC map_bin_residual_rms_nm = 0.000210709
+    METRIC map_harmonic_60_nm = 0.02209
+    METRIC cogging_truth_60_nm = 0.022
+    METRIC map_harmonic_120_nm = 0.0096577
+    METRIC cogging_truth_120_nm = 0.0095
+    METRIC map_harmonic_180_nm = 0.00442943
+    METRIC cogging_truth_180_nm = 0.0042
+  C02 direction pairing cancels Coulomb + viscous DC       map DC -0.0010 mN*m (lim 0.02)                 PASS
+    METRIC map_dc_residual_nm = -1.02312e-06
+  C03 map RMS matches theoretical cogging RMS              map 17.333 mN*m vs theory 17.203 mN*m (tol 2%) PASS
+    METRIC map_rms_nm = 0.017333
+    METRIC cogging_rms_theory_nm = 0.0172031
+  C04 every bin well-visited in both directions            min visits 387 over 64 revs dragged (lim 300)  PASS
+    METRIC calibration_min_visits = 387
+
+[3] Runtime feed-forward (steady 60 rpm sweep)
+  R01 velocity ripple crushed by feed-forward              ripple 19.96 -> 0.415 mrad/s (48.1x, lim 5x)   PASS
+    METRIC velocity_ripple_off_rad_s = 0.0199583
+    METRIC velocity_ripple_on_rad_s = 0.000414681
+    METRIC velocity_ripple_factor = 48.1294
+  R02 velocity-loop torque burden crushed by FF            PI-part ripple 7.03 -> 0.421 mN*m (16.7x, lim 5x and 1.0 mN*m) PASS
+    METRIC torque_pi_ripple_off_nm = 0.00702575
+    METRIC torque_pi_ripple_on_nm = 0.000421229
+    METRIC torque_pi_ripple_factor = 16.6792
+    METRIC torque_total_ripple_on_nm = 0.0173019
+  R03 cruise position ripple at cogging orders shrinks     worst order amplitude 13.88 -> 6.257 urad (2.2x, lim 2x) PASS
+    METRIC move_pos_cog_ripple_off_rad = 1.3883e-05
+    METRIC move_pos_cog_ripple_on_rad = 6.25731e-06
+    METRIC move_pos_cog_factor = 2.21869
+    METRIC move_pos_total_rms_on_rad = 0.000458743
+
+[4] Interpolator and edge cases
+  E01 interpolator exact at centres, bounded + continuous  centre err 5.6e-18 (lim 1e-12), max dev 0.0006 mN*m (bound 0.0006), wrap jump 1.0e-11 PASS
+    METRIC interp_max_dev_nm = 5.61967e-07
+    METRIC interp_bound_nm = 5.65446e-07
+  E02 FF-disabled drive identical to map-free drive        torque/velocity arrays bit-identical (5000 steps) PASS
+  E03 torque ceiling respected, no integrator windup       overshoot 0.29 rad/s (lim 10.0), peak |T| 1.200 N*m (lim 1.2), saturating: True PASS
+    METRIC step_overshoot_rad_s = 0.285322
+  E04 1-rev 1-pass quick cal bounded (coarse but usable)   worst |A_hat-A| 1.0704 mN*m (lim 1.5) vs 16-rev 2-pass 0.35 limit PASS
+    METRIC quickcal_harmonic_worst_err_nm = 0.00107041
+  V01 invalid configurations rejected                      8/8 raised ValueError                          PASS
+
+15/15 checks passed
+exit code 0

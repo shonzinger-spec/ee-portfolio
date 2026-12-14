@@ -1,0 +1,18 @@
+$ python3 -m pytest -v   # 2026-12-13, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+============================= test session starts ==============================
+platform darwin -- Python 3.13.2, pytest-9.0.2, pluggy-1.6.0
+rootdir: /Users/shonzinger/Career/ee-portfolio-projects/99-servo-anti-cogging
+configfile: pytest.ini
+testpaths: tests
+plugins: asyncio-1.4.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 38 items
+
+tests/test_calibrate.py ........                                         [ 21%]
+tests/test_drive.py .......                                              [ 39%]
+tests/test_feedforward.py .......                                        [ 57%]
+tests/test_plant.py .........                                            [ 81%]
+tests/test_profiles_metrics.py .......                                   [100%]
+
+============================= 38 passed in 28.62s ==============================
+exit code 0
