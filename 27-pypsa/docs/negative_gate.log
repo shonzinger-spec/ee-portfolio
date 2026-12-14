@@ -1,0 +1,11 @@
+$ python3 tools/negative_gate.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pypsa 1.4.0, pandas 3.1.2, highspy 1.16.1, linopy 0.10.1, pytest 9.0.2
+IEEE 33-bus PyPSA feeder 27 - negative gate (each mutant breaks one safeguard)
+baseline: all probes pass
+  line_limit_relaxed   line rating multiplier 1.5 -> 15.0 (thermal limits never bind) caught      failing: P1
+  voltage_flat         post-OPF voltage estimate flattened to 1.0 pu (band diagnostic blind) caught      failing: P2
+  bess_removed         BESS components dropped from S2/S3 (curtailment relief gone) caught      failing: P3
+  degradation_zeroed   BESS degradation cost 10 -> 0 $/MWh (throughput unpriced)  caught      failing: P4
+  pv_flattened         solar profile flattened to a constant 0.45 (shape safeguard blind) caught      failing: P5
+  seed_forbidden       profile seeds moved into the forbidden 8090-8099 block     caught      failing: P6
+6/6 mutants caught
+exit code 0
