@@ -1,0 +1,12 @@
+$ python3 tools/negative_gate.py   # 2026-12-13, Python 3.13.2, numpy 2.2.6, matplotlib 3.10.8, pytest 9.0.2
+DICOM spatial filter + PHI scrubber 141 - negative gate (each mutant breaks one safeguard)
+baseline: all checks pass
+  M1  metadata allowlist opened to identity tags       caught     failing: A01, A03, A04
+  M2  pseudonym replaced by a constant non-keyed ID    caught     failing: A02
+  M3  Gaussian column convolution pass removed         caught     failing: G03
+  M4  boundary mode forced to replicate                caught     failing: G02, G04
+  M5  Gaussian DC normalization removed                caught     failing: G01, G05, P01, P04, E01
+  M6  vertical Sobel operator zeroed                   caught     failing: S01
+
+6/6 mutants caught
+exit code 0

@@ -1,0 +1,71 @@
+$ python3 main.py   # 2026-12-13, Python 3.13.2, numpy 2.2.6, matplotlib 3.10.8, pytest 9.0.2
+DICOM spatial filter + PHI scrubber 141 - main.py (simulated, open source; no real DICOM/patient data)
+Configuration
+  slices: analytic CT/MRI-shaped 128x128; slice_thickness_mm=2.5; pixel_spacing_mm=(0.75, 0.75)
+  noise: CT Gaussian sigma=20 HU; MRI-shaped Rician sigma=18 arbitrary units/quadrature
+  CT filter: sigma=1.25 px, radius=ceil(3 sigma), boundary=reflect, bone threshold=300.0 HU, edge gain=0.45, magnitude threshold=15.0 HU/px
+  MRI-shaped filter: sigma=1.25 px, boundary=reflect, rim threshold=600.0 arbitrary, edge gain=0.35, magnitude threshold=12.0/px
+  Sobel: hand 3x3 convolution kernels /8; magnitude=hypot(Gx,Gy), direction=atan2(Gy,Gx)
+  metadata: default-deny allowlist; HMAC-SHA256 PatientID pseudonym; public demonstration key
+  seeds: CT=8120, MRI=8121; design seeds 8090-8099 forbidden and unused
+  tolerances: separability=2e-12, edge shift=0.02 px, minimum PSNR gain=0.5 dB
+
+  C01 Synthetic CT physical values and repeatability           CT clean range -1000..1200 HU; Gaussian noise sigma 20 HU; seed 8120 repeats bit-for-bit PASS
+METRIC ct_clean_range_hu 2200
+  C02 Synthetic MRI-shaped magnitude model                     MRI-shaped magnitude pixels are non-negative arbitrary units; Rician noise sigma 18 per quadrature; seed 8121 repeats PASS
+METRIC mri_clean_range_au 850
+  G01 Gaussian equation, truncation and DC normalization       sigma 0.5 hand weights exp(-2x^2), radius ceil(3 sigma); sigma 1.25 -> 9 taps; |sum-1| 1.11e-16 <= 2e-15 PASS
+METRIC gaussian_kernel_sum_error 1.11022e-16
+  G02 Direct 2-D convolution hand known answer                 2x2 image, non-symmetric 3x3 kernel; hand zero-pad result [[23.0, 33.0], [53.0, 63.0]] PASS
+  G03 Full 2-D Gaussian equals separable implementation        outer-product 2-D convolution == rows-then-columns in all 3 boundary modes; worst |delta| 8.88e-15 <= 2e-12 PASS
+METRIC separable_max_abs_error 8.88178e-15
+  G04 Zero/replicate/reflect boundary known answers            1x2 hand pads: reflect [1 2|1 2|1 2], replicate [1 1|1 2|2 2], zero [0|1 2|0] PASS
+  G05 Radius larger than one-pixel image axes                  1x1 and 1-pixel-wide images work with radius 6 > image extent; explicit flag PASS
+  S01 Sobel analytic step gradients and directions             analytic 8-unit step -> Gx=4 at both edge samples, direction 0; rotated -> Gy=4, pi/2 PASS
+  S02 Bone-side sharpening hand arithmetic                     hand mask [[0,1],[1,0]]; S=B+0.5*M*mask -> [[100,410],[515,100]] PASS
+  P01 CT tissue PSNR gain and whole-slice edge trade-off       CT uniform-tissue PSNR 41.063 -> 54.876 dB (+13.813); whole-slice PSNR 40.947 -> 24.452 dB (-16.495) exposes the high-contrast edge cost PASS
+METRIC ct_tissue_psnr_noisy_db 41.0626
+METRIC ct_tissue_psnr_blurred_db 54.8757
+METRIC ct_tissue_psnr_improvement_db 13.8131
+METRIC ct_psnr_noisy_db 40.9471
+METRIC ct_psnr_blurred_db 24.4517
+METRIC ct_whole_slice_psnr_change_db -16.4954
+  P02 Symmetric blur does not translate the bone edge          1000-HU vertical bone step: Sobel centroid 16.500000 -> 16.500000 px; |shift| 0 <= 0.02 px PASS
+METRIC edge_location_before_px 16.5
+METRIC edge_location_after_px 16.5
+METRIC gaussian_edge_shift_px 0
+  P03 CT enhancement is restricted to active bone-side edges   CT bone-side mask has 2251 pixels; outside-mask max change 0; mean active-edge addition 92.812 HU PASS
+METRIC ct_active_boundary_pixels 2251
+METRIC ct_mean_bone_edge_addition_hu 92.8123
+  P04 MRI-shaped Gaussian smoothing improves PSNR              MRI-shaped uniform-tissue PSNR 33.347 -> 46.281 dB (+12.934); whole-slice change -8.013 dB; arbitrary units, not HU PASS
+METRIC mri_tissue_psnr_noisy_db 33.3468
+METRIC mri_tissue_psnr_blurred_db 46.2808
+METRIC mri_tissue_psnr_improvement_db 12.934
+METRIC mri_psnr_noisy_db 31.6018
+METRIC mri_psnr_blurred_db 23.5888
+METRIC mri_whole_slice_psnr_change_db -8.01297
+  A01 Strict identity/private/comment scrub and deep PHI search default-deny scrub removed 13 tags incl. dates, UIDs, comment and private note; deep PHI survivor count 0 PASS
+METRIC phi_tags_removed 13
+METRIC phi_survivor_count 0
+  A02 Keyed pseudonym known answer and key separation          HMAC-SHA256 known answer SIM-F58C8DDE5927D1A65DCE; deterministic repeat; different key -> different ID PASS
+  A03 Re-run stability and pixel/source non-mutation           two complete runs produce identical scrubbed dictionaries; source metadata and pixels unchanged PASS
+METRIC anonymization_pixel_max_abs_delta 0
+  A04 Technical acquisition and geometry tags survive exactly  13 technical tags retained exactly: kVp, slice thickness mm, pixel spacing mm, geometry, window and rescale tags PASS
+METRIC retained_technical_tag_count 13
+  E01 All-black/all-white status and finite output             all-black and all-white slices remain finite and unchanged; CONSTANT_INPUT flagged PASS
+  E02 NaN/Inf/non-2-D/empty pixels fail explicitly             NaN, Inf, 1-D and empty images: 4/4 explicit errors PASS
+METRIC invalid_images_rejected 4
+  E03 Even/nonfinite kernels and invalid boundaries fail       even kernel, NaN kernel and unknown boundary: 3/3 rejected PASS
+METRIC invalid_kernel_cases_rejected 3
+  E04 Invalid Gaussian sigma values fail                       zero/negative/too-large/NaN/non-numeric sigma: 5/5 rejected PASS
+METRIC invalid_sigmas_rejected 5
+  E05 Empty metadata and missing PatientID statuses            empty tag dictionary returns EMPTY_METADATA; absent PatientID is flagged, not invented PASS
+  E06 PHI in a retained technical value fails closed           PHI injected into a retained technical value triggers PHILeakError; no unsafe result returned PASS
+  D01 Determinism and forbidden design-seed exclusion          filter is bit-deterministic; seed changes pixels; forbidden design seeds rejected 10/10 PASS
+METRIC forbidden_design_seeds_rejected 10
+  V01 Enhancement configuration validation                     invalid enhancement configurations rejected 12/12 PASS
+METRIC invalid_configs_rejected 12
+
+25/25 checks passed
+figures written to docs/img/ (3 PNG files)
+exit code 0
