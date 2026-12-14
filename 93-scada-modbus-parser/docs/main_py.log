@@ -1,0 +1,46 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+Modbus TCP frame parser 93 - main.py (synthetic SCADA traffic; simulation only, no hardware, no compliance claim)
+Configuration
+  capture: 120 transactions x 2 frames (+ exceptions), corruption 12% of frames (content faults only), garbage 2% of frame slots, truncated tail 5 B
+  function codes: 1, 2, 3, 4, 5, 6, 15, 16
+  bounds: FC1/2 coils <= 2000, FC3/4 registers <= 125, FC16 registers <= 123, FC5 coil states 0x0000/0xFF00
+  seeds: traffic 9300 only; every frame and verdict deterministic
+
+[1] Stream parsing against generator truth
+  V01 every generated frame found and verdict-matched      247/247 frame verdicts match (parser found 247) PASS
+    METRIC frames_generated = 247
+    METRIC frames_parsed = 247
+    METRIC frame_verdict_agreement = 247
+    METRIC frames_valid = 229
+    METRIC frames_invalid = 18
+  S01 monitor statistics match the truth model             errors BAD_FC_DATA 17, BAD_EXCEPTION 1; pairs 120/120; exc 7/7; skipped 11/11 PASS
+    METRIC pairs_matched = 120
+    METRIC exceptions_parsed = 7
+    METRIC garbage_skipped_bytes = 11
+    METRIC fc_3_count = 60
+    METRIC fc_5_count = 60
+    METRIC fc_6_count = 60
+    METRIC fc_16_count = 60
+
+[2] Isolated structural faults (single-frame streams)
+  V02 corrupted length field flagged BAD_LENGTH            length 4 vs 12 B frame: errors [BAD_LENGTH,BAD_FC_DATA] PASS
+  V03 protocol id != 0 flagged BAD_PROTOCOL_ID             protocol id 4660, errors [BAD_PROTOCOL_ID]     PASS
+  V04 stream resync after a desyncing length fault         recovered 3 frames, resync skipped 2 B around the corrupt frame PASS
+
+[3] Per-function-code bounds
+  V05 register/coil count bounds enforced per FC           FC3 125 ok / 126 flagged / 0 flagged; FC1 2000 ok / 2001 flagged PASS
+  V06 FC5 coil states restricted to 0x0000/0xFF00          0xFF00 ok; 0x1234 -> [BAD_FC_DATA]             PASS
+
+[4] Exception frames
+  V07 exception frames parsed with named codes             FC3 exc code 2 'illegal data address' ok; code 0x7F -> BAD_EXCEPTION PASS
+    METRIC exception_codes_known = 7
+
+[5] Stream edge cases
+  E01 truncated frame flagged, tail bytes counted          parse_frame -> TRUNCATED; stream: 0 frames, 6 B counted (of 6) PASS
+  E02 hex stream with whitespace/newlines identical        29 frames from the formatted hex, byte-identical PASS
+  E03 resync rejects a mimicking fragment, relocks on MBAP 6 fragment bytes -> skipped 6, frames 2        PASS
+  E04 empty stream parses to nothing                       0 frames, 0 skipped                            PASS
+    METRIC resync_test_skipped = 6
+
+12/12 checks passed
+exit code 0
