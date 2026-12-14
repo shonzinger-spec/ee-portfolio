@@ -1,0 +1,57 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, Apple clang version 21.0.0 (clang-2100.0.123.102)
+UART Packetizer & CRC-32 - deterministic C99 validation
+configuration: synthetic framed byte streams; no hardware or capture
+protocol: SOF=0x7E EOF=0x7F ESC=0x7D ESC_XOR=0x20
+fields: sequence=2 bytes LE, length=2 bytes LE, CRC-32=4 bytes LE
+CRC-32/ISO-HDLC: normal_polynomial=0x04C11DB7 reversed_polynomial=0xEDB88320 init/final_xor=0xFFFFFFFF max_payload=512 bytes
+[1] Protocol primitives and boundaries
+[2] Corruption, bounds, and malformed-input rejection
+[3] Resynchronisation and deterministic fault sweeps
+  C01 CRC-32/ISO-HDLC known vector                               0xCBF43926                         PASS
+  F01 normal packet round trip                                   sequence=0x1234, bytes=35          PASS
+  F02 all byte values survive escaping                           payload_bytes=256                  PASS
+  F03 empty and maximum payload boundaries                       empty=1, maximum=512               PASS
+  F04 incremental parsing across chunk boundaries                frames=60, chunk_sizes=1,7         PASS
+  X01 payload bit corruption is rejected by CRC                  packets=0, crc_errors=1            PASS
+  X02 declared-length mismatch is rejected                       packets=0, length_errors=1         PASS
+  X03 encoder rejects oversized payload                          input_bytes=513, exit_code=2       PASS
+  X04 receiver bounds an oversized raw frame                     oversize_errors=1, max_buffer_used=520 PASS
+  X05 trailing escape is rejected                                escape_errors=1                    PASS
+  X06 non-canonical escape continuations are rejected            packets=0, escape_errors=2         PASS
+  R01 receiver resynchronizes after a truncated frame            recovered=1, framing_errors=1      PASS
+  R02 receiver resynchronizes after a prefix-truncated frame     recovered=1, framing_errors=1      PASS
+  B01 single data-bit clears reject affected frames              recovered=270, crc_errors=30       PASS
+  B02 tail-truncation sweep recovers following clean frames      recovered=60, framing_errors=60    PASS
+  Z01 deterministic random-byte input stays bounded              bytes=65536, packets=0, max_buffer_used=369 PASS
+METRIC c01_passed 1
+METRIC crc_known_vector 0xCBF43926
+METRIC f01_passed 1
+METRIC f02_passed 1
+METRIC reserved_payload_bytes 256
+METRIC max_reserved_byte_wire_expansion 2
+METRIC f03_passed 1
+METRIC maximum_payload_bytes 512
+METRIC f04_passed 1
+METRIC chunk_boundary_frames 60
+METRIC x01_passed 1
+METRIC x02_passed 1
+METRIC x03_passed 1
+METRIC x04_passed 1
+METRIC parser_buffer_capacity_bytes 520
+METRIC x05_passed 1
+METRIC x06_passed 1
+METRIC r01_passed 1
+METRIC r02_passed 1
+METRIC b01_passed 1
+METRIC bit_drop_frames_sent 300
+METRIC bit_drop_frames_recovered 270
+METRIC bit_drop_frames_rejected 30
+METRIC b02_passed 1
+METRIC clipping_frames_sent 120
+METRIC clipping_frames_recovered 60
+METRIC clipping_frames_discarded 60
+METRIC z01_passed 1
+METRIC fuzz_input_bytes 65536
+METRIC fuzz_packets_emitted 0
+16/16 checks passed
+exit code 0

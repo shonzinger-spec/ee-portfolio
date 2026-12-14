@@ -1,0 +1,6 @@
+$ python3 tools/sanitizer_check.py   # 2026-12-14, Python 3.13.2
+UART Packetizer & CRC-32 - ASan/UBSan fuzz check
+METRIC fuzz_input_bytes 1000000
+STATS crc_errors=0 length_errors=1285 framing_errors=2493 escape_errors=1238 oversize_errors=6 packets_emitted=0 max_buffer_used=520
+PASS
+exit code 0

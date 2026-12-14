@@ -1,0 +1,16 @@
+$ python3 tools/negative_gate.py   # 2026-12-14, Python 3.13.2
+UART Packetizer & CRC-32 - negative gate (one broken safeguard each)
+baseline: all checks pass
+  M1   CRC table entry changed                          caught      failing: C01
+  M2   CRC final XOR removed                            caught      failing: C01
+  M3   exact decoded-length check removed               caught      failing: X02
+  M4   oversize error counter removed                   caught      failing: X04
+  M5   non-canonical escape continuation check removed  caught      failing: X06
+  M6   unexpected-SOF resynchronisation removed         caught      failing: R01, R02, B02
+  M7   received-CRC comparison inverted                 caught      failing: F01, F02, F03, F04, X01, R01, R02, B01, B02
+  M8   wire-byte escaping disabled                      caught      failing: F02, F03, F04, B01, B02
+  M9   sequence decoded as big endian                   caught      failing: F01, F02, F04, B01, B02
+  M10  receiver escape XOR removed                      caught      failing: F02, F03, F04, X06, B01, B02
+
+10/10 mutants caught
+exit code 0

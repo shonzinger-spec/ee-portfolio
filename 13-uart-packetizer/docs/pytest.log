@@ -1,0 +1,56 @@
+$ python3 -m pytest -v   # 2026-12-14, Python 3.13.2, Apple clang version 21.0.0 (clang-2100.0.123.102)
+============================= test session starts ==============================
+platform darwin -- Python 3.13.2, pytest-9.0.2, pluggy-1.6.0 -- /Library/Frameworks/Python.framework/Versions/3.13/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/shonzinger/Career/ee-portfolio-projects/13-uart-packetizer
+configfile: pytest.ini
+testpaths: tests
+plugins: asyncio-1.4.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 42 items
+
+tests/test_protocol.py::test_crc_matches_known_iso_hdlc_vector PASSED    [  2%]
+tests/test_protocol.py::test_crc_of_empty_input_is_zero PASSED           [  4%]
+tests/test_protocol.py::test_crc_matches_zlib_for_multiple_lengths[1] PASSED [  7%]
+tests/test_protocol.py::test_crc_matches_zlib_for_multiple_lengths[7] PASSED [  9%]
+tests/test_protocol.py::test_crc_matches_zlib_for_multiple_lengths[31] PASSED [ 11%]
+tests/test_protocol.py::test_crc_matches_zlib_for_multiple_lengths[256] PASSED [ 14%]
+tests/test_protocol.py::test_crc_matches_zlib_for_multiple_lengths[1024] PASSED [ 16%]
+tests/test_protocol.py::test_crc_matches_zlib_for_multiple_lengths[65536] PASSED [ 19%]
+tests/test_protocol.py::test_normal_packet_round_trip PASSED             [ 21%]
+tests/test_protocol.py::test_every_byte_value_survives_escaping PASSED   [ 23%]
+tests/test_protocol.py::test_reserved_delimiters_are_escaped_on_wire PASSED [ 26%]
+tests/test_protocol.py::test_empty_payload_is_valid PASSED               [ 28%]
+tests/test_protocol.py::test_maximum_payload_round_trips PASSED          [ 30%]
+tests/test_protocol.py::test_encoder_rejects_one_byte_over_maximum PASSED [ 33%]
+tests/test_protocol.py::test_sequence_uses_little_endian_wire_order PASSED [ 35%]
+tests/test_protocol.py::test_parser_accepts_arbitrary_chunk_boundaries[1] PASSED [ 38%]
+tests/test_protocol.py::test_parser_accepts_arbitrary_chunk_boundaries[2] PASSED [ 40%]
+tests/test_protocol.py::test_parser_accepts_arbitrary_chunk_boundaries[3] PASSED [ 42%]
+tests/test_protocol.py::test_parser_accepts_arbitrary_chunk_boundaries[7] PASSED [ 45%]
+tests/test_protocol.py::test_parser_accepts_arbitrary_chunk_boundaries[13] PASSED [ 47%]
+tests/test_protocol.py::test_parser_accepts_arbitrary_chunk_boundaries[257] PASSED [ 50%]
+tests/test_protocol.py::test_parser_accepts_arbitrary_chunk_boundaries[4096] PASSED [ 52%]
+tests/test_protocol.py::test_payload_corruption_is_rejected_by_crc PASSED [ 54%]
+tests/test_protocol.py::test_sequence_corruption_is_rejected_by_crc PASSED [ 57%]
+tests/test_protocol.py::test_declared_length_too_high_is_rejected PASSED [ 59%]
+tests/test_protocol.py::test_declared_length_too_low_is_rejected PASSED  [ 61%]
+tests/test_protocol.py::test_noncanonical_escape_continuation_is_rejected[]-}}] PASSED [ 64%]
+tests/test_protocol.py::test_noncanonical_escape_continuation_is_rejected[a-}A] PASSED [ 66%]
+tests/test_protocol.py::test_reserved_payload_bit_clear_keeps_escape_marker PASSED [ 69%]
+tests/test_protocol.py::test_clearable_bit_selection_skips_zero_byte PASSED [ 71%]
+tests/test_protocol.py::test_trailing_escape_before_eof_is_rejected PASSED [ 73%]
+tests/test_protocol.py::test_escape_at_end_of_stream_is_rejected PASSED  [ 76%]
+tests/test_protocol.py::test_unexpected_sof_resynchronizes_at_next_frame PASSED [ 78%]
+tests/test_protocol.py::test_truncated_frame_does_not_poison_next_frame PASSED [ 80%]
+tests/test_protocol.py::test_prefix_truncated_frame_does_not_poison_next_frame PASSED [ 83%]
+tests/test_protocol.py::test_single_data_bit_clear_is_rejected_and_clean_frames_survive PASSED [ 85%]
+tests/test_protocol.py::test_tail_truncation_sweep_recovers_only_complete_frames PASSED [ 88%]
+tests/test_protocol.py::test_random_bytes_do_not_crash_or_emit_invalid_packets PASSED [ 90%]
+tests/test_protocol.py::test_oversized_raw_frame_stays_within_buffer_capacity PASSED [ 92%]
+tests/test_protocol.py::test_parser_does_not_leak_state_after_bad_frame PASSED [ 95%]
+tests/test_protocol.py::test_cli_help_exits_successfully PASSED          [ 97%]
+tests/test_protocol.py::test_cli_rejects_invalid_command PASSED          [100%]
+
+============================== 42 passed in 1.93s ==============================
+exit code 0
