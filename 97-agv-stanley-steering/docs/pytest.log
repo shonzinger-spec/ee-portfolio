@@ -1,0 +1,48 @@
+$ python3 -m pytest -v   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+============================= test session starts ==============================
+platform darwin -- Python 3.13.2, pytest-9.0.2, pluggy-1.6.0 -- /Library/Frameworks/Python.framework/Versions/3.13/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/shonzinger/Career/ee-portfolio-projects/97-agv-stanley-steering
+plugins: asyncio-1.4.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 36 items
+
+tests/test_path.py::test_waypoint_fidelity PASSED                        [  2%]
+tests/test_path.py::test_arc_table_uniform_and_closed PASSED             [  5%]
+tests/test_path.py::test_min_radius_inside_steering_limit PASSED         [  8%]
+tests/test_path.py::test_tangent_unit_and_curvature_consistent PASSED    [ 11%]
+tests/test_path.py::test_tracker_finds_true_nearest_on_straight PASSED   [ 13%]
+tests/test_path.py::test_tracker_window_wraps_at_seam PASSED             [ 16%]
+tests/test_path.py::test_lap_counting PASSED                             [ 19%]
+tests/test_path.py::test_centripetal_spline_no_overshoot_loops PASSED    [ 22%]
+tests/test_path.py::test_invalid_path_configs_rejected PASSED            [ 25%]
+tests/test_simulate.py::test_full_lap_completes PASSED                   [ 27%]
+tests/test_simulate.py::test_circuit_tracking_quality PASSED             [ 30%]
+tests/test_simulate.py::test_corner_speed_policy_slows_down PASSED       [ 33%]
+tests/test_simulate.py::test_offset_starts_converge PASSED               [ 36%]
+tests/test_simulate.py::test_offset_runs_symmetric PASSED                [ 38%]
+tests/test_simulate.py::test_kick_recovery PASSED                        [ 41%]
+tests/test_simulate.py::test_actuator_limits_over_circuit PASSED         [ 44%]
+tests/test_simulate.py::test_steer_actually_saturates_never_on_circuit PASSED [ 47%]
+tests/test_simulate.py::test_runresult_shapes_consistent PASSED          [ 50%]
+tests/test_simulate.py::test_waypoint_helper_radii PASSED                [ 52%]
+tests/test_stanley.py::test_wrap_pi_handles_negative_and_seam PASSED     [ 55%]
+tests/test_stanley.py::test_on_path_aligned_zero_command PASSED          [ 58%]
+tests/test_stanley.py::test_left_offset_steers_right PASSED              [ 61%]
+tests/test_stanley.py::test_right_offset_steers_left PASSED              [ 63%]
+tests/test_stanley.py::test_heading_error_term_sign PASSED               [ 66%]
+tests/test_stanley.py::test_creep_softening_bounds_command PASSED        [ 69%]
+tests/test_stanley.py::test_rear_axle_variant_flags PASSED               [ 72%]
+tests/test_stanley.py::test_invalid_stanley_configs_rejected PASSED      [ 75%]
+tests/test_vehicle.py::test_straight_line_kinematics PASSED              [ 77%]
+tests/test_vehicle.py::test_speed_lag_reaches_reference PASSED           [ 80%]
+tests/test_vehicle.py::test_speed_lag_time_constant PASSED               [ 83%]
+tests/test_vehicle.py::test_steer_rate_limit_enforced PASSED             [ 86%]
+tests/test_vehicle.py::test_steer_angle_clamped PASSED                   [ 88%]
+tests/test_vehicle.py::test_turn_radius_matches_bicycle_geometry PASSED  [ 91%]
+tests/test_vehicle.py::test_forward_only_clamp PASSED                    [ 94%]
+tests/test_vehicle.py::test_pose_psi_wrapped PASSED                      [ 97%]
+tests/test_vehicle.py::test_invalid_vehicle_configs_rejected PASSED      [100%]
+
+============================== 36 passed in 0.67s ==============================
+exit code 0

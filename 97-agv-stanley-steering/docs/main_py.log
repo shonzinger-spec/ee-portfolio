@@ -1,0 +1,47 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+AGV Stanley steering 97 - main.py (synthetic AGV; simulation only, no hardware, no compliance claim)
+Configuration
+  path: 1164 arc samples at 0.05 m, closed circuit 58.2 m, max |curvature| 0.38 1/m (min radius 2.64 m), local search +/-60 samples
+  vehicle: wheelbase 1.20 m, v_max 2.5 m/s, drive lag 300 ms, steer limit +/-35 deg at 120 deg/s, steer lag 50 ms, 100 Hz
+  stanley: k 1.00 1/s, k_soft 0.50 m/s, front-axle cross-track, speed policy sqrt(0.5/|curv|) capped at 2.0 m/s
+  seeds: none - every scenario is deterministic
+
+[1] Path map (spline circuit, arc table)
+  M01 spline interpolates every waypoint                   worst waypoint miss 0.00e+00 m                 PASS
+    METRIC path_waypoint_miss_m = 0
+  M02 arc table uniform, corner inside steering limit      step 50.0-50.0 mm, min radius 2.64 m needs 24.5 deg (lim 35) PASS
+    METRIC path_min_radius_m = 2.63767
+    METRIC path_max_curvature_rad_m = 0.379123
+    METRIC corner_steer_demand_deg = 24.463
+
+[2] Cross-track convergence (1 m offsets, both sides)
+    METRIC converge_+1_m = 9.38505
+    METRIC stay_max_+1_m = 0.0198512
+    METRIC converge_-1_m = 8.51783
+    METRIC stay_max_-1_m = 0.0199876
+  S01 1 m offsets converge and stay converged              +1 m: 9.4 m then 19.9 mm max; -1 m: 8.5 m then 20.0 mm max (lim 12 m, 25 mm) PASS
+  E01 left/right convergence symmetric                     |9.4 - 8.5| = 0.87 m (lim 2)                   PASS
+
+[3] Full circuit tracking
+  S03 full lap tracked tightly                             laps 1, RMS 7.71 mm, max 16.45 mm over 67 m (lim 1 lap, 30 mm, 150 mm) PASS
+    METRIC circuit_rms_e_ct_m = 0.00770848
+    METRIC circuit_max_e_ct_m = 0.0164549
+    METRIC circuit_distance_m = 66.945
+  S02 heading error tight on settled straights             settled-straight RMS 0.52 deg over 740 samples (lim 1.0) PASS
+    METRIC circuit_straight_heading_rms_deg = 0.515067
+    METRIC circuit_heading_max_deg = 24.3314
+  S04 tight corner tracked (curvature feedthrough)         max |e_ct| 12.48 mm inside the 2.6 m radius corner (lim 50 mm) PASS
+    METRIC circuit_tight_corner_max_e_ct_m = 0.0124792
+
+[4] Actuator limits and edge cases
+  E03 steer angle + rate limits respected (circuit + kick) max |delta| 24.0 deg (lim 35), max rate 119 deg/s (lim 120) PASS
+    METRIC steer_angle_max_used_deg = 24.0492
+    METRIC steer_rate_max_used_deg_s = 118.587
+  E04 0.5 m slip kick recovers                             back under 20 mm 8.5 m after the kick (lim 10 m); peak after kick 491 mm PASS
+    METRIC kick_recovery_m = 8.52045
+  E02 creep command bounded by k_soft (no 90 deg slam)     v=0, e=1 m: delta -63.1 deg, cross-track term 63.4 deg (lim 75) PASS
+    METRIC creep_delta_deg = -63.0659
+  V01 invalid configurations rejected                      8/8 raised ValueError                          PASS
+
+11/11 checks passed
+exit code 0

@@ -1,0 +1,15 @@
+$ python3 tools/negative_gate.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8
+AGV Stanley steering 97 - negative gate (each mutant breaks one safeguard)
+baseline: all checks pass
+  M1   cross-track sign flipped (steers away from path)     caught      failing: S01, S03, S02, S04, E04
+  M2   heading term sign flipped                            caught      failing: S01, S03, S02, S04, E04
+  M3   k_gain 10x too high (1.0 -> 10.0 1/s)                caught      failing: E02
+  M4   tracker seam wraparound clamped                      caught      failing: S03
+  M5   steering rate limit removed                          caught      failing: E03
+  M6   cross-track at rear axle (control point wrong)       caught      failing: S01, S03, S02, S04, E04
+  M7   k_soft removed (creep slam to 90 deg)                caught      failing: E02
+  M8   control point at half wheelbase                      caught      failing: S01, S03, S04, E04
+  M9   heading wraparound naive fmod (pre-fix bug)          caught      failing: S01, S03, S02, E04
+
+9/9 mutants caught
+exit code 0
