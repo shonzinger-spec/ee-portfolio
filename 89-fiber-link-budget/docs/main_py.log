@@ -1,0 +1,50 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+Fiber dispersion link budget 89 - main.py (simulated link; textbook models, no hardware, no compliance claim)
+Configuration
+  fiber: alpha 0.2 dB/km, splice 0.08 dB x 8, connector 0.5 dB, D 17.0 ps/nm/km, PMD 0.1 ps/sqrt(km), lambda 1550 nm
+  design link: 10 x 80.0 km spans, EDFA gain = span loss, NF 4.5 dB, ref BW 0.1 nm = 12.5 GHz
+  design traffic: 2.5 Gb/s OOK, source linewidth 0.01 nm, sensitivity -21.0 dBm; TX 0.0 dBm
+  deterministic: closed-form models, no randomness
+
+[1] Span attenuation and power budget
+  F01 80 km span loss = alpha*L + splices + connector      17.14 dB (expected 17.14)                      PASS
+    METRIC span_loss_db = 17.14
+  F02 design link (10 x 80 km) closes with margin          raw loss 171.4 dB, rx 0.0 dBm, penalty 0.24 dB, margin 20.8 dB PASS
+    METRIC raw_loss_db = 171.4
+    METRIC design_margin_db = 20.7625
+    METRIC design_penalty_db = 0.237543
+  F03 margin shrinks with distance; 40 spans @ 40 Gb/s pays > 10 dB dispersion penalty margin 7.6 dB vs 20.8 dB; penalty 13.4 dB      PASS
+    METRIC margin_40spans_40g_db = 7.61883
+    METRIC penalty_40spans_40g_db = 13.3812
+
+[2] EDFA chain and cascaded OSNR
+  O01 10-span OSNR matches analytic cascade (P_tx / (N * P_ase)) measured 23.39 dB, analytic 23.39 dB (per-span 33.39 dB) PASS
+    METRIC osnr_1span_db = 33.3879
+    METRIC osnr_10spans_db = 23.3879
+  O02 OSNR strictly decreases with span count              33.4 dB (1 span) -> 23.4 dB (10 spans)         PASS
+    METRIC osnr_first_db = 33.3879
+    METRIC osnr_last_db = 23.3879
+
+[3] Chromatic dispersion, penalty and PMD
+  C01 accumulated CD = D * total km                        13600 ps/nm over 800 km                        PASS
+    METRIC cd_ps_nm = 13600
+  C02 10 Gb/s dispersion-limited reach = T_bit/(D*d_lambda); 800 km exceeds it and pays > 2 dB reach 588.2 km (expected 588.2), penalty at 800 km 2.27 dB PASS
+    METRIC reach_10g_km = 588.235
+    METRIC penalty_10g_800km_db = 2.27392
+  P01 PMD = D_pmd*sqrt(L) and stays under 0.1 bit period at 2.5 Gb/s PMD 2.828 ps (expected 2.828), 0.7% of bit period PASS
+    METRIC pmd_ps = 2.82843
+
+[4] OSNR -> BER curve
+  B01 BER at design point (2.5 Gb/s, 10 spans) below 1e-12 OSNR_eff 23.15 dB -> BER 3.88e-47              PASS
+    METRIC ber_design = 3.87902e-47
+  B02 BER strictly decreases over TX sweep 0..10 dBm       3.9e-47 -> 3.6e-82 -> 2.3e-144 -> 7.0e-255 -> 0.0e+00 PASS
+    METRIC ber_tx0dBm = 3.87902e-47
+    METRIC ber_tx2.5dBm = 3.60392e-82
+    METRIC ber_tx5dBm = 2.27183e-144
+    METRIC ber_tx7.5dBm = 6.9719e-255
+    METRIC ber_tx10dBm = 0
+  B03 BER at -20 dBm TX is worse than 1e-3                 BER 7.53e-02                                   PASS
+    METRIC ber_tx-20dBm = 0.0753309
+
+11/11 checks passed
+exit code 0
