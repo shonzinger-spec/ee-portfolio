@@ -1,0 +1,26 @@
+# Prompt 130 — Bergeron Switching Surge Simulator
+
+An educational numerical model of switching a 500 kV AC source onto a distributed-parameter line. It uses the Bergeron method of characteristics: incident and reflected voltage waves travel with a finite line delay, reflect at a remote open/resistive termination, and return through a Thevenin source boundary. It exports three-phase voltage traces for selectable breaker closing angles.
+
+> **Not an EMTP replacement or insulation-coordination tool.** The model is lossless and uncoupled by phase; it omits nonlinear equipment and many effects required for real switching studies.
+
+## Run
+
+Python 3.10+ and NumPy are required.
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+python -m bergeron --scenario examples/close_at_90deg.json --output output/90deg
+python -m unittest discover -s tests -v
+```
+
+The CLI writes a JSON surge summary, CSV waveform trace, and SVG plot. The example uses a 300 km, 1 ms one-way line delay; its `dt` is selected to divide the delay exactly. Run `python -m bergeron --help` for options. See [model notes](docs/model.md), [verification results](docs/verification.log), and [Opus review handoff](OPUS_REVIEW_REQUIRED.md).
+
+## References
+
+- H. W. Dommel, “Digital Computer Solution of Electromagnetic Transients in Single- and Multiphase Networks,” *IEEE Transactions on Power Apparatus and Systems*, 1969, DOI: <https://doi.org/10.1109/TPAS.1969.292459>.
+- EMTP Theory Book, section on Bergeron line models: <https://www.emtp.org/>
+
+The references establish background only; this project does not claim method validation against EMTP or any insulation standard.

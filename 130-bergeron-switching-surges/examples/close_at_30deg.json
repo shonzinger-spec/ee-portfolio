@@ -1,0 +1,16 @@
+{
+  "name": "500 kV line close at 30 electrical degrees",
+  "closing_angle_deg": 30.0,
+  "line": {
+    "nominal_voltage_kv_ll_rms": 500.0,
+    "frequency_hz": 60.0,
+    "length_km": 300.0,
+    "propagation_speed_km_s": 300000.0,
+    "surge_impedance_ohm": 300.0,
+    "source_resistance_ohm": 20.0,
+    "load_resistance_ohm": null,
+    "dt_s": 0.00005,
+    "duration_s": 0.06,
+    "close_time_s": 0.005
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "scenario": "500 kV line close at 30 electrical degrees",
+  "nominal_voltage_kv_ll_rms": 500.0,
+  "closing_angle_deg_phase_a": 30.0,
+  "breaker_close_time_s": 0.005,
+  "line_length_km": 300.0,
+  "one_way_delay_s": 0.001,
+  "delay_samples": 20,
+  "time_step_s": 5e-05,
+  "surge_impedance_ohm": 300.0,
+  "source_reflection_coefficient": -0.875,
+  "load_reflection_coefficient": 1.0,
+  "first_arrival_peak_phase_to_ground_kv": 765.4655446197432,
+  "first_arrival_phase_a_kv": 382.7327723098715,
+  "peak_phase_to_ground_kv": 765.4655446197432,
+  "peak_line_to_line_kv": 1325.8135833014508,
+  "first_arrival_time_s": 0.006
+}

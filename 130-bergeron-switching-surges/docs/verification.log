@@ -1,0 +1,25 @@
+# Prompt 130 verification evidence
+
+All tests and CLI runs used Python 3.13 and NumPy. The cases use a synthetic 500 kV line-to-line RMS source and an ideal lossless 300 km line.
+
+## Automated checks
+
+`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v`: **4 tests passed**. They verify open/matched/short reflection coefficients, absence of a remote wave before one-way travel time, open-end first-arrival voltage doubling, close-angle sensitivity, and time-step alignment checks.
+
+`PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh`: **passed**. In a disposable copy, delayed propagation was replaced with zero-delay propagation. The arrival-time test failed as expected; the working source remained unchanged.
+
+## CLI cases
+
+Each case generated a JSON summary, 1,201-row CSV waveform trace, and XML-valid SVG plot. The configured travel time is 1.000 ms with `dt=50 µs` (20 samples per one-way delay). The source coefficient is `-0.875`; the open-end coefficient is `+1.0`.
+
+| Phase-A close angle | First-arrival phase-A voltage | Peak phase-ground | Peak line-line |
+| ---: | ---: | ---: | ---: |
+| 0° | 0.00 kV | 765.46 kV | 1,325.83 kV |
+| 30° | 382.73 kV | 765.47 kV | 1,325.81 kV |
+| 90° | 765.47 kV | 765.47 kV | 1,325.81 kV |
+
+The phase-A first-arrival value follows the source sinusoid at the configured switching angle and arrives after one line delay. Peak values over the full multi-cycle trace converge across the three angles because the line is lossless and the source remains connected; they should not be interpreted as a real breaker-angle statistical study.
+
+## Limitations
+
+This is a one-mode, lossless, uncoupled three-phase wave model. It does not include line attenuation, frequency dependence, mutual coupling, trapped charge, pole scatter, restrikes, arresters, transformers, ground-return effects, or insulation withstand limits. No comparison to ATP/EMTP was performed. Independent Opus review is pending.
