@@ -1,0 +1,48 @@
+{
+  "duration_s": 3600.0,
+  "architecture_voltage_v": 800.0,
+  "pack_series_cells": 216,
+  "initial_soc": 0.5,
+  "final_soc": 0.7878778935184956,
+  "initial_core_temp_c": 44.9,
+  "max_core_temp_c": 55.00086016633061,
+  "final_core_temp_c": 42.82159543932157,
+  "max_cell_terminal_v": 3.9499982407407153,
+  "max_pack_terminal_v": 850.6076199999945,
+  "peak_charge_current_a": 89.0625,
+  "charge_energy_kwh": 21.152402961613284,
+  "thermal_cutoff": true,
+  "communication_fault": false,
+  "mode_seconds": {
+    "CC": 8,
+    "THERMAL_CUTOFF": 2084,
+    "THERMAL_LEVEL_1": 495,
+    "THERMAL_LEVEL_2": 1014
+  },
+  "pack_assumptions": {
+    "cells_in_series": 216,
+    "capacity_ah": 90.0,
+    "initial_soc": 0.5,
+    "initial_core_temp_c": 44.9,
+    "ambient_temp_c": 25.0,
+    "cell_resistance_ohm": 0.0008,
+    "pack_heat_capacity_j_per_k": 50000.0,
+    "pack_thermal_resistance_k_per_w": 0.08,
+    "cv_cell_voltage_v": 4.15,
+    "cv_taper_start_v": 4.1,
+    "max_cell_offset_v": 0.012,
+    "ocv_low_soc_v": 3.0,
+    "ocv_full_soc_v": 4.12
+  },
+  "charger_assumptions": {
+    "architecture_voltage_v": 800.0,
+    "max_output_voltage_v": 900.0,
+    "max_power_w": 150000.0,
+    "max_current_a": 200.0,
+    "cc_c_rate": 1.0,
+    "current_loop_time_constant_s": 2.0,
+    "current_slew_a_per_s": 20.0,
+    "telemetry_timeout_s": 2.0,
+    "cv_taper_fraction": 0.15
+  }
+}

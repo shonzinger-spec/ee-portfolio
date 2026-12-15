@@ -1,0 +1,17 @@
+$ python3 --version && MPLCONFIGDIR=/private/tmp/mpl-evcharger python3 -c 'import numpy, matplotlib, pytest; print(numpy.__version__, matplotlib.__version__, pytest.__version__)' # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8, pytest 9.0.2
+exit code 0
+$ MPLCONFIGDIR=/private/tmp/mpl-evcharger PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider # 2026-12-12; Python 3.13.2, NumPy 2.2.6, pytest 9.0.2
+......                                                                   [100%]
+6 passed in 0.20s
+exit code 0
+$ MPLCONFIGDIR=/private/tmp/mpl-evcharger PYTHONDONTWRITEBYTECODE=1 python3 -m evcharger --out output # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8
+duration_s=3600; initial_SOC=0.72; final_SOC=1.0; max_core_temp_C=42.1826; max_cell_terminal_V=4.14340; max_pack_terminal_V=892.382; peak_current_A=90; charge_energy_kWh=21.9600; modes=CC:633,CV:883,COMPLETE:2085; thermal_cutoff=false; communication_fault=false.
+Simulated under bundled illustrative pack/charger assumptions; no hardware or safety claim.
+exit code 0
+$ MPLCONFIGDIR=/private/tmp/mpl-evcharger PYTHONDONTWRITEBYTECODE=1 python3 -m evcharger --initial-soc .5 --initial-temp-c 44.9 --thermal-resistance-k-per-w .08 --out output/thermal_stress # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8
+duration_s=3600; max_core_temp_C=55.00086; modes=CC:8,THERMAL_LEVEL_1:495,THERMAL_LEVEL_2:1014,THERMAL_CUTOFF:2084; thermal_cutoff=true; final_SOC=0.787878.
+This is an intentionally hotter synthetic protection-path scenario, not real pack characterization.
+exit code 0
+$ ./tests/negative_gate.sh # 2026-12-12; Python 3.13.2; isolated temp copy with 55 C cutoff removed
+PASS: thermal-cutoff mutant charges above the 55 C protection threshold
+exit code 0

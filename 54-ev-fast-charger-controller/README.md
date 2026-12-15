@@ -1,0 +1,16 @@
+# EV 800 V smart fast-charger controller
+
+Prompt 54: an open-source Python simulation of an 800 V class DC fast charger and a battery management system (BMS). A checksummed BMS telemetry frame carries cell voltage, pack voltage, state of charge, and core temperature into a CC/CV controller. A charger current loop tracks the BMS request subject to station voltage/power limits. The BMS tapers at cell-voltage limits and steps down charge current at 45 °C, 50 °C, and 55 °C.
+
+The pack, charger limits, thermal network, cell model, and communication telegram are simulated assumptions. This is not a charging protocol standard implementation, high-voltage equipment design, battery-safety validation, or a hardware-ready controller.
+
+## Run
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 -m evcharger --out output
+python3 -m pytest
+./tests/negative_gate.sh
+```
+
+See [model notes](docs/model.md), [verification evidence](docs/verification.log), and the [Opus review checklist](OPUS_REVIEW_REQUIRED.md).
