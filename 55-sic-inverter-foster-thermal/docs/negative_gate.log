@@ -1,0 +1,17 @@
+$ python3 tools/negative_gate.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+SiC Foster thermal 55 - negative gate (each mutant breaks one safeguard)
+baseline: all checks pass
+  M1   last Foster stage dropped                caught      failing: T01
+  M2   expm update sign flipped                 caught      failing: S01, S02, T01
+  M3   DC gain (sum R) doubled                  caught      failing: G02, S01, S02, T01, T02
+  M4   Vce tempco negated                       caught      failing: C01
+  M5   Rds(on) tempco dropped                   caught      failing: C03
+  M6   switching loss missing Vdc               caught      failing: T01
+  M7   profile frozen at v_max                  caught      failing: P01, P02, T01
+  M8   current missing 1.5 factor               caught      failing: P02, T01
+  M9   losses halved (T-feedback ignored)       caught      failing: T02
+  M10  Euler 10x step instead of expm           caught      failing: S01, S02
+  M11  switching tempco dropped                 caught      failing: W01, W02
+
+11/11 mutants caught
+exit code 0

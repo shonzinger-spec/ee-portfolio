@@ -1,0 +1,33 @@
+$ python3 main.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+SiC inverter Foster thermal 55 - main.py (4-stage Foster RC, acceleration profile; simulated 800 V vehicle, no hardware)
+Configuration
+  profile: 0 -> 120 km/h in 12 s, then hold, 20 s @ dt 10 ms; m = 1800 kg, Vdc = 800 V, f_sw = 10 kHz, m = 0.8
+  Foster: R = [0.004 0.006 0.008 0.012] K/W (sum 0.030), C = [2.e-03 1.e-02 5.e-02 2.e+01] J/K, tau = [8.0e-06 6.0e-05 4.0e-04 2.4e-01] s
+  loss model: Vce = 1.2(1+0.004 dT) + Rds(on)(1+0.005 dT) I, P_sw = f_sw*0.5e-6*(1+0.006 dT)*Vdc*I_pk/pi
+  deterministic: exact expm updates, no randomness
+
+[1] Foster network structure
+  G01 A tridiagonal, interior rows sum to 0, last row sinks to ambient, all eigenvalues negative max real eig -4.15 < 0                         PASS
+  G02 DC gain = sum R (R_th) exactly                       -A^-1 B = 0.0300 vs sum R 0.0300 K/W           PASS
+
+[2] Constant-power step response (exact expm)
+  S01 monotone rise, saturates at Ta + P*sum(R)            T_j(60s)-Ta = 6.0000 vs 6.0000 K               PASS
+  S02 single stage matches 1-exp(-t/RC) analytic exactly   max err 7.99e-15 K                             PASS
+
+[3] Loss model (T-dependent conduction + switching)
+  C01 Vce(T) increases with T and equals V0 + r(T) I at 25 C Vce(25) 2.000 V, Vce(150) 3.100 V              PASS
+  C02 conduction loss grows with current and with T        100.0 < 280.0 < 440.0 W                        PASS
+  C03 Rds(on)(T) = r25 (1 + B_T dT) exactly, increasing    Rds(25) 8.0 mOhm, Rds(150) 13.0 mOhm           PASS
+  W01 switching loss = f_sw*E, grows with V, I, T          180.0 / 360.1 / 630.1 W                        PASS
+  W02 switching tempco exact: P_sw(150)/P_sw(25) = 1 + C_T*125 ratio 1.7500 vs 1.7500                         PASS
+
+[4] Acceleration profile run
+  P01 speed ramps linearly to v_max at t_acc then holds    v(t_acc) = 119.9 km/h                          PASS
+  P02 phase current = P_mech / (1.5 Vdc m) and peaks at end of accel I_pk = 195.7 A at t ~ t_acc                    PASS
+  T01 T_j rises during accel, peaks at end of accel (80-110 C), cools at cruise T_j peak 89.7 C, cruise 43.7 C                 PASS
+    METRIC t_j_peak_c = 89.6879
+    METRIC p_loss_peak_w = 1679.32
+  T02 T_j stays below Ta + P_loss_max * sum(R) at all times (passivity bound) max rise 49.7 K <= bound 50.4 K                PASS
+
+13/13 checks passed
+exit code 0
