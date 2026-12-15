@@ -1,0 +1,28 @@
+$ date -u
+2026-12-12T22:32:56Z
+$ python --version
+Python 3.13.2
+$ python run_analysis.py
+metric,value,unit
+charger_count,100,units
+charger_power,30.0,kW_each
+maximum_demand_current,3644.8881,A
+switching_frequency,19980.0,Hz
+interleaved_carrier_order,333,harmonic
+aggregate_carrier_rms,0.0954,A
+short_circuit_current,100000.0,A
+isc_il_ratio,27.4357,ratio
+thdi_baseline,5.4941,percent
+tdd_baseline,5.4941,percent
+tdd_limit_screen,8.00,percent
+tdd_filtered,2.9803,percent
+filter_tuned_order,5.00,harmonic
+filter_kvar,600.0,kvar_three_phase
+filter_capacitance,0.00690777,F_per_phase
+filter_inductance,0.00004074,H_per_phase
+filter_series_resistance,0.002560,ohm_per_phase
+individual_harmonics_pass_baseline,True,boolean
+tdd_pass_baseline,True,boolean
+tdd_pass_filtered,True,boolean
+thdi_filtered,2.9803,thdi_percent
+exit code 0
