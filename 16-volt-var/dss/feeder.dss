@@ -1,0 +1,20 @@
+Clear
+Set DefaultBaseFrequency=60
+New Circuit.VoltVarDemo basekV=12.47 pu=1.0 phases=3 bus1=sourcebus
+New Linecode.Feeder nphases=3 r1=0.35 x1=0.42 r0=0.70 x0=1.20 units=km
+New Line.L1 bus1=feeder bus2=bus2 linecode=Feeder length=1.0 units=km
+New Line.L2 bus1=bus2 bus2=bus3 linecode=Feeder length=1.1 units=km
+New Line.L3 bus1=bus3 bus2=bus4 linecode=Feeder length=0.9 units=km
+New Line.L4 bus1=bus4 bus2=bus5 linecode=Feeder length=1.2 units=km
+New Load.L1 bus1=bus2 phases=3 conn=wye kV=12.47 kW=900 kvar=250 model=1
+New Load.L2 bus1=bus3 phases=3 conn=wye kV=12.47 kW=700 kvar=200 model=1
+New Load.L3 bus1=bus4 phases=3 conn=wye kV=12.47 kW=600 kvar=180 model=1
+New Load.L4 bus1=bus5 phases=3 conn=wye kV=12.47 kW=500 kvar=150 model=1
+New PVSystem.PV1 bus1=bus3 phases=3 conn=wye kV=12.47 kVA=900 pmpp=850 kvar=0
+New PVSystem.PV2 bus1=bus5 phases=3 conn=wye kV=12.47 kVA=800 pmpp=750 kvar=0
+New Transformer.Substation phases=3 windings=2 xhl=8
+~ wdg=1 bus=sourcebus conn=wye kV=12.47 kVA=5000 %r=0.5
+~ wdg=2 bus=feeder conn=wye kV=12.47 kVA=5000 %r=0.5
+New RegControl.LTC transformer=Substation winding=2 vreg=120 band=2 ptratio=60
+Set VoltageBases=[12.47]
+CalcVoltageBases
