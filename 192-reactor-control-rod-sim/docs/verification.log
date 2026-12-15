@@ -1,0 +1,15 @@
+Prompt 192 local verification (2026-12-14)
+
+Commands:
+  python3 -m pytest -q -p no:cacheprovider
+  python3 reactor.py --out /private/tmp/prompt192-finaldemo
+
+Observed in the default synthetic 30 s scenario:
+  - pytest: 5 passed.
+  - Controller reaches and then stays within 0.02 pu of the 0.8 pu target 3.6 s after the 3 s target step.
+  - Minimum post-event flux: 0.7023 pu; maximum absolute reactivity: 0.00205.
+  - Peak absolute fuel/coolant deviations: 39.87 K / 18.49 K.
+  - The rod-held comparison remains at 1.0 pu and therefore has 0.2 pu final target error.
+  - The run writes CSV, JSON, and SVG outputs.
+
+These are synthetic point-model results only. The quoted settling metric does not establish physical reactor behavior or safety. No plant data, spatial model, independent neutron-transport comparison, or safety system is represented.

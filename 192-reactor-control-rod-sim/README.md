@@ -1,0 +1,37 @@
+# Reactor point-kinetics and rod-control simulation (Prompt 192)
+
+This Python project couples six-group point kinetics to two lumped temperature-deviation states and a sampled LQI feedback controller. The synthetic event at 3 s changes the commanded normalized neutron-flux target from 1.0 pu to 0.8 pu. Rod motion is represented as rate-limited, travel-limited, quantized stepper movement. The nonlinear kinetics are integrated with SciPy's stiff Radau solver between controller updates.
+
+## Run
+
+Python 3.10+ with NumPy, SciPy, and Matplotlib:
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 -m pytest -q
+python3 reactor.py --out output/demo
+```
+
+The tool writes `transient.csv`, `summary.json`, and `control_transient.svg`. Summary metrics include post-event tracking error and settling, flux range, reactivity, lumped temperature deviations, and rod travel. The rod-held case is included in JSON as a simple comparison.
+
+In the default synthetic run, the controller enters and stays within 0.02 pu of the 0.8 pu target 3.6 s after the step. The modeled flux briefly falls to 0.702 pu; peak absolute modeled reactivity is 0.00205. The rod-held comparison remains at 1.0 pu, leaving 0.2 pu final target error. These values are a software demonstration for these chosen equations and parameters only.
+
+## Equations and assumptions
+
+Normalized neutron flux `n` is modeled with six delayed-neutron precursor groups:
+
+`dn/dt = ((rho - beta)/Lambda) n + sum(lambda_i * C_i)`
+
+`dC_i/dt = beta_i/Lambda * n - lambda_i * C_i`
+
+The nominal state is `n=1`, `rho=0`, and `C_i=beta_i/(Lambda*lambda_i)`. Reactivity combines rod worth and negative fuel/coolant temperature coefficients. Fuel and coolant are each one first-order temperature-deviation state, with illustrative gain/time-constant and coupling parameters. The controller gain comes from a discretized linearization and a discrete LQI design; the simulation plant remains nonlinear. State scaling, integrator anti-windup clamp, rod travel/rate, and step quantization are explicit in code.
+
+The delayed-neutron groups use a representative six-group thermal-fission U-235 set with total beta 0.0065; this does not identify a real reactor fuel loading. [IAEA reactor kinetics material](https://www-pub.iaea.org/MTCD/Publications/PDF/TE-2024web.pdf#page=75) describes the one-point kinetics equations and precursor groups. A historical [NASA technical report](https://ntrs.nasa.gov/api/citations/19710026346/downloads/19710026346.pdf#page=11) tabulates a representative six-group U-235 set. The fuel/coolant, reactivity-feedback, rod-worth, and controller parameters here are synthetic teaching inputs, not borrowed plant constants.
+
+## Scope limits
+
+This is a normalized, single-point educational simulation, not a reactor-specific model or a nuclear control design. It omits spatial flux shape, fuel composition/burnup, xenon and other poisons, detailed thermal hydraulics, pressure/flow/boiling, nonlinear rod-worth curves and bank interactions, electromagnetic drive physics, detector/sensor models, independent protection systems, and validated plant data. Its stepper actuator is only a position/rate/quantization proxy. It is not suitable for operating a reactor, operator guidance, licensing, safety analysis, or design decisions. Results are synthetic and must not be interpreted as safety margins or reactor performance predictions.
+
+## Opus review required
+
+See [OPUS_REVIEW_REQUIRED.md](OPUS_REVIEW_REQUIRED.md). Independent review is pending.
