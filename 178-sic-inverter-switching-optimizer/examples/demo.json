@@ -1,0 +1,29 @@
+{
+  "device": {
+    "vds_rating_v": 1200.0,
+    "vds_on_v": 2.0,
+    "rds_on_ohm": 0.018,
+    "gate_source_charge_c": 8e-08,
+    "miller_charge_c": 5.5e-08,
+    "gate_drive_delta_v": 15.0,
+    "gate_plateau_v": 8.0,
+    "driver_resistance_ohm": 1.0,
+    "internal_gate_resistance_ohm": 1.2,
+    "coss_effective_f": 6.5e-10,
+    "qrr_at_reference_c": 1.2e-07,
+    "qrr_reference_current_a": 50.0
+  },
+  "layout": {
+    "commutation_inductance_h": 3e-08,
+    "commutation_resistance_ohm": 0.025
+  },
+  "inverter": {
+    "dc_bus_v": 800.0,
+    "phase_current_peak_a": 90.0,
+    "switching_frequency_hz": 20000.0,
+    "interleaved_lanes": 2,
+    "phases": 3,
+    "max_voltage_fraction": 0.7,
+    "max_dvdt_v_per_ns": 100.0
+  }
+}

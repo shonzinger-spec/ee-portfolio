@@ -1,0 +1,16 @@
+# Prompt 178 verification log
+
+## Environment
+- Python 3.13.2
+- Test command: `python3 -m pytest -q`
+- CLI command: `python3 optimizer.py --config examples/demo.json --out /private/tmp/prompt178-final`
+
+## Results
+- Test suite: 6 passed.
+- Example: 20 gate-resistance candidates evaluated; 18 passed the configured Vds and dv/dt screening limits.
+- Selected candidate: 1.7105 Ω external gate resistance; modeled total loss 456.35 W; peak Vds 837.38 V against the example's 840.0 V screen; peak dv/dt 7.94 V/ns.
+- `transient.csv` contains 3,081 turn-on/turn-off time samples; the transient file, sweep CSV, JSON summary, and SVG trade-off plot were generated and parsed from `/private/tmp/prompt178-final`.
+- Sensitivity tests cover gate resistance, commutation inductance, interleaved-lane scaling, input validation, finite numerical traces, and result artifacts.
+
+## Limits
+All numerical values are synthetic outputs of a reduced-order constant-Coss model. They are not device-characterization results or an engineering recommendation. The example's voltage and slew screens are configurable illustrative limits. See README and `OPUS_REVIEW_REQUIRED.md` for model omissions and review scope.
