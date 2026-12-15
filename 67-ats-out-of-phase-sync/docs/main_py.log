@@ -1,0 +1,35 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2, Apple clang 21.0.0
+ATS out-of-phase sync 67 - main.py (C firmware template compiled with clang host harness; no MCU, no ATS hardware)
+Configuration
+  fs = 8000 Hz, nominal 60 Hz, sync band 58-62 Hz, max |phase| = 15 deg, dead time = 40 samples (5 ms)
+  scenarios: A_inphase, B_120deg, C_20deg, D_10deg, E_gen65Hz, F_lowvolt, G_early, H_30deg; 2000 samples each
+  deterministic: fixed sine scenarios, no randomness
+
+[1] Zero-crossing detection, frequency, phase estimates
+  G01 CFG line: fs/nominal/max-phase/dead-time             cfg = (8000.0, 60.0, 15.0, 40.0)               PASS
+  Z01 rising zero-crossings on utility: 14 expected in 0.25 s detected 14, expected 14                       PASS
+  Z02 linear-interpolated crossing times within 0.2 sample of true max err 0.0001 samples                         PASS
+    METRIC zc_err_samples = 7.34501e-05
+  F01 frequency estimates within 0.05 Hz of 59.97 Hz       f_u = 59.9700 Hz, f_g = 59.9700 Hz             PASS
+    METRIC freq_err_Hz = 2.4e-05
+  P01 phase estimate within 0.5 deg of -30 (gen leads +30 deg; sign convention zc_g - zc_u) est -29.9999 deg (injected +30 lead)           PASS
+    METRIC phase_err_deg = 0.000133
+  P02 amplitude estimate within 1% of 1.0 pu               amp_u = 0.99993 pu                             PASS
+
+[2] Sync interlock decisions (open-transition requests)
+  I01 in-phase (0 deg) request ALLOWed                     CMD ('ALLOW', 'OK', 1000)                      PASS
+  I02 120 deg out-of-phase request BLOCKed (PHASE)         CMD ('BLOCK', 'PHASE', 1000)                   PASS
+  I03 threshold edges: 20 deg BLOCK, 10 deg ALLOW          20deg -> ('BLOCK', 'PHASE'), 10deg -> ('ALLOW', 'OK') PASS
+  I04 generator at 65 Hz BLOCKed (FREQ)                    CMD ('BLOCK', 'FREQ', 1000)                    PASS
+  I05 utility at 0.8 pu BLOCKed (VOLT)                     CMD ('BLOCK', 'VOLT', 1000)                    PASS
+  I06 request before any sync BLOCKed (NO_SYNC)            CMD ('BLOCK', 'NO_SYNC', 5)                    PASS
+
+[3] Break-before-make open-transition sequencing
+  T01 ALLOWed transfer sequence UTILITY -> OPEN -> GEN     SW events [('OPEN', 1000), ('GEN', 1040)]      PASS
+  T02 utility and generator contactors never closed together overlap ticks: 0                               PASS
+  T03 dead time: OPEN state lasts >= 40 samples            OPEN for 40 samples                            PASS
+    METRIC dead_samples = 40
+  T04 BLOCKed transfer: utility stays closed, generator never closes 1000 ticks after request, SW []                PASS
+
+16/16 checks passed
+exit code 0
