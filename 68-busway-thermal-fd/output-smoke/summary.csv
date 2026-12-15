@@ -1,0 +1,7 @@
+metric,value
+peak_temperature_c,42.183235
+peak_temperature_position_m,0
+peak_temperature_time_h,1
+max_inlet_current_a,2825.9551
+max_final_current_a,2793.0453
+temperature_rise_over_initial_c,19.183235

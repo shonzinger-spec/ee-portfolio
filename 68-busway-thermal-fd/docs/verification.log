@@ -1,0 +1,17 @@
+Prompt 68 local verification (Python 3)
+======================================
+
+Commands:
+  python3 -m unittest discover -s tests -v
+  sh tests/negative_gate.sh
+  python3 -m busway --out output --duration-hours 24 --dt 5 --dx 0.5
+
+Results:
+  Unit tests: PASS (5 tests)
+  Negative constant-resistance mutant: PASS (mutant rejected in isolated temporary copy)
+  24-hour explicit simulation: PASS (17,280 updates, 1,441 sampled times, 121 nodes)
+  Peak modeled temperature: 90.1791 °C at x=0 m and t=14.9 h
+  Peak modeled inlet current: see output/summary.csv; peak location and time are synthetic
+  Artifacts: output/temperature.csv, output/summary.csv, output/temperature_heatmap.svg
+
+These values depend on assumed rack profiles, conductor area, thermal mass, airflow, convection correlation, ambient cycle, and boundary conditions. They are not ratings or installation guidance.
