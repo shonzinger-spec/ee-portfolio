@@ -1,0 +1,13 @@
+# Verification record
+
+Environment: Python 3.13.2, NumPy 2.2.6, SciPy 1.17.1. No python-control, Slycot, or hardware plant was available. All results below use the generated synthetic actuator.
+
+- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` — 5/5 pass; exit code 0.
+- `$ PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh` — pass; removing all uncertainty cases except nominal fails the corner-coverage test; exit code 0.
+- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m loopshape --scenario examples/flexible_actuator.json --output output/design` — exit code 0; optimizer converged, 13 cases stable, declared constraints met.
+- Controller parameters: K=22.8261, zero=50.1187 rad/s, pole=1584.8660 rad/s.
+- Across the 13 finite cases: worst phase margin 90.5792°, worst gain margin 7.3336 dB, peak sensitivity 1.7415, crossover range 0.6500–0.7949 rad/s; sampled weighted H-infinity-style objective maximum 4.0505.
+- Nominal 15 s step response final value 0.99998; 2% settling time 5.4777 s.
+- Robust-case CSV has 13 data rows; frequency-response CSV 500; step CSV 2,000. JSON/CSV dimensions and SVG XML parse checks pass.
+- The design target was reduced from 8 to 1 rad/s after the higher target failed the declared finite-case checks for this synthetic controller/plant combination.
+- This is a finite-grid, finite-case optimization of a fixed low-order family. No full-order H-infinity synthesis, continuous uncertainty proof, hardware trial, or actuator approval is claimed.

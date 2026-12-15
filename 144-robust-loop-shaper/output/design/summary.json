@@ -1,0 +1,23 @@
+{
+  "scenario": "synthetic flexible-mode actuator",
+  "controller_family": "K (s+z) / (s (s+p))",
+  "controller": {
+    "gain": 22.82609879233421,
+    "zero_rad_s": 50.11869730908525,
+    "pole_rad_s": 1584.8659997269597
+  },
+  "uncertainty_cases": 13,
+  "finite_grid_weighted_hinf_proxy": 4.050539944494818,
+  "worst_phase_margin_deg": 90.57916298167007,
+  "worst_gain_margin_db": 7.333629613590532,
+  "worst_sensitivity_peak": 1.7414906552291303,
+  "robust_crossover_min_rad_s": 0.6500001196391967,
+  "robust_crossover_max_rad_s": 0.7948951119323899,
+  "constraints_met": true,
+  "optimizer_success": true,
+  "optimizer_message": "Optimization terminated successfully.",
+  "claim_boundary": "Sampled frequency grid and finite parameter cases only; not formal H-infinity synthesis or robust-stability proof.",
+  "nominal_step_final_value": 0.9999776846058545,
+  "nominal_step_peak_value": 0.9999776846058545,
+  "nominal_step_2pct_settling_time_s": 5.4777388694347176
+}

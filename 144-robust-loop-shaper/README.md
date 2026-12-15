@@ -1,0 +1,12 @@
+# Robust loop-shaping controller design
+
+This simulated, open-source project tunes a compact PI-plus-rolloff controller for a synthetic flexible-mode actuator. It searches a parameterized controller family against a sampled-frequency minimax weighted sensitivity objective over a finite set of plant variations, then reports closed-loop poles, crossover, phase/gain margins, peak sensitivity, weighted norm proxy, and step response.
+
+```bash
+python -m pip install -r requirements.txt
+python -m loopshape --scenario examples/flexible_actuator.json --output output/design
+python -m unittest discover -s tests -v
+bash tests/negative_gate.sh
+```
+
+The result is an educational robust loop-shaping demonstration. The optimizer uses a sampled-frequency H-infinity-style objective for a fixed low-order controller family. It does not implement full-order `hinfsyn` synthesis or prove robust stability for all possible plant uncertainty. See [model notes](docs/model.md), [verification log](docs/verification.log), and the [Opus review checklist](OPUS_REVIEW_REQUIRED.md).
