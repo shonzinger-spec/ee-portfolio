@@ -1,0 +1,19 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * idealized 360 j capacitor discharge into staged protection; not a standard test waveform.
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+
+No. of Data Rows : 20011
+max_amp             =  6.07989e+00 at=  2.00000e-08
+min_amp             =  6.07670e+00 at=  2.00000e-02
+peak_surge          =  7.78831e+02 at=  1.00000e-08
+peak_source_current =  6.44231e+01 at=  1.00000e-08
+binary raw file "results/defib_protection.raw"
+Note: Simulation executed from .control section 

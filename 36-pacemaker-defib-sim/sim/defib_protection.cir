@@ -1,0 +1,29 @@
+* Idealized 360 J capacitor discharge into staged protection; not a standard test waveform.
+CSTORE STORE 0 45u IC=4k
+VMON STORE SRC 0
+RSOURCE SRC SURGE 50
+* Smooth behavioral spark-gap/GDT approximation, symmetric threshold and low on resistance.
+BGDT SURGE 0 I=V(SURGE)/1G+max(V(SURGE)-650,0)/2+min(V(SURGE)+650,0)/2
+* High-voltage isolation and first clamp stage.
+RISO SURGE CLAMP1 100k
+VHI HI 0 5.6
+VLO LO 0 -5.6
+D1 CLAMP1 HI CLAMP
+D2 LO CLAMP1 CLAMP
+* Sense input series impedance and secondary steering clamps.
+RIN CLAMP1 AMP 1k
+RAMP AMP 0 1Meg
+D3 AMP HI CLAMP
+D4 LO AMP CLAMP
+.model CLAMP D(Is=1e-12 N=1)
+.control
+set noaskquit
+tran 1u 20m uic
+meas tran max_amp MAX v(amp) FROM=0 TO=20m
+meas tran min_amp MIN v(amp) FROM=0 TO=20m
+meas tran peak_surge MAX v(surge) FROM=0 TO=20m
+meas tran peak_source_current MAX i(vmon) FROM=0 TO=20m
+write results/defib_protection.raw
+wrdata results/protection_waveform.csv v(surge) v(clamp1) v(amp)
+.endc
+.end
