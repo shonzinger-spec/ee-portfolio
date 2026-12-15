@@ -1,0 +1,42 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+48 V vs 380 V DC distribution 69 - main.py (simulated; textbook-style efficiencies, no data center measured)
+Configuration
+  reference hall: P_it = 1 MW, L = 50 m, A = 95 mm^2 copper, 8760 h/yr
+  ac_multistage  bus 48 V, chain ups 94.0% -> server_psu_48v 90.0% -> vrm_12v 90.0%, eta = 76.14%
+  48vdc          bus 48 V, chain plant_48v 93.0% -> vrm_12v 90.0%, eta = 83.70%
+  380vdc         bus 380 V, chain plant_380v 96.5% -> vrm_12v 93.0%, eta = 89.74%
+  deterministic: analytic model, no randomness
+
+[1] Copper conductor and line-loss physics
+  P01 R = 2 rho L / A with copper rho = 1.72e-8 ohm m      R = 1.810526e-02 ohm (2 x 1.72e-08 x 50 / 95.0 mm^2) PASS
+  P02 loss scales as 1/A: quarter area -> 4x loss          ratio = 4.0000                                 PASS
+  P03 at equal power, 380 V line loss = (48/380)^2 of 48 V P_line 48V 7858.19 kW vs 380V 125.38 kW (ratio 0.01596, expect 0.01596) PASS
+    METRIC line_loss_48v_kW = 7858.19
+    METRIC line_loss_380v_kW = 125.383
+  P04 bus currents: I_48 = P/48, I_380 = P/380             I_48 = 20833 A, I_380 = 2631.6 A               PASS
+
+[2] Conversion-stage efficiency chain
+  C01 chain efficiency ordering 380vdc > 48vdc > ac_multistage ac_multistage 76.14% 48vdc 83.70% 380vdc 89.74% PASS
+    METRIC eta_380vdc_pct = 89.745
+    METRIC eta_48vdc_pct = 83.7
+    METRIC eta_ac_pct = 76.14
+  C02 conversion loss = P(1/eta - 1) exactly               48vdc conv loss 194.74 kW at 1 MW              PASS
+
+[3] Energy balance and annualization (reference hall)
+  E01 energy conservation: P_in = P_it + P_line + P_conv   P_in 9.052930 MW = 1 + 7858.2 kW + 194.7 kW    PASS
+  E02 annual = hourly x 8760 h exactly                     total 70543669.1 kWh/yr                        PASS
+    METRIC waste_48v_kwh_yr = 7.05437e+07
+    METRIC waste_380v_kwh_yr = 2.09934e+06
+    METRIC waste_ac_kwh_yr = 7.15828e+07
+  S01 380 V HVDC wastes less than 48 V at the reference hall (< 80% of 48 V total) 380V 2099.3 MWh vs 48V 70543.7 MWh (3.0%)      PASS
+  S02 380 V also beats the multi-stage AC chain            380V 2099.3 vs AC 71582.8 MWh/yr               PASS
+
+[4] Annual waste matrix: load x length x cross-section
+  G01 matrix shape (5, 3, 7) and all finite/positive       shape (5, 3, 7), range 2.03e+05 .. 1.308e+11 kWh/yr PASS
+  S03 waste decreases monotonically with copper area (every load/length) max increase -2.18e+04                         PASS
+  S04 waste increases monotonically with load              monotone over 5 loads                          PASS
+  S05 380 V matrix below 48 V matrix at every cell (same load/length/area) max ratio 49.5% of 48 V                        PASS
+  S06 with 400 mm^2 copper, 380 V line loss < 5% of IT load line loss 29778.4 W = 2.9778% of 1 MW          PASS
+
+15/15 checks passed
+exit code 0
