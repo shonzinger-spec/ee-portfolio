@@ -1,0 +1,8 @@
+$ iverilog -V | head -1 # 2026-12-12
+Icarus Verilog version 11.0 (stable) ()
+$ ./scripts/run_tests.sh # 2026-12-12
+PASS: five AES-128 known-answer vectors across two keys, one block per cycle
+$ ./tests/negative_gate.sh # 2026-12-12
+PASS: NIST vectors rejected the corrupted S-box mutant
+Synthesis: not run; yosys is not installed in this environment.
+exit code 0
