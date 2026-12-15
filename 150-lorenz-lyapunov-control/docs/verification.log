@@ -1,0 +1,11 @@
+# Verification record
+
+Environment: Python 3.13.2, NumPy 2.2.6. All results use the mathematical Lorenz model in the repository.
+
+- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` — 6/6 pass; exit code 0.
+- `$ PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh` — pass; removing the `(sigma + rho)y` cancellation term breaks the derivative-identity test; exit code 0.
+- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m lorenz --scenario examples/lorenz.json --output output/demo` — exit code 0; 24,001 RK4 samples, 14,001 controlled samples.
+- At control activation, V=323.8457. At the end, V=1.07894e-30 and state norm=1.46897e-15. The exact analytical `Vdot` is negative at every sampled nonzero controlled state; the maximum sampled value is -5.75433e-30.
+- Maximum absolute control input is 153.1083 in the synthetic model's internal units.
+- CSV row count matches the summary; JSON values and SVG XML parse checks pass.
+- The proof assumes exact unsaturated continuous Lorenz dynamics; the RK4 trajectory is a deterministic simulation, not a hardware test.

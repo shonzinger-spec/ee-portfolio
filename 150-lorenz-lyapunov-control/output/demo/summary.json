@@ -1,0 +1,21 @@
+{
+  "scenario": "Lorenz system to origin stabilization",
+  "lorenz_parameters": {
+    "sigma": 10.0,
+    "rho": 28.0,
+    "beta": 2.6666666666666665
+  },
+  "control_gain": 2.0,
+  "control_start_s": 10.0,
+  "sample_time_s": 0.001,
+  "sample_count": 24001,
+  "control_samples": 14001,
+  "lyapunov_at_control_start": 323.8457020930765,
+  "lyapunov_final": 1.0789374864429915e-30,
+  "final_state_norm": 1.4689707188660988e-15,
+  "maximum_abs_control": 153.1083281607274,
+  "max_analytical_vdot_during_control": -5.754333261029288e-30,
+  "strictly_decreasing_analytical_vdot_samples": 14001,
+  "controlled_lyapunov_nonincreasing_samples": 14000,
+  "claim_boundary": "Continuous-time proof assumes exact unsaturated feedback and exact Lorenz equations; simulation uses fixed-step RK4."
+}
