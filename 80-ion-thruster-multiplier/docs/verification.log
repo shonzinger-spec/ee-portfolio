@@ -1,0 +1,14 @@
+Prompt 80 — verification record
+
+Environment: Python 3.13.2; pytest 9.0.2.
+Command: python3 -m pytest -q
+Result: 8 passed.
+
+Command: python3 tools/negative_gate.py
+Method: copied only the model and test files to a temporary directory; changed the CW per-stage target from 2*Vsecondary_peak - 2*Vdiode to 2*Vsecondary_peak - 4*Vdiode; ran the default output acceptance test.
+Result: mutant rejected. The changed target reduced the settled mean output to 995.8181 V, outside the baseline acceptance interval 1004–1013 V. The gate script returned PASS because the mutant was killed; the pytest failure shown inside its output is expected.
+
+Command: python3 -m ion --output output
+Result: completed; 2,001 CSV samples, JSON summary, and SVG generated. Default illustrative run: 1,008.6619 V mean output over the final five switching periods; 1,008.6391–1,008.6891 V sampled range (0.0500 V peak-to-peak); 2.1965 A modeled input current; 27.6705 V modeled input bus. Ideal no-load stage sum: 1,029.72 V. These numbers describe the reduced-order simulation and its chosen assumptions only.
+
+Artifact checks: output/trace.csv is CSV text; output/summary.json parses as JSON; output/waveforms.svg is SVG. No hardware, thruster, insulation, safety, or flight behavior was tested.

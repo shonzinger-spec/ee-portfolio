@@ -1,0 +1,15 @@
+{
+  "switching_frequency_hz": 25000.0,
+  "stages": 10,
+  "secondary_peak_v": 52.135999999999996,
+  "ideal_no_load_voltage_v": 1029.72,
+  "settled_mean_output_v": 1008.6618737514872,
+  "settled_min_output_v": 1008.6391464787598,
+  "settled_max_output_v": 1008.6891464787598,
+  "settled_ripple_v_pp": 0.049999999999954525,
+  "settled_ripple_percent": 0.004957062550009049,
+  "final_input_current_a": 2.1965138207290074,
+  "final_input_bus_v": 27.670522926890648,
+  "voltage_error_from_1000v": 8.639146478759926,
+  "sample_count": 2001
+}
