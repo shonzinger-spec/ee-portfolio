@@ -1,0 +1,14 @@
+$ python3 tools/negative_gate.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+CubeSat B-dot 71 - negative gate (each mutant breaks one safeguard)
+baseline: all checks pass
+  M1   B-dot sign flipped                   caught      failing: D01, D02, D05
+  M2   dipole 3(m.r)r term dropped          caught      failing: B01, B02, B03, D03, D01, D02, D05
+  M3   B-dot estimator dead                 caught      failing: D03, D01, D02, D05
+  M4   field used in wrong frame            caught      failing: D01, D02, D05
+  M5   rod saturation removed               caught      failing: D04
+  M6   gravitational parameter wrong        caught      failing: O01
+  M7   quaternion not normalized            caught      failing: D01, D02, D05
+  M8   control rate stale (0.2 Hz)          caught      failing: D01, D02, D05
+
+8/8 mutants caught
+exit code 0

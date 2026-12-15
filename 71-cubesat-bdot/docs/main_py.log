@@ -1,0 +1,28 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+CubeSat B-dot detumbler 71 - main.py (simulated physics; no satellite, no flight data)
+Configuration
+  orbit: circular LEO r0 = 6871 km, period 5668 s; sim 11336 s (2.0 orbits), dt = 0.5 s
+  field: tilted dipole (11.5 deg); body I = diag(0.01, 0.012, 0.02) kg m^2
+  tip-off: |omega0| = 4.387 rad/s; B-dot gain k = 2e-06, rods |m| <= 0.2 A m^2, ctrl rate 2.0 Hz
+  deterministic: RK4 + dipole model, no randomness
+
+[1] Orbit and geomagnetic dipole field
+  O01 circular orbit: radius constant; period matches 2 pi sqrt(r0^3/mu) AND the textbook 5668 s for 500 km LEO r spread 1.86e-09 m, T = 5668.1 s (500 km LEO textbook 5668 s) PASS
+  B01 dipole field: equator = C/R^3, pole = 2 C/R^3 (~3.1e-5 T equatorial) |B| eq 3.0704e-05 T, pole 6.1408e-05 T (expect 3.0704e-05 / 6.1408e-05) PASS
+  B02 field varies along the orbit (ratio > 1.02) and drops with altitude as (R_e/r0)^3 along-orbit ratio 1.058; |B| alt 2.519e-05 vs surface 3.070e-05 (expect x0.797) PASS
+  B03 dipole field is smooth: central differences at h=0.01 s and h=1 ms agree rel diff 3.93e-10                              PASS
+
+[2] B-dot estimator vs analytic dB/dt (body frame)
+  D03 finite-difference B_dot matches analytic dB/dt within 2% |est| 1.623e-08 vs |true| 1.623e-08 T/s        PASS
+
+[3] Detumbling: B-dot control vs uncontrolled
+  D01 B-dot detumbles: |omega| 4.39 -> 1.7113 rad/s (< 2.0, < 50% of start) over 2.0 orbits |w| start 4.387, end 1.71128 rad/s             PASS
+    METRIC w_end_cl = 1.71128
+  D02 uncontrolled satellite retains > 1.8x the rotational energy of the B-dot controlled one E_ol end 5.8546e-02 vs E_cl end 2.9285e-02 J (ratio 2.00) PASS
+    METRIC w_end_ol = 2.41962
+  D04 rod dipole never exceeds M_MAX = 0.2 A m^2           max |m| = 0.2000                               PASS
+  D05 rotational kinetic energy dissipated to < 30% of initial E0 = 1.3150e-01, E1 = 2.93e-02 J (22.3%)       PASS
+    METRIC energy_ratio_pct = 22.2698
+
+9/9 checks passed
+exit code 0
