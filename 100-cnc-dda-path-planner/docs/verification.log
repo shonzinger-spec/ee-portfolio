@@ -1,0 +1,13 @@
+Prompt 100 verification evidence (2026-12-12)
+
+Environment: Python 3.13, NumPy, Matplotlib, pytest; coordinates are synthetic.
+
+1. `MPLCONFIGDIR=/tmp/cnc-mpl PYTHONPATH=. pytest -q` — PASS, 12 passed.
+2. Seeded property test — PASS, 100 generated integer vector segments reached exact quantized endpoints with master event counts equal to the dominant-axis delta and strictly increasing timestamps.
+3. `bash tests/negative_gate.sh` — PASS. An isolated copy forced negative-axis directions positive; endpoint/direction checks failed as expected and the gate reported the mutant detected.
+4. Example CLI — PASS. Three segments emitted 13,200 master pulse events over 4.8103498 s. Final steps were X=12,800, Y=6,800, Z=-5,600, corresponding exactly to configured endpoints. Per-axis speed caps were identified and active for segments 2 and 3.
+5. CSV has one header plus one row per pulse event, 10 columns for the three-axis example; JSON parses; position PNG signature is valid.
+
+This verifies the offline DDA and scalar timing model only. No machine, electrical drive, toolpath collision, pulse timing hardware, or CNC safety function was used or qualified. Independent Opus review is pending.
+
+Portfolio-location rerun (2026-12-12): 12 tests passed; reversed-direction mutant detected; CLI emitted 13,200 event rows with 10 columns, exact final positions, and valid plot signature.

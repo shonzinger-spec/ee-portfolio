@@ -1,0 +1,16 @@
+# Multi-axis CNC DDA path planner (simulated, open source)
+
+Prompt 100: converts an arbitrary sequence of axis-coordinate waypoints into synchronized integer step/direction events using a multi-axis DDA accumulator. Waypoints are quantized to configured steps per unit. Each straight segment receives a triangular or trapezoidal rest-to-rest path-speed profile under a requested feed, global feed limit, path acceleration, and per-axis speed caps. The CLI writes pulse events, segment summaries, and axis-position plots.
+
+## Run
+
+```bash
+python -m pip install -r requirements.txt
+MPLCONFIGDIR=/tmp/cnc-mpl PYTHONPATH=. python -m cncdda --output output
+MPLCONFIGDIR=/tmp/cnc-mpl PYTHONPATH=. pytest -q
+bash tests/negative_gate.sh
+```
+
+Edit [examples/path.json](examples/path.json) for axis names, steps per unit, travel limits, rates, and any vector waypoint path. The coordinate units must be consistent across axes (the example uses millimeters).
+
+This creates an ideal pulse schedule only; it does not emit electrical signals or control a machine. Each segment stops at its endpoints; there is no corner blending. Pulse width/timing requirements, servo behavior, torque, jerk, following error, machine dynamics, workholding, tooling, collision checking, and safety interlocks are out of scope. **Opus review is pending.** Read [the model and limitations](docs/model.md), [verification log](docs/verification.log), and [review checklist](OPUS_REVIEW_REQUIRED.md).
