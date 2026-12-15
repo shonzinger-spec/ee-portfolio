@@ -1,0 +1,10 @@
+metric,value
+samples,366
+steps,105120
+initial_degradation,0.02
+final_true_degradation,0.0383207981
+final_estimated_degradation,0.0382967819
+final_degradation_abs_error,2.40161745e-05
+max_sampled_mpp_voltage_error_v,9.41818171
+final_distance_au,1.5
+sunlit_fraction,0.631578947

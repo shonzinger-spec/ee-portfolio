@@ -1,0 +1,19 @@
+Prompt 74 local verification (Python 3)
+======================================
+
+Commands:
+  python3 -m unittest discover -s tests -v
+  sh tests/negative_gate.sh
+  python3 -m solar --out output --duration-days 365 --dt 300 --seed 74026
+
+Results:
+  Unit tests: PASS (5 tests)
+  Negative degradation-sensitivity mutant: PASS (mutant rejected in isolated temporary copy)
+  Full simulation: PASS (365 days, 105,120 five-minute steps, 366 daily samples)
+  True degradation: 2.0000% initial → 3.83208% final (synthetic truth)
+  EKF degradation estimate: 3.82968% final; absolute error 0.00240 percentage points
+  Maximum sampled MPP-voltage estimation error: 9.4182 V
+  Orbit profile: 60 min sunlit / 35 min eclipse; synthetic distance ends at 1.5 AU
+  Artifacts: output/mission_trace.csv, output/summary.csv, output/dual_ekf.svg
+
+The result validates code behavior against its own synthetic plant equations only. It does not validate space radiation, a specific solar array, mission energy balance, or flight readiness.
