@@ -1,0 +1,80 @@
+{
+  "model": "steady_state_3D_layered_resistive_thermal_mesh",
+  "claim_boundary": "Synthetic homogenized screening model; not CAD/FEA, transient, calibrated, or a component/board sign-off result.",
+  "mesh": {
+    "nx": 13,
+    "ny": 13,
+    "copper_layers": 3,
+    "cell_pitch_m": 0.004,
+    "board_thickness_m": 0.0016,
+    "copper_thickness_m": 3.5e-05,
+    "k_copper_w_mk": 385.0,
+    "k_fr4_w_mk": 0.3
+  },
+  "source": {
+    "power_w": 12.0,
+    "pad_center_xy": [
+      6,
+      6
+    ],
+    "pad_width_cells": 3,
+    "junction_to_pad_k_w": 2.0
+  },
+  "boundary": {
+    "ambient_c": 25.0,
+    "top_convection_w_m2k": 8.0,
+    "chassis_contact_w_m2k": 500.0
+  },
+  "via_model": {
+    "drill_diameter_m": 0.0003,
+    "plating_m": 2.5e-05,
+    "barrel_conductance_w_k": 0.006142059074694109,
+    "fill_conduction_included": false
+  },
+  "via_budget": 8,
+  "selected_vias_xy": [
+    [
+      6,
+      6
+    ],
+    [
+      8,
+      6
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      6,
+      4
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      4,
+      8
+    ],
+    [
+      8,
+      4
+    ],
+    [
+      8,
+      8
+    ]
+  ],
+  "baseline_junction_proxy_c": 189.4939764187971,
+  "optimized_junction_proxy_c": 169.58910277973945,
+  "junction_proxy_reduction_c": 19.904873639057655,
+  "baseline_pad_max_c": 165.4939764187971,
+  "optimized_pad_max_c": 145.58910277973945,
+  "optimized_top_plane_max_c": 145.58910277973945,
+  "optimized_bottom_plane_max_c": 55.264818766862284,
+  "heat_input_w": 12.0,
+  "heat_to_ambient_w": 11.99999999999994,
+  "energy_balance_error_w": -6.039613253960852e-14,
+  "optimizer": "deterministic greedy search over candidate cells with Euclidean spacing constraint"
+}

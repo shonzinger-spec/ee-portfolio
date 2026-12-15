@@ -1,0 +1,22 @@
+{
+  "nx": 13,
+  "ny": 13,
+  "dx_m": 0.004,
+  "layer_count": 3,
+  "board_thickness_m": 0.0016,
+  "copper_thickness_m": 3.5e-5,
+  "k_copper_w_mk": 385.0,
+  "k_fr4_w_mk": 0.3,
+  "via_drill_m": 0.0003,
+  "via_plating_m": 2.5e-5,
+  "power_w": 12.0,
+  "ambient_c": 25.0,
+  "top_convection_w_m2k": 8.0,
+  "chassis_contact_w_m2k": 500.0,
+  "junction_to_pad_k_w": 2.0,
+  "pad_center_xy": [6, 6],
+  "pad_width_cells": 3,
+  "candidate_radius_cells": 4,
+  "via_budget": 8,
+  "via_min_spacing_cells": 2.0
+}

@@ -1,0 +1,18 @@
+Prompt 158 verification (2026-12-13)
+====================================
+
+Environment: Python 3.13.2; NumPy 2.2.6; SciPy 1.17.1; Matplotlib 3.10.8; pytest 9.0.2.
+
+`MPLCONFIGDIR=/tmp/mpl-thermal python3 -m pytest -q`
+  5 passed.
+
+`MPLCONFIGDIR=/tmp/mpl-thermal python3 -m thermal_via --config examples/demo.json --out output/demo`
+  completed; wrote temperature_mesh.csv, via_pattern.csv, optimization_history.csv, summary.json,
+  temperature_map.svg, and optimization.svg.
+  Synthetic baseline junction proxy: 189.494 °C. Greedy 8-via result: 169.589 °C (19.905 °C lower).
+  Heat input: 12 W; calculated boundary heat: 12.000000 W; balance error: -6.04e-14 W.
+
+`tests/negative_gate.sh`
+  PASS: via-conduction bypass mutant rejected by the optimizer regression.
+
+All values are from the bundled homogenized steady-state demonstration, not a product prediction.

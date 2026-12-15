@@ -1,0 +1,17 @@
+...F.                                                                    [100%]
+=================================== FAILURES ===================================
+________ test_greedy_optimizer_lowers_junction_proxy_and_obeys_spacing _________
+
+    def test_greedy_optimizer_lowers_junction_proxy_and_obeys_spacing():
+        c = small_config()
+        result, history = optimize(c)
+        assert 0 < len(result.vias_xy) <= c.via_budget
+>       assert result.junction_proxy_c < history[0]["junction_proxy_c"]
+E       assert 202.82703755474427 < 202.82703755474427
+E        +  where 202.82703755474427 = Result(config=Config(nx=9, ny=9, dx_m=0.004, layer_count=3, board_thickness_m=0.0016, copper_thickness_m=3.5e-05, k_co...oxy_c=202.82703755474427, pad_temperature_c=178.82703755474427, heat_input_w=12.0, heat_to_ambient_w=11.99999999999994).junction_proxy_c
+
+tests/test_model.py:43: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_model.py::test_greedy_optimizer_lowers_junction_proxy_and_obeys_spacing
+1 failed, 4 passed in 0.25s
+PASS: via-conduction bypass mutant was rejected
