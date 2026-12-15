@@ -1,0 +1,29 @@
+{
+  "dt_s": 1.0,
+  "battery_capacity_kwh": 60.0,
+  "battery_min_soc": 0.15,
+  "battery_max_soc": 0.90,
+  "battery_initial_soc": 0.60,
+  "battery_max_power_kw": 250.0,
+  "battery_charge_power_kw": 120.0,
+  "battery_eta_discharge": 0.96,
+  "battery_eta_charge": 0.94,
+  "cap_capacity_kwh": 2.0,
+  "cap_min_soc": 0.10,
+  "cap_max_soc": 0.95,
+  "cap_initial_soc": 0.50,
+  "cap_max_power_kw": 500.0,
+  "cap_eta_discharge": 0.98,
+  "cap_eta_charge": 0.98,
+  "battery_filter_tau_s": 30.0,
+  "duty_segments": [
+    {"duration_s": 8, "power_kw": 420}, {"duration_s": 12, "power_kw": 180},
+    {"duration_s": 15, "power_kw": 0}, {"duration_s": 7, "power_kw": -500},
+    {"duration_s": 10, "power_kw": 0}, {"duration_s": 8, "power_kw": 350},
+    {"duration_s": 10, "power_kw": 160}, {"duration_s": 15, "power_kw": 0},
+    {"duration_s": 8, "power_kw": -450}, {"duration_s": 10, "power_kw": 0},
+    {"duration_s": 8, "power_kw": 400}, {"duration_s": 12, "power_kw": 120},
+    {"duration_s": 15, "power_kw": 0}, {"duration_s": 8, "power_kw": -500},
+    {"duration_s": 10, "power_kw": 0}
+  ]
+}
