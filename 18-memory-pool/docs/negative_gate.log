@@ -1,0 +1,8 @@
+$ date -u
+2026-12-12T22:01:01Z
+$ clang --version
+Apple clang version 21.0.0 (clang-2100.0.123.102)
+$ CC=clang make negative
+./tests/negative_gate.sh
+PASS: independent-block uniqueness test rejected the always-first-block mutant
+exit code 0

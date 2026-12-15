@@ -1,0 +1,8 @@
+$ date -u
+2026-12-12T22:01:11Z
+$ clang --version
+Apple clang version 21.0.0 (clang-2100.0.123.102)
+$ clang -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -Iinclude src/memory_pool.c tests/test_pool.c -o /tmp/ee_memory_pool_sanitized
+$ /tmp/ee_memory_pool_sanitized
+PASS: pool lifecycle, alignment, uniqueness, exhaustion, reuse, invalid frees, metrics
+exit code 0
