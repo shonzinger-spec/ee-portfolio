@@ -1,0 +1,16 @@
+$ date -u
+2026-12-12T22:16:20Z
+$ python --version
+Python 3.13.2
+$ MPLCONFIGDIR=/tmp/pv-mppt-mpl python run_comparison.py
+Matplotlib is building the font cache; this may take a moment.
+metric,value,unit
+duration_s,16.000,s
+po_mean_power_w,140.3538,W
+inccond_mean_power_w,140.4062,W
+po_final_power_w,129.4886,W
+inccond_final_power_w,129.4886,W
+final_irradiance_mpp_w,130.3929,W
+po_final_output_v,43.2988,V
+inccond_final_output_v,43.2988,V
+exit code 0
