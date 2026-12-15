@@ -1,0 +1,15 @@
+{
+  "name": "synthetic synchronized pulse waveforms — noisy",
+  "config": {
+    "sample_rate_hz": 500.0,
+    "duration_s": 20.0,
+    "heart_rate_bpm": 72.0,
+    "path_length_m": 0.55,
+    "transit_time_s": 0.18,
+    "waveform_noise_sd": 0.08,
+    "baseline_wander_amplitude": 0.06,
+    "timing_jitter_sd_s": 0.005,
+    "upsample_factor": 16,
+    "rng_seed": 121
+  }
+}

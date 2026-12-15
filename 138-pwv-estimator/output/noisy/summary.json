@@ -1,0 +1,17 @@
+{
+  "scenario": "synthetic synchronized pulse waveforms \u2014 noisy",
+  "sample_rate_hz": 500.0,
+  "upsample_factor": 16,
+  "upsampled_time_resolution_us": 125.0,
+  "synthetic_path_length_m": 0.55,
+  "truth_transit_time_s": 0.18,
+  "proximal_peak_count": 24,
+  "distal_peak_count": 24,
+  "matched_pulse_count": 22,
+  "truth_beat_count": 24,
+  "mean_transit_time_s": 0.18047071803269102,
+  "transit_bias_ms": 0.4707180326910254,
+  "transit_rmse_ms": 10.25981936264972,
+  "mean_synthetic_velocity_m_s": 3.0593140257095657,
+  "linear_sample_transit_rmse_ms": 10.213015051800689
+}

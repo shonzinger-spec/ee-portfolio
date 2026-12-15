@@ -1,0 +1,9 @@
+# Verification record
+
+- Python: `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` — 5/5 tests pass.
+- Adversarial check: `PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh` — pass; bypassing both causal moving-average conditioning steps causes the noisy-case match gate to fail (19 matched vs required 20).
+- CLI artifacts regenerated with the documented low-noise and noisy JSON scenarios.
+- Artifact check: both CSV traces contain 10,000 data rows, both SVGs have complete SVG roots, and summaries report 24/24 and 22/24 matched beats respectively.
+- Low-noise generated case: transit bias +3.649 ms; transit RMSE 3.836 ms.
+- Noisier generated case: transit bias +0.471 ms; transit RMSE 10.260 ms.
+- These are deterministic synthetic simulation checks only. They are not patient validation, diagnostic accuracy, clinical evidence, or a medical-device safety assessment.
