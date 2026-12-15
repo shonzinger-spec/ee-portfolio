@@ -1,0 +1,33 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+Short-circuit matrix analysis 63 - main.py (480 V radial network, simulated data; IEC 60909/IEEE 1584-style textbook method, no compliance claim)
+Configuration
+  Un = 480 V, c = 1.1; source 500 MVA X/R 15; transformer 2 MVA uk 6% X/R 10; cable 100 m R1 9.91 mOhm X1 8.0 mOhm
+  buses: ['main_bus', 'pdu_bus']; breakers AIC: main_bus 65 kA, pdu_bus 18 kA
+  deterministic: matrix algebra, no randomness
+
+[1] Sequence Zbus structure
+  G01 Zbus symmetric with positive driving-point R, X      Z1 diag = [ 0.718 +7.337j 10.628+15.337j] mOhm PASS
+  G02 driving-point impedance grows downstream (cable adds impedance) |Z main| 7.373 mOhm < |Z pdu| 18.660 mOhm      PASS
+
+[2] Symmetrical (3-phase and line-to-ground) fault currents
+  S01 3ph fault at main bus matches series hand calc (< 0.5%) Zbus 41.348 kA vs hand 41.348 kA               PASS
+  S02 3ph fault at PDU bus matches hand calc (< 0.5%)      Zbus 16.336 kA vs hand 16.336 kA               PASS
+    METRIC ik_main_kA = 41.348
+    METRIC ik_pdu_kA = 16.3365
+  S03 3ph fault decreases downstream                       41.35 kA -> 16.34 kA                           PASS
+  A01 SLG fault at main bus matches sequence hand calc (< 0.5%) Zbus 40.923 kA vs hand 40.923 kA               PASS
+  A02 SLG < 3ph at both buses (Z0 path adds impedance)     main 40.92 < 41.35 kA; pdu 10.88 < 16.34 kA    PASS
+    METRIC slg_main_kA = 40.9225
+
+[3] Asymmetrical peak (DC offset) ip = kappa sqrt(2) I"k
+  P01 kappa = 1.02 + 0.98 exp(-3 R/X) in (1, 2), main bus > 1.4 (high X/R), and ip matches kappa sqrt(2) I"k main: kappa 1.751, ip 102.36 kA; pdu: kappa 1.143, ip 26.40 kA PASS
+    METRIC ip_main_kA = 102.364
+  P02 R/X at main bus matches hand-calc R/X (< 1%)         Zbus R/X 0.098 vs hand 0.098                   PASS
+
+[4] Breaker AIC (breaking capacity) verification
+  B01 installed breakers (65 kA main, 18 kA PDU) safely above 3ph fault levels: no violations violations = none; margins main 1.6x, pdu 1.1x PASS
+  B02 undersized PDU breaker (10 kA) correctly flagged     violations = ['pdu_bus: I"k 16.3 kA exceeds AIC 10 kA'] PASS
+  B03 AIC comparison uses I"k (symmetrical), not ip: a 50 kA main breaker passes although ip > 50 kA I"k main 41.3 kA < 50 kA < ip 102.4 kA -> no violation PASS
+
+12/12 checks passed
+exit code 0
