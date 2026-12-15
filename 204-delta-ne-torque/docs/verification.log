@@ -1,0 +1,11 @@
+Final local verification
+-----------------------
+
+- `MPLCONFIGDIR=/private/tmp/mpl-delta python3 -m pytest -q` — 8 passed.
+- `MPLCONFIGDIR=/private/tmp/mpl-delta python3 delta_dynamics.py --output-dir outputs` — completed successfully.
+- Six scenarios cover 0.5, 1.5, and 3.0 kg payloads under level and 20° tilted gravity.
+- All three optimized durations meet the 8 N·m modeled torque limit under both gravity cases; the 3.0 kg case selects 0.2775 s, while lighter cases meet the limit at the 0.18 s search lower bound.
+- Maximum platform force-balance residual is below `2.1e-14 N`; all outputs are finite.
+- JSON report, CSV torque profiles, and PNG plot generated under `outputs/`.
+
+This is a synthetic reduced model with massless lower rods and no hardware validation. Opus review is pending.

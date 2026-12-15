@@ -1,0 +1,122 @@
+{
+  "title": "Synthetic delta robot inverse dynamics and torque optimization",
+  "scope_note": "Three-leg reduced Newton-Euler model; lower rods are massless; no machine hardware is validated.",
+  "configuration": {
+    "base_radius_m": 0.18,
+    "platform_radius_m": 0.04,
+    "upper_arm_length_m": 0.25,
+    "lower_rod_length_m": 0.5,
+    "upper_arm_mass_kg": 0.45,
+    "moving_platform_mass_kg": 0.8,
+    "upper_arm_joint_limits_rad": [
+      -0.15,
+      1.45
+    ],
+    "max_motor_torque_nm": 8.0,
+    "initial_position_m": [
+      0.0,
+      0.0,
+      -0.4
+    ],
+    "final_position_m": [
+      0.04,
+      0.025,
+      -0.43
+    ],
+    "path_lateral_bow_m": 0.012,
+    "samples": 401,
+    "gravity_tilt_degrees": 20.0,
+    "singularity_condition_limit": 300.0
+  },
+  "equations": [
+    "F_platform = (m_platform + m_payload) * (a_platform - g)",
+    "U * lambda = -F_platform; columns of U are unit lower-rod directions",
+    "tau_motor + tau_rod + tau_gravity = I_upper_arm * qdd"
+  ],
+  "optimization": {
+    "objective": "minimum rest-to-rest motion duration satisfying the synthetic peak torque limit",
+    "motor_torque_limit_nm": 8.0,
+    "payload_masses_kg": [
+      0.5,
+      1.5,
+      3.0
+    ],
+    "gravity_cases_degrees": [
+      0.0,
+      20.0
+    ]
+  },
+  "scenarios": [
+    {
+      "scenario": "payload_0.5kg_level_gravity",
+      "payload_mass_kg": 0.5,
+      "gravity_tilt_degrees": 0.0,
+      "optimized_move_duration_s": 0.18,
+      "peak_abs_joint_torque_nm": 3.519658684423055,
+      "max_force_balance_residual_n": 8.881784197001252e-15,
+      "max_force_matrix_condition_number": 1.3123175971571588,
+      "all_values_finite": true,
+      "torque_limit_met": true
+    },
+    {
+      "scenario": "payload_0.5kg_tilted_gravity",
+      "payload_mass_kg": 0.5,
+      "gravity_tilt_degrees": 20.0,
+      "optimized_move_duration_s": 0.18,
+      "peak_abs_joint_torque_nm": 3.9173906594622516,
+      "max_force_balance_residual_n": 9.607118501968132e-15,
+      "max_force_matrix_condition_number": 1.3123175971571588,
+      "all_values_finite": true,
+      "torque_limit_met": true
+    },
+    {
+      "scenario": "payload_1.5kg_level_gravity",
+      "payload_mass_kg": 1.5,
+      "gravity_tilt_degrees": 0.0,
+      "optimized_move_duration_s": 0.18,
+      "peak_abs_joint_torque_nm": 6.92499810700953,
+      "max_force_balance_residual_n": 1.4567209187227738e-14,
+      "max_force_matrix_condition_number": 1.3123175971571588,
+      "all_values_finite": true,
+      "torque_limit_met": true
+    },
+    {
+      "scenario": "payload_1.5kg_tilted_gravity",
+      "payload_mass_kg": 1.5,
+      "gravity_tilt_degrees": 20.0,
+      "optimized_move_duration_s": 0.18,
+      "peak_abs_joint_torque_nm": 7.642687595607286,
+      "max_force_balance_residual_n": 1.4654943925052066e-14,
+      "max_force_matrix_condition_number": 1.3123175971571588,
+      "all_values_finite": true,
+      "torque_limit_met": true
+    },
+    {
+      "scenario": "payload_3.0kg_level_gravity",
+      "payload_mass_kg": 3.0,
+      "gravity_tilt_degrees": 0.0,
+      "optimized_move_duration_s": 0.27745010375976564,
+      "peak_abs_joint_torque_nm": 6.802712122465168,
+      "max_force_balance_residual_n": 1.5987211554602254e-14,
+      "max_force_matrix_condition_number": 1.3123175971571588,
+      "all_values_finite": true,
+      "torque_limit_met": true
+    },
+    {
+      "scenario": "payload_3.0kg_tilted_gravity",
+      "payload_mass_kg": 3.0,
+      "gravity_tilt_degrees": 20.0,
+      "optimized_move_duration_s": 0.27745010375976564,
+      "peak_abs_joint_torque_nm": 7.999935336617653,
+      "max_force_balance_residual_n": 2.0734733982992197e-14,
+      "max_force_matrix_condition_number": 1.3123175971571588,
+      "all_values_finite": true,
+      "torque_limit_met": true
+    }
+  ],
+  "validation": {
+    "all_force_balance_residuals_below_1e-8_n": true,
+    "all_torque_limits_met": true,
+    "all_outputs_finite": true
+  }
+}
