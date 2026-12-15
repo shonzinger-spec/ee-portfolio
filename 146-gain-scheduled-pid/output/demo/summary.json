@@ -1,0 +1,36 @@
+{
+  "scenario": "synthetic variable-head pump tracking",
+  "units": "all variables normalized; no physical pump units",
+  "scheduled_pid_metrics": {
+    "rmse": 0.18923027760354483,
+    "mae": 0.12301298689056987,
+    "peak_abs_error": 0.6242632208924765,
+    "command_saturation_fraction": 0.0,
+    "final_abs_error": 0.0007626507211638267,
+    "sample_count": 9000
+  },
+  "fixed_midrange_pid_metrics": {
+    "rmse": 0.14942038290506712,
+    "mae": 0.08094942383129163,
+    "peak_abs_error": 0.6988130195459494,
+    "command_saturation_fraction": 0.07111111111111111,
+    "final_abs_error": 0.00016528271574967057,
+    "sample_count": 9000
+  },
+  "scheduled_reference_points": 9,
+  "schedule_gain_ranges": {
+    "kp": [
+      0.45678509659438804,
+      2.960544327082573
+    ],
+    "ki": [
+      1.353825902684706,
+      2.1842601416525946
+    ],
+    "kd": [
+      0.018494486541317516,
+      0.48152630973649907
+    ]
+  },
+  "claim_boundary": "Synthetic reduced-order plant and normalized values only; no hardware, safety, or industrial performance validation."
+}

@@ -1,0 +1,12 @@
+# Verification record
+
+Environment: Python 3.13.2, NumPy 2.2.6. All setpoints, states, commands, and disturbances are normalized and synthetic.
+
+- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` — 6/6 pass; exit code 0.
+- `$ PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh` — pass; replacing gain interpolation with constant midpoint gains fails the interpolation test; exit code 0.
+- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m gainpid --scenario examples/pump.json --output output/demo` — exit code 0; 9,000 samples, 9 schedule points, scheduled and fixed-gain simulations emitted.
+- Scheduled controller: RMSE 0.189230, MAE 0.123013, peak absolute error 0.624264, command saturation fraction 0.000000, final absolute error 0.000763.
+- Fixed midrange controller: RMSE 0.149420, MAE 0.080949, peak absolute error 0.698813, command saturation fraction 0.071111, final absolute error 0.000165.
+- The schedule reduces peak error and actuator saturation in this scenario. The fixed controller has lower overall RMSE; this limitation is stated in the README/model notes.
+- Scheduled/fixed trace CSVs contain 9,000 rows each, gain table 9 rows; JSON dimensions and SVG XML parse checks pass.
+- No hardware, physical pump data, safety standard, or industrial commissioning was used.

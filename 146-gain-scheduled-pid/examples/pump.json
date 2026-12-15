@@ -1,0 +1,27 @@
+{
+  "name": "synthetic variable-head pump tracking",
+  "config": {
+    "dt_s": 0.002,
+    "duration_s": 18.0,
+    "schedule_points": 9,
+    "target_lambda_s": 0.4,
+    "derivative_filter_fraction": 0.08,
+    "antiwindup_gain": 4.0,
+    "command_min": 0.0,
+    "command_max": 1.0,
+    "reference_min": 0.1,
+    "reference_max": 1.15
+  },
+  "segments": [
+    {"start_s": 0.0, "reference": 0.2},
+    {"start_s": 3.0, "reference": 0.75},
+    {"start_s": 6.0, "reference": 1.1},
+    {"start_s": 9.0, "reference": 0.45},
+    {"start_s": 12.0, "reference": 0.95},
+    {"start_s": 15.0, "reference": 0.3}
+  ],
+  "disturbances": [
+    {"start_s": 7.0, "end_s": 8.0, "amplitude": -0.08},
+    {"start_s": 13.0, "end_s": 14.0, "amplitude": 0.06}
+  ]
+}
