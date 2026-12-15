@@ -16,6 +16,7 @@ Electrical engineering projects by Shon Zinger, a York University EE graduate. E
 - 13 - [A UART packetizer that frames bytes, checks the CRC, and recovers after a damaged message](13-uart-packetizer/)
 - 15 - [A relaxation meter that reads the alpha rhythm of a simulated EEG and withholds the verdict when the signal is untrustworthy](15-eeg-alpha/)
 - 16 - [The audio path of a hearing aid: seven bands that raise whispers and hold down slams within a latency budget](16-hearingaid/)
+- 29 - [A synthetic Class-D amplifier model that tracks switching losses and temperature feedback](29-class-d-loss-thermal/)
 
 Each project folder has a plain-words summary at the top and the full evidence below.
 
@@ -35,6 +36,7 @@ Each project folder has a plain-words summary at the top and the full evidence b
 | 16 | [Hearing-aid multi-band dynamic range compressor](16-hearingaid/) | Hearing-aid audio DSP in Python: mono 16 kHz synthetic audio split by a seven-band Linkwitz-Riley crossover tree, per-band look-ahead envelopes, soft-knee 2:1 compression with attack/release smoothing and NAL-R-style prescription gains, followed by a look-ahead output limiter and explicit fault flags | main.py 28/28, pytest 70/70, negative gate 8/8, crossover power-sum error 9.77e-14, measured compression ratio 2.00:1, worst latency 4.81 ms within a 7.82 ms budget, whisper gain up to +16.6 dB and impulse peak held at 0.8913 |
 | 141 | [DICOM-shaped spatial filter and PHI scrubber](141-dicom/) | Synthetic 2-D CT/MRI-shaped image enhancement in Python: hand-written 2-D convolution, separable Gaussian smoothing, Sobel gradients and bone-side sharpening, plus a default-deny scrubber for a DICOM-shaped metadata dictionary with keyed HMAC pseudonymization | main.py 25/25, pytest 50/50, negative gate 6/6, Gaussian kernel sum error 1.11e-16, separable-vs-2-D convolution error 8.88e-15, CT tissue PSNR +13.813 dB with whole-slice -16.495 dB edge cost, 0 px edge-centroid shift, 13 PHI/private tags removed and 0 PHI survivors |
 | 27 | [IEEE 33-bus renewable dispatch study](27-pypsa/) | PyPSA-based 24-hour linear-OPF study of the Baran-Wu radial feeder: solar/wind profiles, thermal line limits and battery storage model with throughput degradation; validated with 26 checks, 70 tests, 6 negative-gate mutants, branch-aligned I^2R loss estimates and scenario energy/cost residuals | main.py 26/26, pytest 70/70, negative gate 6/6, scenario S3 penetration 1.01807, BESS savings 166.421 USD, branch-1 peak loss 10.982 kW |
+| 29 | [Synthetic Class-D half-bridge loss and thermal calculator](29-class-d-loss-thermal/) | Deterministic three-level half-bridge PWM with symmetric split rails, an RK4 LC/ESR output filter, duty-weighted MOSFET conduction, explicit gate, `Eoss`, and output-capacitance losses, an inductor core-loss proxy, an independent source-side energy ledger, and temperature-dependent thermal feedback (simulated, open source) | main.py 39/39, pytest 54 passed, negative gate 16/16, simulated output power 16.114522377288232 W, simulated efficiency 70.48426481100705%, filter residual 0.00031919314923094564% |
 
 
 Highlights of project 01:

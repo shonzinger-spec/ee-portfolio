@@ -1,0 +1,68 @@
+$ python3 -m pytest -v   # 2026-12-14, Python 3.13.2, pytest 9.0.2
+============================= test session starts ==============================
+platform darwin -- Python 3.13.2, pytest-9.0.2, pluggy-1.6.0 -- /Library/Frameworks/Python.framework/Versions/3.13/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/shonzinger/Career/ee-portfolio-projects/29-class-d-loss-thermal
+configfile: pytest.ini
+testpaths: tests
+plugins: asyncio-1.4.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 54 items
+
+tests/test_model.py::test_default_configuration_is_self_consistent PASSED [  1%]
+tests/test_model.py::test_nonpositive_load_is_rejected PASSED            [  3%]
+tests/test_model.py::test_nonpositive_audio_frequency_is_rejected PASSED [  5%]
+tests/test_model.py::test_out_of_range_amplitude_is_rejected PASSED      [  7%]
+tests/test_model.py::test_odd_oversample_is_rejected PASSED              [  9%]
+tests/test_model.py::test_short_transient_is_rejected PASSED             [ 11%]
+tests/test_model.py::test_noninteger_oversample_is_rejected PASSED       [ 12%]
+tests/test_model.py::test_noninteger_transient_is_rejected PASSED        [ 14%]
+tests/test_model.py::test_boolean_integer_fields_are_rejected PASSED     [ 16%]
+tests/test_model.py::test_noninteger_carrier_ratio_is_rejected PASSED    [ 18%]
+tests/test_model.py::test_negative_device_parameter_is_rejected PASSED   [ 20%]
+tests/test_model.py::test_negative_filter_parameter_is_rejected PASSED   [ 22%]
+tests/test_model.py::test_negative_thermal_parameter_is_rejected PASSED  [ 24%]
+tests/test_model.py::test_simulate_rejects_wrong_config_type PASSED      [ 25%]
+tests/test_model.py::test_pwm_contains_all_three_levels PASSED           [ 27%]
+tests/test_model.py::test_both_devices_have_positive_rms_current PASSED  [ 29%]
+tests/test_model.py::test_zero_input_has_zero_output_and_losses PASSED   [ 31%]
+tests/test_model.py::test_nonzero_input_has_positive_output PASSED       [ 33%]
+tests/test_model.py::test_simulation_is_deterministic PASSED             [ 35%]
+tests/test_model.py::test_all_loss_buckets_are_nonnegative PASSED        [ 37%]
+tests/test_model.py::test_aggregate_losses_equal_device_sums PASSED      [ 38%]
+tests/test_model.py::test_total_loss_equals_bucket_sum PASSED            [ 40%]
+tests/test_model.py::test_each_device_total_equals_its_buckets PASSED    [ 42%]
+tests/test_model.py::test_gate_drive_follows_equation PASSED             [ 44%]
+tests/test_model.py::test_eoss_follows_transition_equation PASSED        [ 46%]
+tests/test_model.py::test_output_capacitance_follows_transition_equation PASSED [ 48%]
+tests/test_model.py::test_core_loss_follows_empirical_law PASSED         [ 50%]
+tests/test_model.py::test_zero_core_coefficient_removes_core_loss PASSED [ 51%]
+tests/test_model.py::test_energy_ledger_closes PASSED                    [ 53%]
+tests/test_model.py::test_ledger_residual_matches_filter_residual PASSED [ 55%]
+tests/test_model.py::test_thermal_fixed_point_converges PASSED           [ 57%]
+tests/test_model.py::test_thermal_temperatures_are_ordered PASSED        [ 59%]
+tests/test_model.py::test_rds_temperature_coefficient_feeds_back PASSED  [ 61%]
+tests/test_model.py::test_ambient_temperature_feeds_back PASSED          [ 62%]
+tests/test_model.py::test_load_sweep_has_expected_direction PASSED       [ 64%]
+tests/test_model.py::test_output_level_sweep_has_expected_direction PASSED [ 66%]
+tests/test_model.py::test_sweeps_reject_empty_lists PASSED               [ 68%]
+tests/test_model.py::test_result_serialization_contains_headline_fields PASSED [ 70%]
+tests/test_model.py::test_headline_quality_metrics_are_finite PASSED     [ 72%]
+tests/test_model.py::test_transition_counts_are_balanced PASSED          [ 74%]
+tests/test_model.py::test_conduction_loss_includes_measured_duty_factor PASSED [ 75%]
+tests/test_model.py::test_state_duties_partition_and_zero_state_uses_abstract_clamp PASSED [ 77%]
+tests/test_model.py::test_source_side_input_reconciles_independent_equations PASSED [ 79%]
+tests/test_model.py::test_thd_uses_audio_fundamental_bin PASSED          [ 81%]
+tests/test_model.py::test_pure_audio_sine_has_zero_reported_thd PASSED   [ 83%]
+tests/test_model.py::test_minimum_permitted_oversampling_is_supported PASSED [ 85%]
+tests/test_model.py::test_capacitor_esr_changes_filter_dynamics PASSED   [ 87%]
+tests/test_model.py::test_thermal_case_path_is_parallel_and_case_equation_matches PASSED [ 88%]
+tests/test_model.py::test_doubling_oversampling_reduces_filter_residual PASSED [ 90%]
+tests/test_model.py::test_inductor_copper_loss_reconstructs_from_rms_current PASSED [ 92%]
+tests/test_model.py::test_capacitor_esr_loss_reconstructs_from_rms_current PASSED [ 94%]
+tests/test_model.py::test_core_ripple_and_peak_use_boundary_currents PASSED [ 96%]
+tests/test_model.py::test_analysis_window_uses_equal_carrier_phase_boundaries PASSED [ 98%]
+tests/test_model.py::test_bridge_power_uses_interval_average_current PASSED [100%]
+
+============================== 54 passed in 6.36s ==============================
+exit code 0

@@ -1,0 +1,23 @@
+$ python3 tools/negative_gate.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6
+Class-D loss and thermal model 29 - negative gate
+a mutant counts as caught only when a named check reports FAIL
+baseline: all checks pass
+  M1   three-level PWM zero state removed             caught     failing: P01, P03, P05, S02
+  M2   gate-drive supply loss omitted                 caught     failing: L04, E01
+  M3   per-device Eoss loss omitted                   caught     failing: L05, E01
+  M4   output-capacitance loss omitted                caught     failing: L06, E01
+  M5   empirical core-loss proxy forced to zero       caught     failing: L07
+  M6   inductor ripple mismeasured as zero            caught     failing: L07
+  M7   Rds(on) temperature feedback disabled          caught     failing: T03
+  M8   LC stored-energy term omitted                  caught     failing: Q08
+  M9   load-sweep order reversed                      caught     failing: S01
+  M10  efficiency power ratio replaced                caught     failing: Q07
+  M11  device conduction duty factor omitted          caught     failing: L09, E01, T05
+  M12  carrier bin used as audio fundamental          caught     failing: Q10, Q11
+  M13  source transition power double-counted         caught     failing: E01, E03
+  M14  case thermal paths changed to series           caught     failing: T05
+  M15  inductor copper-loss bucket omitted            caught     failing: L08, L11, E01, E02
+  M16  capacitor ESR-loss bucket omitted              caught     failing: L08, L12, E01, E02
+
+16/16 mutants caught
+exit code 0
