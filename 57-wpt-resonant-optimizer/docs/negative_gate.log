@@ -1,0 +1,14 @@
+$ python3 tools/negative_gate.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+WPT resonant charger 57 - negative gate (each mutant breaks one safeguard)
+baseline: all checks pass
+  M1   mutual = k*L1 (wrong formula)            caught      failing: G01, P01, T03
+  M2   C1 formula missing w^2                   caught      failing: P01, T03, T01, T05
+  M3   load dropped from secondary              caught      failing: E01, P01, E02, T03, T01, T02
+  M4   input power from wrong current           caught      failing: E01, E02
+  M5   misalignment sweep frozen at k=0.3       caught      failing: E02, T03
+  M6   LCC shunt cap missing +Lf                caught      failing: T05
+  M7   85 Hz instead of 85 kHz                  caught      failing: E01, E01b, P01, T03, T01, T02, T04
+  M8   secondary cap on L1 not L2               caught      failing: E01, T01, T02, T05
+
+8/8 mutants caught
+exit code 0

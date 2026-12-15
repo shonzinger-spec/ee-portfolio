@@ -1,0 +1,29 @@
+$ python3 main.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+WPT resonant charger 57 - main.py (85 kHz coupled pads, SS + LCC; textbook phasor model, no hardware)
+Configuration
+  f0 = 85 kHz, L1 = L2 = 200 uH, LF = 50 uH, R1 = 2.0, R2 = 0.5 ohm, Vs1 = 4/pi x 400 V = 509.3 V, RL = 12 ohm, k_nom = 0.3
+  tuning: C1=C2=1/(w^2 L), Cf=1/(w^2 Lf), Cp=1/(w^2 (Lf+L1))
+  deterministic: phasor algebra, no randomness
+
+[1] Mutual inductance and efficiency vs theory
+  G01 M = k sqrt(L1 L2) exactly                            M = 60.00 uH at k = 0.3                        PASS
+  E01 SS efficiency at k=0.3 matches reflected-impedance theory (< 0.5%) sim 93.72% vs theory 93.72%                    PASS
+  E01b LCC efficiency matches the same theory (< 0.5%)      LCC 93.72%                                     PASS
+    METRIC eff_nom_pct = 93.7183
+  P01 SS output power at k=0.3 in [2.5, 3.2] kW            P_out = 2.889 kW                               PASS
+    METRIC p_out_nom_kW = 2.88887
+
+[2] Coil misalignment sweep (k = 0.1 .. 0.5)
+  E02 efficiency increases monotonically with k (both topologies) SS 78.7 91.0 93.7 94.7 95.2%                   PASS
+    METRIC eff_k01_pct = 78.7453
+    METRIC eff_k05_pct = 95.1659
+  T03 LCC output power flatter vs misalignment than SS (max/min ratio smaller) LCC 5.98x vs SS 17.12x                         PASS
+
+[3] Optimal tuning capacitance sweeps (factor 0.8..1.2)
+  T01 SS primary cap: max power at factor 1.0 (C1 = 1/(w^2 L1)) argmax p_out at factor 1.0; p_out 2.62 2.83 2.89 2.85 2.77 kW PASS
+  T02 SS secondary cap: max efficiency at factor 1.0 (C2 = 1/(w^2 L2)) argmax eff at factor 1.0                       PASS
+  T04 LCC secondary cap: max efficiency at factor 1.0      argmax eff at factor 1.0                       PASS
+  T05 all tuning caps equal the analytic 1/(w^2 L) forms   C1 17.530 nF, C2 17.530 nF, Cf 70.118 nF, Cp 14.024 nF PASS
+
+10/10 checks passed
+exit code 0
