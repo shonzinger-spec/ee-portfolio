@@ -1,0 +1,20 @@
+{
+  "elements": 64,
+  "frequency_hz": 28000000000.0,
+  "wavelength_m": 0.0107068735,
+  "spacing_m": 0.00535343675,
+  "spacing_wavelengths": 0.5,
+  "steering_angle_deg": 45.0,
+  "phase_bits": 9,
+  "phase_step_deg": 0.703125,
+  "max_abs_phase_quantization_error_deg": 0.34476469321072045,
+  "max_abs_equivalent_relative_delay_s": 3.9774756441743293e-10,
+  "peak_angle_deg": 45.0,
+  "peak_steering_error_deg": 0.0,
+  "normalized_peak_power": 1.0,
+  "sampled_3db_beamwidth_deg": 2.1999999999999886,
+  "max_sidelobe_db_vs_sampled_peak": -13.189943025769576,
+  "sample_count": 1801,
+  "phase_convention": "excitation phase = -360 * (x/lambda) * sin(steering angle); array axis x, broadside 0 degrees",
+  "pattern_scope": "isotropic elements, uniform amplitude, narrowband phase shifters, ideal free-space array factor"
+}

@@ -1,0 +1,17 @@
+Prompt 82 — verification record
+
+Environment: Python 3.13.2; pytest 9.0.2; standard library only.
+
+Command: python3 -m pytest -q
+Result: 7 passed.
+
+Command: python3 tools/negative_gate.py
+Method: copied the model/tests into a temporary directory and reversed the sign of the per-element phase progression, without changing other model code.
+Result: mutant rejected. The 45-degree steering test observed the main peak at -45.0 degrees, so it failed the expected +45.0 degree check. The gate script returned PASS because it observed and reported that expected test failure.
+
+Command: python3 -m arraybeam --output output
+Result: completed successfully. Generated a 64-element phase table, 1,801-point -90 to +90 degree principal-plane sweep, JSON summary, and both 2D and full-sphere 3D SVG patterns. XML parser accepted both SVG files.
+
+Default model output: 28 GHz; 0.5-wavelength spacing (0.00535343675 m); +45 degree command; 9-bit phase shifters (0.703125 degree step). The sampled main beam peaked at +45.0 degrees (0.0 degree grid error). Sampled 3 dB beamwidth was 2.2 degrees; maximum sidelobe outside the direction-cosine first-null exclusion was -13.18994 dB relative to sampled peak. Maximum absolute phase quantization error was 0.344765 degrees; maximum absolute equivalent relative delay was 3.97748e-10 s. These are ideal-array simulation outputs, not measured antenna performance.
+
+Artifact checks: output/element_phases.csv has one header and 64 element rows; output/principal_plane.csv has one header and 1,801 samples; output/summary.json parses as JSON; both SVG plots parse as XML. No RF hardware, element pattern, propagation, 5G compliance, or regulatory behavior was tested.
