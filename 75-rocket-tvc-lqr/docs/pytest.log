@@ -1,0 +1,14 @@
+$ python3 -m pytest -v   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+============================= test session starts ==============================
+platform darwin -- Python 3.13.2, pytest-9.0.2, pluggy-1.6.0
+rootdir: /Users/shonzinger/Career/ee-portfolio-projects/75-rocket-tvc-lqr
+configfile: pytest.ini
+testpaths: tests
+plugins: asyncio-1.4.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 6 items
+
+tests/test_tvc.py ......                                                 [100%]
+
+============================== 6 passed in 1.06s ===============================
+exit code 0

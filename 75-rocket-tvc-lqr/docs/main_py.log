@@ -1,0 +1,33 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+Rocket gimbal TVC state-space + LQR 75 - main.py (simulated textbook plant; no vehicle, no flight data)
+Configuration
+  states: th, thd, slosh, sloshd, flex, flexd, gimbal, gimbald (8)
+  modes: rigid 0.8 rad/s z=0.05, slosh 2.5 rad/s z=0.03, flex 6.0 rad/s z=0.02, servo 30.0 rad/s z=0.7
+  LQR: Q diag, R=1; ref 0.05 rad; wind-shear gust at t~2 s; delta limit +/-25 deg
+  deterministic: RK4 + CARE, no randomness
+
+[1] Plant structure and open-loop modes
+  G01 A is 8x8, B/E 8x1, C 1x8                             A(8, 8) B(8, 1) E(8, 1) C(1, 8)                PASS
+  P01 8 open-loop eigenvalues; fastest mode = gimbal servo, one mode near the slosh frequency top freqs 21.42, 21.42 rad/s (servo damped 21.42); closest to slosh 2.50: 2.53 PASS
+  P02 open-loop plant is (marginally) stable: all Re < 0   max Re = -0.0391                               PASS
+  P03 positive control authority: DC gain u->theta > 0     C(-A)^-1 B = 3.1250 rad per unit u             PASS
+
+[2] LQR synthesis (CARE) and closed-loop stability
+  L01 CARE residual < 1e-6                                 max|A^T X + X A - X B R^-1 B^T X + Q| = 2.46e-11 PASS
+  L02 all 8 closed-loop eigenvalues in the left half plane max Re = -0.0948                               PASS
+    METRIC cl_max_real = -0.0948449
+    METRIC feedforward_N = 22.3632
+
+[3] Closed-loop tracking and wind-shear rejection
+  S01 step tracking: |theta(15 s) - ref| < 2% of ref       theta(15s) = 0.04906 rad vs ref 0.05           PASS
+    METRIC theta_ss_err_pct = 1.88314
+  S02 wind shear: closed-loop max|theta| < 60% of open-loop, and settles (|theta-ref| < 0.01 rad in last 0.5 s) max|th| CL 0.0706 vs OL 0.1304 rad (ratio 0.542), tail 9.42e-04 PASS
+    METRIC max_theta_cl = 0.0705917
+    METRIC max_theta_ol = 0.130361
+  S03 gimbal stays within +/-25 deg                        max|delta| = 22.31 deg                         PASS
+    METRIC max_delta_deg = 22.313
+  S04 slosh/flex modal coordinates stay bounded under closed loop (|sl| < 0.5, |fl| < 0.5) max|sl| 0.224, max|fl| 0.0021                  PASS
+  S05 slosh mode is coupled to the rigid body: open-loop wind excites it (max|sl| > 0.01) max|sl| open loop = 0.0288                     PASS
+
+11/11 checks passed
+exit code 0
