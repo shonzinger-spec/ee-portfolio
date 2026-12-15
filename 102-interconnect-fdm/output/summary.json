@@ -1,0 +1,56 @@
+{
+  "model": "2D finite-difference quasi-static electrostatic cross-section; inductance by vacuum-capacitance duality",
+  "grid_shape_nodes_y_x": [
+    61,
+    121
+  ],
+  "grid_spacing_um": 0.05,
+  "max_linear_solve_residual": 5.073028538818776e-26,
+  "capacitance_matrix_f_per_m": [
+    [
+      1.1770265950223502e-10,
+      -2.52584367770563e-11
+    ],
+    [
+      -2.52584367770563e-11,
+      8.890386881583563e-11
+    ]
+  ],
+  "vacuum_capacitance_matrix_f_per_m": [
+    [
+      3.152519034407645e-11,
+      -7.580014592552531e-12
+    ],
+    [
+      -7.580014592552531e-12,
+      2.971404468953608e-11
+    ]
+  ],
+  "inductance_matrix_h_per_m": [
+    [
+      3.7600277559306053e-07,
+      9.591782457133244e-08
+    ],
+    [
+      9.591782457133244e-08,
+      3.989210891456515e-07
+    ]
+  ],
+  "line_length_mm": 1.0,
+  "pairwise_coupling": [
+    {
+      "conductor_i": "M1",
+      "conductor_j": "M2",
+      "mutual_capacitance_f_per_m": 2.52584367770563e-11,
+      "mutual_inductance_h_per_m": 9.591782457133244e-08,
+      "magnetic_coupling_coefficient": 0.24766252528546834
+    }
+  ],
+  "netlist": "interconnect.subckt.spice",
+  "limitations": [
+    "rectangular node-grid conductor edges are staircased and grid-dependent",
+    "PEC conductors, quasi-static cross-section, nonmagnetic dielectric, no conductor resistance or frequency dispersion",
+    "all domain edges represent ideal ground; no package/launch/finite-ground return details",
+    "one lumped coupled section approximates the distributed line and is not a validated SPICE model"
+  ]
+}

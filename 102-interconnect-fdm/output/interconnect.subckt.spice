@@ -1,0 +1,10 @@
+* 2D-FDM-derived one-section coupled interconnect approximation
+* Synthetic cross-section; no conductor resistance or frequency dispersion.
+.SUBCKT INTERCONNECT P_M1 P_M2 GND
+L_M1 P_M1 N_M1 3.760027755931e-10
+L_M2 P_M2 N_M2 3.989210891457e-10
+C_M1_G N_M1 GND 9.244422272518e-14
+C_M2_G N_M2 GND 6.364543203878e-14
+C_M1_M2 N_M1 N_M2 2.525843677706e-14
+K_M1_M2 L_M1 L_M2 0.247662525285
+.ENDS INTERCONNECT

@@ -1,0 +1,23 @@
+# Interconnect FDM extractor
+
+A small, reproducible 2D electrostatic finite-difference solver for layered dielectric cross-sections with rectangular signal conductors. It extracts a Maxwell capacitance matrix, derives a quasi-TEM inductance matrix from a second vacuum solve, and writes CSV matrices, a plot, JSON summary, and a one-section coupled SPICE approximation.
+
+## Run
+
+```bash
+python -m pip install -r requirements.txt
+python -m interconnect --input examples/stack.json --output output
+pytest -q
+```
+
+Input lengths are in micrometres and line length is in millimetres. The example is synthetic. Every conductor and dielectric interface must align to `grid_um`. The cross-section's four outer edges are ideal ground; expand the domain and refine the grid to assess sensitivity.
+
+## Outputs
+
+- `capacitance_f_per_m.csv`: Maxwell matrix, diagonal positive and mutual terms non-positive.
+- `vacuum_capacitance_f_per_m.csv`: same geometry with all relative permittivities set to one.
+- `inductance_h_per_m.csv`: quasi-TEM estimate from the vacuum capacitance matrix.
+- `interconnect.subckt.spice`: one lumped coupled section over the configured line length.
+- `summary.json`, `matrices.png`: extracted values, assumptions, and visualization.
+
+This is a teaching and screening tool, not signoff extraction. Review [the model notes](docs/model.md) and [verification record](docs/verification.log) before interpreting results. **Opus review is required before this project is considered verified.**

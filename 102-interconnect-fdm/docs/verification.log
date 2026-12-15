@@ -1,0 +1,9 @@
+
+## Prompt 102 — 2D interconnect FDM extraction (2026-12-12)
+
+- Portfolio-copy check: `MPLCONFIGDIR=/tmp/interconnect-mpl PYTHONPATH=. pytest -q` — 6 passed.
+- Negative gate: `bash tests/negative_gate.sh` — PASS; the deliberately broken dielectric-contrast implementation fails the homogeneous-er scaling assertion (1 failed mutant test, 1 passed control test).
+- Portfolio-copy CLI: `PYTHONPATH=. python -m interconnect --output /tmp/interconnect-fdm-portfolio-check` completed. Output grid: 61×121 nodes; max absolute linear-system residual: 5.073028538818776e-26. Extracted C and L matrices are symmetric positive definite; the two-conductor example has mutual C 2.52584367770563e-11 F/m and coupling coefficient 0.24766252528546834.
+- Generated CSV matrices, JSON summary, PNG, and SPICE subcircuit. The netlist is explicitly one lumped section and does not model conductor loss or frequency dispersion.
+- Geometry and values are synthetic. Outer enclosure grounding, grid/domain convergence, quasi-TEM L derivation, and SPICE semantics require independent Opus review. No signoff-accuracy claim is made.
+- Status: implementation complete; Opus review pending. See `../OPUS_REVIEW_REQUIRED.md`.
