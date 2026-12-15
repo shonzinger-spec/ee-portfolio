@@ -1,0 +1,13 @@
+$ python3 --version && MPLCONFIGDIR=/private/tmp/battery-isc python3 -c 'import numpy, matplotlib, pytest; print(numpy.__version__, matplotlib.__version__, pytest.__version__)' # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8, pytest 9.0.2
+exit code 0
+$ MPLCONFIGDIR=/private/tmp/battery-isc PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider # 2026-12-12; Python 3.13.2, NumPy 2.2.6, pytest 9.0.2
+.....                                                                    [100%]
+5 passed in 5.29s
+exit code 0
+$ MPLCONFIGDIR=/private/tmp/battery-isc PYTHONDONTWRITEBYTECODE=1 python3 -m battery_isc --out output # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8
+fixed seed: 12 cells, 36 h, 60 s samples; injected cell 5 resistance changes from its seeded healthy value to 80 Ω at hour 18. Only cell 5 alarms, at hour 21.2333 (3.2333 h after injection); 0 healthy-cell false alarms. Healthy-cell capacity estimate MAE=0.0085855 Ah. Max synthetic temperature=26.5847 °C.
+These are fixture-only software results. Alarm detection occurs after the injected change; no runaway or real-cell behavior is validated.
+exit code 0
+$ ./tests/negative_gate.sh # 2026-12-12; Python 3.13.2; isolated temp copy with structural alarm disabled
+PASS: disabled ISC threshold causes injected-fault detection test to fail
+exit code 0

@@ -1,0 +1,26 @@
+{
+  "cells": 12,
+  "samples": 2161,
+  "duration_h": 36.0,
+  "alerted_cells": [
+    5
+  ],
+  "alert_time_h": {
+    "5": 21.233333333333334
+  },
+  "max_estimated_core_temp_c": 26.289754683487743,
+  "max_temperature_in_telemetry_c": 26.584658011971186,
+  "threshold_resistance_ohm": 2000.0,
+  "threshold_voltage_consensus_drop_v": 0.06,
+  "alert_consecutive_samples": 5,
+  "synthetic_evaluation": {
+    "healthy_cell_capacity_mae_ah": 0.008585523778721309,
+    "fault_detection_latency_h": 3.2333333333333343,
+    "false_alarms_healthy_cells": 0
+  },
+  "injected_fault": {
+    "cell": 5,
+    "start_hour": 18.0,
+    "resistance_ohm": 80.0
+  }
+}
