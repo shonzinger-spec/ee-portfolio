@@ -1,0 +1,46 @@
+Prompt 4 verification record — 2026-12-14
+Compiler: Apple clang version 21.0.0 (clang-2100.0.123.102)
+Python: Python 3.13.2
+Matplotlib: 3.10.8
+
+Command: make clean validate
+rm -rf build docs/response.csv docs/response.png
+mkdir -p build
+cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -Isrc src/equalizer.c tests/test_equalizer.c -o build/test_equalizer
+./build/test_equalizer
+zero_gain_worst_error_lsb=0
+bass_60hz_plus6db_energy_permille=4179
+mid_1khz_plus6db_energy_permille=3976
+treble_12khz_plus6db_energy_permille=3440
+bass_60hz_minus6db_energy_permille=253
+mid_10khz_out_of_band_energy_permille=1011
+extreme_design_combinations=36 accepted=30 quantization_rejected=6
+checks=32 failures=0
+cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -Isrc src/equalizer.c src/main.c -o build/equalizer_demo
+./build/equalizer_demo > docs/response.csv
+python3 tools/plot_response.py docs/response.csv docs/response.png
+points=19 output=docs/response.png
+exit code 0
+
+Command: sanitized C host tests
+zero_gain_worst_error_lsb=0
+bass_60hz_plus6db_energy_permille=4179
+mid_1khz_plus6db_energy_permille=3976
+treble_12khz_plus6db_energy_permille=3440
+bass_60hz_minus6db_energy_permille=253
+mid_10khz_out_of_band_energy_permille=1011
+extreme_design_combinations=36 accepted=30 quantization_rejected=6
+checks=32 failures=0
+exit code 0
+
+Source constraint scan: no float/double tokens in src/ or tests/
+no matches; exit code 0
+
+External math-library scan: no unresolved sin/cos/sqrt/pow/log/exp symbols
+no matches; exit code 0
+
+Fresh-context review: no material defects reported. Reviewer checked equation/scaling, CORDIC quadrants, integer ranges and portable shifts, transactional failure behavior, and tests; existing test binary passed 32/32. Remaining review: Opus should validate response across sample rates and the documented Q3.13 rejection limits; no MCU timing or hardware behavior was established.
+
+Final post-review rerun: `make clean validate` passed 32/32 C checks and regenerated the 19-point CSV/PNG. AddressSanitizer + UndefinedBehaviorSanitizer test binary passed 32/32. `clang --analyze -std=c11 -Wall -Wextra -Werror -pedantic -Isrc src/equalizer.c src/main.c tests/test_equalizer.c` completed with no diagnostics.
+
+Portfolio-copy confirmation: `make clean validate` passes 32/32 checks and regenerates the response CSV/PNG; ASan/UBSan passes 32/32; Clang static analysis completes without diagnostics.

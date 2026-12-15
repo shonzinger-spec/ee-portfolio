@@ -1,0 +1,2 @@
+# Optional dependency for plotting the integer-generated sweep CSV.
+matplotlib>=3.8
