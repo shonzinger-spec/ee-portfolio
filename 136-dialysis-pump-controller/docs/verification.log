@@ -1,0 +1,20 @@
+# Prompt 136 verification evidence
+
+Runs from the project root with GCC and Clang available on the host. Values below are test fixtures in abstract ADC-count units.
+
+## Compiler and sanitizer checks
+
+- `make clean && make test`: **PASS**, six host test groups; strict C11 flags include `-Wall -Wextra -Werror -Wconversion -Wshadow -pedantic`.
+- `make sanitize`: **PASS**, same six groups under AddressSanitizer and UndefinedBehaviorSanitizer.
+- `make clean && make CC=clang test`: **PASS**, same strict warnings and six test groups with Clang.
+- `bash tests/negative_gate.sh`: **PASS**. In an isolated temporary copy, the safe-trip motor-disable assignment was changed to keep the motor enabled; the interlock assertion failed. No working source files were mutated.
+
+## Behavior checked
+
+Tests cover safe startup, validated RUN/IDLE transitions, bubble and leak trip, low pressure limit, redundant-pressure disagreement, sensor age and validity, external watchdog health, a missed controller-step interval, safe reset conditions, and invalid configuration.
+
+With a simulated 10 ms periodic task, the watchdog case calls at 70 ms and next at 111 ms (41 ms elapsed); the next call latches shutdown. A bubble input sampled at the next invocation forces motor-off/clamp-closed outputs in that same function call. These are discrete host-state observations, not measured WCET or a physical 50 ms response guarantee.
+
+## Scope
+
+This C template does not drive real sensors, a motor driver, clamp, alarm, MCU, or RTOS. Pressure ranges are synthetic ADC counts. No hardware timing, actuator feedback, fault injection on target, safety certification, MISRA-C audit, clinical validation, or ISO 14971 process is provided. Opus review remains pending.
