@@ -1,0 +1,7 @@
+$ python3 main.py # 2026-12-14 21:24 EST, Python 3.13.2, Icarus Verilog version 11.0, ngspice-47
+normal: predicted=normal, features=[1.400e-01 2.876e+00 3.830e+00 3.000e+01 5.525e+02 1.595e+02], logits=[1 0 0 0]
+imbalance: predicted=imbalance, features=[3.670e-01 4.201e+00 3.237e+00 2.400e+01 7.950e+01 7.640e+02], logits=[0 1 0 0]
+outer_race_fault: predicted=outer_race_fault, features=[1.520e-01 7.435e+00 6.594e+00 4.520e+02 3.080e+02 3.800e+02], logits=[0 0 1 0]
+misalignment: predicted=misalignment, features=[ 0.273  2.269  2.958 48.    96.    43.5  ], logits=[0 0 0 1]
+synthetic_accuracy=1.000
+exit code 0

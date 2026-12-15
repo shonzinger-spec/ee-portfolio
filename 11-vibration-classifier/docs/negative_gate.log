@@ -1,0 +1,5 @@
+$ python3 tools/negative_gate.py # 2026-12-14 21:24 EST, Python 3.13.2, Icarus Verilog version 11.0, ngspice-47
+MUTANT force_normal errors=3/4 CAUGHT
+MUTANT reverse_class errors=4/4 CAUGHT
+PASS
+exit code 0
