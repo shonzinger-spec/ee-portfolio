@@ -1,0 +1,34 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2, Apple clang 21.0.0
+Quadcopter ESC active freewheeling 79 - main.py (C firmware template compiled for host; no MCU, no hardware claim)
+Configuration
+  firmware: 6-step commutation, high-side PWM at 24 kHz (100 ticks/period), dead time 4 ticks, active freewheeling on the driven leg + held return leg
+  plant model: Vbus = 24 V, R = 0.05 ohm, L = 30 uH, Rds_on = 5 mohm, Vdiode = 0.7 V
+  deterministic: fixed trace + Euler sim, no randomness
+
+[1] Configuration and six-step commutation table
+  G01 timer config: 100 ticks/PWM period, 4 dead ticks     CFG 100 4                                      PASS
+  C01 table: 6 distinct steps, each one +1 / one -1 / one 0 6 rows, distinct=6                             PASS
+  C07 sector s maps to step s for s = 0..5                 0->0 1->1 2->2 3->3 4->4 5->5                  PASS
+  C09 six-step order: hi phases 0,0,1,1,2,2 and lo phases 1,2,2,0,0,1 (cyclic commutation) hi=[0, 0, 1, 1, 2, 2] lo=[1, 2, 2, 0, 0, 1]    PASS
+
+[2] Gate safety: shoot-through and dead time (RUN 50% period)
+  C02 no shoot-through: hi and lo of a leg never both on   violations: 0 in RUN, 0 in BRAKE               PASS
+  C03 dead time >= 4 ticks on BOTH edges (hi->lo and lo->hi) of every leg hi->lo leg0 @t49: gap 4; lo->hi leg0 @t99: gap 4; hi->lo leg0 @t149: gap 4 PASS
+
+[3] Active freewheeling and PWM duty
+  C04 during every off-cycle tick (past dead time) the complementary low-side FET is on and freewheel flag set off ticks 50, fw 46, lo-on 46 (dead 4), return leg lo always on PASS
+    METRIC fw_ticks = 46
+  C05 high-side on-ticks track duty pct (0/25/50/75/100)   0%->0, 25%->25, 50%->50, 75%->75, 100%->100    PASS
+    METRIC on_ticks_50pct = 50
+
+[4] Brake mode (active braking: all low-side FETs on)
+  C06 BRAKE: all high-sides off, all low-sides on, freewheel flag set, every tick 100 ticks, first: hi=(0, 0, 0) lo=(1, 1, 1) fw=1 PASS
+
+[5] Freewheel conduction loss: FET channel vs body diode
+  C08 mean freewheel conduction loss with the FET on (I^2 Rds_on) < 30% of the body-diode loss (I Vdiode) FET 1.189 W vs diode 10.794 W (ratio 0.110); ripple pp 15724 mA PASS
+    METRIC loss_fet_W = 1.18939
+    METRIC loss_diode_W = 10.7936
+    METRIC ripple_pp_mA = 15724.5
+
+10/10 checks passed
+exit code 0
