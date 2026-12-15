@@ -1,0 +1,6 @@
+$ date -u
+2026-12-12T22:44:28Z
+$ make negative
+./tests/negative_gate.sh
+PASS: slope-compensation test rejected the reversed-slope mutant
+exit code 0

@@ -1,0 +1,23 @@
+$ date -u
+2026-12-12T22:44:26Z
+$ python --version
+Python 3.13.2
+$ python run_analysis.py
+metric,value,unit
+input_voltage,48.00,V
+output_voltage,30.00,V
+duty_ratio,0.6354,ratio
+switching_frequency,50000.0,Hz
+inductance,0.00050000,H
+capacitance,0.00047000,F
+inductor_rise_slope,36000.00,A_per_s
+inductor_fall_slope,60000.00,A_per_s
+minimum_slope_compensation,12000.00,A_per_s
+selected_slope_compensation,18000.00,A_per_s
+modulator_gain,46.2963,duty_per_V
+gain_crossover,71.409,Hz
+phase_margin,150.927,degrees
+gain_margin,inf,dB
+reference_step_final,0.009997,V
+reference_step_peak,0.009997,V
+exit code 0
