@@ -1,0 +1,15 @@
+{
+  "hours": 48,
+  "it_energy_kwh": 43200.0,
+  "cooling_energy_kwh": 8034.503129210691,
+  "mechanical_only_cooling_energy_kwh": 10360.85358907501,
+  "cooling_energy_savings_vs_mechanical_only_pct": 22.453270281874616,
+  "facility_energy_kwh": 51234.503129210694,
+  "average_pue": 1.185983868731729,
+  "mode_hours": {
+    "FULL_ECONOMIZER": 12,
+    "INTEGRATED_ECONOMIZER": 10,
+    "MECHANICAL_CHILLING": 26
+  },
+  "dispatch_switches": 8
+}

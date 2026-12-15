@@ -1,0 +1,1 @@
+`example_profile.csv` is a deterministic, synthetic 48-hour IT/weather forecast created for this demonstration. It is not site data or a weather observation. Column units are hour, kW, °C, and percent relative humidity. Wet bulb is derived by the Stull (2011) approximation; see the reference in `docs/references.md`.

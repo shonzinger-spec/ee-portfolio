@@ -1,0 +1,13 @@
+$ python3 --version && MPLCONFIGDIR=/private/tmp/dcpue python3 -c 'import numpy, matplotlib, pytest; print(numpy.__version__, matplotlib.__version__, pytest.__version__)' # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8, pytest 9.0.2
+exit code 0
+$ MPLCONFIGDIR=/private/tmp/dcpue PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider # 2026-12-12; Python 3.13.2, NumPy 2.2.6, pytest 9.0.2
+.....                                                                    [100%]
+5 passed in 0.15s
+exit code 0
+$ MPLCONFIGDIR=/private/tmp/dcpue PYTHONDONTWRITEBYTECODE=1 python3 -m dcpue --out output # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8
+48-hour synthetic profile; IT energy=43200.0 kWh; optimized modeled cooling energy=8034.503 kWh; mechanical-only baseline=10360.854 kWh; model cooling-energy reduction=22.4533%; average PUE=1.185984; modes=FULL_ECONOMIZER:12 h, INTEGRATED_ECONOMIZER:10 h, MECHANICAL_CHILLING:26 h; dispatch switches=8.
+This is a synthetic-profile comparison under illustrative plant assumptions, not measured savings or a site PUE result.
+exit code 0
+$ ./tests/negative_gate.sh # 2026-12-12; Python 3.13.2; isolated temp copy with economizer disabled
+PASS: disabling economizer capacity fails cold-weather dispatch test
+exit code 0

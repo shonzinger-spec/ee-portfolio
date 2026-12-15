@@ -1,0 +1,16 @@
+# Data-center PUE optimization engine
+
+Prompt 62: an hourly forecast optimizer that maps IT load, outdoor dry-bulb temperature, and humidity to wet-bulb conditions, then chooses tower speed/cell count, water-side economizer contribution, and staged chiller operation under capacity limits. A dynamic program minimizes cooling energy plus configurable equipment-switching penalties over the forecast.
+
+The example profile is synthetic, and equipment curves are illustrative assumptions. This is not a calibrated facility model or a claim of real-world energy savings.
+
+## Run
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 -m dcpue --profile data/example_profile.csv --out output
+python3 -m pytest
+./tests/negative_gate.sh
+```
+
+See [model notes](docs/model.md), [references](docs/references.md), [verification evidence](docs/verification.log), and the [Opus review checklist](OPUS_REVIEW_REQUIRED.md).
