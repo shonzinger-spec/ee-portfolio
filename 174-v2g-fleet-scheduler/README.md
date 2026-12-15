@@ -1,0 +1,15 @@
+# EV fleet V2G day-ahead scheduler (Prompt 174)
+
+This Python tool uses `scipy.optimize.linprog` and sparse constraints to schedule 1000 EVs over 24 hourly periods. It optimizes synthetic positive day-ahead prices subject to individual plug-in windows, SOC targets, charge/discharge limits, fleet import/export caps and per-vehicle throughput budgets. A deterministic earliest-charge baseline is included.
+
+## Run
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 -m pytest -q
+python3 -m v2g --config examples/demo.json --out output/demo
+```
+
+## Limits
+
+The example uses synthetic fleet, price, charger and health-budget data. Health cost and throughput are simplified degradation proxies, not cell-aging estimates. The LP expects non-negative prices and does not model discrete charger modes, stochastic departures, network constraints, taxes, tariff rules or financial risk. It is not an operating recommendation.
