@@ -1,0 +1,17 @@
+# Prompt 182 verification log
+
+## Environment and commands
+- Python 3.13.2
+- `python3 -m pytest -q`
+- `python3 cooling_mpc.py --out /private/tmp/prompt182-final --hours 24 --step-minutes 10 --seed 7`
+
+## Results
+- Test suite: 6 passed.
+- The deterministic example simulates 144 ten-minute steps, 24 synthetic racks, and 52,678.2 kWh of IT energy.
+- Predictive case: 65,289.4 kWh facility energy, energy-weighted PUE 1.2394, peak rack inlet 26.55 °C, zero steps above the configured 27 °C screen.
+- Conservative 8 °C water/full-fan baseline: 69,584.5 kWh facility energy and energy-weighted PUE 1.3209 for the same IT/weather trace.
+- Model difference: 4,295.2 kWh less facility energy and 0.0815 lower energy-weighted PUE in this synthetic example. These are model outputs, not site savings.
+- CSV schedule, JSON summary, and SVG figure were generated and parsed from `/private/tmp/prompt182-final`.
+
+## Limits
+The comparison depends on synthetic IT and ambient traces, lumped rack thermal response, a cubic fan proxy, simplified economizer headroom, and bounded Carnot-like COP. There is no site calibration, equipment fault/redundancy model, wet-bulb calculation, CFD, or BMS/HVAC validation. No operating recommendation is implied.
