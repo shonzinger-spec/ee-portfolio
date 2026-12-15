@@ -1,0 +1,56 @@
+Prompt 8 verification record — 2026-12-14
+Python: Python 3.13.2
+NumPy/Matplotlib/pytest: 2.2.6 3.10.8 9.0.2
+
+Command: make clean validate robustness
+rm -rf .pytest_cache imu_ekf/__pycache__ tests/__pycache__
+rm -f docs/attitude_trace.csv docs/validation.json docs/attitude_estimate.png docs/measurement_weight.png docs/robustness.csv
+python3 -m pytest
+============================= test session starts ==============================
+platform darwin -- Python 3.13.2, pytest-9.0.2, pluggy-1.6.0
+rootdir: /Users/shonzinger/.codex/worktrees/module8-8/ee-portfolio-projects/222-imu-roll-pitch-ekf
+configfile: pytest.ini
+testpaths: tests
+plugins: asyncio-1.4.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 17 items
+
+tests/test_ekf.py .................                                      [100%]
+
+============================== 17 passed in 1.87s ==============================
+python3 -m imu_ekf
+synthetic_six_axis_imu_validation
+duration_s=60.000000
+sample_rate_hz=100.000000
+samples=6000.000000
+ekf_tilt_rmse_deg=0.073731
+accelerometer_only_tilt_rmse_deg=2.778037
+gyro_only_tilt_rmse_deg=6.630204
+gyro_bias_x_error_rad_s=0.000285
+gyro_bias_y_error_rad_s=-0.000081
+gyro_bias_z_error_rad_s=0.000149
+mean_accel_variance_scale=1.420439
+max_accel_variance_scale=3.542546
+python3 tools/robustness_sweep.py
+cases=9 output=/Users/shonzinger/.codex/worktrees/module8-8/ee-portfolio-projects/222-imu-roll-pitch-ekf/docs/robustness.csv
+sample_rate_hz=50.0000 seed=1 ekf_tilt_rmse_deg=0.1305 accelerometer_only_tilt_rmse_deg=2.7663 gyro_only_tilt_rmse_deg=8.3824
+sample_rate_hz=50.0000 seed=42 ekf_tilt_rmse_deg=0.1225 accelerometer_only_tilt_rmse_deg=2.7648 gyro_only_tilt_rmse_deg=8.5450
+sample_rate_hz=50.0000 seed=888 ekf_tilt_rmse_deg=0.1147 accelerometer_only_tilt_rmse_deg=2.7532 gyro_only_tilt_rmse_deg=8.3957
+sample_rate_hz=100.0000 seed=1 ekf_tilt_rmse_deg=0.0776 accelerometer_only_tilt_rmse_deg=2.7577 gyro_only_tilt_rmse_deg=8.3538
+sample_rate_hz=100.0000 seed=42 ekf_tilt_rmse_deg=0.0806 accelerometer_only_tilt_rmse_deg=2.7622 gyro_only_tilt_rmse_deg=8.3983
+sample_rate_hz=100.0000 seed=888 ekf_tilt_rmse_deg=0.0836 accelerometer_only_tilt_rmse_deg=2.7734 gyro_only_tilt_rmse_deg=8.4471
+sample_rate_hz=200.0000 seed=1 ekf_tilt_rmse_deg=0.0608 accelerometer_only_tilt_rmse_deg=2.7696 gyro_only_tilt_rmse_deg=8.4621
+sample_rate_hz=200.0000 seed=42 ekf_tilt_rmse_deg=0.0650 accelerometer_only_tilt_rmse_deg=2.7665 gyro_only_tilt_rmse_deg=8.3986
+sample_rate_hz=200.0000 seed=888 ekf_tilt_rmse_deg=0.0612 accelerometer_only_tilt_rmse_deg=2.7650 gyro_only_tilt_rmse_deg=8.3499
+exit code 0
+
+Command: python3 -m compileall -q imu_ekf tools tests
+exit code 0
+
+Source whitespace scan
+files_checked=7 trailing_whitespace=0
+exit code 0
+
+Fresh-context review: no remaining material issue after two review-driven fixes. The 88-degree/0.1 s trajectory now uses 20 substeps; independent 10 microsecond RK4 comparison measured wrapped roll error 6.92e-5 rad and pitch error -7.51e-5 rad. Independent finite differences matched composed state and held-sample gyro-input Jacobians to relative errors 3.64e-9 and 3.36e-8. Exact-bound prediction preserved pitch covariance; guard-crossing gyro predictions and accelerometer updates rejected without state/covariance mutation. The reviewer confirmed shared sampled gyro noise and independent per-substep bias random-walk covariance are composed as documented. Opus review remains pending; no real-sensor, aircraft, flight-control, timing, or hardware validation was performed.
+
+Portfolio-copy confirmation (2026-12-14): repeated `make clean validate robustness` in the portfolio folder; 17/17 tests passed and all 9 robustness cases passed. `python3 -m compileall -q imu_ekf tools tests` passed. Generated Python cache directories removed after verification.

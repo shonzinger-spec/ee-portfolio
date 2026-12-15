@@ -1,0 +1,13 @@
+{
+  "accelerometer_only_tilt_rmse_deg": 2.7780371492241924,
+  "duration_s": 60.0,
+  "ekf_tilt_rmse_deg": 0.07373069035700922,
+  "gyro_bias_x_error_rad_s": 0.0002850126572432228,
+  "gyro_bias_y_error_rad_s": -8.119799658835858e-05,
+  "gyro_bias_z_error_rad_s": 0.0001488907086633403,
+  "gyro_only_tilt_rmse_deg": 6.630203920333799,
+  "max_accel_variance_scale": 3.5425460128812,
+  "mean_accel_variance_scale": 1.4204391063554391,
+  "sample_rate_hz": 100.0,
+  "samples": 6000.0
+}
