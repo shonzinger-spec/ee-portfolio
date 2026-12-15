@@ -1,0 +1,16 @@
+Prompt 210 verification (2026-12-14)
+====================================
+
+Local isolated-worktree checks
+- `make test`: PASS.
+- DUT-only Verilog-2001 elaboration with `iverilog -g2001 -Wall -s stepper4_bresenham`: PASS.
+- Self-checking testbench with `iverilog -g2001 -Wall -s tb_stepper4_bresenham` and `vvp`: PASS.
+- Test vectors include (+7,-4,+2,+1) exact pulse counts over seven master ticks, ignored start while busy, (-128,0,0,0) signed-minimum magnitude, zero vector, two-cycle step-high width, three-cycle minimum legal tick period, and rejected two-cycle period.
+- Yosys is not installed in the environment; no synthesis, area, or timing results are available.
+
+This evidence covers RTL elaboration and simulation only. It does not establish FPGA timing closure, physical driver compatibility, motion accuracy, or safety.
+
+Portfolio-copy rerun
+- In `/Users/shonzinger/Career/ee-portfolio-projects/210-fpga-stepper-interpolator`: `make test`: PASS; DUT-only elaboration and all self-checking Icarus cases pass again.
+
+Independent Opus review required.
