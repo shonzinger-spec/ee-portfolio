@@ -1,0 +1,19 @@
+Prompt 88 — verification record
+
+Environment: Python 3.13.2; pytest 9.0.2; NumPy 2.2.6; Matplotlib 3.10.8.
+
+Command: python3 -m pytest -q
+Result: 9 passed. Coverage includes deterministic QPSK OFDM creation, PA AM-AM/AM-PM and memory behavior, least-squares postdistortion, training-only ACLR update selection, held-out performance, baseline metrics, validation, and CLI output.
+
+Command: python3 tools/negative_gate.py
+Method: copied model/tests to a temporary directory and changed the DPD application to pass the original signal through unchanged.
+Result: mutant rejected. The held-out test observed no ACLR or EVM benefit and failed the required 5 dB ACLR improvement. Gate script returned PASS because it observed the expected test failure.
+
+Command: python3 -m dpd --output output
+Result: completed. Generated spectrum.png, aclr_comparison.png, pa_characteristics.png, summary.json, adaptation_history.csv, validation_iq_preview.csv, and validation_spectrum.csv. PNG files have valid PNG headers; validation_spectrum.csv contains 256 bins.
+
+Training: 9,216 synthetic samples; held-out validation: 4,608 samples. QPSK OFDM uses 256-point symbols, a 32-sample cyclic prefix, 30 active subcarriers on each side of DC, and 0.35 normalized RMS drive. PA model uses polynomial orders 1/3/5 and three memory taps; its coefficients are illustrative and not device-fitted.
+
+Training-only adaptation accepted one update: worst adjacent/main ratio changed from -32.26297 dB to -37.40904 dB; the next candidate (-32.42454 dB) was rejected. On separate validation data, worst adjacent/main ratio changed from -32.97774 dB to -50.44432 dB (17.46658 dB reduction in adjacent leakage under the specified masks). Gain-calibrated EVM changed from 6.51083% to 0.89950%. PAPR rose from 7.04872 dB to 9.71436 dB, a headroom cost that must be considered in real systems.
+
+The leakage metric is 10log10(Padjacent/Pmain) over equal-width educational adjacent bands; lower/more negative is better. Results are synthetic and are not a measured ACLR result, device performance, RF-chain prediction, or standards-compliance claim.

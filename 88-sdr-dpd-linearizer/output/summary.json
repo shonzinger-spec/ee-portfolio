@@ -1,0 +1,118 @@
+{
+  "baseline_validation": {
+    "main_channel_power": 7608.294231526656,
+    "lower_adjacent_power": 3.625220871610944,
+    "upper_adjacent_power": 3.8327750041025115,
+    "lower_aclr_db": -33.21952827787314,
+    "upper_aclr_db": -32.9777397393796,
+    "worst_aclr_db": -32.9777397393796,
+    "evm_percent": 6.51083381909964,
+    "papr_db": 7.048715891415277
+  },
+  "dpd_validation": {
+    "main_channel_power": 8034.543733365548,
+    "lower_adjacent_power": 0.04441309768722773,
+    "upper_adjacent_power": 0.07253194938146097,
+    "lower_aclr_db": -52.5745015399761,
+    "upper_aclr_db": -50.44431869238743,
+    "worst_aclr_db": -50.44431869238743,
+    "evm_percent": 0.8994976964738687,
+    "papr_db": 9.714357696955041
+  },
+  "adaptation_history": [
+    {
+      "iteration": 0,
+      "training_worst_aclr_db": -32.26297248907816,
+      "accepted": 1
+    },
+    {
+      "iteration": 1,
+      "training_worst_aclr_db": -37.40904053743781,
+      "accepted": 1
+    },
+    {
+      "iteration": 2,
+      "training_worst_aclr_db": -32.42454126964332,
+      "accepted": 0
+    }
+  ],
+  "coefficient_layout": [
+    {
+      "order": 1,
+      "delay": 0,
+      "real": 0.9996189087051806,
+      "imag": -0.028668511136752273
+    },
+    {
+      "order": 3,
+      "delay": 0,
+      "real": 0.34987634010969665,
+      "imag": -0.11856738626095252
+    },
+    {
+      "order": 5,
+      "delay": 0,
+      "real": 0.4585531655684309,
+      "imag": -0.37370138379340634
+    },
+    {
+      "order": 1,
+      "delay": 1,
+      "real": -0.04464565046754471,
+      "imag": 0.022928436917177858
+    },
+    {
+      "order": 3,
+      "delay": 1,
+      "real": -0.028547924137501974,
+      "imag": 0.01905785051013559
+    },
+    {
+      "order": 5,
+      "delay": 1,
+      "real": -0.3408593649426795,
+      "imag": 0.2425689574677015
+    },
+    {
+      "order": 1,
+      "delay": 2,
+      "real": -0.010657383945437613,
+      "imag": -0.008747038024452803
+    },
+    {
+      "order": 3,
+      "delay": 2,
+      "real": -0.019228787664866794,
+      "imag": -0.0036238420024078963
+    },
+    {
+      "order": 5,
+      "delay": 2,
+      "real": 0.057577335399791804,
+      "imag": -0.07865068932159171
+    }
+  ],
+  "training_samples": 9216,
+  "validation_samples": 4608,
+  "ofdm_fft_size": 256,
+  "ofdm_cyclic_prefix": 32,
+  "active_subcarriers_each_side": 30,
+  "drive_rms": 0.35,
+  "qam": "seeded QPSK",
+  "pa_model": "illustrative-memory-polynomial",
+  "pa_orders": [
+    1,
+    3,
+    5
+  ],
+  "pa_memory_depth": 3,
+  "validation_seed": 88027,
+  "model_scope": "synthetic baseband memory-polynomial PA with batch indirect-learning LS DPD; held-out synthetic OFDM validation",
+  "limitations": [
+    "PA coefficients are illustrative and not device-fitted",
+    "no DAC/ADC or RF upconversion",
+    "no thermal or bias memory",
+    "ACLR masks are an educational adjacent-band definition",
+    "no hardware or standard compliance was tested"
+  ]
+}
