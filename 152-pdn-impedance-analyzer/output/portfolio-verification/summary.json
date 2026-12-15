@@ -1,0 +1,65 @@
+{
+  "model": "lumped_parallel_series_RLC_screening_model",
+  "claim_boundary": "Synthetic or user-specified lumped values only; not geometry extraction, a distributed plane solver, or sign-off PI/EMI analysis.",
+  "frequency_range_hz": [
+    1000.0,
+    1000000000.0
+  ],
+  "sample_count": 1201,
+  "peak_candidates": [
+    {
+      "frequency_hz": 208929613.0854041,
+      "impedance_ohm": 0.9446959092019516,
+      "prominence_db": 2.4687982159697737,
+      "over_target": true
+    }
+  ],
+  "global_sampled_maximum": {
+    "frequency_hz": 1000.0,
+    "impedance_ohm": 6.516534320159694
+  },
+  "sampled_target_exceedance_fraction": 0.488759367194005,
+  "capacitors": [
+    {
+      "name": "bulk_22uF",
+      "capacitance_f": 2.2e-05,
+      "esr_ohm": 0.018,
+      "esl_h": 9e-10,
+      "mount_loop_h": 3.5e-10,
+      "count": 1,
+      "layer": "L1-L8 local"
+    },
+    {
+      "name": "mid_1uF",
+      "capacitance_f": 1e-06,
+      "esr_ohm": 0.012,
+      "esl_h": 4.5e-10,
+      "mount_loop_h": 2.5e-10,
+      "count": 2,
+      "layer": "L1-L8 local"
+    },
+    {
+      "name": "hf_100nF",
+      "capacitance_f": 1e-07,
+      "esr_ohm": 0.025,
+      "esl_h": 3e-10,
+      "mount_loop_h": 1.8e-10,
+      "count": 4,
+      "layer": "L1-L8 local"
+    },
+    {
+      "name": "hf_10nF",
+      "capacitance_f": 1e-08,
+      "esr_ohm": 0.04,
+      "esl_h": 2.5e-10,
+      "mount_loop_h": 1.5e-10,
+      "count": 2,
+      "layer": "L1-L8 local"
+    }
+  ],
+  "plane": {
+    "esr_ohm": 0.002,
+    "loop_inductance_h": 1.2e-10,
+    "interplane_capacitance_f": 3.3e-09
+  }
+}

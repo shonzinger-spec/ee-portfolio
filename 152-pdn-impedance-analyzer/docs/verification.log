@@ -1,0 +1,18 @@
+Prompt 152 verification (2026-12-13)
+====================================
+
+Environment: Python 3.13; NumPy 2.2.6; Matplotlib 3.10.8; pytest 9.0.2.
+
+`MPLCONFIGDIR=/tmp/mpl-pdn python3 -m pytest -q`
+  6 passed.
+
+`MPLCONFIGDIR=/tmp/mpl-pdn python3 -m pdn --out output/demo`
+  completed; wrote impedance.csv, summary.json, and impedance.svg.
+  1,201 log-spaced samples from 1 kHz through 1 GHz.
+  One sampled peak candidate at 208.93 MHz, 0.9447 ohm, 2.47 dB prominence.
+  Synthetic target exceeded at 48.88% of frequency samples; target is illustrative only.
+
+`tests/negative_gate.sh`
+  PASS: faulty impedance-summation mutant was rejected by two tests.
+
+Evidence is from the bundled synthetic lumped model. This does not validate any physical PCB.

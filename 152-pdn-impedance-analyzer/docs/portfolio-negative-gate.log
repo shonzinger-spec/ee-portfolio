@@ -1,0 +1,32 @@
+.F...F                                                                   [100%]
+=================================== FAILURES ===================================
+_______________ test_parallel_identical_branches_halve_impedance _______________
+
+    def test_parallel_identical_branches_halve_impedance():
+        n = Network((Capacitor("a", 1e-6, .02, 1e-9), Capacitor("b", 1e-6, .02, 1e-9)), .2, 0, 1e-6,
+                    f_min_hz=1e5, f_max_hz=1e6)
+        r = analyze(n)
+        branch = impedance(r["frequency_hz"], .02, 1e-9, 1e-6)
+        plane = impedance(r["frequency_hz"], .2, 0, 1e-6)
+>       assert np.allclose(r["impedance_complex"], 1 / (2 / branch + 1 / plane), rtol=1e-12)
+E       assert False
+E        +  where False = <function allclose at 0x106e8f3b0>(array([0.01788026+0.38930219j, 0.01877866+0.39594986j,\n       0.01973035+0.40277022j, 0.02073902+0.40977008j,\n       0...816345j, 0.22071788-0.15620143j,\n       0.22015302-0.15426777j, 0.21960296-0.15236193j,\n       0.21906728-0.15048338j]), (1 / ((2 / array([0.02-1.59092111j, 0.02-1.57269552j, 0.02-1.55467839j,\n       0.02-1.53686733j, 0.02-1.51925998j, 0.02-1.501854j...    0.02-0.16265376j, 0.02-0.16065529j, 0.02-0.15867812j,\n       0.02-0.15672198j, 0.02-0.15478661j, 0.02-0.15287176j])) + (1 / array([0.2-1.59154943j, 0.2-1.57333112j, 0.2-1.55532134j, 0.2-1.53751773j,\n       0.2-1.51991791j, 0.2-1.50251955j, 0....j, 0.2-0.16858547j,\n       0.2-0.16665568j, 0.2-0.16474799j, 0.2-0.16286214j, 0.2-0.16099787j,\n       0.2-0.15915494j])))), rtol=1e-12)
+E        +    where <function allclose at 0x106e8f3b0> = np.allclose
+
+tests/test_model.py:20: AssertionError
+_______________ test_capacitor_count_scales_parallel_admittance ________________
+
+    def test_capacitor_count_scales_parallel_admittance():
+        one = Network((Capacitor("x", 1e-6, .03, .8e-9, count=1),), .2, .4e-9, 2e-9, f_min_hz=1e6, f_max_hz=2e6)
+        two = Network((Capacitor("x", 1e-6, .03, .8e-9, count=2),), .2, .4e-9, 2e-9, f_min_hz=1e6, f_max_hz=2e6)
+>       assert np.all(analyze(two)["impedance_ohm"] < analyze(one)["impedance_ohm"])
+E       assert np.False_
+E        +  where np.False_ = <function all at 0x106e86870>(array([15.09981979, 15.34140549, 15.58868238, 15.84185291, 16.10112904,\n       16.36673278, 16.63889675, 16.91786477, ... 46.61898778,\n       47.87345156, 49.15465702, 50.45843278, 51.77945753, 53.11111081,\n       54.44533465, 55.77251974]) < array([ 6.91026873,  7.0049035 ,  7.10121547,  7.19924759,  7.29904433,\n        7.40065174,  7.50411746,  7.60949088, ... 16.25048856,\n       16.5649517 , 16.88801717, 17.21992132, 17.56089523, 17.9111621 ,\n       18.27093403, 18.64040833]))
+E        +    where <function all at 0x106e86870> = np.all
+
+tests/test_model.py:47: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_model.py::test_parallel_identical_branches_halve_impedance
+FAILED tests/test_model.py::test_capacitor_count_scales_parallel_admittance
+2 failed, 4 passed in 0.06s
+PASS: faulty impedance-summation mutant was rejected
