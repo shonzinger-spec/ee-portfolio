@@ -1,0 +1,28 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+UPS N+2 Markov reliability 61 - main.py (CTMC, exact steady state; illustrative MTBF/MTTR, no Tier claim)
+Configuration
+  N = 4, +2 -> M = 6 modules, need 4 working (system down at k >= 3)
+  UPS module MTBF 200000 h, MTTR 4 h -> lambda 5.000e-06/h, mu 0.250/h (disclosed illustrative table, ups_module entry)
+  battery 15 min vs mean blackout 30 min (exponential)
+  deterministic: exact linear solve, no randomness
+
+[1] CTMC structure and steady state
+  G01 Q is 7x7 with zero row sums                          shape (7, 7), max |row sum| 2.28e-17           PASS
+  R01 pi Q = 0 and sum pi = 1                              max |pi Q| 3.39e-21, sum 1.000000000000        PASS
+  A01 single module unavailability = lambda/(lambda+mu)    u = 2.000e-05                                  PASS
+
+[2] Exact probability of complete power failure (k >= 3)
+  N01 matrix steady state matches birth-death product form (< 1e-6 rel, float-noise floor) matrix 9.599424e-13 vs closed form 9.599424e-13 PASS
+    METRIC p_down = 9.59942e-13
+  N02 N+2 failure probability < 1e-10 (highly available)   P_down = 9.599e-13                             PASS
+  N03 more redundancy -> lower P_down (N < N+1 < N+2)      P(N) 8.00e-05 > P(N+1) 8.00e-09 > P(N+2) 9.60e-13 PASS
+  M01 6x MTTR -> P_down up by ~6^3 = 216x (within 2x)      ratio 215.9 (expect ~216)                      PASS
+    METRIC mttr_sensitivity_ratio = 215.935
+
+[3] Utility blackout vs battery autonomy
+  B01 P(blackout > battery) = exp(-T_bat/mean) exactly     P = 0.606531 (exp(-0.5) = 0.606531)            PASS
+    METRIC blackout_exceed_prob = 0.606531
+  B02 power failure during a blackout = P_down * P(blackout > battery) (UPS down AND no ride-through) P_fail_during_blackout = 5.822e-13             PASS
+
+9/9 checks passed
+exit code 0
