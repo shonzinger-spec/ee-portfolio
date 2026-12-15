@@ -1,0 +1,7 @@
+{
+  "joints": [
+    {"name": "joint_1", "start_position": 0.0, "target_position": 1.2, "max_velocity": 1.0, "max_acceleration": 2.0, "max_jerk": 10.0},
+    {"name": "joint_2", "start_position": 0.0, "target_position": -0.55, "max_velocity": 1.4, "max_acceleration": 3.0, "max_jerk": 18.0},
+    {"name": "joint_hold", "start_position": 0.3, "target_position": 0.3, "max_velocity": 0.8, "max_acceleration": 1.5, "max_jerk": 8.0}
+  ]
+}

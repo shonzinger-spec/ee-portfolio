@@ -1,0 +1,13 @@
+Prompt 92 verification evidence (2026-12-12)
+
+Environment: Python 3.13, NumPy, Matplotlib, pytest; all inputs synthetic.
+
+1. `MPLCONFIGDIR=/tmp/scurve-mpl PYTHONPATH=. pytest -q` — PASS, 13 passed.
+2. Deterministic randomized feasibility sweep — PASS for 250 profiles with randomized positive distances and velocity/acceleration/jerk limits across multiple decades. 401 time samples per move; maximum endpoint error `2.842e-14` position units; all sampled velocity, acceleration, and jerk stayed within configured limits.
+3. `bash tests/negative_gate.sh` — PASS. The isolated temporary source reverses the final jerk segment; endpoint/jerk-order tests fail as expected, and the gate reports the mutant detected. Working source remains unchanged.
+4. `MPLCONFIGDIR=/tmp/scurve-mpl PYTHONPATH=. python -m scurve --output output` — PASS. Three-joint sample, 951 rows including header, 1.9 s synchronized finish. Joint 1 final position error `2.22e-16`; joints 2 and stationary hold final errors `0`. Sampled peaks stayed within each configured limit (joint 1: 1.0 velocity, 2.0 acceleration, 10.0 jerk; joint 2: 0.57895, 0.89726, 2.94418; hold: zero).
+5. Output checks: JSON parses, CSV has 951 data rows and 13 columns (time plus four state columns for each of three joints), and `trajectory.png` has a valid PNG signature.
+
+Interpretation: verification covers this rest-to-rest kinematic implementation only. It does not establish safety, coupled-arm dynamics, or hardware behavior. Independent Opus review is pending.
+
+Portfolio-location rerun (2026-12-12): 13 tests passed; isolated final-jerk mutant detected as expected; CLI produced a parseable summary, 951 CSV samples with 13 columns, and a valid 1500×1500 PNG. Final joint errors were within 2.22e-16 position units in this example.

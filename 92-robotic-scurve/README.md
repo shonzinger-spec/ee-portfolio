@@ -1,0 +1,16 @@
+# Robotic joint S-curve motion planner (simulated, open source)
+
+Prompt 92: plans independent rest-to-rest joint moves using the classical seven-segment constant-jerk profile. It chooses the peak velocity under per-joint velocity, acceleration, and absolute jerk limits, then time-stretches the shorter moves so all joints finish together. Exact constant-jerk integration produces sampled position, velocity, acceleration, and jerk in CSV; the CLI also writes a JSON summary and plot.
+
+## Run
+
+```bash
+python -m pip install -r requirements.txt
+MPLCONFIGDIR=/tmp/scurve-mpl PYTHONPATH=. python -m scurve --output output
+MPLCONFIGDIR=/tmp/scurve-mpl PYTHONPATH=. pytest -q
+bash tests/negative_gate.sh
+```
+
+Edit `examples/two_joint_move.json` or pass another JSON file with `--input`. Each joint has `name`, `start_position`, `target_position`, `max_velocity`, `max_acceleration`, and `max_jerk`. `--sample-period` controls exported interval in seconds. Units are user-defined but must be consistent per move, e.g. radians, rad/s, rad/s², rad/s³.
+
+This is a synthetic kinematic planner with zero initial/final velocity and acceleration. It is not a safety-rated motion controller, torque model, collision checker, coupled manipulator dynamics solver, or hardware-validated controller. Jerk is piecewise constant and steps at segment boundaries. **Opus review is pending.** See [model notes](docs/model.md), [test plan](docs/test-plan.md), [verification evidence](docs/verification.log), and [review checklist](OPUS_REVIEW_REQUIRED.md).
