@@ -1,0 +1,8 @@
+{
+  "dt_s": 0.0001,
+  "reactive_ref_var": 50000.0,
+  "wind_segments": [
+    {"duration_s": 0.5, "wind_m_s": 10.0},
+    {"duration_s": 0.5, "wind_m_s": 10.2}
+  ]
+}
