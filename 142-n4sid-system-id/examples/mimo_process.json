@@ -1,0 +1,18 @@
+{
+  "name": "synthetic stable two-input two-output plant",
+  "samples": 3000,
+  "seed": 142,
+  "process_noise_sd": 0.002,
+  "measurement_noise_sd": 0.005,
+  "identification": {
+    "order": 2,
+    "block_rows": 12,
+    "sample_time_s": 0.01
+  },
+  "plant": {
+    "A": [[0.82, 0.10], [-0.05, 0.90]],
+    "B": [[0.20, 0.10], [0.10, 0.25]],
+    "C": [[1.0, 0.15], [-0.20, 0.80]],
+    "D": [[0.03, 0.01], [0.0, 0.02]]
+  }
+}

@@ -1,0 +1,11 @@
+# Verification record
+
+Environment: Python 3.13.2, NumPy 2.2.6. The example and all reported metrics use generated data.
+
+- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` — 7/7 pass; exit code 0.
+- `$ PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh` — pass; replacing the oblique past-data projection with an unrelated subspace causes the 16-step Markov-parameter test to fail; exit code 0.
+- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m n4sid --scenario examples/mimo_process.json --output output/demo` — exit code 0; 3,000 synthetic samples, 2 inputs, 2 outputs, selected order 2, in-sample output RMSE 0.005736, estimated spectral radius 0.86208.
+- Synthetic reference comparison: relative RMSE of the first 16 Markov parameters is 0.001191 (0.1191%). This uses the known synthetic plant and is not real-plant validation.
+- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m n4sid --csv output/demo/input_output_log.csv --inputs u1,u2 --outputs y1,y2 --order 2 --block-rows 12 --sample-time .01 --output output/from_csv` — exit code 0; reproduces the same fit from the generated CSV log.
+- JSON, CSV row counts, and the 2x2 matrix dimensions were checked for both CLI outputs.
+- Workflow preflight: this working directory has no Git repository and local GitHub CLI authentication is invalid; no commit, push, or PR was attempted.

@@ -1,0 +1,23 @@
+# MIMO N4SID system identification
+
+A Python teaching utility that ingests synchronized input/output logs and estimates a discrete-time MIMO state-space realization using block-Hankel subspace projection, SVD, and least-squares state-space fitting. It reports A, B, C, D and estimated joint process/measurement residual covariance blocks Q, S, R.
+
+Run the synthetic demonstration:
+
+```bash
+python -m pip install -r requirements.txt
+python -m n4sid --scenario examples/mimo_process.json --output output/demo
+python -m unittest discover -s tests -v
+bash tests/negative_gate.sh
+```
+
+Identify a model from your own CSV logs (header row required):
+
+```bash
+python -m n4sid --csv plant_log.csv --inputs pump_cmd,valve_cmd --outputs flow,pressure \
+  --order 2 --block-rows 12 --output output/identified
+```
+
+The result is a coordinate-dependent realization: state matrices may differ from a reference realization while describing the same input/output behavior. `docs/verification.log` records the synthetic checks. The simulator does not establish plant safety, controller performance, or predictive validity beyond the generated examples.
+
+Opus should independently inspect the projection orientation, time alignment, covariance calculation, and test evidence; see [OPUS_REVIEW_REQUIRED.md](OPUS_REVIEW_REQUIRED.md).

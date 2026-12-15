@@ -1,0 +1,30 @@
+{
+  "scenario": "input_output_log.csv",
+  "source": "user-supplied CSV log",
+  "samples": 3000,
+  "input_channels": 2,
+  "output_channels": 2,
+  "order": 2,
+  "block_rows": 12,
+  "projection_columns": 2977,
+  "singular_values_first_12": [
+    65.6988972043173,
+    19.317967681701653,
+    0.05840126555907126,
+    0.05404982532734122,
+    0.05238164152891608,
+    0.050358689998120695,
+    0.048925387615873506,
+    0.04421133655538367,
+    0.04277891135136823,
+    0.041184753120063686,
+    0.038842530052883,
+    0.036569042137659
+  ],
+  "identified_spectral_radius": 0.8620773112628305,
+  "identified_training_state_output_rmse": 0.005735829774952141,
+  "identified_training_rmse_by_output": [
+    0.005757701825105971,
+    0.00571387400172829
+  ]
+}
