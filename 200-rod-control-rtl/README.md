@@ -1,0 +1,31 @@
+# Quad-redundant command monitor — RTL example
+
+This project is a synthesizable Verilog functional example that fans a command to four channels, monitors returned command echoes and current samples, latches per-channel mismatch/short faults, isolates faulted channels, and asserts a combined interrupt while any fault is latched.
+
+## Interface timing and behavior
+
+- `command_valid` captures `command_in` on a rising clock edge and marks the command active.
+- `command_echo` is four packed `CMD_WIDTH` values; echo bit `i` is qualified by `echo_valid[i]` and compared against the latched command.
+- Echo validation is expected on a later cycle after command capture. This simple example has no transaction IDs, handshake queues, or overlapping-command tracking.
+- A mismatch sticks in `mismatch_fault[i]`. An echoed `1` where the active command bit is `0`, or current above `CURRENT_LIMIT`, sticks in `short_fault[i]`.
+- Each faulted channel is disabled independently. Other healthy outputs continue to carry the last latched command.
+- `fault_interrupt` is asserted whenever any sticky fault bit is set. Active-low reset clears the command and all faults.
+
+All threshold values are raw simulation counts; there are no physical current units or sensor scaling assumptions.
+
+## Run the self-checking testbench
+
+Requires Icarus Verilog (`iverilog` and `vvp`):
+
+```sh
+make test
+make clean
+```
+
+The testbench is portable to [EDA Playground](https://www.edaplayground.com/): select Icarus Verilog, use `rod_control_guard.v` as the design source and `tb_rod_control_guard.v` as the testbench, then run. The simulator returns a failing status on the first failed assertion.
+
+## Scope and limitations
+
+This is a host-simulated educational RTL example, not nuclear rod-control firmware or safety-qualified logic. It has no device-specific pin behavior, electrical driver model, transistor fault injection, CDC analysis, synthesis/timing closure, FPGA/ASIC target, hardware-in-the-loop data, or qualification evidence. The current threshold is a simple digital comparison; it does not identify transistor shorts electrically. The interrupt is synchronous to the modeled fault register update, so the design makes no physical interrupt-latency guarantee. Do not deploy it to control equipment.
+
+Independent review is pending; see [OPUS_REVIEW_REQUIRED.md](OPUS_REVIEW_REQUIRED.md).

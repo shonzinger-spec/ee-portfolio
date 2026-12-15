@@ -1,0 +1,12 @@
+Verification record
+===================
+
+Final local verification
+-----------------------
+
+- `make clean && make test && make clean` — passed; 18 self-checking RTL assertions.
+- Icarus Verilog compiled the DUT with `-g2001 -Wall` (Verilog-2001 elaboration) — passed.
+- Yosys is not installed in the environment, so a synthesis/netlist check was not run.
+- The test covers reset, replicated commands, clean echoes, exact current limit, isolated mismatch, unexpected asserted echo bit, overcurrent, sticky status, channel isolation, combined interrupt, and recovery/reset.
+
+This is a functional RTL example only; synthesis, timing, and target hardware behavior are not established.
