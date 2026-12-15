@@ -1,0 +1,18 @@
+{
+  "samples": 801,
+  "frequency_nadir_hz": 59.84443458274421,
+  "frequency_final_hz": 59.90600469442565,
+  "voltage_min_pu": 0.9861382145873268,
+  "voltage_final_pu": 0.99142882909715,
+  "generator_p_final_mw": {
+    "VSG_A": 6.88367730605362,
+    "VSG_B": 5.940477414487635
+  },
+  "generator_q_final_mvar": {
+    "VSG_A": 1.9285585081039731,
+    "VSG_B": 1.7143089250233734
+  },
+  "active_swing_residual_mw": 0.012145331689961125,
+  "voltage_droop_residual_pu": -1.5476587655882668e-07,
+  "assumption": "reduced-order synthetic droop model"
+}

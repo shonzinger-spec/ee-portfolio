@@ -1,0 +1,6 @@
+# Verification record — Prompt 124
+
+- Four tests pass: active droop power sharing/frequency equilibrium, reactive droop sharing and voltage response, balanced-base steadiness and load-step recovery, invalid/unbalanced configuration rejection.
+- Negative gate: PASS; bypassing P-f droop causes the active load-sharing test to fail.
+- Synthetic two-VSG scenario (8 s, 801 samples): frequency nadir 59.8444 Hz; final frequency 59.9060 Hz; minimum voltage 0.98614 pu; final voltage 0.99143 pu. Active swing residual at final sample 0.01215 MW; voltage equation residual -1.55e-7 pu. CSV/JSON/PNG outputs generated.
+- Aggregate reduced-order simulator only; no EMT/hardware benchmark or operational stability claim. Opus review pending.

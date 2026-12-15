@@ -1,0 +1,10 @@
+{
+ "base_load_mw":10.0,"base_load_mvar":3.0,"nominal_hz":60.0,"nominal_v_pu":1.0,
+ "inertia_mw_s_per_hz":12.0,"damping_mw_per_hz":2.0,"q_to_v_pu_per_mvar":0.01,"tau_voltage_s":0.25,
+ "duration_s":8.0,"dt_s":0.01,
+ "generators":[
+  {"name":"VSG_A","p_ref_mw":5.0,"q_ref_mvar":1.5,"mp_hz_per_mw":0.05,"nq_v_per_mvar":0.02,"tau_p_s":0.3,"tau_q_s":0.35,"p_min_mw":0,"p_max_mw":12,"q_min_mvar":-4,"q_max_mvar":6},
+  {"name":"VSG_B","p_ref_mw":5.0,"q_ref_mvar":1.5,"mp_hz_per_mw":0.10,"nq_v_per_mvar":0.04,"tau_p_s":0.5,"tau_q_s":0.45,"p_min_mw":0,"p_max_mw":12,"q_min_mvar":-4,"q_max_mvar":6}
+ ],
+ "load_steps":[{"time_s":1.0,"delta_p_mw":4.0,"delta_q_mvar":2.0},{"time_s":5.0,"delta_p_mw":-1.0,"delta_q_mvar":-0.5}]
+}
