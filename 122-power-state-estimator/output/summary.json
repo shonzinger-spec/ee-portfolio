@@ -1,0 +1,29 @@
+{
+  "measurement_count": 17,
+  "used_measurements": 16,
+  "rejected_measurements": [
+    "scada_pinj_3"
+  ],
+  "iterations": 4,
+  "max_normalized_residual": 2.261518331538535,
+  "voltage_pu": [
+    1.0174015610482072,
+    1.0083087494370526,
+    0.9885293697451492,
+    0.9787350352634319,
+    0.9690912394007561
+  ],
+  "angle_deg": [
+    0.0,
+    -1.2103492002265643,
+    -2.4186403746417318,
+    -3.123609638856778,
+    -4.020381741281524
+  ],
+  "max_abs_voltage_error_pu": 0.002598438951792792,
+  "max_abs_angle_error_deg": 0.023609638856777918,
+  "measurement_sources": {
+    "SCADA": 14,
+    "PMU": 2
+  }
+}

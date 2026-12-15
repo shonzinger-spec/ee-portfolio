@@ -1,0 +1,6 @@
+# Verification record — Prompt 122
+
+- Automated tests: 4 passed (noiseless state recovery, injected SCADA outlier rejection with noisy mixed telemetry, unobservable set rejection, invalid variance/disconnected network).
+- Negative gate: PASS; disabling the normalized-residual rejection condition causes the injected bad measurement test to fail in an isolated temporary copy.
+- Five-bus synthetic CLI: 17 measurements (15 SCADA and 2 PMU), one injected SCADA bad datum rejected; final max normalized residual 2.262; generated state summary, residual CSV, and estimate plot.
+- This is a synthetic demonstration, not an IEEE benchmark or grid operational tool. Independent Opus review pending.

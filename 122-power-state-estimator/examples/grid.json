@@ -1,0 +1,31 @@
+{
+ "reference":0,
+ "branches":[
+  {"f":0,"t":1,"r":0.02,"x":0.08,"b":0.01},{"f":1,"t":2,"r":0.03,"x":0.10,"b":0.01},
+  {"f":2,"t":3,"r":0.02,"x":0.07,"b":0.01},{"f":3,"t":4,"r":0.025,"x":0.09,"b":0.01},
+  {"f":0,"t":2,"r":0.04,"x":0.15,"b":0.01},{"f":1,"t":3,"r":0.03,"x":0.12,"b":0.01},{"f":2,"t":4,"r":0.035,"x":0.13,"b":0.01}
+ ],
+ "true_vm":[1.02,1.01,0.99,0.98,0.97],
+ "true_va_deg":[0.0,-1.2,-2.4,-3.1,-4.0],
+ "seed":122,
+ "bad_data":{"name":"scada_pinj_3","offset":0.35},
+ "measurements":[
+  {"kind":"vm","bus":0,"sigma":0.002,"source":"SCADA","name":"scada_vm_0"},
+  {"kind":"vm","bus":2,"sigma":0.003,"source":"SCADA","name":"scada_vm_2"},
+  {"kind":"vm","bus":4,"sigma":0.002,"source":"SCADA","name":"scada_vm_4"},
+  {"kind":"va","bus":1,"sigma":0.0015,"source":"PMU","name":"pmu_va_1"},
+  {"kind":"va","bus":3,"sigma":0.0015,"source":"PMU","name":"pmu_va_3"},
+  {"kind":"pinj","bus":1,"sigma":0.01,"source":"SCADA","name":"scada_pinj_1"},
+  {"kind":"qinj","bus":1,"sigma":0.01,"source":"SCADA","name":"scada_qinj_1"},
+  {"kind":"pinj","bus":2,"sigma":0.01,"source":"SCADA","name":"scada_pinj_2"},
+  {"kind":"qinj","bus":2,"sigma":0.01,"source":"SCADA","name":"scada_qinj_2"},
+  {"kind":"pinj","bus":3,"sigma":0.01,"source":"SCADA","name":"scada_pinj_3"},
+  {"kind":"qinj","bus":3,"sigma":0.01,"source":"SCADA","name":"scada_qinj_3"},
+  {"kind":"pinj","bus":4,"sigma":0.01,"source":"SCADA","name":"scada_pinj_4"},
+  {"kind":"qinj","bus":4,"sigma":0.01,"source":"SCADA","name":"scada_qinj_4"},
+  {"kind":"pflow","f":0,"t":1,"sigma":0.01,"source":"SCADA","name":"scada_pflow_01"},
+  {"kind":"qflow","f":0,"t":1,"sigma":0.01,"source":"SCADA","name":"scada_qflow_01"},
+  {"kind":"pflow","f":2,"t":3,"sigma":0.01,"source":"SCADA","name":"scada_pflow_23"},
+  {"kind":"qflow","f":2,"t":3,"sigma":0.01,"source":"SCADA","name":"scada_qflow_23"}
+ ]
+}

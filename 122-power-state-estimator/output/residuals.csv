@@ -1,0 +1,17 @@
+name,source,kind,residual,normalized_residual
+scada_vm_0,SCADA,vm,-0.000992687976,0.692702
+scada_vm_2,SCADA,vm,5.91381015e-05,0.0219497
+scada_vm_4,SCADA,vm,0.000952522481,0.6761
+pmu_va_1,PMU,va,0.00174087243,1.23589
+pmu_va_3,PMU,va,-0.00111478027,0.980615
+scada_pinj_1,SCADA,pinj,-0.00276669719,0.703517
+scada_qinj_1,SCADA,qinj,-0.00684046356,1.46559
+scada_pinj_2,SCADA,pinj,-0.00112700071,0.289074
+scada_qinj_2,SCADA,qinj,-0.00939736952,2.26152
+scada_qinj_3,SCADA,qinj,-0.00131351813,0.253391
+scada_pinj_4,SCADA,pinj,-0.00111920263,0.500523
+scada_qinj_4,SCADA,qinj,-0.00604104667,1.26596
+scada_pflow_01,SCADA,pflow,-2.68603573e-05,0.00355909
+scada_qflow_01,SCADA,qflow,-0.0103234904,1.48599
+scada_pflow_23,SCADA,pflow,0.000213274103,0.026978
+scada_qflow_23,SCADA,qflow,0.0159523915,1.75483
