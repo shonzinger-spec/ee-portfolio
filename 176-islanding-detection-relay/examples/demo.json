@@ -1,0 +1,19 @@
+{
+  "duration_s": 4.0,
+  "seed": 176,
+  "sample_period_s": 0.01,
+  "nominal_frequency_hz": 60.0,
+  "dither_frequency_hz": 2.0,
+  "frequency_shift_amplitude_hz": 0.04,
+  "reactive_dither_pu": 0.02,
+  "response_window_s": 0.5,
+  "response_gain_trip": 0.5,
+  "minimum_frequency_dither_rms_hz": 0.001,
+  "minimum_reactive_dither_rms_pu": 0.001,
+  "response_persistence_s": 0.1,
+  "passive_frequency_limit_hz": 0.5,
+  "passive_voltage_min_pu": 0.88,
+  "passive_voltage_max_pu": 1.1,
+  "passive_persistence_s": 0.1,
+  "plant_time_constant_s": 0.08
+}
