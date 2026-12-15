@@ -1,0 +1,21 @@
+$ python3 --version # 2026-12-12
+Python 3.13.2
+$ python3 -m pytest -q # 2026-12-12
+...                                                                      [100%]
+3 passed in 0.24s
+$ ./tests/negative_gate.sh # 2026-12-12
+PASS: charge-control limit test rejected the unclamped actuator mutant
+$ MPLCONFIGDIR=/private/tmp/cccv-mpl python3 -m cccv_charger --config data/example_config.json --output results/charge.csv --plot results/charge.png # 2026-12-12
+{
+  "sample_count": 14401,
+  "max_cell_voltage_v": 4.2024053786279545,
+  "max_charge_current_a": 0.9999999999999999,
+  "final_soc": 0.9999999999998188,
+  "max_current_command_a": 1.0,
+  "final_cell_voltage_v": 4.200000000000005,
+  "final_charge_current_a": 3.697586163724229e-12,
+  "entered_cv": true
+}
+$ file results/charge.png # 2026-12-12
+results/charge.png: PNG image data, 1600 x 1280, 8-bit/color RGBA, non-interlaced
+exit code 0
