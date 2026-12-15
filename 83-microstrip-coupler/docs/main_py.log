@@ -1,0 +1,34 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+Microstrip directional coupler 83 - main.py (simulated board; textbook model, no hardware, no compliance claim)
+Configuration
+  coupler: Z0 = 50 ohm, voltage coupling C = 0.3162 (10 dB), Z0e = 69.37 ohm, Z0o = 36.04 ohm
+  line: l = 8.246 mm (quarter wave at 5 GHz), w = 0.60 mm, h = 0.635 mm, eps_r = 4.4
+  sweep: 1..10 GHz in 0.25 GHz steps; ports 1 in / 2 through / 3 isolated / 4 coupled
+  deterministic: closed-form even/odd model, no randomness
+
+[1] Microstrip line model
+  G01 Z0 falls with trace width; ~50 ohm class on FR4      Z0(w=0.6mm) = 73.0 ohm, Z0(w=1.2mm) = 50.6 ohm PASS
+    METRIC z0_0.6mm_ohm = 73.0372
+  G02 effective permittivity disperses with frequency and stays within (1, eps_r) ee(1 MHz) = 3.159, ee(100 GHz) = 4.359, eps_r = 4.4 PASS
+    METRIC ee_1MHz = 3.15929
+    METRIC ee_100GHz = 4.35882
+
+[2] S-parameters at the design frequency (theta = pi/2)
+  C01 at 5 GHz: S11 = S31 = 0, S41 = +C (real), |S21| = sqrt(1-C^2) |S11|=8.33e-17, |S41|=0.3162, |S21|=0.9487     PASS
+    METRIC s41_5GHz = 0.3162
+    METRIC s21_5GHz = 0.948693
+  C02 power conserved at every frequency (|S11|^2+|S21|^2+|S31|^2+|S41|^2 = 1) max deviation 4.44e-16 over 37 points          PASS
+  C03 coupling |S41| peaks at the design frequency         |S41| 3 GHz 0.258 < 5 GHz 0.316, 7 GHz 0.255   PASS
+
+[3] Directivity and insertion loss
+  D01 directivity > 30 dB within +/-20% of center          D(4 GHz) = inf dB, D(6 GHz) = 307.7 dB         PASS
+    METRIC directivity_4GHz_db = inf
+  I01 IL at center = -10log10(1-C^2) and is the band maximum (off-center IL drops) IL(5 GHz) = 0.457 dB (expected 0.457), IL(2 GHz) = 0.159 dB, IL(8 GHz) = 0.139 dB PASS
+    METRIC il_5GHz_db = 0.45749
+    METRIC il_8GHz_db = 0.139457
+
+[4] Frequency sweep behavior
+  F01 electrical length theta(f) rises monotonically and hits pi/2 at 5 GHz theta(1 GHz) = 0.308 rad -> theta(10 GHz) = 3.257 rad; theta(5 GHz) = 1.5708 PASS
+
+8/8 checks passed
+exit code 0
