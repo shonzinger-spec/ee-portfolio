@@ -1,0 +1,12 @@
+Prompt 98 verification evidence (2026-12-12)
+
+Environment: Python 3.13, NumPy, Matplotlib, pytest; all process and controller inputs are synthetic.
+
+1. `MPLCONFIGDIR=/tmp/tanks-mpl PYTHONPATH=. pytest -q` — PASS, 6 passed.
+2. `bash tests/negative_gate.sh` — PASS. The outer-to-inner flow-setpoint update was disabled in an isolated temporary source copy; the level-tracking assertion failed as expected. The gate reported the mutant detected.
+3. Example CLI — PASS for two scenarios, each 18,001 samples at 0.01 s integration. For the 0.50→0.58 m setpoint and 2.0→1.55 m supply-head disturbance, final tank-2 level was 0.5788340 m (error 0.0011660 m), flow RMSE 2.9950e-6 m³/s, and sampled mass-balance residual -3.8814e-8 m³. For the fixed 0.50 m target under the same head drop, final error was -0.010157 m, flow RMSE 2.7948e-6 m³/s, and mass-balance residual -2.4780e-8 m³.
+4. Both scenario CSVs contain the declared data-row count and 11 columns; summary JSON parses; response PNG signatures are valid.
+
+These figures are outputs of this synthetic parameter set and are not general stability or plant-performance guarantees. No industrial process or hardware was connected. Independent Opus review remains pending.
+
+Portfolio-location rerun (2026-12-12): 6 tests passed; isolated cascade mutant detected; CLI checks passed for two scenarios totaling 36,002 CSV data rows, both with 11 columns, and valid response PNGs.

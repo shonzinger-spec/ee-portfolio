@@ -1,0 +1,16 @@
+# Cascaded two-tank level/flow simulation (simulated, open source)
+
+Prompt 98: a nonlinear mass-balance model of two connected reservoirs, controlled by a fast inner inlet-flow PI and slower outer tank-level PID. The outer loop produces the inner-loop flow setpoint; the inner loop adjusts a first-order valve actuator whose flow changes with valve opening and available pressure head. Both tanks are integrated with fixed-step RK4. The CLI writes per-scenario CSV trajectories, JSON metrics, and response plots.
+
+## Run
+
+```bash
+python -m pip install -r requirements.txt
+MPLCONFIGDIR=/tmp/tanks-mpl PYTHONPATH=. python -m tankcascade --output output
+MPLCONFIGDIR=/tmp/tanks-mpl PYTHONPATH=. pytest -q
+bash tests/negative_gate.sh
+```
+
+Edit [examples/cascade.json](examples/cascade.json) to change plant parameters, controller gains, level schedules, or supply-head disturbances. The example runs a level setpoint step and a separate fixed-level disturbance case.
+
+The plant parameters and tuning are synthetic and not fitted to an industrial process. This is a simulation only, with no pump curves, pipe inertance, vapor/cavitation model, sensor noise, actuator stiction, or hardware. Results do not establish controller stability or process performance beyond the shown scenarios. **Opus review is pending.** See [model notes](docs/model.md), [verification log](docs/verification.log), and [review checklist](OPUS_REVIEW_REQUIRED.md).

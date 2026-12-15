@@ -1,0 +1,34 @@
+{
+  "plant": {
+    "tank1_area_m2": 0.02,
+    "tank2_area_m2": 0.025,
+    "intertank_coefficient_m25_s": 0.0002,
+    "outlet_coefficient_m25_s": 0.0001,
+    "inlet_max_flow_m3_s": 0.0003,
+    "supply_head_m": 2.0,
+    "valve_time_constant_s": 0.12,
+    "max_level_m": 1.8,
+    "dt_s": 0.01,
+    "outer_period_s": 0.2,
+    "flow_pid": {"kp": 2500.0, "ki": 12000.0, "kd": 0.0, "output_min": 0.0, "output_max": 1.0},
+    "level_pid": {"kp": 0.0004, "ki": 0.000001, "kd": 0.0005, "output_bias": 0.0, "output_min": 0.0, "output_max": 0.00027}
+  },
+  "scenarios": [
+    {
+      "name": "level_step_and_supply_head_disturbance",
+      "duration_s": 180.0,
+      "initial_level1_m": 0.65,
+      "initial_level2_m": 0.40,
+      "setpoint_schedule": [[0.0, 0.50], [25.0, 0.58]],
+      "supply_head_schedule": [[0.0, 2.0], [45.0, 1.55]]
+    },
+    {
+      "name": "fixed_level_with_supply_head_disturbance",
+      "duration_s": 180.0,
+      "initial_level1_m": 0.65,
+      "initial_level2_m": 0.40,
+      "setpoint_schedule": [[0.0, 0.50]],
+      "supply_head_schedule": [[0.0, 2.0], [45.0, 1.55]]
+    }
+  ]
+}
