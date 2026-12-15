@@ -1,0 +1,21 @@
+{
+  "duration_s": 120.0,
+  "dt_s": 5.0,
+  "length_km": 1.0,
+  "nx": 41,
+  "soil_ny": 11,
+  "soil_width_m": 10.0,
+  "soil_resistivity_ohm_m": 100.0,
+  "soil_effective_depth_m": 2.0,
+  "train_return_points_km": [0.0, 1.0],
+  "trains": [
+    {"name": "metro_A", "initial_km": 0.18, "speed_m_s": 6.0, "start_s": 0.0,
+     "schedule": [{"start_s": 0.0, "end_s": 35.0, "current_a": 850.0},
+                  {"start_s": 35.0, "end_s": 60.0, "current_a": 0.0},
+                  {"start_s": 60.0, "end_s": 120.0, "current_a": -320.0}]},
+    {"name": "metro_B", "initial_km": 0.82, "speed_m_s": -3.0, "start_s": 20.0,
+     "schedule": [{"start_s": 0.0, "end_s": 30.0, "current_a": 650.0},
+                  {"start_s": 30.0, "end_s": 45.0, "current_a": 0.0},
+                  {"start_s": 45.0, "end_s": 100.0, "current_a": -250.0}]}
+  ]
+}
