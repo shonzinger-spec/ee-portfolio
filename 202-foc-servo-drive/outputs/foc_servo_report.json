@@ -1,0 +1,118 @@
+{
+  "title": "Synthetic PMSM cascaded FOC servo study",
+  "scope_note": "Simulation only; the micrometre metric is a screw-pitch coordinate conversion, not measured machine accuracy.",
+  "configuration": {
+    "pole_pairs": 4,
+    "phase_resistance_ohm": 0.4,
+    "inductance_d_h": 0.0012,
+    "inductance_q_h": 0.0012,
+    "flux_linkage_wb": 0.04,
+    "bus_voltage_v": 48.0,
+    "max_current_a": 20.0,
+    "max_voltage_v": 27.71281292110204,
+    "viscous_damping_nm_per_rad_s": 0.003,
+    "position_kp_nm_per_rad": 8.0,
+    "position_kd_nm_s_per_rad": 0.08,
+    "current_bandwidth_rad_s": 500.0,
+    "current_anti_windup_gain": 1000.0,
+    "sample_period_s": 0.0001,
+    "position_loop_divider": 10,
+    "screw_pitch_m_per_rev": 0.005,
+    "move_start_s": 0.05,
+    "move_end_s": 0.25,
+    "simulation_end_s": 0.6,
+    "target_position_rad": 0.4,
+    "cogging_orders": [
+      24,
+      48
+    ],
+    "cogging_amplitudes_nm": [
+      0.035,
+      0.012
+    ],
+    "cogging_phases_rad": [
+      0.2,
+      -0.4
+    ],
+    "lookup_bins": 256
+  },
+  "motor_torque_constant_nm_per_a": 0.24,
+  "scenarios": [
+    {
+      "scenario": "light payload, no cogging feed-forward",
+      "inertia_kg_m2": 0.0008,
+      "compensation_enabled": false,
+      "hold_position_error_rms_um": 1.369346415611321,
+      "hold_position_error_peak_um": 1.37565060323684,
+      "move_final_error_um": -1.3691161525428595,
+      "peak_abs_iq_a": 0.4270492684404375,
+      "peak_abs_id_a": 0.0,
+      "max_voltage_magnitude_v": 0.6607604415706536,
+      "max_voltage_request_magnitude_v": 0.6607604415706536,
+      "voltage_saturation_fraction": 0.0,
+      "all_states_finite": true
+    },
+    {
+      "scenario": "light payload, cogging feed-forward",
+      "inertia_kg_m2": 0.0008,
+      "compensation_enabled": true,
+      "hold_position_error_rms_um": 0.036923508976801835,
+      "hold_position_error_peak_um": 0.04310953988095642,
+      "move_final_error_um": -0.03686257537007806,
+      "peak_abs_iq_a": 0.4148091412226144,
+      "peak_abs_id_a": 0.0,
+      "max_voltage_magnitude_v": 0.5892479372474645,
+      "max_voltage_request_magnitude_v": 0.5892479372474645,
+      "voltage_saturation_fraction": 0.0,
+      "all_states_finite": true
+    },
+    {
+      "scenario": "heavy payload, no cogging feed-forward",
+      "inertia_kg_m2": 0.003,
+      "compensation_enabled": false,
+      "hold_position_error_rms_um": 1.3741995344524078,
+      "hold_position_error_peak_um": 1.9778729121409855,
+      "move_final_error_um": -1.2886904551629121,
+      "peak_abs_iq_a": 0.8736180742075856,
+      "peak_abs_id_a": 0.0,
+      "max_voltage_magnitude_v": 0.7910523464510373,
+      "max_voltage_request_magnitude_v": 0.7910523464510373,
+      "voltage_saturation_fraction": 0.0,
+      "all_states_finite": true
+    },
+    {
+      "scenario": "heavy payload, cogging feed-forward",
+      "inertia_kg_m2": 0.003,
+      "compensation_enabled": true,
+      "hold_position_error_rms_um": 0.10937894774667224,
+      "hold_position_error_peak_um": 0.23853205482503603,
+      "move_final_error_um": -0.03429018296451895,
+      "peak_abs_iq_a": 0.9559910294526005,
+      "peak_abs_id_a": 0.0,
+      "max_voltage_magnitude_v": 0.7743426107213233,
+      "max_voltage_request_magnitude_v": 0.7743426107213233,
+      "voltage_saturation_fraction": 0.0,
+      "all_states_finite": true
+    }
+  ],
+  "cogging_compensation_comparison": [
+    {
+      "inertia_kg_m2": 0.0008,
+      "uncompensated_hold_rms_um": 1.369346415611321,
+      "compensated_hold_rms_um": 0.036923508976801835,
+      "rms_reduction_fraction": 0.9730356697502889
+    },
+    {
+      "inertia_kg_m2": 0.003,
+      "uncompensated_hold_rms_um": 1.3741995344524078,
+      "compensated_hold_rms_um": 0.10937894774667224,
+      "rms_reduction_fraction": 0.9204053377952441
+    }
+  ],
+  "validation": {
+    "all_states_finite": true,
+    "currents_within_limit": true,
+    "applied_voltages_within_limit": true,
+    "compensation_reduces_hold_error_in_all_inertias": true
+  }
+}

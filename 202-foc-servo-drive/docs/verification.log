@@ -1,0 +1,14 @@
+Verification record
+===================
+
+Final local verification
+-----------------------
+
+- `MPLCONFIGDIR=/private/tmp/mpl-foc python3 -m pytest -q` — 7 passed.
+- `MPLCONFIGDIR=/private/tmp/mpl-foc python3 foc_servo.py --output-dir outputs` — completed successfully.
+- Four 0.60 s, 10 kHz scenarios simulated: 0.0008 and 0.0030 kg·m² payloads with cogging feed-forward on/off.
+- Hold RMS error changed from 1.3693 to 0.0369 µm for light payload (97.3% model reduction), and 1.3742 to 0.1094 µm for heavy payload (92.0% model reduction).
+- Current/voltage bounds and finite-state checks pass; no scenario saturated the nominal voltage limit.
+- CLI generated JSON, CSV traces, and PNG plot under `outputs/`.
+
+These are outputs of synthetic assumptions only. The micrometre value converts angular error through an assumed screw pitch; it is not measured machine precision. Opus review is pending.

@@ -1,0 +1,35 @@
+# Cascaded PMSM FOC servo simulation
+
+This Python simulation demonstrates a cascaded position and d-q current controller for a synthetic permanent-magnet synchronous motor (PMSM). It compares light and heavy payload inertias, then repeats each case with a periodic cogging torque lookup table enabled and disabled.
+
+## Model and control structure
+
+The electrical state equations are integrated at a fixed 10 kHz sample rate:
+
+```text
+omega_e = pole_pairs * omega_m
+Ld * d(id)/dt = vd - R*id + omega_e*Lq*iq
+Lq * d(iq)/dt = vq - R*iq - omega_e*(Ld*id + psi_f)
+Te = 3/2 * pole_pairs * [psi_f*iq + (Ld-Lq)*id*iq]
+J * d(omega_m)/dt = Te - T_cog(theta) - B*omega_m
+```
+
+A 1 kHz outer position loop uses position/velocity feedback plus trajectory acceleration feed-forward to request torque. It converts that request to `iq*`, clamps it to the current limit, and sets `id*=0`. The 10 kHz PI current loops add d-q decoupling/back-EMF terms, limit the voltage vector to the configured modulation envelope, and use back-calculation anti-windup. Mechanical speed is advanced semi-implicitly after the electrical state update.
+
+The synthetic cogging disturbance is a sum of configured position harmonics. A 256-bin table stores the modeled torque and periodic linear interpolation provides feed-forward. The two payload inertia cases are 0.0008 and 0.0030 kg·m²; these are assumed examples, not measured actuator values.
+
+The reported position error in micrometres is calculated as angular error times an assumed 5 mm/revolution screw pitch. It is a model-coordinate conversion, not a claim of real machine accuracy.
+
+## Run
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 foc_servo.py --output-dir outputs
+python3 -m pytest -q
+```
+
+The CLI writes `foc_servo_report.json`, `foc_servo_traces.csv`, and `foc_servo_results.png`. The JSON includes per-scenario current/voltage metrics and compensation comparisons.
+
+## Limits
+
+All motor, controller, inertia, cogging, and screw-pitch values are synthetic. This model omits inverter switching, saturation, flux weakening, temperature, sensor quantization, mechanical backlash/compliance, friction nonlinearities, trajectory planning constraints, hardware timing, and measured actuator data. It does not establish micron-scale machine precision, production tuning, hardware safety, or real-time performance. See [OPUS_REVIEW_REQUIRED.md](OPUS_REVIEW_REQUIRED.md) for independent review instructions.
