@@ -1,0 +1,16 @@
+{
+  "name": "synthetic quantized motion axis",
+  "config": {
+    "sample_time_s": 0.01,
+    "acceleration_limit": 4.0,
+    "dac_bits": 12,
+    "reference_tolerance_m": 1e-7,
+    "velocity_tolerance_m_s": 1e-6,
+    "duration_s": 3.0
+  },
+  "segments": [
+    {"start_s": 0.0, "position_ref_m": 0.00019980459208500245},
+    {"start_s": 0.04, "position_ref_m": 0.02},
+    {"start_s": 1.5, "position_ref_m": 0.005}
+  ]
+}

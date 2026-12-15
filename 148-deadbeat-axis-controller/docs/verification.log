@@ -1,0 +1,11 @@
+# Verification record
+
+Environment: Python 3.13.2, NumPy 2.2.6. The axis and DAC values are synthetic SI-like units.
+
+- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` — 5/5 pass; exit code 0.
+- `$ PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh` — pass; removing acceleration and DAC-code clamps violates the signed DAC-limit test; exit code 0.
+- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m deadbeat --scenario examples/axis.json --output output/demo` — exit code 0; 300 samples, ideal closed-loop matrix satisfies Acl²=0, 96 samples saturate during the larger move.
+- The DAC-aligned unsaturated small move reaches its target in exactly two updates within floating-point tolerance.
+- Scenario final absolute position error is 9.77e-8 m and final velocity is below 1e-15 m/s; all integer DAC codes stay within ±2047.
+- Trace CSV has 300 rows; JSON row counts and SVG XML parse checks pass.
+- The two-step property is limited to the ideal unsaturated model; no hardware or safety claim is made.
