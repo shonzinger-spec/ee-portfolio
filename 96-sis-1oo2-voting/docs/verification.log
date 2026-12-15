@@ -1,0 +1,12 @@
+Prompt 96 verification evidence (2026-12-12)
+
+Environment: Python 3.13, Matplotlib, pytest; inputs are synthetic and deterministic.
+
+1. `MPLCONFIGDIR=/tmp/sis-mpl PYTHONPATH=. pytest -q` — PASS, 12 passed.
+2. `bash tests/negative_gate.sh` — PASS. In an isolated temporary copy, the channel-A high-pressure comparator was inverted. The single-channel 1oo2 and scenario tests failed as expected; the gate reported the mutant detected. The working source was unchanged.
+3. `MPLCONFIGDIR=/tmp/sis-mpl PYTHONPATH=. python -m sis --output output` — PASS. Three scenarios generated logs and plots: one-channel high-pressure trip first requested at sample 5; persistent sensor-drift disagreement at sample 5; simulated ADC bit self-test fault at startup sample 0. Each trip output latched.
+4. CSV row counts matched scenario sample counts; summary JSON parsed; all scenario PNGs have valid PNG signatures.
+
+These are software checks of an educational model only. They are not proof testing, diagnostic coverage, functional-safety evidence, an IEC standards assessment, or process/hardware validation. Independent Opus review remains pending.
+
+Portfolio-location rerun (2026-12-12): 12 tests passed; isolated high-pressure comparator mutant detected; CLI output checks passed for three scenarios with first trip requests at samples 5, 5, and 0 respectively. Each scenario CSV has the expected record count and a valid PNG.

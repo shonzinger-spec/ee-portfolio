@@ -1,0 +1,16 @@
+# Dual-channel 1oo2 voting logic (simulated, open source)
+
+Prompt 96 is implemented as a synthetic logic demonstration. Two 12-bit sensor codes map to a configurable pressure range. Either channel reaching the high trip limit requests a trip (1oo2 OR vote); a persistent channel disagreement or a detected channel/ADC fault also requests a fail-safe trip. The output latches until manual reset is acknowledged with both channels valid, healthy, agreeing, and below the reset threshold. The sample scenario set demonstrates single-channel high pressure, a drifting channel, and a stuck ADC bit detected by a simulated startup self-test.
+
+## Run
+
+```bash
+python -m pip install -r requirements.txt
+MPLCONFIGDIR=/tmp/sis-mpl PYTHONPATH=. python -m sis --output output
+MPLCONFIGDIR=/tmp/sis-mpl PYTHONPATH=. pytest -q
+bash tests/negative_gate.sh
+```
+
+Edit [examples/scenarios.json](examples/scenarios.json) for pressure sequences, offsets, and injected hardware faults. Results are written per scenario as CSV and PNG, plus a root `summary.json`.
+
+**This project is not an actual safety instrumented system, safety function, or certified implementation. Do not connect it to a process or use it to make safety decisions.** Its simplified trip/reset logic is illustrative and has no hazard analysis, proof testing, systematic capability evidence, common-cause analysis, certified hardware, or safety lifecycle evidence. Independent Opus review is pending. See [model and boundaries](docs/model.md), [verification log](docs/verification.log), and [review checklist](OPUS_REVIEW_REQUIRED.md).

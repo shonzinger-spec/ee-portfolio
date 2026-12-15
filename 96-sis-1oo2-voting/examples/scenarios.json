@@ -1,0 +1,24 @@
+{
+  "voting": {
+    "trip_pressure_bar": 180.0,
+    "reset_pressure_bar": 160.0,
+    "disagreement_limit_bar": 8.0,
+    "disagreement_samples": 3
+  },
+  "scenarios": [
+    {
+      "name": "one_channel_high_trips_1oo2",
+      "pressure_bar": [100, 110, 125, 150, 170, 181, 185, 140, 120]
+    },
+    {
+      "name": "persistent_sensor_drift_trips",
+      "pressure_bar": [100, 100, 100, 100, 100, 100, 100],
+      "offset_b_bar": [0, 3, 6, 9, 12, 15, 18]
+    },
+    {
+      "name": "adc_bit_self_test_trips",
+      "pressure_bar": [100, 102, 104, 103, 101],
+      "stuck_bit": {"channel": "A", "bit": 8, "stuck_value": 0}
+    }
+  ]
+}
