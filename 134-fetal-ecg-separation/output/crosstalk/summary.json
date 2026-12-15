@@ -1,0 +1,34 @@
+{
+  "scenario": "synthetic abdominal ECG with high maternal crosstalk",
+  "sample_rate_hz": 500.0,
+  "duration_s": 20.0,
+  "abdominal_channel_count": 4,
+  "ica_converged": true,
+  "ica_iterations": 5,
+  "ica_convergence_delta": 1.2358213341556734e-09,
+  "maternal_component_index": 1,
+  "maternal_reference_component_correlations": [
+    0.0009455933643733881,
+    0.9655872096395509
+  ],
+  "fetal_source_truth_correlation": 0.5509062260386426,
+  "maternal_reference_correlation_before_lms": 0.0009455933643733881,
+  "maternal_reference_correlation_after_lms": 0.03150945162208517,
+  "raw_lead_qrs_metrics": {
+    "true_positive": 6,
+    "false_positive": 19,
+    "false_negative": 41,
+    "precision": 0.24,
+    "recall": 0.1276595744680851,
+    "f1": 0.16666666666666666
+  },
+  "separated_qrs_metrics": {
+    "true_positive": 38,
+    "false_positive": 4,
+    "false_negative": 9,
+    "precision": 0.9047619047619048,
+    "recall": 0.8085106382978723,
+    "f1": 0.853932584269663
+  },
+  "fetal_beats_truth_count": 47
+}

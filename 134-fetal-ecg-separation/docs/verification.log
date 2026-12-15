@@ -1,0 +1,24 @@
+# Prompt 134 verification evidence
+
+Python 3.13 and NumPy. Each record is 20 s at 500 Hz and is generated from synthetic Gaussian-component ECG-like signals with seeded mixture noise. These results are not patient-data performance.
+
+## Automated checks
+
+`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v`: **4 tests passed**. Checks include FastICA recovery/whitening, rank-deficient rejection, QRS improvement in two signal-to-noise fixtures, and maternal-reference component identity.
+
+`PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh`: **passed**. An isolated mutant selecting the maternal component as the fetal output reduces the generated fetal-source correlation to 0.026; the fetal-QRS quality test rejects it. Source files were not modified by the gate.
+
+## CLI outputs
+
+Both scenarios converged in FastICA and produced parseable JSON, 10,000-row CSV traces, and XML-valid SVG plots.
+
+| Scenario | Raw-lead QRS F1 | Separated QRS F1 | Truth beats |
+| --- | ---: | ---: | ---: |
+| High maternal crosstalk | 0.167 | 0.854 | 47 |
+| Lower fetal amplitude / noisier mix | 0.162 | 0.370 | 48 |
+
+The detector is an offline amplitude-threshold peak finder; metrics are scored against generated event times. Ground truth is not used for ICA component selection, LMS adaptation, or fetal polarity orientation. The measured improvements establish only that these fixed synthetic fixtures exercise the code path.
+
+## Limits
+
+No clinical recordings, annotated patient cohort, physiological validation, fetal-health classification, real-time scheduling analysis, artifact robustness study, or medical-device certification work was performed. Independent Opus review is pending.

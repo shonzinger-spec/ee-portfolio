@@ -1,0 +1,34 @@
+{
+  "scenario": "synthetic lower fetal amplitude and higher mixture noise",
+  "sample_rate_hz": 500.0,
+  "duration_s": 20.0,
+  "abdominal_channel_count": 4,
+  "ica_converged": true,
+  "ica_iterations": 4,
+  "ica_convergence_delta": 1.1719162307244346e-09,
+  "maternal_component_index": 1,
+  "maternal_reference_component_correlations": [
+    0.01369515716761223,
+    -0.9056958019855275
+  ],
+  "fetal_source_truth_correlation": 0.1872787282271745,
+  "maternal_reference_correlation_before_lms": 0.01369515716761223,
+  "maternal_reference_correlation_after_lms": 0.007550003201920588,
+  "raw_lead_qrs_metrics": {
+    "true_positive": 6,
+    "false_positive": 20,
+    "false_negative": 42,
+    "precision": 0.23076923076923078,
+    "recall": 0.125,
+    "f1": 0.16216216216216217
+  },
+  "separated_qrs_metrics": {
+    "true_positive": 15,
+    "false_positive": 18,
+    "false_negative": 33,
+    "precision": 0.45454545454545453,
+    "recall": 0.3125,
+    "f1": 0.3703703703703703
+  },
+  "fetal_beats_truth_count": 48
+}
