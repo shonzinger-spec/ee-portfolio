@@ -1,0 +1,8 @@
+$ iverilog -V | head -1 # 2026-12-12
+Icarus Verilog version 11.0 (stable) ()
+$ ./scripts/run_tests.sh # 2026-12-12
+PASS: arithmetic, forwarding, memory, load-use stall, branch flush and halt
+$ ./tests/negative_gate.sh # 2026-12-12
+PASS: dependent-instruction test rejected the disabled EX-forwarding mutant
+Synthesis: not run; yosys is not installed in this environment.
+exit code 0
