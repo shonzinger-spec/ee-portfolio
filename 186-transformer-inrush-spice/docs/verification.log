@@ -1,0 +1,53 @@
+$ python3 -m pytest -q   # 2026-12-14, Python 3.13.2, numpy 2.2.6, matplotlib 3.10.8, pytest 9.0.2, ngspice-47
+.............                                                            [100%]
+13 passed in 38.07s
+exit code 0
+
+$ python3 inrush.py --out output/demo --work-dir output/ngspice   # 2026-12-14, Python 3.13.2, numpy 2.2.6, matplotlib 3.10.8, pytest 9.0.2, ngspice-47
+angle_deg resid_pu   peak_A  peak_pu last_cyc_A preclose_A  tap_rms_V  min_rms_V max_sag_%
+      0.0     0.80    414.7     6.87       69.0     0.0000    13422.0    13064.1     2.666
+     30.0     0.80    449.2     7.44       69.0     0.0000    13421.3    13045.0     2.804
+     60.0     0.80    414.7     6.87       69.0     0.0000    13422.0    13064.1     2.666
+     90.0     0.80    449.2     7.44       69.0     0.0000    13421.3    13045.0     2.804
+    120.0     0.80    414.7     6.87       69.0     0.0000    13422.0    13064.1     2.666
+    150.0     0.80    449.2     7.44       69.0     0.0000    13421.3    13045.0     2.804
+worst modeled case: close=30.0 deg, peak=449.2 A (7.44 pu), max tap sag=2.804% below pre-close RMS
+Wrote output/demo/tap_sag.csv, output/demo/summary.json, output/demo/inrush_sweep.svg
+exit code 0
+
+$ python3 inrush.py --residual-pu 0 --out output/demo_zero_residual --work-dir output/ngspice_zero_residual   # 2026-12-14, Python 3.13.2, numpy 2.2.6, matplotlib 3.10.8, pytest 9.0.2, ngspice-47
+angle_deg resid_pu   peak_A  peak_pu last_cyc_A preclose_A  tap_rms_V  min_rms_V max_sag_%
+      0.0     0.00    204.5     3.39       69.0     0.0000    13422.0    13259.4     1.212
+     30.0     0.00    239.5     3.97       69.0     0.0000    13421.3    13234.2     1.395
+     60.0     0.00    204.5     3.39       69.0     0.0000    13422.0    13259.4     1.212
+     90.0     0.00    239.5     3.97       69.0     0.0000    13421.3    13234.2     1.395
+    120.0     0.00    204.5     3.39       69.0     0.0000    13422.0    13259.4     1.212
+    150.0     0.00    239.5     3.97       69.0     0.0000    13421.3    13234.2     1.395
+worst modeled case: close=30.0 deg, peak=239.5 A (3.97 pu), max tap sag=1.395% below pre-close RMS
+Wrote output/demo_zero_residual/tap_sag.csv, output/demo_zero_residual/summary.json, output/demo_zero_residual/inrush_sweep.svg
+exit code 0
+
+$ python3 derive_params.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, matplotlib 3.10.8, pytest 9.0.2, ngspice-47
+Zbase 228.5 ohm, Lbase 0.6062 H
+source_l_h 0.006 H = 0.0099 pu
+leakage_l_h 0.035 H = 0.0577 pu
+magnetizing_l_sat_h 0.15 H = 0.2474 pu
+feeder_l_h_per_tap 0.005 H = 0.0082 pu
+source_r_ohm 0.2 ohm = 0.0009 pu
+winding_r_ohm 1.14 ohm = 0.0050 pu
+feeder_r_ohm_per_tap 5 ohm = 0.0219 pu
+rated winding current 60.39 A rms, 85.40 A peak
+transformer load R 281.3 ohm, tap load R 1096.9 ohm
+voltage bound 1.5*13800*sqrt2 = 29274 V
+demo worst angle 30.0 max tap peak V 19243 max core node V 19354 pre-close peak I 1.95e-05 A
+demo first cycle peak 449.2 A, cycle 6 352.4 A, cycle 21 199.3 A, last cycle 69.0 A
+demo phase C tap 1 pre-close RMS 13605.3 V, min RMS 13223.8 V, post-settled RMS 13577.9 V, sag 2.804 %
+demo phase C tap 2 pre-close RMS 13482.5 V, min RMS 13104.5 V, post-settled RMS 13455.4 V, sag 2.804 %
+demo phase C tap 3 pre-close RMS 13421.3 V, min RMS 13045.0 V, post-settled RMS 13394.3 V, sag 2.804 %
+demo_zero_residual worst angle 30.0 max tap peak V 19243 max core node V 19355 pre-close peak I 1.95e-05 A
+demo_zero_residual first cycle peak 239.5 A, cycle 6 201.8 A, cycle 21 130.6 A, last cycle 69.0 A
+demo_zero_residual phase C tap 1 pre-close RMS 13605.3 V, min RMS 13415.6 V, post-settled RMS 13579.9 V, sag 1.395 %
+demo_zero_residual phase C tap 2 pre-close RMS 13482.5 V, min RMS 13294.5 V, post-settled RMS 13457.3 V, sag 1.395 %
+demo_zero_residual phase C tap 3 pre-close RMS 13421.3 V, min RMS 13234.2 V, post-settled RMS 13396.2 V, sag 1.395 %
+exit code 0
+
