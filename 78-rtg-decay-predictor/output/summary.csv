@@ -1,0 +1,12 @@
+metric,value
+initial_activity_bq,2.53434268e+15
+initial_thermal_power_w,2240
+initial_electrical_power_w,120
+final_activity_bq,1.70702736e+15
+final_thermal_power_w,1508.77043
+final_electrical_power_w,72.6212331
+final_electrical_power_fraction,0.605176942
+final_seebeck_fraction,0.955752639
+final_conversion_efficiency,0.0481327256
+half_life_years,87.7
+sample_count,501

@@ -1,0 +1,19 @@
+Prompt 78 local verification (Python 3)
+=======================================
+
+Commands:
+  python3 -m unittest discover -s tests -v
+  sh tests/negative_gate.sh
+  python3 -m rtg --out output --mission-years 50 --half-life-years 87.7 --step-years 0.1
+
+Results:
+  Unit tests: PASS (6 tests)
+  Negative isotope half-life mutant: PASS (mutant rejected in isolated temporary copy)
+  Mission curve: PASS (50 years, 0.1-year interval, 501 samples)
+  Input pure Pu-238 equivalent: 4.0 kg; initial heat: 2240 W; initial electrical calibration: 120 W
+  Pu-238 half-life: 87.7 years; 50-year heat/activity fraction: 67.356%
+  50-year modeled electrical output: 72.621 W (60.518% of initial)
+  50-year modeled Seebeck coefficient: 95.575% of initial
+  Artifacts: output/mission_curve.csv, output/summary.csv, output/decay_curve.svg
+
+The material drift and reduced thermal network are synthetic assumptions, not measured RTG behavior. This is not a specific RTG design or mission power guarantee.
