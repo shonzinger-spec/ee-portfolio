@@ -1,0 +1,17 @@
+* Unity follower AC and input-noise characterization
+.include ../../opamp_model/generic_opamp.sub
+VCC VP 0 15
+VEE VN 0 -15
+VIN IN 0 DC 0 AC 1
+XU IN OUT VP VN OUT GENERIC_OPAMP
+RLOAD OUT 0 10k
+.control
+set noaskquit
+ac dec 50 1 100Meg
+meas ac gain_1hz FIND vm(out) AT=1
+meas ac gain_1khz FIND vm(out) AT=1k
+meas ac gain_10mhz FIND vm(out) AT=10Meg
+noise v(out) VIN dec 30 10 1Meg
+print onoise_total
+.endc
+.end

@@ -1,0 +1,15 @@
+* Output current limit under resistive overload
+.include ../../opamp_model/generic_opamp.sub
+VCC VP 0 15
+VEE VN 0 -15
+VIN IN 0 PULSE(0 10 1m 10u 10u 8m 12m)
+XU IN OUT VP VN OUT GENERIC_OPAMP
+RLOAD OUT 0 10
+.control
+set noaskquit
+tran 2u 12m
+let load_current = v(out)/10
+meas tran max_load_current MAX load_current from=2m to=8m
+meas tran output_at_overload FIND v(out) AT=5m
+.endc
+.end

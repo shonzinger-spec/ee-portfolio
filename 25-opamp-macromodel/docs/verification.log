@@ -1,0 +1,27 @@
+$ ngspice --version | head -3 # 2026-12-12
+******
+** ngspice-47 : Circuit level simulation program
+** Compiled with KLU Direct Linear Solver
+$ ngspice -b tests/decks/ac_noise.cir # 2026-12-12
+Circuit: * unity follower ac and input-noise characterization
+No. of Data Rows : 401
+gain_1hz            =  1.00000e+00
+gain_1khz           =  1.00000e+00
+gain_10mhz          =  9.58884e-03
+No. of Data Rows : 151
+No. of Data Rows : 1
+onoise_total = 8.378858e-05
+$ ngspice -b tests/decks/swing.cir # 2026-12-12
+Circuit: * large-signal output swing clamp
+max_out             =  1.34368e+01 at=  3.86201e-03
+min_out             =  -1.34333e+01 at=  7.00086e-03
+$ ngspice -b tests/decks/current_limit.cir # 2026-12-12
+Circuit: * output current limit under resistive overload
+max_load_current    =  2.50000e-02 at=  2.00300e-03
+output_at_overload  =  2.50000e-01
+$ python3 -m pytest -q # 2026-12-12
+....                                                                     [100%]
+4 passed in 0.14s
+$ ./tests/negative_gate.sh # 2026-12-12
+PASS: unlimited-current mutant reaches 0.225 A and fails the 30 mA acceptance limit
+exit code 0

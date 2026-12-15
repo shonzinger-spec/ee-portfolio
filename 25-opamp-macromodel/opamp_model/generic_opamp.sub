@@ -1,0 +1,31 @@
+* Parameterized generic precision op-amp, macro-model only.
+* This is a behavioral model, not a model of any specific commercial part.
+.subckt GENERIC_OPAMP INP INM VP VN OUT params: PI=3.141592653589793 A0=100k FP1=10 FP2=1Meg FCMRR=100k CMRR=100k VOS=50u IBIAS=10p EN=5n TNOISE=300 RPOLE=1Meg ROUT=50 IMAX=25m VHEAD=1.5
+* Input voltage noise: series resistor chosen for sqrt(4*k*T*R)=EN V/sqrt(Hz).
+RNOISEP INP NIP {EN*EN/(4*1.380649e-23*TNOISE)}
+RNOISEN INM NIM {EN*EN/(4*1.380649e-23*TNOISE)}
+CINP NIP 0 3p
+CINN NIM 0 3p
+* Input bias currents flow into the macro-model; VOS is a differential offset.
+BIBP INP 0 I={IBIAS}
+BIBN INM 0 I={IBIAS}
+BVCM CM 0 V=(V(NIP)+V(NIM))/2
+* Finite CMRR with a first-order common-mode pole.
+RCMRR CM CMF {RPOLE}
+CCMRR CMF 0 {1/(2*PI*FCMRR*RPOLE)}
+BERR NERR 0 V=V(NIP)-V(NIM)+VOS+V(CMF)/CMRR
+* Open-loop gain A0 with two buffered dominant/non-dominant RC poles.
+EGAIN N1 0 NERR 0 {A0}
+RPOLE1 N1 N1F {RPOLE}
+CPOLE1 N1F 0 {1/(2*PI*FP1*RPOLE)}
+EBUF1 N2 0 N1F 0 1
+RPOLE2 N2 N2F {RPOLE}
+CPOLE2 N2F 0 {1/(2*PI*FP2*RPOLE)}
+EBUF2 N3 0 N2F 0 1
+* Output swing limits include headroom to each supply; output current is clamped.
+BCLAMP NDRV 0 V=min(max(V(N3),V(VN)+VHEAD),V(VP)-VHEAD)
+BOUT OUT 0 I=-min(max((V(NDRV)-V(OUT))/ROUT,-IMAX),IMAX)
+DHI OUT VP DCLAMP
+DLO VN OUT DCLAMP
+.model DCLAMP D(Is=1e-15 N=1)
+.ends GENERIC_OPAMP

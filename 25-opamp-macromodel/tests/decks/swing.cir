@@ -1,0 +1,14 @@
+* Large-signal output swing clamp
+.include ../../opamp_model/generic_opamp.sub
+VCC VP 0 15
+VEE VN 0 -15
+VIN IN 0 PULSE(-20 20 1m 10u 10u 5m 10m)
+XU IN OUT VP VN OUT GENERIC_OPAMP
+RLOAD OUT 0 10k
+.control
+set noaskquit
+tran 2u 12m
+meas tran max_out MAX v(out) from=2m to=6m
+meas tran min_out MIN v(out) from=7m to=11m
+.endc
+.end
