@@ -1,0 +1,20 @@
+$ date -u
+2026-12-12T22:37:50Z
+$ python --version
+Python 3.13.2
+$ python run_locator.py
+Matplotlib is building the font cache; this may take a moment.
+metric,value,unit
+line_length,200.0,km
+line_wave_velocity,200000000.0,m_per_s
+characteristic_impedance,400.00,ohm
+sample_rate,5000000.0,samples_per_s
+fault_resistance,12000.0,ohm
+true_fault_distance,137.4200,km
+estimated_fault_distance,137.4271,km
+location_error,7.06,m
+terminal_a_arrival,687.248,microseconds
+terminal_b_arrival,312.978,microseconds
+arrival_quality_a,66.144,ratio
+arrival_quality_b,61.787,ratio
+exit code 0

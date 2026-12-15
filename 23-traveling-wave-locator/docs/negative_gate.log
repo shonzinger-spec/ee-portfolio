@@ -1,0 +1,8 @@
+$ date -u
+2026-12-12T22:37:35Z
+$ python --version
+Python 3.13.2
+$ make negative
+./tests/negative_gate.sh
+PASS: location test rejected the reversed TDOA equation mutant
+exit code 0
