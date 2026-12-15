@@ -1,0 +1,35 @@
+$ python3 main.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+Battery SoH degradation 59 - main.py (semi-empirical model; disclosed profile, no real fleet data)
+Configuration
+  cell Q0 = 60 Ah @ 400 V pack; profile: 40 km/day x 0.15 kWh/km = 15.00 Ah/day, C = 0.4, DoD = 0.6
+  storage 25 C, V_cell 3.7 V; 10 years x 365 days; EOL at SoH <= 0.8
+  deterministic: daily sums, no randomness
+
+[1] Simulation structure
+  G01 per-day arrays of length 3650                        len 3650                                       PASS
+  P01 Ah-throughput accumulates linearly: ah_cum[-1] = Ah/day x days ah_cum[-1] = 54750.0 Ah                        PASS
+    METRIC ah_total_10yr = 54750
+
+[2] Calendar aging (Arrhenius x voltage)
+  C01 calendar-only fade matches analytic sum A exp(-Ea/RT) V^g x days sim 0.101017 vs analytic 0.101017              PASS
+  C02 fade(45 C)/fade(25 C) matches Arrhenius ratio exp(-Ea/R (1/T2 - 1/T1)) sim 2.43 vs theory 2.43                        PASS
+    METRIC arrhenius_ratio_45_25 = 2.42919
+
+[3] Cyclic aging (Ah x C-rate x DoD)
+  Y01 cyclic-only fade matches A_cyc C^a DoD^b Ah/Q0       sim 0.149705 vs analytic 0.149705              PASS
+  Y02 total fade = calendar + cyclic (superposition)       sim 0.250723 vs 0.250723                       PASS
+
+[4] SoH trajectory and end of life
+  S01 SoH monotone non-increasing                          SoH[0] 0.9999 -> SoH[-1] 0.7493                PASS
+    METRIC soh_end = 0.749277
+  S02 EOL (SoH <= 0.80) reached within the 10-year window (6-10 yr) years to EOL = 7.98                            PASS
+    METRIC years_to_eol = 7.97534
+  S03 hotter fleet (35 C) reaches EOL earlier              35 C: 6.46 yr < 25 C: 7.98 yr                  PASS
+
+[5] Internal resistance growth
+  R01 R/R0 monotone increasing and within (1.2, 2.0) at year 10 R/R0[-1] = 1.3761                              PASS
+    METRIC r_rel_end = 1.37608
+  R02 R growth coupled to fade: R/R0 - 1 = K_R (1 - SoH)   0.376084 vs 0.376084                           PASS
+
+11/11 checks passed
+exit code 0
