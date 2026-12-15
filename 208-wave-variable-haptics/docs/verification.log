@@ -1,0 +1,22 @@
+Prompt 208 local verification (2026-12-14)
+========================================
+
+Automated checks
+- `python3 -m pytest -q -p no:cacheprovider`: 11 passed.
+- `python3 main.py --output-dir artifacts`: exit 0; emitted `wave_trace.csv`, `summary.json`, and `response.svg`.
+- Default 4 s, 0.5 ms step, 80 ms one-way delay: wave and direct comparator states finite.
+- Wave summary: peak |master position| 0.268674 m; peak |slave position| 0.274413 m; final delay-buffer energy 0.020906 J; final energy-balance residual 0.000463 J; max absolute residual 0.000758 J.
+- Direct comparator summary explicitly marks its wave energy ledger not applicable and returns null residual fields.
+
+Wave delay/stiffness sweep, 2.5 s, 0.5 ms step
+- 10 ms / 100 N/m: finite, peak positions 0.233685/0.234314 m, max absolute residual 0.001133 J.
+- 20 ms / 100 N/m: finite, peak positions 0.236335/0.237622 m, max absolute residual 0.001099 J.
+- 80 ms / 450 N/m: finite, peak positions 0.235016/0.240688 m, max absolute residual 0.000758 J.
+- 150 ms / 900 N/m: finite, peak positions 0.213753/0.224940 m, max absolute residual 0.000565 J.
+- At sub-10 ms one-way delays, exploratory runs exhibited substantial numerical growth for this explicit sampled model. Wave mode now rejects delays below 10 ms; this is an implementation boundary for the demonstrated configuration, not a general property of wave-variable control.
+
+Portfolio-copy verification
+- In `/Users/shonzinger/Career/ee-portfolio-projects/208-wave-variable-haptics`: `PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider`: 11 passed.
+- Portfolio-copy `main.py --output-dir artifacts`: exit 0 and regenerated CSV/JSON/SVG. Wave run finite with 0.000758 J max energy residual and 0.020906 J final delay-buffer energy; direct comparator finite and its energy-ledger fields are null.
+
+No hardware measurement, clinical/industrial validation, universal stability result, or transparency guarantee is implied. Opus review remains pending.
