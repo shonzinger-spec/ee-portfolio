@@ -1,0 +1,8 @@
+metric,value
+min_bus_frequency_hz,59.9814857
+max_bus_frequency_hz,60
+min_flywheel_rpm,4702.17342
+flywheel_energy_used_mj,9.13896756
+max_uncovered_load_mw,1.824
+first_generator_sync_s,4.001
+both_generators_sync_s,5.001

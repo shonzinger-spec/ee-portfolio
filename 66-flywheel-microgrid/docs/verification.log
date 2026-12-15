@@ -1,0 +1,20 @@
+Prompt 66 local verification (Python 3)
+======================================
+
+Commands:
+  python3 -m unittest discover -s tests -v
+  sh tests/negative_gate.sh
+  python3 -m microgrid --out output --duration 12 --dt 0.001
+
+Results:
+  Unit tests: PASS (6 tests)
+  Negative sync-interlock mutant: PASS (mutant rejected in isolated temporary copy)
+  12-second, 1 ms fixed-step simulation: PASS
+  Summary: output/summary.csv; trace: output/transient.csv; figure: output/bus_frequency.svg
+  Nominal modeled minimum/maximum bus frequency: 59.9815 / 60.0000 Hz
+  Minimum modeled flywheel speed: 4702.17 rpm
+  Modeled flywheel energy used: 9.13897 MJ
+  First/both generator breaker closure: 4.001 / 5.001 s
+  Flywheel output exceeds 1.5 MW by 10 ms and reaches the 2 MW critical load by 20 ms; the modeled initial power deficit is 1.824 MW at t=0 and is below 0.05 MW after 50 ms.
+
+These values are from the reduced-order synthetic model and are not measured plant behavior. The start sequence uses assumed generator and flywheel parameters. The simulator is not an EMT, generator-control, protection, UPS, or compliance model.
