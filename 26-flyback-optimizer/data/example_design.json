@@ -1,0 +1,12 @@
+{
+  "frequency_hz": 100000,
+  "primary_inductance_h": 0.0003,
+  "peak_primary_current_a": 2.0,
+  "input_voltage_v": 24,
+  "duty_cycle": 0.4,
+  "output_power_w": 20,
+  "max_flux_density_t": 0.22,
+  "max_temperature_c": 100,
+  "window_fill_limit": 0.3,
+  "max_candidates": 30000
+}

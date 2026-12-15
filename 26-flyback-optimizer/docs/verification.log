@@ -1,0 +1,29 @@
+$ python3 --version # 2026-12-12
+Python 3.13.2
+$ python3 -m pytest -q # 2026-12-12
+.....                                                                    [100%]
+5 passed in 0.02s
+$ ./tests/negative_gate.sh # 2026-12-12
+PASS: omitted saturation gate admits 0.101 T above the 10 uT limit
+$ python3 -m flyback_optimizer --core-data data/cores.csv --material-data data/materials.csv --spec data/example_design.json --output results/design.json # 2026-12-12
+feasible: 12 feasible of 1800 candidates
+{
+  "core_id": "ILLUSTRATIVE_E30",
+  "material_id": "ILLUSTRATIVE_FERRITE",
+  "wire_id": "AWG24",
+  "turns": 99,
+  "layers": 1,
+  "window_fill_fraction": 0.23886248739560012,
+  "gap_mm": 2.4632599678266853,
+  "flux_density_t": 0.10101010101010102,
+  "skin_depth_mm": 0.23958109063312918,
+  "ac_resistance_factor": 1.353153639910088,
+  "copper_loss_w": 0.986788718887093,
+  "core_loss_w": 0.7262793083225544,
+  "total_loss_w": 1.7130680272096472,
+  "estimated_temperature_rise_c": 68.3595924833777,
+  "estimated_core_temperature_c": 93.3595924833777,
+  "estimated_efficiency_fraction": 0.9211042849834522,
+  "core_mass_kg": 0.01584
+}
+exit code 0

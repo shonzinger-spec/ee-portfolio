@@ -1,0 +1,18 @@
+# Flyback magnetic design optimizer
+
+An auditable Python screening tool for comparing flyback core, turns, air-gap, and wire-gauge combinations. It reads core geometry and material-loss coefficients from CSV, estimates flux excursion, gap, winding fit, copper loss with a skin-depth multiplier, Steinmetz core loss, and efficiency, then ranks feasible candidates.
+
+All bundled data is explicitly illustrative. The CSV schema accepts values transcribed from manufacturer datasheets, but this repository does not bundle vendor data and does not claim a production-ready magnetic design. Verify material coefficients, waveform convention, fringing, insulation, thermal rise, EMI, and safety clearances with the actual datasheets and hardware process.
+
+## Quick start
+
+Python 3.10+; from this folder run:
+
+```sh
+python3 -m pytest -q
+python3 -m flyback_optimizer --core-data data/cores.csv --material-data data/materials.csv --spec data/example_design.json --output results/design.json
+```
+
+The JSON output contains the best feasible candidate and a sorted candidate list. The optimizer reports an explicit infeasible result if no candidate satisfies its constraints. See `docs/model.md` for equations and limitations, and `docs/OPUS_REVIEW_REQUIRED.md` for independent review criteria.
+
+This project is simulated, open source, and intended for educational screening only. It is not a validated production design or a substitute for manufacturer data or laboratory measurements.
