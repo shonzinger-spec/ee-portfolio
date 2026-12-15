@@ -1,0 +1,14 @@
+$ make test # 2026-12-14 21:26 EST, Python 3.13.2, Icarus Verilog version 11.0, ngspice-47
+python3 tools/gen_tables.py
+wrote tables (536 encoder rows, 536 decoder rows)
+mkdir -p build
+python3 tests/test_reference_vectors.py
+PASS: 29 published 8b/10b reference vectors
+iverilog -g2005 -Wall -I rtl -s tb_link_core -o build/tb_link_core.vvp rtl/encoder_8b10b.v rtl/decoder_8b10b.v rtl/rx_word_aligner.v rtl/serial_rx_8b10b.v rtl/tx_packetizer_8b10b.v tests/tb_link_core.v
+vvp build/tb_link_core.vvp
+RX demo: locked=1 comma_offset=0 payload=0x00 control=0
+PASS: 1081 checks
+iverilog -g2005 -Wall -I rtl -s tb_packetizer -o build/tb_packetizer.vvp rtl/encoder_8b10b.v rtl/decoder_8b10b.v rtl/rx_word_aligner.v rtl/serial_rx_8b10b.v rtl/tx_packetizer_8b10b.v tests/tb_packetizer.v
+vvp build/tb_packetizer.vvp
+PASS: packetizer 3 checks
+exit code 0
