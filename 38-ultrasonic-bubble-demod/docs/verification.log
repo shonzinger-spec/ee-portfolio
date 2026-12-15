@@ -1,0 +1,18 @@
+$ python3 --version # 2026-12-12
+Python 3.13.2
+$ MPLCONFIGDIR=/private/tmp/bubble-mpl python3 -m pytest -q # 2026-12-12
+...                                                                      [100%]
+3 passed in 0.21s
+$ ./tests/negative_gate.sh # 2026-12-12
+PASS: quiet-record test rejected the inverted alarm-threshold mutant
+$ MPLCONFIGDIR=/private/tmp/bubble-mpl python3 -m bubble_demod --output results/detection.csv --plot results/detection.png # 2026-12-12
+{
+  "first_alarm_s": 0.09,
+  "alarm_count": 10000,
+  "baseline_amplitude": 1.0000895943480375,
+  "amplitude_sigma": 0.009963745158191213,
+  "phase_sigma_rad": 0.010151370329566055
+}
+$ file results/detection.png # 2026-12-12
+results/detection.png: PNG image data, 1600 x 1280, 8-bit/color RGBA, non-interlaced
+exit code 0
