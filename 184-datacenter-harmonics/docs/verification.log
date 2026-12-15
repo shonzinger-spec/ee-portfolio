@@ -1,0 +1,19 @@
+# Prompt 184 verification log
+
+## Environment and commands
+- Python 3.13.2
+- `python3 -m pytest -q`
+- `python3 harmonics.py --out /private/tmp/prompt184-final`
+
+## Results
+- Test suite: 7 passed.
+- Deterministic example: 24 racks, 2,438.8 kW aggregate synthetic IT load, 480 V, 10 coherent 60 Hz cycles at 1,024 samples/cycle, harmonic orders 2–50.
+- Estimated PCC `IL` 2,940.3 A, `Isc`/`IL` 8.18; current screen selected the `<20` Table 2 band.
+- Maximum phase PCC voltage THD: 30.75%; voltage screen fails its configured 8% snapshot threshold.
+- Maximum phase PCC TDD: 74.95% `IL`; current screen fails its selected 5% snapshot threshold.
+- Synthetic neutral triplen current: 5,446.1 A RMS at the third harmonic. No neutral-impedance voltage drop is included.
+- CSV, JSON, and SVG outputs were generated; CSV contains 4,851 rows across PCC, internal node, and neutral spectra.
+- A single-harmonic RMS/FFT test and harmonic-order recovery test pass; impedance sensitivity, Isc/IL boundary selection, even-harmonic derating, and deterministic report checks pass.
+
+## Limits
+The failed screens are outputs of deliberately synthetic spectra and lumped impedances, not a facility measurement. This is one coherent snapshot, not the IEEE 519 aggregation/percentile assessment, and internal bus nodes are not compliance points. Confirm limit application, thresholds, PCC, and measurement process against the licensed IEEE 519-2022 standard and the serving utility.
