@@ -1,0 +1,7 @@
+# Verification record — Prompt 110
+
+- Icarus Verilog compile and simulation: PASS, 248 vectors. This includes 128 no-error 7-bit messages, all 15 single-bit error locations, and all 105 pairs of error locations for one nonzero codeword.
+- Isolated mutant: disabling correction in a temporary RTL copy causes the self-checking testbench to fail on its first single-bit error; gate reports PASS.
+- `decode_fail` recomputes all four syndromes after correction. No claim is made for >2-error behavior, generic BCH/RS support, or production flash-controller integration.
+- No Yosys synthesis tool was available in the environment; synthesis, timing, area, power, and formal properties were not verified.
+- Independent Opus review remains pending. The testbench encoder and finite-field/locator conventions require independent review.
