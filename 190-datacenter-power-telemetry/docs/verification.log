@@ -1,0 +1,15 @@
+Prompt 190 local verification (2026-12-14)
+
+Tool: Icarus Verilog 11.0.
+
+Commands:
+  make test
+  make negative-gate
+  iverilog -g2012 -Wall -s dc_power_telemetry -o /tmp/prompt190-default-elab.vvp dc_power_telemetry.v
+
+Results:
+  PASS: 32-monitor RMS windows, signed extremes, channel mapping, AXI-Lite split handshakes, status clear, and invalid address
+  PASS: channel-index mutant rejected
+  PASS: default parameter configuration elaborates
+
+Icarus emits one warning that the combinational AXI read mux is sensitive to all 192 entries of `rms_value`; this reflects the dynamic-index read mux. Yosys and Verilator are not installed, so there is no synthesis, timing, resource, or board-level result.
