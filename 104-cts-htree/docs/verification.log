@@ -1,0 +1,7 @@
+# Verification record — Prompt 104
+
+- Automated tests: `PYTHONPATH=. pytest -q` — 4 passed.
+- Negative control: `bash tests/negative_gate.sh` — PASS. A copied temporary source tree with the half-wire-capacitance Elmore term removed fails the analytic single-wire test; the working source remains unchanged.
+- Example CLI: 6 sinks over a 4 mm × 3 mm synthetic die; 17 tree nodes, 16 edges, 64 buffer-level combinations examined. Best candidate: 45.2310–50.9716 ps arrival range, 5.7406 ps skew, 19.2 µm² modeled buffer area. Requested 1.0 ps target is **not met** (`target_met: false`). This is an honest failed target for the bounded search, not a claim of sub-picosecond performance.
+- Output JSON was generated at `output/cts-result.json`.
+- The result is an educational, uncalibrated RC estimate. Topology, parameters, wire geometry, and buffer delay are simplified; no foundry CTS/STA comparison was run. Independent Opus review is pending.

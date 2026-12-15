@@ -1,0 +1,30 @@
+{
+  "sink_arrival_ps": {
+    "S0": 45.23100000000001,
+    "S4": 50.893600000000006,
+    "S2": 50.97160000000001,
+    "S1": 49.7192,
+    "S5": 46.7126,
+    "S3": 46.7762
+  },
+  "max_delay_ps": 50.97160000000001,
+  "min_delay_ps": 45.23100000000001,
+  "skew_ps": 5.740600000000001,
+  "buffer_area_um2": 19.200000000000003,
+  "buffer_by_level": {
+    "1": "BUF_X4",
+    "2": "BUF_X4"
+  },
+  "target_met": false,
+  "objective": [
+    1,
+    4.740600000000001,
+    50.97160000000001,
+    19.200000000000003
+  ],
+  "evaluated_candidates": 64,
+  "tree_nodes": 17,
+  "tree_edges": 16,
+  "target_skew_ps": 1.0,
+  "optimization_note": "Exhaustive over uniform buffer choices at each of the first configured internal hub levels."
+}

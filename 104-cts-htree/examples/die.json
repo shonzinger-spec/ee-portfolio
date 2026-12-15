@@ -1,0 +1,22 @@
+{
+  "width_um": 4000.0,
+  "height_um": 3000.0,
+  "wire_resistance_ohm_per_um": 0.08,
+  "wire_capacitance_ff_per_um": 0.18,
+  "driver_resistance_ohm": 30.0,
+  "skew_target_ps": 1.0,
+  "max_buffer_depth": 3,
+  "buffers": [
+    {"name":"BUF_X1","output_resistance_ohm":30.0,"input_capacitance_ff":1.0,"intrinsic_delay_ps":2.0,"area_um2":1.0},
+    {"name":"BUF_X2","output_resistance_ohm":15.0,"input_capacitance_ff":1.8,"intrinsic_delay_ps":2.4,"area_um2":1.8},
+    {"name":"BUF_X4","output_resistance_ohm":7.5,"input_capacitance_ff":3.2,"intrinsic_delay_ps":3.1,"area_um2":3.2}
+  ],
+  "sinks": [
+    {"name":"S0","x_um":500.0,"y_um":500.0,"capacitance_ff":3.0},
+    {"name":"S1","x_um":3500.0,"y_um":500.0,"capacitance_ff":3.0},
+    {"name":"S2","x_um":500.0,"y_um":2500.0,"capacitance_ff":3.0},
+    {"name":"S3","x_um":3500.0,"y_um":2500.0,"capacitance_ff":3.0},
+    {"name":"S4","x_um":1700.0,"y_um":1200.0,"capacitance_ff":2.4},
+    {"name":"S5","x_um":2300.0,"y_um":1800.0,"capacitance_ff":2.4}
+  ]
+}
