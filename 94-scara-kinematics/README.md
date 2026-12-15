@@ -1,0 +1,16 @@
+# SCARA kinematics and Cartesian path tracker (simulated, open source)
+
+Prompt 94: a three-axis SCARA position-kinematics tool with a homogeneous-transform forward model, closed-form inverse kinematics for elbow-up and elbow-down configurations, and a Cartesian waypoint tracker that emits joint targets on a chosen elbow branch. The CLI writes CSV targets with forward-kinematics residuals, a JSON summary, and Cartesian/joint plots.
+
+## Run
+
+```bash
+python -m pip install -r requirements.txt
+MPLCONFIGDIR=/tmp/scara-mpl PYTHONPATH=. python -m scara --output output
+MPLCONFIGDIR=/tmp/scara-mpl PYTHONPATH=. pytest -q
+bash tests/negative_gate.sh
+```
+
+The example geometry uses 0.35 m and 0.25 m links, a 0.45 m base height, and a 0–0.30 m prismatic slide. Edit [examples/path.json](examples/path.json) or pass another input with `--input`. `--sample-period` sets the Cartesian sample interval.
+
+This is a simulated position-kinematics model. Cartesian segments are linear and can create joint velocity discontinuities at waypoints. It omits dynamic, torque, collision, controller, and hardware behavior. **Opus review is pending.** See [model notes](docs/model.md), [test plan](docs/test-plan.md), [verification evidence](docs/verification.log), and [review checklist](OPUS_REVIEW_REQUIRED.md).

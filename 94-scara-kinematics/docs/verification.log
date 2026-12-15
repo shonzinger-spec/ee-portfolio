@@ -1,0 +1,13 @@
+Prompt 94 verification evidence (2026-12-12)
+
+Environment: Python 3.13, NumPy, Matplotlib, pytest; all link dimensions and paths are synthetic.
+
+1. `MPLCONFIGDIR=/tmp/scara-mpl PYTHONPATH=. pytest -q` — PASS, 9 passed.
+2. `bash tests/negative_gate.sh` — PASS. In an isolated temporary copy, the inverse shoulder-angle branch term was sign-mutated; both FK/IK round-trip and path residual assertions failed as expected. The production source tree was not changed.
+3. `MPLCONFIGDIR=/tmp/scara-mpl PYTHONPATH=. python -m scara --output output` — PASS. Example 3.7 s, three-segment, 371 Cartesian samples; selected elbow-down branch; zero singular samples; maximum FK/IK position residual `1.2412670766236366e-16 m`.
+4. Example maximum adjacent joint-target step per sample was `[0.0044123132 rad, 0.0044727042 rad, 0.0012 m]`. These are position increments, not velocity or dynamic constraints.
+5. JSON parsed, path CSV has 371 data rows and 11 columns, and both Cartesian/joint PNG outputs have valid PNG signatures.
+
+Interpretation: the evidence validates internal position-kinematics consistency for the stated geometry and path. It does not establish dynamic feasibility, path smoothness at corners, collision safety, or hardware tracking. Independent Opus review remains pending.
+
+Portfolio-location rerun (2026-12-12): 9 tests passed; the isolated IK sign mutant was detected by the gate; CLI emitted 371 samples, 11 CSV columns, two valid PNGs, and a maximum FK/IK residual of `1.2412670766236366e-16 m`.
