@@ -1,0 +1,14 @@
+metric,value
+orbit_period_min,95.649872
+beta_angle_deg,0
+eclipse_duration_min,35.6114824
+sunlit_duration_min,60.0383896
+eclipse_fraction,0.372310821
+minimum_soc,0.174009901
+maximum_soc,0.909232537
+final_soc,0.35776905
+charge_energy_wh,19321.7538
+discharge_energy_wh,17360.4167
+unserved_load_energy_wh,0
+battery_energy_balance_residual_wh,-2.61309197e-09
+sample_count,4321

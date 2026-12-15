@@ -1,0 +1,19 @@
+Prompt 76 local verification (Python 3)
+=======================================
+
+Commands:
+  python3 -m unittest discover -s tests -v
+  sh tests/negative_gate.sh
+  python3 -m orbit --out output --altitude-km 550 --inclination-deg 51.6 --duration-days 3 --dt 10
+
+Results:
+  Unit tests: PASS (5 tests)
+  Negative battery discharge-efficiency mutant: PASS (mutant rejected in isolated temporary copy)
+  3-day integration: PASS (25,920 ten-second updates; 4,321 one-minute samples)
+  550 km orbit: 95.6499 min; beta 0°; eclipse 35.6115 min; sunlight 60.0384 min
+  Battery SOC: min 17.401%, max 90.923%, final 35.777%; unmet load 0 Wh
+  Charge/discharge throughput: 19.322 / 17.360 kWh
+  Battery energy balance residual: -2.6e-9 Wh
+  Artifacts: output/power_trace.csv, output/summary.csv, output/power_balance.svg
+
+The battery and load inputs are synthetic; this is a software integration demonstration, not a spacecraft power budget or flight design.
