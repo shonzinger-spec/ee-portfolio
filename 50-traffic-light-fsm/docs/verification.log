@@ -1,0 +1,8 @@
+$ iverilog -V | head -1 # 2026-12-12
+Icarus Verilog version 11.0 (stable) ()
+$ ./scripts/run_tests.sh # 2026-12-12
+PASS: normal cycle, emergency preemption, yellow/all-red buffers, priority and interlock
+$ ./tests/negative_gate.sh # 2026-12-12
+PASS: intersection test rejected the conflicting-green mutant
+Synthesis: not run; yosys is not installed in this environment.
+exit code 0
