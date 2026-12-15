@@ -1,0 +1,107 @@
+{
+  "first_service_cycle": {
+    "DMA": 22,
+    "UART": 52,
+    "ADC": 64,
+    "TIMER": 89
+  },
+  "latency_cycles": {
+    "DMA": 12,
+    "UART": 12,
+    "ADC": 9,
+    "TIMER": 37
+  },
+  "worst_case_latency_cycles": 37,
+  "preemptions": 2,
+  "tailchains": 2,
+  "late_arrivals": 1,
+  "end_cycle": 363,
+  "trace": [
+    {
+      "cycle": 10,
+      "event": "arrival",
+      "irq": "DMA"
+    },
+    {
+      "cycle": 22,
+      "event": "handler_start",
+      "irq": "DMA",
+      "kind": "entry"
+    },
+    {
+      "cycle": 40,
+      "event": "arrival",
+      "irq": "UART"
+    },
+    {
+      "cycle": 52,
+      "event": "handler_start",
+      "irq": "UART",
+      "kind": "preempt"
+    },
+    {
+      "cycle": 52,
+      "event": "arrival",
+      "irq": "TIMER"
+    },
+    {
+      "cycle": 55,
+      "event": "arrival",
+      "irq": "ADC"
+    },
+    {
+      "cycle": 55,
+      "event": "late_arrival",
+      "from": "TIMER",
+      "to": "ADC"
+    },
+    {
+      "cycle": 64,
+      "event": "handler_start",
+      "irq": "ADC",
+      "kind": "preempt"
+    },
+    {
+      "cycle": 84,
+      "event": "handler_end",
+      "irq": "ADC"
+    },
+    {
+      "cycle": 89,
+      "event": "handler_start",
+      "irq": "TIMER",
+      "kind": "tailchain"
+    },
+    {
+      "cycle": 100,
+      "event": "arrival",
+      "irq": "UART"
+    },
+    {
+      "cycle": 124,
+      "event": "handler_end",
+      "irq": "TIMER"
+    },
+    {
+      "cycle": 184,
+      "event": "handler_end",
+      "irq": "UART"
+    },
+    {
+      "cycle": 189,
+      "event": "handler_start",
+      "irq": "UART",
+      "kind": "tailchain"
+    },
+    {
+      "cycle": 237,
+      "event": "handler_end",
+      "irq": "UART"
+    },
+    {
+      "cycle": 351,
+      "event": "handler_end",
+      "irq": "DMA"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+ "entry_cycles":12,"tailchain_cycles":6,"return_cycles":12,"late_arrival_cycles":2,
+ "irqs":[
+  {"name":"DMA","vector":16,"preempt_priority":3,"subpriority":0,"handler_cycles":120},
+  {"name":"UART","vector":17,"preempt_priority":2,"subpriority":1,"handler_cycles":48},
+  {"name":"TIMER","vector":18,"preempt_priority":1,"subpriority":0,"handler_cycles":35},
+  {"name":"ADC","vector":19,"preempt_priority":0,"subpriority":0,"handler_cycles":20}
+ ],
+ "arrivals":[{"cycle":10,"irq":"DMA"},{"cycle":40,"irq":"UART"},{"cycle":52,"irq":"TIMER"},{"cycle":55,"irq":"ADC"},{"cycle":100,"irq":"UART"}]
+}

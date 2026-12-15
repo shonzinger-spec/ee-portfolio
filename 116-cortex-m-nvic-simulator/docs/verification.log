@@ -1,0 +1,6 @@
+# Verification record — Prompt 116
+
+- `PYTHONPATH=. pytest -q`: 4 passed.
+- `bash tests/negative_gate.sh`: PASS; changing same-group non-preemption to allow preemption makes the subpriority behavior test fail.
+- Default six-event scenario: DMA/UART/ADC/TIMER first-service latencies 12/12/9/37 cycles; 2 preemptions, 2 tail-chains, 1 late arrival; generated JSON event trace and latency plot.
+- Simulation is an abstraction with configured overheads. No ARM reference-manual conformance, MCU execution, or worst-case timing guarantee has been verified. Opus review pending.
