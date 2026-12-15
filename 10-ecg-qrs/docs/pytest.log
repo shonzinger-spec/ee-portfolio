@@ -1,0 +1,4 @@
+$ python3 -m pytest -q -p no:cacheprovider # 2026-12-14 21:24 EST, Python 3.13.2, Icarus Verilog version 11.0, ngspice-47
+.............                                                            [100%]
+13 passed in 2.47s
+exit code 0

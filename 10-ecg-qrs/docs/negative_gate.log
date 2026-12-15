@@ -1,0 +1,7 @@
+$ python3 tools/negative_gate.py # 2026-12-14 21:24 EST, Python 3.13.2, Icarus Verilog version 11.0, ngspice-47
+ECG negative gate — one safeguard mutation per scenario
+baseline_sensitivity=1.000 detections=59
+MUTANT threshold_too_high sensitivity=0.034 detections=2 CAUGHT
+MUTANT refractory_too_long sensitivity=0.508 detections=30 CAUGHT
+PASS
+exit code 0
