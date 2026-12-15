@@ -1,0 +1,17 @@
+$ date -u
+2026-12-12T22:23:20Z
+$ python --version
+Python 3.13.2
+$ python run_coordination.py
+Matplotlib is building the font cache; this may take a moment.
+metric,value,unit
+fault_scenarios,3,count
+required_margin,0.300,s
+primary_pickup,6.50,A_secondary
+primary_tds,0.50,dimensionless
+backup_pickup,3.50,A_secondary
+backup_tds,0.94,dimensionless
+baseline_coordinated,0/3,faults
+optimized_coordinated,3/3,faults
+minimum_optimized_margin,0.3038,s
+exit code 0

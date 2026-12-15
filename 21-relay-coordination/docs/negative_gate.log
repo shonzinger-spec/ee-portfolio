@@ -1,0 +1,8 @@
+$ date -u
+2026-12-12T22:23:19Z
+$ python --version
+Python 3.13.2
+$ make negative
+./tests/negative_gate.sh
+PASS: coordination test rejected the zero-margin mutant
+exit code 0
