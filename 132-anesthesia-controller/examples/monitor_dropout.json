@@ -1,0 +1,28 @@
+{
+  "name": "synthetic BIS monitor dropout triggers safety latch",
+  "config": {
+    "dt_s": 0.02,
+    "duration_s": 30.0,
+    "target_bis": 65.0,
+    "kp_command_per_bis": 0.015,
+    "ki_command_per_bis_s": 0.0015,
+    "max_command": 1.0,
+    "command_slew_per_s": 0.20,
+    "watchdog_s": 0.20,
+    "monitor_delay_s": 0.20,
+    "monitor_noise_sd": 1.5,
+    "central_clearance_per_s": 0.20,
+    "central_to_peripheral_per_s": 0.10,
+    "peripheral_to_central_per_s": 0.05,
+    "effect_site_equilibration_per_s": 0.20,
+    "normalized_input_gain": 1.0,
+    "pd_ec50_au": 1.0,
+    "pd_hill": 2.0,
+    "pd_max_effect_bis": 70.0,
+    "sensitivity_scale": 1.0,
+    "max_integrated_input_au_s": 12.0,
+    "sensor_dropout_start_s": 8.0,
+    "sensor_dropout_end_s": 12.0,
+    "rng_seed": 17
+  }
+}

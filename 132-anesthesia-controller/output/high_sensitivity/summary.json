@@ -1,0 +1,19 @@
+{
+  "scenario": "synthetic high-sensitivity parameter variation",
+  "target_bis": 65.0,
+  "sensor_dropout_start_s": null,
+  "sensor_dropout_end_s": null,
+  "final_true_bis": 63.92763605167892,
+  "final_central_au": 0.6747384744402467,
+  "final_effect_site_au": 0.6873654988571888,
+  "mean_true_bis_last_2s": 63.83633067144933,
+  "minimum_true_bis": 57.794035025586965,
+  "maximum_command_normalized": 0.5976590801577567,
+  "maximum_command_slew_per_s": 0.20000000000000018,
+  "maximum_cumulative_input_au_s": 5.919275108731279,
+  "latched": false,
+  "latch_reason": null,
+  "latch_time_s": null,
+  "invalid_monitor_samples": 84,
+  "mean_measured_bis": 68.74210841351166
+}

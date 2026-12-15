@@ -1,0 +1,19 @@
+{
+  "scenario": "synthetic nominal plant and monitor",
+  "target_bis": 65.0,
+  "sensor_dropout_start_s": null,
+  "sensor_dropout_end_s": null,
+  "final_true_bis": 64.16699159571756,
+  "final_central_au": 1.0328219223050257,
+  "final_effect_site_au": 1.0241258899535983,
+  "mean_true_bis_last_2s": 64.25222550950105,
+  "minimum_true_bis": 61.30484098430079,
+  "maximum_command_normalized": 0.6320000000000005,
+  "maximum_command_slew_per_s": 0.20000000000000018,
+  "maximum_cumulative_input_au_s": 8.502130124410138,
+  "latched": false,
+  "latch_reason": null,
+  "latch_time_s": null,
+  "invalid_monitor_samples": 94,
+  "mean_measured_bis": 70.68566248623138
+}

@@ -1,0 +1,25 @@
+# Prompt 132 verification evidence
+
+Python 3.13 / NumPy. All outputs use arbitrary normalized plant/input units and deterministic synthetic sensor noise; no clinical data or dosing units are used.
+
+## Automated checks
+
+`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v`: **6 tests passed**. The tests cover monotonic bounded PD response, normal tracking, synthetic parameter variation, monitor-watchdog latch, cumulative-input latch, and the normalized actuator bound.
+
+`PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh`: **passed**. In a disposable copy, the actuator upper clamp was removed. The extreme-demand test observed a command of 18.0 instead of the 0.3 bound and failed as expected. The source tree was unchanged.
+
+## Scenario artifacts
+
+All three CLI cases wrote parseable JSON, 1,501-row CSV, and XML-valid SVG output.
+
+| Scenario | Mean true synthetic BIS, final 2 s | Max normalized command | Cumulative input AU·s | Safety state |
+| --- | ---: | ---: | ---: | --- |
+| Nominal | 64.25 (target 65) | 0.632 | 8.502 | no latch |
+| Monitor dropout starting at 8.0 s | 98.35 at end after drug-effect washout | 0.632 | 3.159 | stale monitor latched at 8.20 s; command zero thereafter |
+| 1.5× synthetic sensitivity | 63.84 (target 65) | 0.598 | 5.919 | no latch |
+
+The immediate zero-command safety latch bypasses the normal slew limit by design; this is a software-model override, not a hardware actuator guarantee. The dropout case reports subsequent return toward the baseline index, not continued tracking.
+
+## Scope
+
+This is a dimensionless toy model and a small hazard-analysis exercise. It does not model propofol doses, concentrations, patient covariates, ventilation, hemodynamics, surgical stimulation, BIS signal-generation physics, or clinical failure rates. It is not an ISO 14971-compliant risk file, IEC 62304 software lifecycle artifact, clinical validation, or medical-device control system. No patient-care use is supported. Independent Opus review remains pending.

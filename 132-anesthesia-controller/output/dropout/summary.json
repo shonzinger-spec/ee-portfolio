@@ -1,0 +1,19 @@
+{
+  "scenario": "synthetic BIS monitor dropout triggers safety latch",
+  "target_bis": 65.0,
+  "sensor_dropout_start_s": 8.0,
+  "sensor_dropout_end_s": 12.0,
+  "final_true_bis": 98.57287693124319,
+  "final_central_au": 0.09517624292388677,
+  "final_effect_site_au": 0.1440667778260889,
+  "mean_true_bis_last_2s": 98.35456679599275,
+  "minimum_true_bis": 69.37009964740359,
+  "maximum_command_normalized": 0.6320000000000005,
+  "maximum_command_slew_per_s": 23.063226666510992,
+  "maximum_cumulative_input_au_s": 3.1592773990987086,
+  "latched": true,
+  "latch_reason": "BIS monitor stale or invalid",
+  "latch_time_s": 8.2,
+  "invalid_monitor_samples": 322,
+  "mean_measured_bis": 90.57043167317005
+}
