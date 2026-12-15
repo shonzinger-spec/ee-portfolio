@@ -1,0 +1,8 @@
+# Verification record — Prompt 106
+
+- `MPLCONFIGDIR=/tmp/finfet-mpl PYTHONPATH=. pytest -q` — 5 passed.
+- `bash tests/negative_gate.sh` — PASS. The script changes only a temporary copy, disables the WKB action, and confirms the oxide-thickness/dielectric trend test detects the mutant.
+- CLI generated 24 channel-length/temperature rows, `output/leakage_sweep.csv`, `output/summary.json`, and `output/leakage_profile.png`.
+- Synthetic example static power spans 1.2134e-6 W to 2.7295e-6 W over the configured 4–9 nm and 250–400 K sweep. These are outputs of illustrative prefactors and barriers, not measured or process-calibrated predictions.
+- Source-drain WKB transmission increases from 9 nm to 4 nm; subthreshold current rises from 250 K to 400 K; gate WKB transmission responds to oxide thickness and dielectric constant in the expected directions under this simplified barrier model.
+- Independent Opus review and comparison with calibrated TCAD or measured devices are still required. No device-signoff claim is made.

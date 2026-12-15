@@ -1,0 +1,12 @@
+{
+  "status": "illustrative reduced-order model",
+  "rows": 24,
+  "target_components": [
+    "subthreshold",
+    "source-drain WKB tunneling",
+    "gate direct WKB tunneling"
+  ],
+  "best_case_static_power_w": 1.2134162348202836e-06,
+  "worst_case_static_power_w": 2.7294933656274742e-06,
+  "warning": "not a calibrated device model; see docs/model.md"
+}
