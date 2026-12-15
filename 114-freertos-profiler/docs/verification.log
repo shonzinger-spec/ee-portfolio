@@ -1,0 +1,5 @@
+# Verification record — Prompt 114
+
+- Strict C11 host build (`-Wall -Wextra -Werror -pedantic`) and test: PASS. Tests cover 32-bit cycle-counter wrap, cycle totals, stack minimum-free measurement, guard corruption, CSV reporting, and UART-ring overflow accounting.
+- Mutant gate: replacing total-cycle accumulation with zero causes the cycle-accounting assertion to fail; gate PASS.
+- No real FreeRTOS port, MCU cycle counter, UART hardware, or stack overflow event was exercised. Opus review and target integration remain pending.
