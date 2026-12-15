@@ -1,0 +1,146 @@
+{
+  "title": "Synthetic reduced-order AVR/PSS tuning study",
+  "scope_note": "Educational synthetic two-area inter-area-like mode proxy; not a plant or grid model.",
+  "machine_base_mva": 1500.0,
+  "rated_frequency_hz": 60.0,
+  "model": {
+    "inertia_seconds": 5.0,
+    "damping_pu": 0.12,
+    "avr_gain": 18.0,
+    "avr_time_seconds": 0.08,
+    "voltage_sensitivity": 0.0,
+    "equations": [
+      "d(delta_i)/dt = 2*pi*60*speed_deviation_i, i in {1,2}",
+      "2H1*d(speed1)/dt = -D1*speed1 -(K1+Kt)*delta1 + Kt*delta2 - Ke*field",
+      "2H2*d(speed2)/dt = -D2*speed2 + Kt*delta1 -(K2+Kt)*delta2",
+      "Ta*d(field)/dt = -field - Ka*Kv*delta1",
+      "2H1*d(speed1)/dt includes -PSS_torque(speed1)",
+      "PSS(s) = K*(s*Tw/(1+s*Tw))*((1+s*Tlead)/(1+s*Tlag))"
+    ]
+  },
+  "tuned_pss": {
+    "gain": 7.991883407294751,
+    "washout_seconds": 10.0,
+    "lead_seconds": 3.513604758268925,
+    "lag_seconds": 0.35137455912873894
+  },
+  "optimizer": {
+    "objective": -0.11325429138733047,
+    "evaluations": 689,
+    "success": true,
+    "message": "Optimization terminated successfully."
+  },
+  "operating_points": [
+    {
+      "load_pu": 0.35,
+      "synchronizing_torque_pu_per_rad": 0.9224999999999999,
+      "interarea_tie_torque_pu_per_rad": 0.212,
+      "area2_grid_torque_pu_per_rad": 0.1,
+      "excitation_torque_coupling": 0.98,
+      "name": "0.35 pu load",
+      "baseline_mode": {
+        "real_per_s": -0.007382640909487369,
+        "imag_per_s": 3.4784032132664633,
+        "frequency_hz": 0.5536050654580899,
+        "damping_ratio": 0.0021224176234603096
+      },
+      "tuned_mode": {
+        "real_per_s": -0.3924550025423957,
+        "imag_per_s": 3.4429596965540603,
+        "frequency_hz": 0.5479640545727508,
+        "damping_ratio": 0.11325429138733047
+      },
+      "damping_improvement": 0.11113187376387015
+    },
+    {
+      "load_pu": 0.5,
+      "synchronizing_torque_pu_per_rad": 0.825,
+      "interarea_tie_torque_pu_per_rad": 0.19999999999999998,
+      "area2_grid_torque_pu_per_rad": 0.1,
+      "excitation_torque_coupling": 1.1,
+      "name": "0.50 pu load",
+      "baseline_mode": {
+        "real_per_s": -0.007367881334956858,
+        "imag_per_s": 3.3937111712721273,
+        "frequency_hz": 0.5401259083341449,
+        "damping_ratio": 0.002171034480911002
+      },
+      "tuned_mode": {
+        "real_per_s": -0.4962229758811271,
+        "imag_per_s": 3.3598939639424734,
+        "frequency_hz": 0.534743732626067,
+        "damping_ratio": 0.14610521651022604
+      },
+      "damping_improvement": 0.14393418202931504
+    },
+    {
+      "load_pu": 0.65,
+      "synchronizing_torque_pu_per_rad": 0.7274999999999998,
+      "interarea_tie_torque_pu_per_rad": 0.188,
+      "area2_grid_torque_pu_per_rad": 0.1,
+      "excitation_torque_coupling": 1.22,
+      "name": "0.65 pu load",
+      "baseline_mode": {
+        "real_per_s": -0.007348053789902883,
+        "imag_per_s": 3.3032250189316463,
+        "frequency_hz": 0.5257245899077911,
+        "damping_ratio": 0.00222450349799184
+      },
+      "tuned_mode": {
+        "real_per_s": -0.7170193782311769,
+        "imag_per_s": 3.147946059672633,
+        "frequency_hz": 0.5010111759835542,
+        "damping_ratio": 0.2220855659481418
+      },
+      "damping_improvement": 0.21986106245014997
+    },
+    {
+      "load_pu": 0.8,
+      "synchronizing_torque_pu_per_rad": 0.6299999999999999,
+      "interarea_tie_torque_pu_per_rad": 0.176,
+      "area2_grid_torque_pu_per_rad": 0.1,
+      "excitation_torque_coupling": 1.34,
+      "name": "0.80 pu load",
+      "baseline_mode": {
+        "real_per_s": -0.007320416749266766,
+        "imag_per_s": 3.2047447559534668,
+        "frequency_hz": 0.510050969257824,
+        "damping_ratio": 0.002284237344526792
+      },
+      "tuned_mode": {
+        "real_per_s": -0.7313277332695656,
+        "imag_per_s": 2.79198502005374,
+        "frequency_hz": 0.44435821698007727,
+        "damping_ratio": 0.25338972787765845
+      },
+      "damping_improvement": 0.25110549053313164
+    },
+    {
+      "load_pu": 0.95,
+      "synchronizing_torque_pu_per_rad": 0.5325,
+      "interarea_tie_torque_pu_per_rad": 0.16399999999999998,
+      "area2_grid_torque_pu_per_rad": 0.1,
+      "excitation_torque_coupling": 1.46,
+      "name": "0.95 pu load",
+      "baseline_mode": {
+        "real_per_s": -0.007280174896790122,
+        "imag_per_s": 3.094551512905135,
+        "frequency_hz": 0.49251316993135535,
+        "damping_ratio": 0.0023525718411843725
+      },
+      "tuned_mode": {
+        "real_per_s": -0.41762402040169044,
+        "imag_per_s": 3.663764390736772,
+        "frequency_hz": 0.5831062131098236,
+        "damping_ratio": 0.11325429195296641
+      },
+      "damping_improvement": 0.11090172011178204
+    }
+  ],
+  "validation": {
+    "all_closed_loop_eigenvalues_stable": true,
+    "all_target_modes_improved": true,
+    "all_mode_frequency_shifts_within_30_percent": true,
+    "small_signal_response_finite": true
+  }
+}

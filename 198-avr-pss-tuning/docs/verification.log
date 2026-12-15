@@ -1,0 +1,14 @@
+Verification record
+===================
+
+Final local verification
+-----------------------
+
+- `MPLCONFIGDIR=/private/tmp/mpl-avr python3 -m pytest -q` — 6 passed.
+- `MPLCONFIGDIR=/private/tmp/mpl-avr python3 avr_pss_tuning.py --output-dir outputs` — completed successfully.
+- Optimizer convergence flag: true; deterministic seed 198; 5 load points from 0.35 to 0.95 pu.
+- Tuned PSS: gain 7.991883, washout 10.0 s, lead 3.513605 s, lag 0.351375 s.
+- Tracked mode damping increased at every point; range changed from 0.0021–0.0024 to 0.1133–0.2534. All closed-loop eigenvalues remained stable and frequency shifts stayed within 30%.
+- JSON report and PNG plot generated under `outputs/`.
+
+This is a synthetic two-area equivalent, not a plant or validated grid model. The 1500 MVA value labels a base only. Independent Opus review is pending.
