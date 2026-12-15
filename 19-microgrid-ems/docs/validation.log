@@ -1,0 +1,10 @@
+$ date -u
+2026-12-12T22:09:14Z
+$ python --version
+Python 3.13.2
+$ scipy 1.17.1
+$ make test
+python3 -m pytest -q tests
+.....                                                                    [100%]
+5 passed in 0.80s
+exit code 0

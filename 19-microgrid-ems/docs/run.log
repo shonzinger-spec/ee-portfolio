@@ -1,0 +1,20 @@
+$ date -u
+2026-12-12T22:09:16Z
+$ python --version
+Python 3.13.2
+$ scipy 1.17.1
+$ python run_dispatch.py
+metric,value,unit
+horizon_hours,24,hours
+diesel_rating,500.0,kW
+objective_cost,1116.5889,USD_per_day
+grid_import,5147.4761,kWh
+diesel_generation,1447.5035,kWh
+solar_available,1822.9810,kWh
+solar_curtailment,0.0000,kWh
+battery_charge,184.2105,kWh
+battery_discharge,166.2500,kWh
+unserved_energy,0.00000000,kWh
+final_soc,125.0000,kWh
+solver_status,Optimization terminated successfully. (HiGHS Status 7: Optimal),text
+exit code 0
