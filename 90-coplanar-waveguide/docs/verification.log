@@ -1,0 +1,13 @@
+Prompt 90 verification evidence (2026-12-12)
+
+Environment: Python 3.13; pytest; NumPy and Matplotlib; all runs performed locally on synthetic/example inputs.
+
+1. `MPLCONFIGDIR=/tmp/cpw-mpl PYTHONPATH=. pytest -q` — PASS, 10 passed.
+2. `bash tests/negative_gate.sh` — PASS. An isolated temporary copy had the impedance equation denominator multiplied by 1.25; the reference calculation and sizing residual assertions failed as expected. The source tree was not modified by the mutation.
+3. `MPLCONFIGDIR=/tmp/cpw-mpl PYTHONPATH=. python -m cpw --output output` — PASS. Nominal geometry (W=0.67 mm, G=0.20 mm, H=0.50 mm, εr=4.2, t=35 µm, ground width=5 mm) yielded Z0=50.0083879968 Ω and εeff=2.69618204372. Width inverse solve returned 0.670248360829 mm, and reevaluation returned 50.0000000002 Ω. Gap inverse solve returned 0.199844671250 mm, and reevaluation returned 50.0000000084 Ω.
+4. Reference cross-check: W=0.67 mm, G=0.20 mm, H=0.50 mm, εr=4.2, zero copper thickness and 10,000 mm ground width yielded 52.7522735739 Ω and εeff=2.83460427288, consistent with the cited approximately 52.8 Ω example.
+5. Output inspection: `geometry_sweep.csv` contains 6,400 data rows and five named columns; `summary.json` parses; PNG signatures and dimensions were checked (`width_gap_sweep.png` 1440×960; `width_sensitivity.png` 1440×880). The width/gap contour has a continuous 50 Ω locus passing through the nominal point.
+
+Scope note: these checks establish implementation behavior and a published-example equation cross-check only. They do not independently establish physical accuracy, full-wave behavior, fabrication tolerance, or hardware performance. Opus review remains pending.
+
+Portfolio-location rerun (2026-12-12): 10 tests passed; isolated negative gate reported PASS after catching the intentionally failing mutant; CLI emitted the same 50.0083879968 Ω nominal result and 6,400 CSV rows; both PNG signatures and dimensions were rechecked. The expected mutant test failure is captured by the gate and is not a baseline test failure.

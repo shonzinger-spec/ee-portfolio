@@ -1,0 +1,18 @@
+# Grounded CPW impedance and sizing (simulated, open source)
+
+Prompt 90: a quasi-static grounded coplanar waveguide calculator with complete elliptic integrals evaluated by the arithmetic-geometric mean. It estimates characteristic impedance and effective permittivity, solves for a target width or slot gap, and writes geometry sweeps and plots.
+
+## Quick start
+
+```bash
+python -m pip install -r requirements.txt
+PYTHONPATH=. python -m cpw --output output
+PYTHONPATH=. pytest -q
+tests/negative_gate.sh
+```
+
+Example output defaults to a 0.67 mm trace, 0.20 mm gap, 0.50 mm substrate, εr=4.2, 35 µm copper, and 5 mm coplanar ground. The program writes `summary.json`, `geometry_sweep.csv`, `width_gap_sweep.png`, and `width_sensitivity.png`. `--width-mm`, `--gap-mm`, `--substrate-mm`, `--er`, `--copper-um`, `--ground-width-mm`, `--target-ohm`, and `--output` customize a run.
+
+The zero-thickness/wide-ground comparison is about 52.75 Ω for the example geometry; the default finite-ground/35 µm first-order model is about 50.01 Ω. Those figures are equation-level simulated outputs, not a fabricated-board measurement. Read [the model and limitations](docs/model.md) before using any estimate.
+
+See [test plan](docs/test-plan.md), [verification log](docs/verification.log), and [Opus review request](OPUS_REVIEW_REQUIRED.md). **Independent Opus review is pending.**
