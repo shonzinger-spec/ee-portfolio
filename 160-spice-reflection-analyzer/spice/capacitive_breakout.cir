@@ -1,0 +1,17 @@
+* Synthetic 50-ohm line with a capacitive load breakout at the reference plane.
+* VSENSE current is oriented from the line into the DUT.
+VSTEP src 0 PULSE(0 1 0 20p 20p 1n 2n)
+RSOURCE src line_in 50
+TLINE line_in 0 line_out 0 Z0=50 TD=1n
+VSENSE line_out probe 0
+RLOAD probe 0 50
+C_BREAKOUT probe 0 2p
+
+.control
+set wr_singlescale
+set wr_vecnames
+tran 5p 6n 0 5p
+wrdata output/capacitive_breakout.wrdata v(probe) i(VSENSE)
+quit
+.endc
+.end

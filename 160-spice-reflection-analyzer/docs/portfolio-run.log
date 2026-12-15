@@ -1,0 +1,67 @@
+******
+** ngspice-47 : Circuit level simulation program
+** Compiled with KLU Direct Linear Solver
+** The U. C. Berkeley CAD Group
+** Copyright 1985-1994, Regents of the University of California.
+** Copyright 2001-2026, The ngspice team.
+** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
+** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
+******
+
+Batch mode
+
+Comments and warnings go to log-file: output/ngspice.log
+
+{
+  "model": "transient_port_wave_decomposition_and_rolling_gamma",
+  "claim_boundary": "Single-reference-plane SPICE waveform post-processing; not a distributed location extractor, measured SI result, or compliance test.",
+  "sample_count": 1201,
+  "sample_interval_s": 4.999999999999879e-12,
+  "duration_s": 5.999999999999855e-09,
+  "reference_impedance_ohm": 50.0,
+  "rolling_window_samples": 51,
+  "rolling_window_s": 2.5499999999999385e-10,
+  "vswr_limit": 2.0,
+  "maximum_finite_gamma_magnitude": 0.46240198243032127,
+  "maximum_finite_vswr": 2.7202518138764855,
+  "unbounded_vswr_window_count": 0,
+  "low_incident_energy_window_count": 0,
+  "violation_intervals": [
+    {
+      "start_s": 2.1349999999999485e-09,
+      "end_s": 2.4749999999999403e-09,
+      "sample_count": 69,
+      "max_vswr": 2.516828476259423
+    },
+    {
+      "start_s": 2.5899999999999375e-09,
+      "end_s": 2.5999999999999373e-09,
+      "sample_count": 3,
+      "max_vswr": 2.00942604254072
+    },
+    {
+      "start_s": 2.89499999999993e-09,
+      "end_s": 2.934999999999929e-09,
+      "sample_count": 9,
+      "max_vswr": 2.0473051451694575
+    },
+    {
+      "start_s": 4.1349999999999e-09,
+      "end_s": 4.489999999999892e-09,
+      "sample_count": 72,
+      "max_vswr": 2.7202518138764855
+    },
+    {
+      "start_s": 4.56499999999989e-09,
+      "end_s": 4.669999999999887e-09,
+      "sample_count": 22,
+      "max_vswr": 2.366292173891437
+    },
+    {
+      "start_s": 4.889999999999882e-09,
+      "end_s": 4.9499999999998805e-09,
+      "sample_count": 13,
+      "max_vswr": 2.115938606724831
+    }
+  ]
+}

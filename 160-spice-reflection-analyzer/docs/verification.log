@@ -1,0 +1,18 @@
+Prompt 160 verification (2026-12-13)
+====================================
+
+Environment: Python 3.13.2; NumPy 2.2.6; SciPy 1.17.1; Matplotlib 3.10.8; pytest 9.0.2; ngspice 47.
+
+`MPLCONFIGDIR=/tmp/mpl-reflection python3 -m pytest -q`
+  7 passed.
+
+`MPLCONFIGDIR=/tmp/mpl-reflection tools/run_example.sh`
+  ngspice completed 1,251 transient data rows over 6 ns. The parser resampled to 1,201 uniform
+  points at 5 ps and wrote reflection_analysis.csv, summary.json, and reflection_vswr.svg.
+  Maximum finite |Gamma|: 0.4624; maximum finite rolling VSWR: 2.7203; six sampled intervals
+  exceeded the illustrative VSWR=2 threshold.
+
+`tests/negative_gate.sh`
+  PASS: reflected-wave sign mutant rejected by two tests.
+
+This is a simulated single-plane analysis. The threshold is illustrative, not a compliance limit.
