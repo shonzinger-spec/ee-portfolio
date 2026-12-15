@@ -1,0 +1,17 @@
+...F.                                                                    [100%]
+=================================== FAILURES ===================================
+______________ test_torque_cap_reduces_slip_and_activates_in_ice _______________
+
+    def test_torque_cap_reduces_slip_and_activates_in_ice():
+        c = small_config()
+        fixed = run(c, controlled=False)
+        controlled = run(c, controlled=True)
+        result = compare(c, fixed, controlled)
+>       assert result["overall_peak_slip_controlled"] < result["overall_peak_slip_fixed"]
+E       assert 39.302487682885804 < 39.302487682885804
+
+tests/test_wsp.py:42: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wsp.py::test_torque_cap_reduces_slip_and_activates_in_ice
+1 failed, 4 passed in 0.21s
+PASS: torque-cap bypass mutant was rejected

@@ -1,0 +1,106 @@
+{
+  "model": "single_axle_longitudinal_wheel_rail_adhesion_screening_simulation",
+  "claim_boundary": "Synthetic traction-only reduced-order model; no braking WSP, train dynamics, calibration, or rail-safety claim.",
+  "surface_metrics_fixed_torque": {
+    "dry": {
+      "peak_slip_ratio": 0.009235842395241778,
+      "time_above_alarm_s": 0.0,
+      "mean_traction_torque_nm": 5002.5,
+      "vehicle_speed_gain_m_s": 2.055448999692366
+    },
+    "wet": {
+      "peak_slip_ratio": 28.739360678476167,
+      "time_above_alarm_s": 1.986,
+      "mean_traction_torque_nm": 11800.5,
+      "vehicle_speed_gain_m_s": 0.6608754871738447
+    },
+    "leaf": {
+      "peak_slip_ratio": 53.929995426637554,
+      "time_above_alarm_s": 2.0,
+      "mean_traction_torque_nm": 12000.0,
+      "vehicle_speed_gain_m_s": 0.32383799999999097
+    },
+    "ice": {
+      "peak_slip_ratio": 78.96846473394206,
+      "time_above_alarm_s": 2.0,
+      "mean_traction_torque_nm": 12000.0,
+      "vehicle_speed_gain_m_s": 0.16191900000043935
+    }
+  },
+  "surface_metrics_controlled": {
+    "dry": {
+      "peak_slip_ratio": 0.009235842395241778,
+      "time_above_alarm_s": 0.0,
+      "mean_traction_torque_nm": 5002.5,
+      "vehicle_speed_gain_m_s": 2.055448999692366
+    },
+    "wet": {
+      "peak_slip_ratio": 0.02818867893345203,
+      "time_above_alarm_s": 0.0,
+      "mean_traction_torque_nm": 2611.8425,
+      "vehicle_speed_gain_m_s": 1.073182778280236
+    },
+    "leaf": {
+      "peak_slip_ratio": 0.015021354099927399,
+      "time_above_alarm_s": 0.0,
+      "mean_traction_torque_nm": 704.9375,
+      "vehicle_speed_gain_m_s": 0.29103449596778974
+    },
+    "ice": {
+      "peak_slip_ratio": 0.015293786216794674,
+      "time_above_alarm_s": 0.0,
+      "mean_traction_torque_nm": 370.43,
+      "vehicle_speed_gain_m_s": 0.1516442437392871
+    }
+  },
+  "overall_peak_slip_fixed": 78.98035171331009,
+  "overall_peak_slip_controlled": 0.02818867893345203,
+  "overall_time_above_alarm_fixed_s": 5.987,
+  "overall_time_above_alarm_controlled_s": 0.0,
+  "final_vehicle_speed_fixed_m_s": 3.204704338849198,
+  "final_vehicle_speed_controlled_m_s": 3.573689562530116,
+  "torque_cap_active_samples": 5998,
+  "condition_assumptions": [
+    {
+      "name": "dry",
+      "start_s": 0.0,
+      "end_s": 2.0,
+      "mu_peak": 0.32,
+      "slip_at_peak": 0.018,
+      "sliding_fraction": 0.2
+    },
+    {
+      "name": "wet",
+      "start_s": 2.0,
+      "end_s": 4.0,
+      "mu_peak": 0.18,
+      "slip_at_peak": 0.025,
+      "sliding_fraction": 0.2
+    },
+    {
+      "name": "leaf",
+      "start_s": 4.0,
+      "end_s": 6.0,
+      "mu_peak": 0.09,
+      "slip_at_peak": 0.055,
+      "sliding_fraction": 0.2
+    },
+    {
+      "name": "ice",
+      "start_s": 6.0,
+      "end_s": 8.0,
+      "mu_peak": 0.045,
+      "slip_at_peak": 0.075,
+      "sliding_fraction": 0.2
+    }
+  ],
+  "controller": {
+    "slip_trigger": 0.015,
+    "slip_release": 0.008,
+    "confirm_samples": 1,
+    "release_samples": 20,
+    "minimum_torque_fraction": 0.025,
+    "sensor_resolution_m_s": 0.002,
+    "sensor_filter_tau_s": 0.001
+  }
+}

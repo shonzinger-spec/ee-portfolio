@@ -1,0 +1,18 @@
+Prompt 162 verification (2026-12-13)
+====================================
+
+Environment: Python 3.13.2; NumPy 2.2.6; Matplotlib 3.10.8; pytest 9.0.2.
+
+`MPLCONFIGDIR=/tmp/mpl-wsp python3 -m pytest -q`
+  5 passed.
+
+`MPLCONFIGDIR=/tmp/mpl-wsp python3 -m wsp --config examples/demo.json --out output/demo`
+  completed; wrote trajectory.csv, summary.json, and slip_response.svg for 8,001 samples at 1 ms.
+  Across the synthetic four-surface run, peak slip fell from 78.9804 (fixed request) to 0.02819
+  (torque cap); time above the configured 0.10 slip alarm fell from 5.987 s to 0.000 s.
+  Final simulated speed: 3.205 m/s fixed versus 3.574 m/s controlled. These are model outputs only.
+
+`tests/negative_gate.sh`
+  PASS: torque-cap bypass mutant rejected by the controlled-versus-fixed regression.
+
+Adhesion curves, wheelset parameters, sensor limits, and controller rates are illustrative and not calibrated.
