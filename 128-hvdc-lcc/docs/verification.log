@@ -1,0 +1,24 @@
+# Prompt 128 verification evidence
+
+All runs used Python 3.13 and NumPy. Values below come from the committed synthetic scenarios.
+
+## Automated checks
+
+`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v`: **5 tests passed**. The checks cover balanced and skewed sequence components, 12-pulse event interleaving, 20° power recovery, and an explicit 30° saturation/power-loss case.
+
+`PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh`: **passed**. In a disposable copy, the proportional firing-angle response sign was inverted. The recovery test rejected the mutant (steady-state error grew to about 20.28%). The source tree was not modified by the gate.
+
+## End-to-end outputs
+
+Both CLI runs generated summary JSON, 4,001-row CSV traces, and XML-valid SVG files. The 24-event schedule contains two cycles with twelve interleaved events per cycle.
+
+| Synthetic case | Pre-step mean | Post-step mean | Post-step error | Maximum V2/V1 | Outcome |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 20° phase-angle skew | 1,802.78 MW | 1,788.93 MW | -0.615% | 18.48% | Tracks near 1,800 MW; alpha remains within 5°–80° bounds |
+| 30° phase-angle skew | 1,802.78 MW | 0 MW | -100% | 26.79% | Alpha saturates at 5° minimum and current collapses |
+
+The second case is a deliberate operating-limit result. This controller/configuration does not maintain transfer at that severity; the failure is reported rather than hidden.
+
+## Scope
+
+These numbers belong only to a positive-sequence average-value synthetic model with idealized line current dynamics. It omits detailed six-pulse valve commutation, transformer leakage and phase-shift dynamics, harmonics, AC grid strength/frequency dynamics, DC faults, controls/protection coordination, and field hardware. The result is not evidence of real HVDC stability or an approved control design. Independent Opus review is still pending.

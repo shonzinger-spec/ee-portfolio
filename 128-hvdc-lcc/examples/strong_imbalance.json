@@ -1,0 +1,23 @@
+{
+  "name": "500 kV AC bus angle imbalance — 30 degree step",
+  "phase_angle_disturbance_deg": 30.0,
+  "disturbance_start_s": 1.0,
+  "link": {
+    "frequency_hz": 60.0,
+    "nominal_line_voltage_kv": 500.0,
+    "transformer_secondary_ratio": 0.4,
+    "line_resistance_ohm": 2.0,
+    "smoothing_inductance_h": 0.5,
+    "commutation_drop_kv": 8.0,
+    "inverter_extinction_deg": 25.0,
+    "rectifier_alpha_min_deg": 5.0,
+    "rectifier_alpha_max_deg": 80.0,
+    "target_power_mw": 1800.0,
+    "kp_rad_per_pu": 0.15,
+    "ki_rad_per_pu_s": 0.8,
+    "initial_current_ka": 2.5,
+    "filter_s": 0.04,
+    "dt_s": 0.001,
+    "duration_s": 4.0
+  }
+}

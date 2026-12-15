@@ -1,0 +1,26 @@
+# Prompt 128 — Reduced HVDC LCC Link Simulator
+
+A Python teaching model of a two-terminal, 12-pulse line-commutated converter (LCC) HVDC link. It calculates positive-sequence AC voltage from three phase phasors, models average rectifier/inverter DC voltages, simulates link-current dynamics, applies a power-tracking firing-angle PI loop, and emits idealized 12-pulse firing schedules.
+
+> **Educational simulation only.** This average-value model is not a detailed valve/commutation model, equipment design, protection study, control tuning recommendation, or grid interconnection study.
+
+## Run
+
+Python 3.10+ and NumPy are required.
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+python -m hvdc_lcc --scenario examples/phase_imbalance.json --output output
+python -m unittest discover -s tests -v
+```
+
+The CLI writes a JSON summary, time series CSV, and SVG plots of power tracking and firing angle. See [model notes](docs/model.md), [verification evidence](docs/verification.log), and [Opus review checklist](OPUS_REVIEW_REQUIRED.md).
+
+## References
+
+- IEEE Std 1204, *Guide for Planning DC Links Terminating at AC Locations Having Low Short-Circuit Capacities*: <https://standards.ieee.org/ieee/1204/10148/>
+- CIGRE, *Guide for planning DC links terminating at AC locations having low short-circuit capacities — Part I*: <https://www.e-cigre.org/publications/detail/068-guide-for-planning-dc-links-terminating-at-ac-locations-having-low-short-circuit-capacities-part-1-acdc-interaction-phenomena.html>
+
+The references provide system context; this project does not claim to implement their procedures or validate an HVDC design.
