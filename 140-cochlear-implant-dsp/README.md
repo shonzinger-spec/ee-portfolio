@@ -1,0 +1,20 @@
+# Cochlear implant DSP teaching prototype
+
+This project demonstrates a small, fully synthetic audio-to-channel-event pipeline. It frames mono audio, computes a short-time spectrum, extracts per-band envelopes, selects the strongest N of M bands, compresses their levels, and schedules abstract, non-overlapping channel events.
+
+The output is **not an implant control signal**. It contains no electrode current, charge, pulse width, clinical mapping, telemetry, or hardware interface. It is not intended for hearing assessment, treatment, or use by an implant user. The simulator does not establish speech intelligibility or clinical benefit.
+
+## Run
+
+Requires Python 3.10+ and NumPy. From this directory:
+
+```bash
+python -m pip install -r requirements.txt
+python -m ci_dsp --scenario examples/two_tone.json --output output/two_tone
+python -m unittest discover -s tests -v
+bash tests/negative_gate.sh
+```
+
+The CLI writes `summary.json`, `envelopes.csv`, `events.csv`, and an SVG overview. The example audio is generated from modulated tones and noise; no speech or patient recording is included.
+
+See [the model notes](docs/model.md), [the test plan](docs/test-plan.md), and [the verification record](docs/verification.log). Opus review is requested in [OPUS_REVIEW_REQUIRED.md](OPUS_REVIEW_REQUIRED.md).

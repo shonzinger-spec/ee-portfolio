@@ -1,0 +1,21 @@
+{
+  "name": "synthetic modulated tones",
+  "config": {
+    "sample_rate_hz": 16000,
+    "frame_length": 256,
+    "hop_length": 128,
+    "channels": 12,
+    "selected_channels": 6,
+    "min_frequency_hz": 250.0,
+    "max_frequency_hz": 7500.0,
+    "level_reference": 0.08,
+    "compression_k": 40.0,
+    "noise_floor": 1e-7,
+    "event_slot_s": 0.00005
+  },
+  "audio": {
+    "duration_s": 1.2,
+    "seed": 21,
+    "noise_sd": 0.003
+  }
+}

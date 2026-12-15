@@ -1,0 +1,8 @@
+# Verification record
+
+- Python 3 unittest: 6/6 tests pass.
+- Adversarial gate: weakest-band selection mutant is rejected by the dominant-tone selection test.
+- CLI example: 149 full frames, 12 analysis bands, maximum 6 selected per frame, 894 abstract event records.
+- Generated summary confirms event timestamps are ordered; both CSV files have the summary-consistent row count and the SVG parses as XML.
+- All signals are deterministic synthetic modulated tones and seeded Gaussian noise. No patient audio, clinical mapping, stimulation current, charge, or hardware is modeled.
+- Start-feature automation preflight was checked: this workspace has no Git repository and the local `gh` authentication token is invalid. The shared tracker records the work; no Git publication or PR was attempted.
