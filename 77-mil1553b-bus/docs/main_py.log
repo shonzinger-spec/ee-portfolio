@@ -1,0 +1,30 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+MIL-STD-1553B-style bus simulator 77 - main.py (simulated protocol; textbook model, no hardware, no compliance claim)
+Configuration
+  1 Mbps bus (1 us bit, 20 us/word), Manchester II bi-phase, odd parity, response timeout 14 us, BC retry x1 then fault
+  RTs: RT5 alive (sensors [6699, 15437, 24175]), RT7 alive, RT9 DEAD; schedule: 4 messages
+  deterministic: fixed schedule, no randomness
+
+[1] Manchester II bi-phase encoding
+  M01 encode->decode roundtrip on a 256-bit pattern        256 bits, match=True                           PASS
+  M02 bit 1 = high-to-low (1,0); bit 0 = (0,1); (1,1) is a violation enc(1)=[1, 0]                                  PASS
+  M03 invalid half-bit pair raises ManchesterError         raised                                         PASS
+
+[2] 20-bit-time words: sync, fields, odd parity
+  W01 word = 40 half-bits (20 bit-times); cmd and data sync distinct and decodable len 40/40, sync cmd=(1, 1, 1, 0, 0, 0)         PASS
+  W02 odd parity: parity bit makes total ones odd; bad parity word rejected parity(16 ones)=1                              PASS
+  W03 corrupted word raises ParityError; garbage sync raises SyncError parity detected=True                           PASS
+
+[3] BC schedule over RTs with BM logging
+  B01 4 messages executed in order; decoded cmd fields (addr/subaddr/count/tr) correct RT5 sa1 n3 tr1; RT5 sa2 n2 tr0; RT9 sa1 n1 tr1; RT7 sa3 n1 tr1 PASS
+  B02 BC->RT payload words delivered verbatim              BC data = ['0xa11', '0xb22']                   PASS
+  B03 RT->BC sensor payload returned (3 words)             RT5 data = ['0x1a2b', '0x3c4d', '0x5e6f']      PASS
+    METRIC rt5_words = 3
+  B04 every answered message ends with an RT status word   3 status words, words=['0x800', '0x800', '0x800'] PASS
+  B05 BM logged every transmitted word and never transmitted itself BM log 13 words, srcs=['BC', 'RT5', 'RT7']     PASS
+  B06 dead RT9: timeout after 14 us, one retry, then fault flag timeouts=2 fault=9 faults=[9]                  PASS
+    METRIC timeouts = 2
+  B07 idle gaps between words/messages (bus released)      idle half-bits total = 26                      PASS
+
+13/13 checks passed
+exit code 0
