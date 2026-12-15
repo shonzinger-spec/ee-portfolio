@@ -1,0 +1,11 @@
+{
+  "name": "remote backup fault — zone 3",
+  "duration_s": 1.35, "fault_time_s": 0.15, "fault_fraction": 1.6,
+  "fault_resistance_ohm": 0.5, "fault_current_a_rms": 5000.0,
+  "prefault_voltage_v_rms": 132800.0, "prefault_current_a_rms": 500.0,
+  "relay": {"frequency_hz": 60.0, "sample_rate_hz": 4800.0,
+    "line_impedance_ohm": [5.0,40.0], "zones": [
+      {"number":1,"reach_ohm":[4.0,32.0],"delay_s":0.0},
+      {"number":2,"reach_ohm":[6.0,48.0],"delay_s":0.3},
+      {"number":3,"reach_ohm":[10.0,80.0],"delay_s":0.8}]}
+}

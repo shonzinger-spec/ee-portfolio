@@ -1,0 +1,26 @@
+# Prompt 126 verification evidence
+
+Run from project root with Python 3.13 and NumPy installed; all inputs are synthetic.
+
+## Automated checks
+
+`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v`: **7 tests passed**. Coverage includes absolute RMS phasor recovery, mho origin/reach/beyond-boundary geometry, zone routing, zone 1/2/3 timing, load security, and configuration rejection.
+
+`PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh`: **passed**. In a disposable temp copy, the mho comparator was replaced with an unconditional false result; the zone-selection test failed as expected. The working implementation was not mutated.
+
+## End-to-end examples
+
+The CLI produced JSON, CSV, and SVG for all four scenarios. A separate structural check parsed every JSON summary, read the CSV records, and parsed each SVG as XML.
+
+| Scenario | Result | Trip latency from fault |
+| --- | --- | ---: |
+| Close-in fault | Zone 1 | 9.17 ms |
+| Remote line fault | Zone 2 | 314.79 ms |
+| Remote backup fault | Zone 3 | 807.71 ms |
+| Balanced load | No trip | n/a |
+
+Trace sizes were 3,120, 4,320, 6,480, and 3,120 rows, respectively. The sampled model is 60 Hz at 4,800 samples/s (80 samples/cycle). The observed zone 1 response is an output of the ideal synthetic waveform and one-cycle sliding estimator; it is not a device response-time claim.
+
+## Limitations and review state
+
+This verifies deterministic software behavior only. Balanced sinusoidal phase quantities and line-impedance-derived faults replace a solved network. The model excludes ground loops and sequence compensation, CT/CVT dynamics, DC offset, off-nominal frequency, polarization, power-swing/load logic, communications, breakers, and field validation. The reaches/delays are illustrative, not settings recommendations. Independent Opus review remains required; no such approval has yet been recorded.

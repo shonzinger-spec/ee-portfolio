@@ -1,0 +1,41 @@
+{
+  "scenario": "remote line fault \u2014 zone 2 backup",
+  "trip": true,
+  "trip_zone": 2,
+  "trip_time_s": 0.4647916666666667,
+  "fault_time_s": 0.15,
+  "trip_latency_from_fault_s": 0.3147916666666667,
+  "frequency_hz": 60.0,
+  "sample_rate_hz": 4800.0,
+  "samples_per_cycle": 80,
+  "line_impedance_ohm": {
+    "r": 5.0,
+    "x": 40.0
+  },
+  "zones": [
+    {
+      "number": 1,
+      "reach_ohm": {
+        "r": 4.0,
+        "x": 32.0
+      },
+      "delay_s": 0.0
+    },
+    {
+      "number": 2,
+      "reach_ohm": {
+        "r": 6.0,
+        "x": 48.0
+      },
+      "delay_s": 0.3
+    },
+    {
+      "number": 3,
+      "reach_ohm": {
+        "r": 10.0,
+        "x": 80.0
+      },
+      "delay_s": 0.8
+    }
+  ]
+}
