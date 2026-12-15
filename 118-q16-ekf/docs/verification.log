@@ -1,0 +1,6 @@
+# Verification record — Prompt 118
+
+- Strict C11 test: PASS. Checks 2×2 matrix inverse, singular matrix rejection, divide-by-zero handling, saturating addition, and 100 EKF updates tracking a synthetic 0.25 µV/sample drift with sub-microvolt measurement perturbations.
+- AddressSanitizer and UndefinedBehaviorSanitizer build/run: PASS.
+- Negative gate: PASS; disabling matrix inversion causes the inverse assertion to fail in a temporary source copy.
+- No floating-point oracle, real sensor trace, MCU timing, or target compiler qualification. Opus review pending.
