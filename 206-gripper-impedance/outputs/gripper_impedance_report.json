@@ -1,0 +1,83 @@
+{
+  "title": "Synthetic surgical-gripper impedance and force-control simulation",
+  "scope_note": "Educational non-clinical contact model; no device or tissue data are validated.",
+  "configuration": {
+    "sample_period_s": 0.0005,
+    "duration_s": 3.0,
+    "jaw_mass_kg": 0.035,
+    "actuator_velocity_time_constant_s": 0.004,
+    "tissue_damping_n_s_m": 4.0,
+    "tissue_contact_position_m": 0.004,
+    "commanded_position_m": 0.012,
+    "desired_force_n": 3.0,
+    "force_limit_n": 5.0,
+    "force_guard_trip_fraction": 0.88,
+    "force_guard_release_fraction": 0.72,
+    "force_sensor_time_constant_s": 0.002,
+    "force_admittance_m_s_n": 0.002,
+    "maximum_velocity_m_s": 0.01,
+    "guard_retract_velocity_m_s": 0.006,
+    "stiffness_ramp_start_s": 0.8,
+    "stiffness_ramp_end_s": 1.3,
+    "high_frequency_cutoff_hz": 20.0
+  },
+  "controller": {
+    "type": "force-admittance velocity command with position bound and hysteretic force guard",
+    "force_reference_n": 3.0,
+    "force_limit_n": 5.0,
+    "force_guard_trip_n": 4.4,
+    "force_guard_release_n": 3.5999999999999996
+  },
+  "scenarios": [
+    {
+      "scenario": "soft to medium tissue",
+      "initial_stiffness_n_m": 250.0,
+      "final_stiffness_n_m": 600.0,
+      "peak_true_force_n": 2.8331919824093563,
+      "tail_force_rms_error_n": 0.2791366636017748,
+      "tail_high_frequency_force_rms_n": 0.013888007623084753,
+      "peak_abs_velocity_m_s": 0.005999999999999997,
+      "final_position_m": 0.00871974780079439,
+      "force_limit_violation_samples": 0,
+      "force_guard_active_samples": 0,
+      "force_target_crossings": 1,
+      "force_limit_respected": true,
+      "all_states_finite": true
+    },
+    {
+      "scenario": "medium to firm tissue",
+      "initial_stiffness_n_m": 700.0,
+      "final_stiffness_n_m": 1800.0,
+      "peak_true_force_n": 3.161708450085734,
+      "tail_force_rms_error_n": 0.0020539518893814552,
+      "tail_high_frequency_force_rms_n": 0.0002584819648159121,
+      "peak_abs_velocity_m_s": 0.005999999999999997,
+      "final_position_m": 0.005666837590808914,
+      "force_limit_violation_samples": 0,
+      "force_guard_active_samples": 0,
+      "force_target_crossings": 2,
+      "force_limit_respected": true,
+      "all_states_finite": true
+    },
+    {
+      "scenario": "firm to stiffer tissue",
+      "initial_stiffness_n_m": 1200.0,
+      "final_stiffness_n_m": 4200.0,
+      "peak_true_force_n": 3.9292966548532506,
+      "tail_force_rms_error_n": 3.629055051486969e-05,
+      "tail_high_frequency_force_rms_n": 7.523229084865857e-06,
+      "peak_abs_velocity_m_s": 0.005999999999999997,
+      "final_position_m": 0.004714285756816325,
+      "force_limit_violation_samples": 0,
+      "force_guard_active_samples": 0,
+      "force_target_crossings": 2,
+      "force_limit_respected": true,
+      "all_states_finite": true
+    }
+  ],
+  "validation": {
+    "all_force_limits_respected": true,
+    "all_states_finite": true,
+    "no_high_frequency_hunting": true
+  }
+}

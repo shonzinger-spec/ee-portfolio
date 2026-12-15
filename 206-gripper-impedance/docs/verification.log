@@ -1,0 +1,11 @@
+Final local verification
+-----------------------
+
+- `MPLCONFIGDIR=/private/tmp/mpl-gripper python3 -m pytest -q` — 6 passed.
+- `MPLCONFIGDIR=/private/tmp/mpl-gripper python3 gripper_impedance.py --output-dir outputs` — completed successfully.
+- Three synthetic stiffness-ramp scenarios peak at 2.833 N, 3.162 N, and 3.929 N versus the modeled 5.0 N force cap.
+- High-frequency force residuals after stiffness settling are 0.0139 N, 0.0003 N, and <0.0001 N using the declared 20 Hz spectral cutoff.
+- A separate guard-exercise test activates the hysteretic retract mode and remains below the cap.
+- JSON report and PNG plot generated under `outputs/`.
+
+This is a one-axis educational contact simulation, not clinical evidence or a medical-device controller. Opus review is pending.
