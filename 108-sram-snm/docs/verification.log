@@ -1,0 +1,19 @@
+# Verification — Prompt 108 (regenerated 2026-12-14 21:28 EST after SNM-extraction fix; Python 3.13.2)
+
+$ python3 -m pytest -q -p no:cacheprovider # 2026-12-14 21:28 EST
+6 passed in 1.00s
+exit code 0
+$ bash tests/negative_gate.sh # 2026-12-14 21:28 EST
+PASS: access-device mutant detected
+exit code 0
+$ python3 -m sram_snm --input examples/cell.json --output output > /dev/null && python3 -c (print SNM values from output/summary.json) # 2026-12-14 21:28 EST
+VDD=0.8 V hold SNM=0.3237 V (0.405 VDD)
+VDD=0.8 V read SNM=0.1622 V (0.203 VDD)
+VDD=0.8 V write SNM=0.0000 V (0.000 VDD)
+sweep VDD=0.55 V hold=0.2621 V read=0.1414 V
+sweep VDD=0.60 V hold=0.2745 V read=0.1464 V
+sweep VDD=0.65 V hold=0.2868 V read=0.1507 V
+sweep VDD=0.70 V hold=0.2991 V read=0.1547 V
+sweep VDD=0.75 V hold=0.3114 V read=0.1585 V
+sweep VDD=0.80 V hold=0.3237 V read=0.1621 V
+exit code 0
