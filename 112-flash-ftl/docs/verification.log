@@ -1,0 +1,7 @@
+# Verification record — Prompt 112
+
+- Strict host build: C11 with `-Wall -Wextra -Werror -pedantic`; test prints `PASS: flash FTL recovery, mapping, wear leveling`.
+- Sanitizer build/run with AddressSanitizer and UndefinedBehaviorSanitizer: PASS.
+- Tests cover independent mappings across logical blocks, erase/data/torn-record power cuts, committed update recovery, invalid latest-record CRC rejection, static wear relocation preserving data, and invalid logical range.
+- Power-cut model preserves the previously committed logical mapping in each injected interruption point.
+- RAM-based fixed geometry only. No target flash driver, physical atomicity proof, endurance/lifetime result, journal compaction, or hardware power-cut test. Opus review pending.
