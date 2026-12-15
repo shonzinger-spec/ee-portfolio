@@ -1,0 +1,21 @@
+# Project 17 — Battery degradation and thermal-runaway simulator (simulated, open source)
+
+A small, reproducible Python model for exploring how current, state of charge, cell temperature, and an illustrative exothermic side reaction interact in a single lithium-ion cell. It combines coulomb counting, a first-order polarization branch, an OCV lookup curve, resistive/polarization heat, lumped heat loss, and Arrhenius reaction heat. Current is positive on discharge and negative on charge. The fixed-step input profile is interpreted as piecewise constant from each sample to the next.
+
+## Run
+
+```bash
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest
+python run_simulation.py
+```
+
+The run creates `docs/scenario_results.csv` and `docs/scenario_plot.png`. `docs/simulation_run.log` records the captured command output. The nominal and abuse scenarios share a 3 A discharge profile. The abuse case is initialized at 100 °C and uses deliberately accelerated, uncalibrated reaction parameters to make thermal feedback visible in a short demonstration run. Integration terminates at the configured thermal limit and returns the threshold crossing time. Outputs are generated from the model and are not measured cell data.
+
+## Model and limits
+
+The model is an educational lumped-parameter demonstration, not a validated cell model, battery management system, hazard analysis, or safety certification. Parameters and the piecewise-linear OCV curve are illustrative. The reaction fraction is a simplified single Arrhenius process and does not represent the many chemistry-specific degradation or thermal-runaway mechanisms. There is no cycle-aging/calendar-aging model, spatial temperature field, venting, propagation, cell-to-cell coupling, or validated cutoff logic. Temperature/SOC status labels report when a model threshold is crossed; they do not predict safe operation. Do not use outputs to set charge limits or make safety decisions.
+
+Review the equations, assumptions, generated outputs, and limits independently before relying on this demonstration. See [OPUS_REVIEW_REQUIRED.md](OPUS_REVIEW_REQUIRED.md); status is pending independent review.
