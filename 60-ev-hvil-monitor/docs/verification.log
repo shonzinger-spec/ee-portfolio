@@ -1,0 +1,15 @@
+$ make clean && make test # 2026-12-14 21:25 EST; Apple clang 21.0.0, C11 -O2 -Wall -Wextra -Werror -pedantic
+PASS: debounce
+PASS: break_timeout
+PASS: emi_stall
+PASS: recovery
+PASS: timer_wrap
+exit code 0
+$ make sim && awk -F, 'NR>1 && $2!=p {print "t=" $1 " us state=" $2} {p=$2}' output/hvil_sim.csv # 2026-12-14 21:25 EST; host simulation, 500 us loop tick, break_timeout_us=3000 (sim/hvil_sim.c:10); states 0=UNQUALIFIED 1=HEALTHY 2=BROKEN
+t=500 us state=0
+t=2000 us state=1
+t=13500 us state=2
+exit code 0
+$ ./tests/negative_gate.sh # 2026-12-14 21:25 EST; isolated temp copy with edge-period validation disabled
+PASS: disabling edge-period debounce fails the EMI break test
+exit code 0
