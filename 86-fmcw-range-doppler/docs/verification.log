@@ -1,0 +1,19 @@
+Prompt 86 — verification record
+
+Environment: Python 3.13.2; pytest 9.0.2; Python standard library only.
+
+Command: python3 -m pytest -q
+Result: 10 passed, including radix-2 FFT impulse/tone checks, seeded-noise repeatability, two-target range/velocity recovery, zero-signal behavior, validation, and CLI artifact smoke test.
+
+Command: python3 tools/negative_gate.py
+Method: copied model/tests to a temporary directory and reversed the sign of the extracted Doppler-to-closing-velocity axis.
+Result: mutant rejected. The recovered +8 m/s target was reported as -7.9845 m/s, failing the two-target acceptance test. The gate script returned PASS because it observed the expected test failure.
+
+Command: python3 -m fmcw --output output
+Result: completed with 128 chirps × 512 IF samples; 32,896 range-Doppler cells written to CSV; 2 detections; 128-sample first-chirp IF preview; JSON summary; SVG heatmap (XML parser accepted).
+
+Configured waveform: 77 GHz carrier; 500 MHz sweep; 40 microsecond chirp; 12.8 MHz sample rate; 128 chirps. Range resolution and bin spacing are both 0.299792458 m; Doppler velocity-bin spacing is 0.3802156783 m/s; calculated unambiguous range is 76.7469 m and closing speed interval is approximately ±24.3338 m/s.
+
+Seeded synthetic targets: 25 m at +8 m/s closing and 52 m at -5 m/s closing, with amplitudes 0.70 and 0.45 and complex noise parameter 0.04. Detected peaks: 24.8828 m at +7.9845 m/s; 51.8641 m at -4.9428 m/s. These recoveries are for the synthetic analytic IF model and the stated FFT grid only.
+
+Model limitations: dechirped complex IF is generated directly; the RF carrier is not sampled. Fast-time beat and slow-time Doppler are separated, range migration and beat/Doppler coupling are omitted, and the peak detector is a relative threshold plus local-maximum suppression rather than CFAR. No automotive hardware, field data, or safety performance was tested.

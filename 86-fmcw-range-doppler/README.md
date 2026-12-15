@@ -1,0 +1,16 @@
+# Automated Radar FMCW 2D FFT Pipeline (Prompt 86)
+
+**(simulated, open source)** A dependency-free Python demonstration generates a noisy complex IF cube for two moving targets, applies Hann windows and sequential range/Doppler radix-2 FFTs, extracts peaks, and writes a full matrix CSV, detection CSV, IF preview, JSON summary, and SVG heatmap.
+
+The default simulated detections are evidence for this synthetic model only. It uses a 77 GHz carrier, 500 MHz sweep, 40 µs chirp, 12.8 MHz IF sample rate, 128 chirps, seeded noise, and two configured targets; exact output measurements are in `docs/verification.log`.
+
+The code does not sample the 77 GHz RF carrier. It synthesizes dechirped IF beat signals directly, keeps Doppler separate from fast-time beat, and uses a simple relative-threshold peak picker. It is not a validated automotive radar, range-Doppler coupling model, CFAR detector, or safety system.
+
+## Run
+
+```sh
+python3 -m fmcw --output output
+python3 -m pytest -q
+```
+
+See [model notes and references](docs/model.md), [verification evidence](docs/verification.log), and [Opus review checklist](OPUS_REVIEW_REQUIRED.md).

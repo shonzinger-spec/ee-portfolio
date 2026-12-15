@@ -1,0 +1,53 @@
+{
+  "carrier_hz": 77000000000.0,
+  "bandwidth_hz": 500000000.0,
+  "chirp_duration_s": 4e-05,
+  "slope_hz_per_s": 12499999999999.998,
+  "sample_rate_hz": 12800000.0,
+  "samples_per_chirp": 512,
+  "chirp_count": 128,
+  "range_resolution_m": 0.299792458,
+  "range_bin_spacing_m": 0.29979245800000004,
+  "velocity_bin_spacing_m_s": 0.3802156782670454,
+  "max_unambiguous_range_m": 76.74686924800001,
+  "max_unambiguous_velocity_m_s": 24.333803409090905,
+  "noise_std_complex_magnitude": 0.04,
+  "random_seed": 20261212,
+  "targets": [
+    {
+      "range_m": 25.0,
+      "closing_velocity_m_s": 8.0,
+      "amplitude": 0.7
+    },
+    {
+      "range_m": 52.0,
+      "closing_velocity_m_s": -5.0,
+      "amplitude": 0.45
+    }
+  ],
+  "detections": [
+    {
+      "range_bin": 83,
+      "doppler_bin": 85,
+      "range_m": 24.882774014000002,
+      "closing_velocity_m_s": 7.9845292436079545,
+      "normalized_amplitude": 0.6333826100237586,
+      "relative_level_db": 0.0
+    },
+    {
+      "range_bin": 173,
+      "doppler_bin": 51,
+      "range_m": 51.86409523400001,
+      "closing_velocity_m_s": -4.9428038174715905,
+      "normalized_amplitude": 0.38817499694776186,
+      "relative_level_db": -4.25277154139465
+    }
+  ],
+  "model_scope": "synthetic dechirped complex IF; narrowband independent fast-time beat and slow-time Doppler tones",
+  "limitations": [
+    "no RF carrier-rate sampling",
+    "no range migration",
+    "no chirp-to-chirp phase noise",
+    "no clutter, multipath, antenna, or CFAR model"
+  ]
+}
