@@ -1,0 +1,51 @@
+{
+  "synthetic_model": "nonlinear stator force harmonics plus single-mode mount proxy",
+  "config": {
+    "electrical_frequency_hz": 30.0,
+    "sample_rate_hz": 6000.0,
+    "duration_s": 0.5,
+    "q_current_mean_a": 45.0,
+    "q_current_ripple_a": 4.0,
+    "q_current_ripple_hz": 2.0,
+    "q_current_limit_a": 65.0,
+    "torque_constant_nm_per_a": 0.08,
+    "torque_saturation_nm_per_a3": 2e-06,
+    "force_harmonic_6_n_per_a2": 0.004,
+    "force_harmonic_12_n_per_a2": 0.0018,
+    "force_saturation_current_a": 90.0,
+    "effective_force_radius_m": 0.08,
+    "phase_6_rad": 0.35,
+    "phase_12_rad": -0.7,
+    "current_loop_tau_s": 0.00035,
+    "torsional_inertia_kg_m2": 0.12,
+    "mount_natural_hz": 280.0,
+    "mount_damping_ratio": 0.08,
+    "mount_radius_m": 0.22
+  },
+  "baseline": {
+    "feedforward_enabled": false,
+    "raw_torque_ripple_rms_nm": 0.39659456729495507,
+    "residual_torque_ripple_rms_nm": 0.39659456729495507,
+    "torque_ripple_reduction_pct": 0.0,
+    "baseline_mount_acceleration_rms_m_s2": 0.8970071575283185,
+    "mount_acceleration_rms_m_s2": 0.8970071575283185,
+    "vibration_proxy_reduction_pct": 0.0,
+    "torque_harmonic_6_nm": 0.49063435667836863,
+    "torque_harmonic_12_nm": 0.22078545615162712,
+    "peak_abs_injection_a": 0.0,
+    "peak_total_q_current_a": 49.0
+  },
+  "compensated": {
+    "feedforward_enabled": true,
+    "raw_torque_ripple_rms_nm": 0.39659456729495507,
+    "residual_torque_ripple_rms_nm": 0.006803052628067335,
+    "torque_ripple_reduction_pct": 98.28463292513844,
+    "baseline_mount_acceleration_rms_m_s2": 0.8970071575283185,
+    "mount_acceleration_rms_m_s2": 0.015450943813012551,
+    "vibration_proxy_reduction_pct": 98.27750049892721,
+    "torque_harmonic_6_nm": 0.003037827673914641,
+    "torque_harmonic_12_nm": 0.0035492403037787204,
+    "peak_abs_injection_a": 9.080065669983515,
+    "peak_total_q_current_a": 54.0009292248303
+  }
+}

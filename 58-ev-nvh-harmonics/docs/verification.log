@@ -1,0 +1,13 @@
+$ python3 --version && MPLCONFIGDIR=/private/tmp/motornvh python3 -c 'import numpy, matplotlib, pytest; print(numpy.__version__, matplotlib.__version__, pytest.__version__)' # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8, pytest 9.0.2
+exit code 0
+$ MPLCONFIGDIR=/private/tmp/motornvh PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider # 2026-12-12; Python 3.13.2, NumPy 2.2.6, pytest 9.0.2
+....                                                                     [100%]
+4 passed in 0.10s
+exit code 0
+$ MPLCONFIGDIR=/private/tmp/motornvh PYTHONDONTWRITEBYTECODE=1 python3 -m motornvh --out output # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8
+baseline torque-ripple RMS=0.396595 N m; compensated residual RMS=0.0068031 N m; model torque-ripple reduction=98.2846%; torsional-mount acceleration proxy baseline=0.897007 m/s^2, compensated=0.0154509 m/s^2, relative proxy reduction=98.2775%; 6th/12th torque spectral amplitudes=0.00303783/0.00354924 N m; peak injection=9.0801 A; peak total q current=54.0009 A (configured 65 A cap).
+These are paired synthetic model outputs, not measured NVH or acoustic performance.
+exit code 0
+$ ./tests/negative_gate.sh # 2026-12-12; Python 3.13.2; isolated temp copy with harmonic injection disabled
+PASS: disabled harmonic injection fails the ripple-reduction test
+exit code 0
