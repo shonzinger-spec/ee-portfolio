@@ -1,0 +1,14 @@
+Prompt 218 verification (2026-12-14)
+====================================
+
+Local isolated-worktree checks
+- `python3 -m pytest -q -p no:cacheprovider`: 6 passed.
+- Default CLI completed and emitted `coupler_sweep.csv`, `wilkinson_sweep.csv`, `summary.json`, and `network_sweeps.svg`.
+- Coupler selected w/h=1.9881, s/h=0.1570, even/odd impedances 66.636/34.750 Ω, estimated system impedance 48.120 Ω; ideal TEM center coupling is -10.047 dB and through is -0.452 dB. Isolation/return loss/directivity are ideal assumptions, not predictions.
+- Wilkinson selected w/h=1.23947, quarter-wave length factor 1.0, 100 Ω resistor. Center simulation gives matched input, equal -3.0103 dB outputs, and ideal zero output coupling.
+- Six tests verify equation ranges, reciprocal/passive ideal coupler S matrix, matched Wilkinson center behavior, and optimizer sweep targets.
+
+Portfolio-copy verification
+- In `/Users/shonzinger/Career/ee-portfolio-projects/218-microstrip-networks`: 6 tests pass; default CLI regenerates both CSV sweeps, JSON summary, and SVG. Selected geometry and center metrics match the isolated-worktree run.
+
+No full-wave EM, loss, dispersion, geometry discontinuity, PCB manufacture, or VNA evidence exists. The microstrip equations are closed-form starting estimates. Opus review remains required.

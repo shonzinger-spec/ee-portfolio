@@ -1,0 +1,31 @@
+{
+  "substrate": {
+    "er": 3.48,
+    "height_m": 0.000508,
+    "zref_ohm": 50.0
+  },
+  "center_hz": 2400000000.0,
+  "coupler_design": {
+    "score": 4.378639014105621e-05,
+    "width_over_height": 1.9880952380952381,
+    "gap_over_height": 0.15703989753224556,
+    "length_factor": 1.0,
+    "even_impedance_ohm": 66.6357816143939,
+    "odd_impedance_ohm": 34.74969974665944,
+    "system_impedance_ohm": 48.12040527140391,
+    "even_eps_eff": 2.8792144811077574,
+    "odd_eps_eff": 2.378623476646646
+  },
+  "divider_design": {
+    "score": 6.23870939785812e-31,
+    "width_over_height": 1.2394663817550415,
+    "length_factor": 1.0,
+    "isolation_ohm": 100.0
+  },
+  "frequency_points": 61,
+  "model_notes": [
+    "Coupled-line S matrix is an ideal matched TEM approximation; return loss, isolation, and finite directivity are not predicted.",
+    "Wilkinson model uses lossless microstrip quarter-wave branches and an ideal lumped isolation resistor.",
+    "Neither model includes full-wave EM, conductor/dielectric loss, fabrication tolerance, or measured hardware."
+  ]
+}
