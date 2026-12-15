@@ -1,0 +1,8 @@
+# Prompt 180 verification log
+
+- Tool: Icarus Verilog 11.0 (stable).
+- Command: `make test` (`iverilog -g2012 -Wall`, then `vvp`).
+- Result: PASS. Self-checking test covers reset, sample/update handshake, bus PI response, Q1.15 grid-profile multiplication, independent lane PI response, rectified negative-half-cycle symmetry, 180-degree PWM interleave, duty saturation, fault gating, and disable behavior.
+- Mutation check: changed lane B to use the same carrier phase as lane A. The testbench rejected the mutant at the carrier-peak interleave assertion.
+- Yosys is not installed in this environment. Synthesis, timing, and hardware behavior are unverified; only RTL compilation and behavioral simulation are evidenced.
+- This is educational controller logic with illustrative gains, not a charger setting, complete PFC design, safety case, or compliance result.
