@@ -1,0 +1,14 @@
+$ python3 tools/negative_gate.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+RF LC matcher 81 - negative gate (each mutant breaks one safeguard)
+baseline: all checks pass
+  M1   L absorbs X_L with wrong sign        caught      failing: L01, L03, V01
+  M2   L shunt B = q/R_L                    caught      failing: L01, L03, V01
+  M3   Pi u sign flipped                    caught      failing: P01, P03, V01
+  M4   Pi drops load susceptance            caught      failing: P01, V01
+  M5   T shunt missing q2 term              caught      failing: T01, V01
+  M6   T ignores X_L                        caught      failing: T01, T02, V01
+  M7   VSWR formula inverted                caught      failing: V02, S01, S02
+  M8   L/C frequency law swapped            caught      failing: S03
+
+8/8 mutants caught
+exit code 0

@@ -1,0 +1,42 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+RF LC matching network synthesis 81 - main.py (algebraic model; no measured data, no hardware)
+Configuration
+  load: Z_L = 30 + j40 ohm at 2.4 GHz (antenna-like, highly reactive); target Z0 = 50 ohm
+  topologies: L (series-first), Pi (R_v = 20 ohm), T (R_v = 150 ohm)
+  sweep: 2.0..2.8 GHz; deterministic closed-form algebra, no randomness
+
+[1] L-match synthesis (series-first, R_L < Z0)
+  L01 L-network input impedance at 2.4 GHz = 50 ohm        Z_in = 50.000000000 + j8.67e-15 ohm            PASS
+    METRIC l_zin_err = 1.12124e-14
+  L02 loaded Q matches sqrt(Z0/R_L - 1)                    Q = 0.816497 (expected 0.816497)               PASS
+    METRIC l_q = 0.816497
+  L03 series element capacitive, shunt element capacitive for this load, both finite series C = 4.277 pF, shunt C = 1.083 pF        PASS
+    METRIC l_series_pF = 4.27695
+    METRIC l_shunt_pF = 1.08291
+
+[2] Pi-match synthesis (R_v = 20 ohm virtual resistance)
+  P01 Pi-network input impedance at 2.4 GHz = 50 ohm       Z_in = 50.000000000 + j8.67e-15 ohm            PASS
+    METRIC pi_zin_err = 8.67362e-15
+  P02 source-side Q matches sqrt(Z0/R_v - 1)               q2 = 1.224745 (expected 1.224745)              PASS
+  P03 load-side transform u matches sqrt(R_v/G - R_v^2)    u = 35.590261 ohm (expected 35.590261)         PASS
+
+[3] T-match synthesis (R_v = 150 ohm virtual resistance)
+  T01 T-network input impedance at 2.4 GHz = 50 ohm        Z_in = 50.000000000 + j0.00e+00 ohm            PASS
+    METRIC t_zin_err = 0
+  T02 load-side series arm absorbs X_L: X2 + X_L = q1 R_L  X2 = 20.0000 ohm, X2 + X_L = 60.0000 = q1*R_L = 60.0000 PASS
+
+[4] VSWR at the design frequency
+  V01 VSWR < 1.0001 at 2.4 GHz for L, Pi and T             L 1.00e+00, Pi 1.00e+00, T 1.00e+00            PASS
+  V02 bare-load VSWR = (1+|G|)/(1-|G|) with |G| = 0.5 -> 3.0 VSWR(Z_L) = 3.000000, |Gamma| = 0.500000       PASS
+    METRIC vswr_bare = 3
+
+[5] VSWR vs frequency, 2.0-2.8 GHz
+  S01 Pi VSWR minimum lands on 2.4 GHz and is < 1.01       argmin 2.400 GHz, VSWR_min = 1.000000          PASS
+    METRIC pi_vswr_min = 1
+  S02 VSWR rises monotonically away from design on both sides (L network) VSWR(2.0) = 1.153, VSWR(2.4) = 1.00e+00, VSWR(2.8) = 1.160 PASS
+    METRIC l_vswr_2GHz = 1.15337
+    METRIC l_vswr_2p8GHz = 1.16004
+  S03 physical L/C laws off-center: X_L(2f0) = 2 X_L(f0), X_C(2f0) = X_C(f0)/2, B_C(2f0) = 2 B_C(f0), B_L(2f0) = B_L(f0)/2 X_L(2f0) = 20.0, X_C(2f0) = -5.0, B_C(2f0) = 0.0200, B_L(2f0) = -0.00500 PASS
+
+13/13 checks passed
+exit code 0
