@@ -1,0 +1,13 @@
+Verification record
+===================
+
+Completed local verification
+----------------------------
+
+- `make clean && make test && make negative-gate && make clean` — passed.
+- Compiler flags: C99, `-Wall -Wextra -Werror -pedantic -O2`.
+- Positive suite: 10 functional cases passed.
+- Negative gate: a mutant changing the pressure threshold from 2 votes to 3 failed the expected 2oo4 test, so the gate passed.
+- Final cleanup removed the generated test executable.
+
+The project is a host-only educational C functional example; no target hardware, WCET, safety qualification, or standards compliance is asserted. Opus review is pending.
