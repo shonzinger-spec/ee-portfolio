@@ -1,0 +1,18 @@
+$ python3 --version # 2026-12-12
+Python 3.13.2
+$ MPLCONFIGDIR=/private/tmp/fall-mpl python3 -m pytest -q # 2026-12-12
+....                                                                     [100%]
+4 passed in 0.10s
+$ ./tests/negative_gate.sh # 2026-12-12
+PASS: near-fall test rejected the removed orientation-gate mutant
+$ MPLCONFIGDIR=/private/tmp/fall-mpl python3 -m fall_fsm --output results/scenario_summary.json --plot results/scenarios.png # 2026-12-12
+{
+  "tp": 1,
+  "fp": 1,
+  "fn": 0,
+  "tn": 3
+}
+synthetic false alarms/hour: 60.0
+$ file results/scenarios.png # 2026-12-12
+results/scenarios.png: PNG image data, 1600 x 1600, 8-bit/color RGBA, non-interlaced
+exit code 0

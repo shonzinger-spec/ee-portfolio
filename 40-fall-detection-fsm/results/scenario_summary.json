@@ -1,0 +1,69 @@
+{
+  "config": {
+    "sample_rate_hz": 50.0,
+    "duration_s": 12.0,
+    "event_start_s": 2.0,
+    "freefall_g": 0.6,
+    "freefall_min_s": 0.08,
+    "impact_g": 2.5,
+    "jerk_g_s": 20.0,
+    "orientation_change_deg": 45.0,
+    "immobile_gyro_dps": 20.0,
+    "immobile_window_s": 0.4,
+    "immobile_hold_s": 1.5,
+    "variance_limit_g": 0.04,
+    "noise_g": 0.015,
+    "random_seed": 40
+  },
+  "scenarios": [
+    {
+      "scenario": "fall",
+      "expected_fall": true,
+      "alarm": true,
+      "alarm_time_s": 4.08,
+      "impact_time_s": 2.18,
+      "outcome": "TP"
+    },
+    {
+      "scenario": "near_fall",
+      "expected_fall": false,
+      "alarm": false,
+      "alarm_time_s": null,
+      "impact_time_s": 2.18,
+      "outcome": "TN"
+    },
+    {
+      "scenario": "sit_down",
+      "expected_fall": false,
+      "alarm": false,
+      "alarm_time_s": null,
+      "impact_time_s": null,
+      "outcome": "TN"
+    },
+    {
+      "scenario": "walking",
+      "expected_fall": false,
+      "alarm": false,
+      "alarm_time_s": null,
+      "impact_time_s": null,
+      "outcome": "TN"
+    },
+    {
+      "scenario": "device_drop",
+      "expected_fall": false,
+      "alarm": true,
+      "alarm_time_s": 4.08,
+      "impact_time_s": 2.18,
+      "outcome": "FP"
+    }
+  ],
+  "synthetic_confusion": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "tn": 3
+  },
+  "synthetic_sensitivity": 1.0,
+  "synthetic_precision": 0.5,
+  "synthetic_false_alarms_per_hour": 60.0
+}
