@@ -1,0 +1,162 @@
+{
+  "config": {
+    "antennas": 64,
+    "users": 8,
+    "k_factor": 3.0,
+    "total_power_w": 1.0,
+    "seed": 212,
+    "symbols": 30000,
+    "user_angles_deg": [
+      -52,
+      -37,
+      -22,
+      -7,
+      8,
+      23,
+      38,
+      53
+    ],
+    "snr_db": [
+      -5,
+      0,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30
+    ]
+  },
+  "channel_condition_number": 1.502778259322205,
+  "results": [
+    {
+      "snr_db": -5.0,
+      "method": "zf",
+      "noise_var": 0.3952847075210474,
+      "sum_rate_bps_hz": 2.9519487070272605,
+      "tx_power_w": 1.0,
+      "max_offdiag_abs": 1.2587209006814465e-16
+    },
+    {
+      "snr_db": -5.0,
+      "method": "mmse",
+      "noise_var": 0.3952847075210474,
+      "sum_rate_bps_hz": 3.1193306257572986,
+      "tx_power_w": 0.9999999999999996,
+      "max_offdiag_abs": 0.04601689837082954
+    },
+    {
+      "snr_db": 0.0,
+      "method": "zf",
+      "noise_var": 0.125,
+      "sum_rate_bps_hz": 7.538770269684902,
+      "tx_power_w": 1.0,
+      "max_offdiag_abs": 1.2587209006814465e-16
+    },
+    {
+      "snr_db": 0.0,
+      "method": "mmse",
+      "noise_var": 0.125,
+      "sum_rate_bps_hz": 7.774178079538082,
+      "tx_power_w": 1.0,
+      "max_offdiag_abs": 0.030947728937693538
+    },
+    {
+      "snr_db": 5.0,
+      "method": "zf",
+      "noise_var": 0.03952847075210474,
+      "sum_rate_bps_hz": 15.750671841701008,
+      "tx_power_w": 1.0,
+      "max_offdiag_abs": 1.2587209006814465e-16
+    },
+    {
+      "snr_db": 5.0,
+      "method": "mmse",
+      "noise_var": 0.03952847075210474,
+      "sum_rate_bps_hz": 15.929365410341541,
+      "tx_power_w": 0.9999999999999998,
+      "max_offdiag_abs": 0.015233997396420847
+    },
+    {
+      "snr_db": 10.0,
+      "method": "zf",
+      "noise_var": 0.0125,
+      "sum_rate_bps_hz": 26.822643432989388,
+      "tx_power_w": 1.0,
+      "max_offdiag_abs": 1.2587209006814465e-16
+    },
+    {
+      "snr_db": 10.0,
+      "method": "mmse",
+      "noise_var": 0.0125,
+      "sum_rate_bps_hz": 26.90595606249898,
+      "tx_power_w": 1.0,
+      "max_offdiag_abs": 0.0058516251491244385
+    },
+    {
+      "snr_db": 15.0,
+      "method": "zf",
+      "noise_var": 0.003952847075210474,
+      "sum_rate_bps_hz": 39.31083626724643,
+      "tx_power_w": 1.0,
+      "max_offdiag_abs": 1.2587209006814465e-16
+    },
+    {
+      "snr_db": 15.0,
+      "method": "mmse",
+      "noise_var": 0.003952847075210474,
+      "sum_rate_bps_hz": 39.34120119985906,
+      "tx_power_w": 1.0,
+      "max_offdiag_abs": 0.0019855463274820627
+    },
+    {
+      "snr_db": 20.0,
+      "method": "zf",
+      "noise_var": 0.00125,
+      "sum_rate_bps_hz": 52.33374067870413,
+      "tx_power_w": 1.0,
+      "max_offdiag_abs": 1.2587209006814465e-16
+    },
+    {
+      "snr_db": 20.0,
+      "method": "mmse",
+      "noise_var": 0.00125,
+      "sum_rate_bps_hz": 52.343808357634316,
+      "tx_power_w": 1.0,
+      "max_offdiag_abs": 0.0006427367939003643
+    },
+    {
+      "snr_db": 25.0,
+      "method": "zf",
+      "noise_var": 0.00039528470752104737,
+      "sum_rate_bps_hz": 65.5364330019228,
+      "tx_power_w": 1.0,
+      "max_offdiag_abs": 1.2587209006814465e-16
+    },
+    {
+      "snr_db": 25.0,
+      "method": "mmse",
+      "noise_var": 0.00039528470752104737,
+      "sum_rate_bps_hz": 65.53966555367461,
+      "tx_power_w": 0.9999999999999996,
+      "max_offdiag_abs": 0.00020478343758296159
+    },
+    {
+      "snr_db": 30.0,
+      "method": "zf",
+      "noise_var": 0.000125,
+      "sum_rate_bps_hz": 78.79712881398223,
+      "tx_power_w": 1.0,
+      "max_offdiag_abs": 1.2587209006814465e-16
+    },
+    {
+      "snr_db": 30.0,
+      "method": "mmse",
+      "noise_var": 0.000125,
+      "sum_rate_bps_hz": 78.7981560011236,
+      "tx_power_w": 0.9999999999999998,
+      "max_offdiag_abs": 6.491296875583342e-05
+    }
+  ],
+  "note": "Synthetic narrowband channel; analytical SINR plus finite-sample Monte Carlo check."
+}

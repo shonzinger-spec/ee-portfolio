@@ -1,0 +1,15 @@
+Prompt 212 verification (2026-12-14)
+====================================
+
+Local isolated-worktree checks
+- `python3 -m pytest -q -p no:cacheprovider`: 7 passed.
+- Default CLI completed and emitted `snr_sweep.csv`, `per_user_sinr.csv`, `summary.json`, and `mimo_results.svg`.
+- Channel is 8x64 with row norms 1 by construction; seeded channel condition number is 1.5028.
+- Both precoders have total transmit power 1.0 W throughout the sweep. The ZF maximum effective off-diagonal magnitude is 1.26e-16; MMSE trades residual leakage for regularization (0.0460 at -5 dB, 0.000643 at 20 dB, 0.0000649 at 30 dB).
+- At 20 dB nominal per-user SNR, analytical sum rate is 52.334 bit/s/Hz (ZF) and 52.344 bit/s/Hz (MMSE) in this one seeded synthetic channel. This is a model output, not measured 5G throughput.
+- Finite-symbol Monte Carlo SINR is cross-checked against analytical SINR by a test with a 0.5 dB maximum discrepancy threshold.
+
+Portfolio-copy verification
+- In `/Users/shonzinger/Career/ee-portfolio-projects/212-mimo-precoder`: 7 tests pass and the default CLI regenerates all four artifacts. The copied run also reports channel condition number 1.5028, 1.0 W normalized precoder power, and the same 20 dB sum-rate outputs (52.334/52.344 bit/s/Hz).
+
+No 3GPP channel compliance, mobility, coding, OFDM, RF impairments, field throughput, or deployment suitability is established. Opus review is required.
