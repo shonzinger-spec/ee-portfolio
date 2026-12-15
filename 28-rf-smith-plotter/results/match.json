@@ -1,0 +1,144 @@
+{
+  "frequency_hz": 5800000000.0,
+  "source_ohm": [
+    50.0,
+    0.0
+  ],
+  "source_reflection_at_load": [
+    -0.03806228373702423,
+    0.5536332179930796
+  ],
+  "microstrip": {
+    "z0_ohm": 45.52343454787591,
+    "epsilon_eff": 2.7327260368281965,
+    "width_height_ratio": 2.25,
+    "phase_velocity_m_s": 181352127.83157274
+  },
+  "matching": {
+    "status": "feasible",
+    "load_ohm": [
+      25.0,
+      40.0
+    ],
+    "target_ohm": 50.0,
+    "frequency_hz": 5800000000.0,
+    "solutions": [
+      {
+        "topology": "series_then_shunt",
+        "series": {
+          "type": "capacitor",
+          "value_f": 4.221616527636481e-13
+        },
+        "shunt": {
+          "type": "inductor",
+          "value_h": 1.3720253714818563e-09
+        },
+        "trajectory_ohm": [
+          [
+            25.0,
+            40.0
+          ],
+          [
+            25.0,
+            -25.0
+          ],
+          [
+            50.0,
+            0.0
+          ]
+        ],
+        "final_ohm": [
+          50.0,
+          0.0
+        ]
+      },
+      {
+        "topology": "series_then_shunt",
+        "series": {
+          "type": "capacitor",
+          "value_f": 1.8293671619758085e-12
+        },
+        "shunt": {
+          "type": "capacitor",
+          "value_f": 5.488101485927426e-13
+        },
+        "trajectory_ohm": [
+          [
+            25.0,
+            40.0
+          ],
+          [
+            25.0,
+            25.0
+          ],
+          [
+            50.0,
+            0.0
+          ]
+        ],
+        "final_ohm": [
+          50.0,
+          0.0
+        ]
+      },
+      {
+        "topology": "shunt_then_series",
+        "shunt": {
+          "type": "capacitor",
+          "value_f": 2.2101136989319816e-13
+        },
+        "series": {
+          "type": "capacitor",
+          "value_f": 6.214051273570455e-13
+        },
+        "trajectory_ohm": [
+          [
+            25.0,
+            40.0
+          ],
+          [
+            50.0,
+            44.15880433163923
+          ],
+          [
+            50.0,
+            0.0
+          ]
+        ],
+        "final_ohm": [
+          50.0,
+          0.0
+        ]
+      },
+      {
+        "topology": "shunt_then_series",
+        "shunt": {
+          "type": "capacitor",
+          "value_f": 7.656136163409458e-13
+        },
+        "series": {
+          "type": "inductor",
+          "value_h": 1.2117399983462387e-09
+        },
+        "trajectory_ohm": [
+          [
+            25.0,
+            40.0
+          ],
+          [
+            50.00000000000001,
+            -44.15880433163924
+          ],
+          [
+            50.00000000000001,
+            0.0
+          ]
+        ],
+        "final_ohm": [
+          50.00000000000001,
+          0.0
+        ]
+      }
+    ]
+  }
+}

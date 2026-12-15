@@ -1,0 +1,9 @@
+{
+  "frequency_hz": 5800000000,
+  "source_ohm": [50, 0],
+  "load_ohm": [25, 40],
+  "target_ohm": 50,
+  "microstrip_width_mm": 1.8,
+  "substrate_height_mm": 0.8,
+  "epsilon_r": 3.48
+}

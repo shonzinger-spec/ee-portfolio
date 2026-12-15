@@ -1,0 +1,19 @@
+$ python3 --version # 2026-12-14 21:27 EST
+Python 3.13.2
+exit code 0
+$ python3 -m pytest -q -p no:cacheprovider # 2026-12-14 21:27 EST
+7 passed in 0.02s
+exit code 0
+$ ./tests/negative_gate.sh # 2026-12-14 21:27 EST
+PASS: exact-match tests rejected the corrupted final-impedance mutant
+exit code 0
+$ python3 -m rf_smith --input data/example.json --output results/match.json --plot results/smith.png # 2026-12-14 21:27 EST
+Matplotlib is building the font cache; this may take a moment.
+feasible: 4 ideal matching solutions at 5.8 GHz
+exit code 0
+$ python3 -c (list topologies, elements and final impedance from results/match.json) # 2026-12-14 21:27 EST
+series_then_shunt {'type': 'capacitor', 'value_f': 4.221616527636481e-13} {'type': 'inductor', 'value_h': 1.3720253714818563e-09} final=50.000000+0.000000j
+series_then_shunt {'type': 'capacitor', 'value_f': 1.8293671619758085e-12} {'type': 'capacitor', 'value_f': 5.488101485927426e-13} final=50.000000+0.000000j
+shunt_then_series {'type': 'capacitor', 'value_f': 6.214051273570455e-13} {'type': 'capacitor', 'value_f': 2.2101136989319816e-13} final=50.000000+0.000000j
+shunt_then_series {'type': 'inductor', 'value_h': 1.2117399983462387e-09} {'type': 'capacitor', 'value_f': 7.656136163409458e-13} final=50.000000+0.000000j
+exit code 0
