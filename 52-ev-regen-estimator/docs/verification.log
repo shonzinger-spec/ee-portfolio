@@ -1,0 +1,16 @@
+$ python3 --version && MPLCONFIGDIR=/private/tmp/mpl-evregen python3 -c 'import numpy, matplotlib, pytest; print(numpy.__version__, matplotlib.__version__, pytest.__version__)' # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8, pytest 9.0.2
+exit code 0
+$ MPLCONFIGDIR=/private/tmp/mpl-evregen python3 -m pytest -q # 2026-12-12; Python 3.13.2, NumPy 2.2.6, pytest 9.0.2
+....                                                                     [100%]
+4 passed in 0.08s
+exit code 0
+$ MPLCONFIGDIR=/private/tmp/mpl-evregen python3 -m evregen --cycle data/ftp75.txt --out output # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8
+duration_s=1874; distance_km=17.769437664; gross_braking_energy_kwh=1.2296801063; regen_mechanical_energy_kwh=1.2296801063; recovered_battery_energy_kwh=0.9138011292; friction_brake_energy_kwh=0; recovery_ratio_pct=74.31210154; final_soc=0.5121840151; peak_regen_dc_kw=29.54566263
+All outputs are simulated under the illustrative values in summary.json, not measured vehicle performance. The trace is prescribed and not closed-loop cycle tracking.
+exit code 0
+$ ./tests/negative_gate.sh # 2026-12-12; Python 3.13.2; isolated temp copy with battery-cap mutation
+PASS: charge-limit mutant violates the 1 kW battery limit
+exit code 0
+$ full-cycle energy and torque balance assertions # 2026-12-12; Python 3.13.2, NumPy 2.2.6
+PASS: regen mechanical + friction = requested wheel braking energy; DC regen <= mechanical regen; regen + friction wheel torque = requested wheel brake torque; motor regen torque <= configured 260 Nm cap.
+exit code 0
