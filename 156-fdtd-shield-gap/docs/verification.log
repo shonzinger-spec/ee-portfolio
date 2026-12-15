@@ -1,0 +1,17 @@
+Prompt 156 verification (2026-12-13)
+====================================
+
+Environment: Python 3.13.2; NumPy 2.2.6; Matplotlib 3.10.8; pytest 9.0.2.
+
+`MPLCONFIGDIR=/tmp/mpl-fdtd python3 -m pytest -q`
+  5 passed.
+
+`MPLCONFIGDIR=/tmp/mpl-fdtd python3 -m fdtd --config examples/demo.json --out output/demo`
+  completed; wrote near_field.csv, probe_history.csv, summary.json, and near_field.svg.
+  Grid: 240 x 180; dx=5 mm; dt=11.2036 ps; 2,800 steps at 900 MHz; 66.62 cells per free-space wavelength.
+  Synthetic outside/inside peak-field ratio: 0.06514. This is a simple normalized domain indicator, not shielding effectiveness.
+
+`tests/negative_gate.sh`
+  PASS: closed-gap mutant rejected; its isolated test copy failed the two aperture-specific checks.
+
+All evidence is from the synthetic free-space 2D TMz model. No physical enclosure or compliance claim is made.

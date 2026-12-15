@@ -1,0 +1,38 @@
+{
+  "model": "2D_TMZ_Yee_FDTD_free_space_screening_model",
+  "claim_boundary": "Synthetic educational simulation only; not a 3D enclosure solver, measured result, or EMI/EMC compliance assessment.",
+  "grid": {
+    "nx": 240,
+    "ny": 180,
+    "dx_m": 0.005,
+    "dt_s": 1.1203608099560998e-11,
+    "courant_fraction": 0.95,
+    "steps": 2800,
+    "frequency_hz": 900000000.0,
+    "cells_per_free_space_wavelength": 66.62054622222222
+  },
+  "geometry": {
+    "enclosure_indices_x0_x1_y0_y1": [
+      60,
+      180,
+      35,
+      140
+    ],
+    "gap_width_cells": 9,
+    "gap_width_m": 0.045,
+    "pec_wall_count": 441
+  },
+  "source": {
+    "type": "soft z-directed sinusoidal current with exponential ramp",
+    "xy_indices": [
+      120,
+      88
+    ],
+    "current_density_a_per_m2": 0.001
+  },
+  "peak_envelope_v_per_m": 0.000449093319595864,
+  "max_inside_v_per_m": 0.000449093319595864,
+  "max_outside_v_per_m": 2.9253968384670984e-05,
+  "outside_to_inside_peak_ratio": 0.06514006579077246,
+  "boundary": "first-order Mur absorbing condition on the outer computational boundary; approximate at oblique incidence"
+}

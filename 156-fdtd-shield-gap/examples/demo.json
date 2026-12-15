@@ -1,0 +1,13 @@
+{
+  "nx": 240,
+  "ny": 180,
+  "dx_m": 0.005,
+  "frequency_hz": 900000000.0,
+  "steps": 2800,
+  "courant_fraction": 0.95,
+  "source_current_a_m2": 0.001,
+  "enclosure": [60, 180, 35, 140],
+  "gap_width_cells": 9,
+  "source_xy": [120, 88],
+  "probe_stride": 10
+}
