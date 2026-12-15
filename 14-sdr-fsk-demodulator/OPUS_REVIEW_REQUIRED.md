@@ -1,0 +1,3 @@
+# OPUS REVIEW REQUIRED — NOT YET VERIFIED
+
+Audit CPFSK phase continuity, DDC/NCO sign and phase progression, both matched-tone correlators, the decision-directed carrier-loop stability, integer-phase timing acquisition, and CFO estimation from the alternating preamble. Confirm every receiver decision after acquisition uses only current/past samples and identify the offline batch boundary. Challenge SNR/CFO/timing sweeps, aliasing, short/maximum frames, malformed data, sync false positives, and additive-checksum limitations. Re-run tests and validation; cite findings by file and line. Do not characterize the additive checksum as a CRC or claim a hardware BER/PER guarantee. Status: **PENDING OPUS REVIEW**.

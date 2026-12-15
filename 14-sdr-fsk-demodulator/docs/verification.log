@@ -1,0 +1,44 @@
+Prompt 9 receiver verification
+Date: 2026-12-14
+Scope: synthetic 2-FSK baseband only; no hardware or over-the-air test.
+
+Tools
+  Python 3.13.2
+  NumPy 2.2.6
+  Matplotlib 3.10.8
+  pytest 9.0.2
+
+Command: PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider
+Working directory: 14-sdr-fsk-demodulator/
+Result: 92 passed in 1.74s (final portfolio copy)
+Exit code: 0
+Coverage includes all 80 integer timing phases, both tone decisions, positive/negative CFO,
+near-Nyquist offset, arbitrary initial phase, a 2 Hz/symbol carrier ramp, empty and 255-byte
+payloads, malformed I/Q, short frames, invalid sync, checksum corruption, and invalid
+configuration/transmit inputs.
+
+Command: MPLCONFIGDIR=.mplconfig python3 main.py
+Working directory: 14-sdr-fsk-demodulator/
+Output: status=ok payload=FSK demo estimated_cfo_hz=854.4 timing_samples=13
+Exit code: 0
+
+Command: MPLCONFIGDIR=.mplconfig python3 validate.py
+Working directory: 14-sdr-fsk-demodulator/
+Output:
+  5 dB: 20/20 packets, median end-of-frame CFO error 24.7 Hz
+ 10 dB: 20/20 packets, median end-of-frame CFO error 15.4 Hz
+ 15 dB: 20/20 packets, median end-of-frame CFO error 8.0 Hz
+ 20 dB: 20/20 packets, median end-of-frame CFO error 4.3 Hz
+ 25 dB: 20/20 packets, median end-of-frame CFO error 2.5 Hz
+  Overall: 100/100 packets; median of the five per-SNR median CFO errors 8.0 Hz
+  CFO ramp: packet recovered; end-of-frame CFO error 8.7 Hz for a 2 Hz/symbol ramp
+Exit code: 0
+Artifact: docs/snr_sweep.png
+
+Command: git diff --check
+Working directory: isolated Prompt 9 worktree
+Exit code: 0
+
+Qualification: trials use a seeded, self-generated AWGN-only channel with short payloads and
+selected CFO/timing values. These results are not a real receiver sensitivity, BER/PER, or
+hardware performance guarantee. The 16-bit additive checksum is not a CRC.
