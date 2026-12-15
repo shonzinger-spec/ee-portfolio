@@ -1,0 +1,16 @@
+metric,value
+effective_soil_resistivity_ohm_m,208.333333
+grid_resistance_estimate_ohm,2.94841138
+grid_current_a,15000
+ground_potential_rise_v,44226.1707
+surface_layer_factor_cs,0.65392562
+tolerable_touch_50_or_70kg_v,646.789404
+tolerable_step_50_or_70kg_v,2095.0113
+estimated_max_touch_v,17868.3498
+estimated_max_step_v,3840.14294
+touch_limit_ratio,27.6262253
+step_limit_ratio,1.83299391
+touch_worst_x_m,40
+touch_worst_y_m,30
+step_worst_x_m,4
+step_worst_y_m,5

@@ -1,0 +1,17 @@
+Prompt 70 local verification (Python 3)
+=======================================
+
+Commands:
+  python3 -m unittest discover -s tests -v
+  sh tests/negative_gate.sh
+  python3 -m groundgrid --out output
+
+Results:
+  Unit tests: PASS (5 tests)
+  Published 50 kg tolerance example (soil 60 Ω·m, surface 3000 Ω·m, 76 mm layer, 0.5 s): Cs 0.6355, touch 634 V, step 2042 V (rounded standard example)
+  Negative tolerance-factor mutant: PASS (mutant rejected in isolated temporary copy)
+  Default screening profile: 1271 surface points on a 1 m grid
+  Default assumed GPR: 44.226 kV; estimated touch maximum: 17.868 kV; estimated step maximum: 3.840 kV
+  Outputs: output/surface_profile.csv, output/summary.csv, output/grounding_map.svg
+
+These are outputs of the simplified, non-compliant screening method described in docs/model.md. They are not valid to approve or reject a real grounding design.
