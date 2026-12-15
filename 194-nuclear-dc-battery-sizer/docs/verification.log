@@ -1,0 +1,16 @@
+Prompt 194 local verification (2026-12-14)
+
+Command:
+  python3 -m pytest -q -p no:cacheprovider
+  python3 battery_sizer.py --out /private/tmp/prompt194-demo
+
+Observed default synthetic case:
+  - pytest: 5 passed.
+  - Section-based uncorrected requirement: 137.91 Ah at the 8-hour rating.
+  - Combined aging/temperature/design-margin factor: 1.5125.
+  - Screened C8 requirement: 208.59 Ah; selected candidate: 250 Ah.
+  - End-of-life/temperature effective capacity: 181.82 Ah.
+  - Eight-hour discharge: 142.00 Ah, final SOC 0.219.
+  - Minimum bus voltage: 115.55 V at 8 h versus a 105 V illustrative cutoff; screen passes.
+
+These are outputs of a Peukert and equivalent-circuit proxy. They do not validate against IEEE 485 or vendor data and do not establish nuclear qualification or safety.
