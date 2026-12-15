@@ -1,0 +1,88 @@
+{
+  "config": {
+    "width_m": 20.0,
+    "height_m": 12.0,
+    "grid_m": 0.5,
+    "frequency_hz": 6000000000.0,
+    "bandwidth_hz": 20000000.0,
+    "noise_figure_db": 7.0,
+    "eirp_dbm": 20.0,
+    "serving_ap": [
+      2.0,
+      2.0
+    ],
+    "interferer_ap": [
+      18.0,
+      10.0
+    ],
+    "walls": [
+      {
+        "start": [
+          7.0,
+          0.0
+        ],
+        "end": [
+          7.0,
+          5.1
+        ],
+        "transmission_db": 8.0,
+        "reflection_magnitude": 0.58,
+        "reflection_phase_rad": 3.141592653589793,
+        "name": "drywall west"
+      },
+      {
+        "start": [
+          4.0,
+          6.0
+        ],
+        "end": [
+          15.0,
+          6.0
+        ],
+        "transmission_db": 12.0,
+        "reflection_magnitude": 0.72,
+        "reflection_phase_rad": 3.141592653589793,
+        "name": "concrete center"
+      },
+      {
+        "start": [
+          14.0,
+          6.0
+        ],
+        "end": [
+          14.0,
+          12.0
+        ],
+        "transmission_db": 4.0,
+        "reflection_magnitude": 0.42,
+        "reflection_phase_rad": 3.141592653589793,
+        "name": "glass east"
+      },
+      {
+        "start": [
+          10.0,
+          8.0
+        ],
+        "end": [
+          10.0,
+          12.0
+        ],
+        "transmission_db": 8.0,
+        "reflection_magnitude": 0.58,
+        "reflection_phase_rad": 3.141592653589793,
+        "name": "drywall east"
+      }
+    ]
+  },
+  "wavelength_m": 0.04996540966666667,
+  "noise_dbm": -93.98970004336019,
+  "summary": {
+    "grid_points": 1025,
+    "mean_signal_dbm": -54.592991662139056,
+    "min_signal_dbm": -85.60868911070611,
+    "mean_sinr_db": -0.42173478703221207,
+    "min_sinr_db": -74.70908092192494,
+    "los_share": 0.3278048780487805,
+    "diffraction_share": 0.6721951219512196
+  }
+}

@@ -1,0 +1,13 @@
+Prompt 216 verification (2026-12-14)
+====================================
+
+Local isolated-worktree checks
+- `python3 -m pytest -q -p no:cacheprovider`: 6 passed.
+- Default 6 GHz, 20 MHz, 0.5 m-grid CLI completed and emitted `coverage_grid.csv`, `summary.json`, and `indoor_coverage.svg`.
+- 1,025 synthetic receiver points; serving signal mean -54.593 dBm and minimum -85.609 dBm; mean SINR -0.422 dB and minimum -74.709 dB; serving-link LOS share 0.3278; diffraction-path share 0.6722.
+- The very low grid minimum is a narrow coherent-cancellation/interferer result in the deterministic 2D model and is not a measured indoor site statistic.
+
+Portfolio-copy verification
+- In `/Users/shonzinger/Career/ee-portfolio-projects/216-indoor-raytrace`: 6 tests pass; default CLI regenerates the three artifacts and repeats the same 1,025-point metrics.
+
+The ITU-R P.526-16 single-knife-edge approximate equation is used for one idealized edge loss term only. No full recommendation procedure, 3D building model, measured wall property, Wi-Fi 6E/7 compliance, or deployment performance is validated. Opus review is required.
