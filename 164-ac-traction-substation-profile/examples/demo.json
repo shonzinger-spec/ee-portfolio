@@ -1,0 +1,22 @@
+{
+  "duration_s": 900.0,
+  "dt_s": 5.0,
+  "track_length_km": 30.0,
+  "substation_positions_km": [0.0, 15.0, 30.0],
+  "substation_phase_pairs": ["AB", "BC", "CA"],
+  "grid_line_voltage_v": 110000.0,
+  "traction_voltage_v": 25000.0,
+  "grid_source_impedance_ohm": [0.08, 0.8],
+  "transformer_impedance_ohm_secondary": [0.05, 0.4],
+  "catenary_loop_impedance_ohm_per_km": [0.09, 0.24],
+  "power_factor": 0.95,
+  "max_load_iterations": 20,
+  "trains": [
+    {"name":"freight_A", "initial_position_km":1.0, "speed_m_s":20.0, "start_s":0.0,
+     "power_segments":[{"start_s":0,"end_s":180,"power_mw":8},{"start_s":180,"end_s":300,"power_mw":0},{"start_s":300,"end_s":520,"power_mw":-4},{"start_s":520,"end_s":900,"power_mw":7}]},
+    {"name":"freight_B", "initial_position_km":10.0, "speed_m_s":18.0, "start_s":120.0,
+     "power_segments":[{"start_s":0,"end_s":160,"power_mw":7},{"start_s":160,"end_s":300,"power_mw":0},{"start_s":300,"end_s":500,"power_mw":-3},{"start_s":500,"end_s":780,"power_mw":6}]},
+    {"name":"freight_C", "initial_position_km":27.0, "speed_m_s":12.0, "start_s":240.0,
+     "power_segments":[{"start_s":0,"end_s":180,"power_mw":9},{"start_s":180,"end_s":300,"power_mw":0},{"start_s":300,"end_s":500,"power_mw":-4},{"start_s":500,"end_s":660,"power_mw":7}]}
+  ]
+}
