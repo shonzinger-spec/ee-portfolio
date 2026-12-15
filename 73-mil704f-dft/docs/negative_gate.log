@@ -1,0 +1,14 @@
+$ python3 tools/negative_gate.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+MIL-STD-704F-style profiler 73 - negative gate (each mutant breaks one safeguard)
+baseline: all checks pass
+  M1   no parabolic peak interpolation      caught      failing: D01, D02
+  M2   THD on wrong denominator             caught      failing: H02, H03, L01, L03
+  M3   voltage limits widened               caught      failing: L02
+  M4   per-harmonic limit dropped           caught      failing: L03
+  M5   frequency band widened               caught      failing: L02, L05
+  M6   plain-mean 'RMS'                     caught      failing: D01, L01
+  M7   unwindowed harmonic bins             caught      failing: H01
+  M8   DC as plain mean (leaky)             caught      failing: L01
+
+8/8 mutants caught
+exit code 0

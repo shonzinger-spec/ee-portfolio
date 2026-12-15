@@ -1,0 +1,30 @@
+$ python3 main.py   # 2026-12-14, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+MIL-STD-704F-style AC power profiler 73 - main.py (simulated bus; textbook-style limits, no compliance claim)
+Configuration
+  bus: 115 Vrms nominal, variable frequency 360-800 Hz; fs = 200 kHz, N = 32768 samples/capture
+  simulated limits: V 108-118 Vrms, f 360-800 Hz, THD <= 5.0%, single harmonic <= 3.5%, |DC| <= 0.1 V
+  deterministic: formulaic noise/harmonics, no randomness
+
+[1] High-resolution DFT: frequency and RMS
+  D01 clean 417 Hz / 115 Vrms: freq within 0.02 Hz, Vrms within 0.1% f = 417.0000 Hz, Vrms = 115.0508               PASS
+    METRIC freq_err_clean_Hz = 1.26479e-05
+  D02 same estimate with switching noise + harmonics: freq within 0.02 Hz f = 417.0000 Hz (err 0.0000)                   PASS
+
+[2] Harmonic measurement and THD
+  H01 injected 3rd (2.0%) and 5th (1.5%) harmonics recovered within 3% relative 3rd 2.3000 Vrms (inj 2.3000), 5th 1.7254 (inj 1.7250) PASS
+  H02 THD matches analytic sqrt(2%^2+1.5%^2) within 0.3% abs THD = 2.500% (expect 2.500%)                   PASS
+    METRIC thd_noisy_pct = 2.50023
+  H03 clean waveform THD < 0.5%                            THD = 0.0001%                                  PASS
+
+[3] Automated limit checks (simulated 704F-style table)
+  L01 in-spec noisy capture passes with zero violations    violations = none                              PASS
+  L02 out-of-spec capture flagged on voltage, frequency, THD and DC 5 violations: ['voltage 120.23 Vrms outside 108-118', 'frequency 850.00 Hz outside 360-800', 'THD 6.00% > 5.0%', 'DC content 0.500 V > 0.1 V', 'harmonic 5 at 6.00% of fundamental > 3.5%'] PASS
+  L03 single-harmonic spike (3rd at 4%, THD 4% < 5%) still flagged via the per-harmonic limit THD 4.00%, violations ['harmonic 3 at 4.00% of fundamental > 3.5%'] PASS
+
+[4] Variable-frequency sweep 360-800 Hz
+  L04 every sweep frequency estimated within 1 Hz          max err 0.0000 Hz over 12 points (360..800 step 40) PASS
+    METRIC max_freq_err_sweep_Hz = 1.87982e-05
+  L05 850 Hz capture flagged as out of the 360-800 Hz band f est 850.00 Hz -> ['frequency 850.00 Hz outside 360-800'] PASS
+
+10/10 checks passed
+exit code 0
