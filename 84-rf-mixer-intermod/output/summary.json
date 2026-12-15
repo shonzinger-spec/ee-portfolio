@@ -1,0 +1,28 @@
+{
+  "rf_hz": 2450000000.0,
+  "lo_hz": 2400000000.0,
+  "desired_if_hz": 50000000.0,
+  "if_low_hz": 40000000.0,
+  "if_high_hz": 160000000.0,
+  "rf_input_vpeak_v": 0.2,
+  "lo_input_vpeak_v": 0.2,
+  "polynomial_order_max": 7,
+  "unique_spectral_lines_including_dc": 57,
+  "positive_frequency_lines": 56,
+  "lines_inside_if_band": 3,
+  "spurs_inside_if_band": 2,
+  "strongest_in_band_spur_dbv_peak": -98.24437164380916,
+  "desired_if_line_found": 1,
+  "polynomial_coefficients_v_per_v_order": [
+    0.0,
+    1.0,
+    0.08,
+    0.025,
+    0.01,
+    0.003,
+    0.001,
+    0.0003
+  ],
+  "coefficient_status": "illustrative, not fitted to a physical mixer",
+  "model_scope": "memoryless two-tone polynomial; ideal frequency products, no device/filter/noise model"
+}

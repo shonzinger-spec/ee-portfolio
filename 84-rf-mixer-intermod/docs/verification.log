@@ -1,0 +1,17 @@
+Prompt 84 — verification record
+
+Environment: Python 3.13.2; pytest 9.0.2; Python standard library only.
+
+Command: python3 -m pytest -q
+Result: 8 passed.
+
+Command: python3 tools/negative_gate.py
+Method: copied model and test files to a temporary directory; reduced both LO positive/negative Fourier input coefficients from A_LO/2 to A_LO/4; ran the hand-derived second-order difference-tone test.
+Result: mutant rejected. The mutant produced 0.0016 V peak at the 50 MHz difference line instead of the expected 0.0032 V peak, so the amplitude assertion failed. The gate script returned PASS because it detected the expected failure.
+
+Command: python3 -m rfmixer --output output
+Result: completed; generated products.csv, summary.json, and spectrum.svg. CSV has 57 grouped lines including DC (56 positive-frequency lines); SVG parsed as XML; summary parsed as JSON.
+
+Default run inputs: RF 2.45 GHz and LO 2.40 GHz, both 0.20 V peak. Desired difference IF is 50 MHz. Configured IF band is 40–160 MHz. With the illustrative polynomial coefficients in summary.json, the output contains three lines in the band: the desired 50 MHz line, plus modeled spurs at 100 MHz (-98.2444 dBV peak) and 150 MHz (-147.9588 dBV peak). The example products 2*fRF-fLO=2.50 GHz and 3*fLO-2*fRF=2.30 GHz appear at third/fifth order contributions respectively (the latter also has a seventh-order contribution). These are analytic polynomial outputs, not measured device performance.
+
+The coefficients are explicitly marked illustrative and not fitted to a physical mixer. No transistor/device dynamics, filters, noise, compression, actual RF hardware, or receiver behavior was simulated.
