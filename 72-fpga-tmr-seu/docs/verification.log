@@ -1,0 +1,19 @@
+Prompt 72 local verification (Icarus Verilog 11.0; Python 3)
+============================================================
+
+Commands:
+  python3 -m unittest discover -s tests -v
+  sh tests/negative_gate.sh
+  python3 -m tmr.sim --rtl rtl/tmr_pipeline.v --out output
+
+Results:
+  Unit tests: PASS (5 tests; each runs Icarus Verilog)
+  Negative first-lane-only voter mutant: PASS (mutant rejected in isolated temporary copy)
+  Seed 72026, per-cycle injection probability 0.12, 48 cycles: 12 single-lane bit-flip events
+  Fault-free reference mismatches: 0
+  TMR voted-output mismatches under scheduled single-lane events: 0
+  Replica-cycle divergences observed before correction: 12
+  Simultaneous two-replica upset: voter protection fails as expected (documented TMR limit)
+  Artifacts: output/trace.csv, output/summary.csv
+
+This verifies behavioral simulation only. No FPGA synthesis, timing, place-and-route, radiation, device, or flight qualification is included.

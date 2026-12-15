@@ -1,0 +1,19 @@
+# Prompt 72 — FPGA TMR single-event-upset simulator
+
+A small Verilog triple-modular-redundancy pipeline with a Python/Icarus Verilog fault-injection harness. Three replicas process the same 16-bit stream; a bitwise majority voter feeds back the accepted state to scrub a single diverged replica on the next clock.
+
+## Run
+
+Requires Python 3.10+, Icarus Verilog (`iverilog` and `vvp`), and uses no Python packages.
+
+```sh
+python3 -m unittest discover -s tests -v
+sh tests/negative_gate.sh
+python3 -m tmr.sim --rtl rtl/tmr_pipeline.v --out output
+```
+
+The seeded Bernoulli injection run writes a cycle trace and summary. It is a logic-level demonstration; the event probability is chosen for test visibility and is not a radiation cross-section or mission-rate model.
+
+## Limits
+
+The HDL is not synthesized or placed/routed for an aerospace FPGA. Clock-domain behavior, configuration-memory upsets, multi-bit upsets, common-mode faults, voter hardening, timing, power, radiation flux, and device-specific fault data are outside scope. The demonstration does not establish radiation tolerance or flight readiness.

@@ -1,0 +1,7 @@
+metric,value
+seed,72026
+per_cycle_seu_probability,0.12
+cycles,48
+single_replica_seu_events,12
+voted_output_mismatches,0
+replica_cycle_divergences,12
