@@ -1,0 +1,6 @@
+# Verification record — Prompt 120
+
+- Strict C11/OpenSSL EVP host tests pass: valid signed image is accepted; payload tamper returns digest failure; signature tamper returns signature failure; version rollback, region bounds, and truncated image are rejected.
+- Negative gate: bypassing EVP signature verification in a temporary source copy causes the tampered-signature assertion to fail.
+- The test generates a fresh ephemeral RSA-2048 keypair; no private key is persisted.
+- No target MCU, protected rollback counter, hardware trust anchor, encryption, TOCTOU control, side-channel analysis, or safety certification is provided. Opus security review pending.
