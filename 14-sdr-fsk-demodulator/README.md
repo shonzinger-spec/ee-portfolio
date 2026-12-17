@@ -1,5 +1,9 @@
 # Project 14 — 2-FSK software-defined radio receiver (Prompt 9)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#14)**
+
+[![FSK demodulation · In phase and Quadrature · Time (ms)](../docs/motion/14.gif)](https://shonzinger-spec.github.io/ee-portfolio/#14)
+
 This software-only demonstration generates continuous-phase binary FSK complex I/Q samples, adds seeded AWGN, carrier offset, and an integer sample-phase offset, then recovers the payload. The batch receiver acquires coarse carrier frequency and timing from the known alternating preamble, digitally downconverts with an NCO, applies matched correlators for the two FSK tones, tracks residual carrier frequency with a decision-directed second-order loop, searches the sync word, and checks payload length and a 16-bit additive checksum.
 
 The default synthetic link uses 96 ksample/s, 1.2 ksymbol/s, 80 samples per symbol, and tones at ±2.4 kHz; bit 1 selects the positive tone. A frame contains a 16-bit alternating preamble, an 8-bit sync word, an 8-bit payload length, up to 255 payload bytes, and a 16-bit additive checksum.

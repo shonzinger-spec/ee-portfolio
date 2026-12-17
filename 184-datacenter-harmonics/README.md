@@ -1,5 +1,9 @@
 # Data-center bus-duct harmonic screening (Prompt 184)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#184)**
+
+[![Bus duct harmonics · Phase A and Limit · Harmonic](../docs/motion/184.gif)](https://shonzinger-spec.github.io/ee-portfolio/#184)
+
 This Python tool synthesizes a coherent three-phase current waveform for distributed non-linear server PSU loads, extracts per-rack RMS harmonic phasors through order 50, and propagates them through a reduced radial source/transformer/PDU/busway/rack impedance model. It reports individual voltage harmonics, voltage THD, current harmonics as a percentage of demand current, current TDD, and aggregate neutral triplen current. Outputs are `harmonics.csv`, `summary.json`, and `pcc_harmonics.svg`.
 
 ## Simulation output

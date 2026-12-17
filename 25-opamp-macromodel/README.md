@@ -1,5 +1,9 @@
 # Generic precision op-amp SPICE macro-model
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#25)**
+
+[![Op-amp frequency and current limits · Input and Output · Time (ms)](../docs/motion/25.gif)](https://shonzinger-spec.github.io/ee-portfolio/#25)
+
 A parameterized behavioral subcircuit for exploring a precision, low-noise op-amp in ngspice. It includes finite open-loop gain with two poles, input offset, bias currents, a frequency-dependent common-mode path, resistor-derived input voltage noise, finite output resistance, rail headroom, and output-current limiting. This is a generic simulation model, not a model of a particular component.
 
 ## Simulation output

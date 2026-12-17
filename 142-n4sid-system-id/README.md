@@ -1,5 +1,9 @@
 # MIMO N4SID system identification
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#142)**
+
+[![MIMO system identification · True response and Identified · Sample](../docs/motion/142.gif)](https://shonzinger-spec.github.io/ee-portfolio/#142)
+
 A Python teaching utility that ingests synchronized input/output logs and estimates a discrete-time MIMO state-space realization using block-Hankel subspace projection, SVD, and least-squares state-space fitting. It reports A, B, C, D and estimated joint process/measurement residual covariance blocks Q, S, R.
 
 Run the synthetic demonstration:

@@ -1,5 +1,9 @@
 # Data-center predictive cooling controller (Prompt 182)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#182)**
+
+[![Predictive cooling · Predictive and Baseline · Time (h)](../docs/motion/182.gif)](https://shonzinger-spec.github.io/ee-portfolio/#182)
+
 This Python utility simulates a synthetic 24-rack, multi-megawatt data-center floor and applies a receding-horizon controller to chilled-water setpoint and air-handler fan speed. Each control step forecasts the same deterministic IT/ambient profile for several steps, screens candidate settings against a rack-inlet temperature limit, and chooses the lowest modeled facility-energy cost. A fixed cold-water/full-fan case provides a conservative comparison.
 
 ## Simulation output

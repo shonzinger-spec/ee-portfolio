@@ -1,5 +1,9 @@
 # Pacemaker defibrillation-transient protection model
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#36)**
+
+[![Defibrillation transient protection · Clamp and Amplifier · Time (s)](../docs/motion/36.gif)](https://shonzinger-spec.github.io/ee-portfolio/#36)
+
 An ngspice transient teaching model for a high-energy capacitive surge source, voltage-triggered spark-gap/GDT stage, series isolation, and secondary silicon clamps at a simplified sensing-amplifier input. The example source capacitor stores 360 J at its initial condition; the deck records the protected-node response.
 
 The pulse and protector are idealized abstractions. They do not reproduce a standardized test generator or any specific external defibrillator waveform. IEC 60601-2-4 does not define one universal shock waveshape; see `docs/references.md`. The circuit is not a device design, a compliance test, or evidence of safe pacemaker operation. No hardware guidance should be inferred. Standards-based medical-device protection requires qualified engineering, controlled test equipment, and formal risk management.

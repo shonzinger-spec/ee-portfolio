@@ -1,0 +1,38 @@
+16v 0,1 h pu Maximum|Minimum
+20 0,1 s W P&O|Incremental
+24 2 ms V Output deviation
+30 1,2 h A Measured|Reference
+36 1,2 s V Clamp|Amplifier
+55 1 s °C Junction
+56 2,3 h Ω Estimated|True resistance
+57 0,1 Coupling % SS|LCC
+59 0,1 years % 25 °C|35 °C
+65 0,1 s A PSU 0|PSU 1
+67 0,1 ms V Utility|Generator
+71 0,1 Orbits rad/s B-dot|Uncontrolled
+73 0 ms V Bus voltage
+75 0,1 s rad Open loop|Closed loop
+77 0 Half-bit level Bus
+79 3,4 Timer-tick mA Active|Body diode
+81 0,1 Frequency(GHz) VSWR L match|Pi match
+83 0,1 Frequency(GHz) dB Coupled|Through
+85 0 Drive(V) ratio Optical power
+87 0,1 ns a.u. Input|After 10 m
+89 0 Spans dB OSNR
+90 0,1 Width(mm) Ω 0.12 mm gap|0.20 mm gap
+91 0,1 s logic Optical sensor|Solenoid
+92 0,1 s position Joint 1|Joint 2
+94 0,1 s rad Joint 1|Joint 2
+95 3,4 min °C Ziegler–Nichols|Tyreus–Luyben
+97 0,1 s ° Command|Achieved
+98 0,1 s m Tank 1|Tank 2
+184 0,1 Harmonic %IL Phase A|Limit
+186 0,1 s A Phase A|Phase B
+198 2,3 s ° AVR|AVR + PSS
+202 0,1 s µm Uncompensated|Compensated
+206 0,1 s N Soft to medium|Medium to firm
+222 0,1 s ° True roll|EKF
+99 2,3 ms mrad/s Feedforward off|Feedforward on
+208 0,1 s m Master|Slave
+212 0,1 SNR(dB) bit/s/Hz ZF|MMSE
+218 0,1 Frequency(GHz) dB Through|Coupled

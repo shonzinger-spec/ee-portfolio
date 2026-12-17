@@ -1,5 +1,9 @@
 # 85 - Silicon photonics MZI modulator (carrier-plasma dispersion model)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#85)**
+
+[![Mach–Zehnder modulator · Optical power · Drive(V)](../docs/motion/85.gif)](https://shonzinger-spec.github.io/ee-portfolio/#85)
+
 ## Simulation output
 
 ![Mzi transfer and rf](docs/img/mzi_transfer_and_rf.png)

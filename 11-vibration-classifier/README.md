@@ -1,5 +1,9 @@
 # Project 11 — Edge vibration fault classifier (synthetic, open source)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#11)**
+
+[![Vibration fault classification · X axis and Y axis · Time (s)](../docs/motion/11.gif)](https://shonzinger-spec.github.io/ee-portfolio/#11)
+
 This project generates three-axis accelerometer windows for four deliberately distinct synthetic signatures: normal operation, rotating imbalance, impulsive outer-race damage, and misalignment. It extracts RMS, kurtosis, crest factor, and dominant spectral frequencies, then applies a transparent fixed-point rule classifier. It is a DSP demonstration; it is not a trained model or a field-validated predictive-maintenance system.
 
 Run `python3 -m pytest -q`, `python3 main.py`, and `python3 validate.py`. The held-out study uses seeds 900–919 at three injected noise levels (0.05, 0.12, 0.20 m/s²), totaling 240 synthetic windows. Accuracy was 1.000 at each level, reflecting the intentionally separated signal templates rather than real-world generalization. Numbers come from `docs/validation.log`; unit tests are in `docs/pytest.log` and the mutant check in `docs/negative_gate.log`. The confusion plot is `docs/confusion_matrices.png`.

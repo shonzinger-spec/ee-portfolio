@@ -1,5 +1,9 @@
 # 61 - UPS N+2 redundant Markov reliability model (CTMC)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#61)**
+
+[![UPS redundancy · State probability · Failed modules](../docs/motion/61.gif)](https://shonzinger-spec.github.io/ee-portfolio/#61)
+
 ## Simulation output
 
 ![Markov reliability](docs/img/markov_reliability.png)

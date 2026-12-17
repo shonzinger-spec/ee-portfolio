@@ -1,5 +1,9 @@
 # 08 - Oscillometric Blood-Pressure (NIBP) Simulator and Analyzer (synthetic subjects)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#08)**
+
+[![Oscillometric cuff pressure · Cuff pressure · Time (s)](../docs/motion/08.gif)](https://shonzinger-spec.github.io/ee-portfolio/#08)
+
 ![Oscillometric cuff pressure model output](docs/img/cuff_trace.png)
 
 ## In plain words

@@ -1,5 +1,9 @@
 # Project 12 — Classical CAN bus traffic simulator (simulated, open source)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#12)**
+
+[![CAN arbitration · Engine speed · Time (ms)](../docs/motion/12.gif)](https://shonzinger-spec.github.io/ee-portfolio/#12)
+
 An event-driven software model of periodic vehicle ECUs sharing a classical CAN bus. It encodes standard and extended identifiers, applies dominant-zero arbitration, calculates CRC-15/CAN, stuffs bit sequences, and reports frame timing, arbitration losers and injected error labels. Payload bytes can be decoded into named engineering signals by the example application.
 
 Run `python3 -m pytest -q`, `python3 main.py`, and `python3 validate.py`.

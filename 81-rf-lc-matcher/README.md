@@ -1,5 +1,9 @@
 # 81 - RF LC matching network synthesis utility (L / Pi / T to 50 ohm + VSWR)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#81)**
+
+[![LC matching networks · L match and Pi match · Frequency(GHz)](../docs/motion/81.gif)](https://shonzinger-spec.github.io/ee-portfolio/#81)
+
 ## Simulation output
 
 ![Vswr curves](docs/img/vswr_curves.png)

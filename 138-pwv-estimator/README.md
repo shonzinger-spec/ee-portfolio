@@ -1,5 +1,9 @@
 # Prompt 138 — Synthetic Pulse Transit-Time Estimator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#138)**
+
+[![Pulse wave velocity · Proximal and Distal · Time (s)](../docs/motion/138.gif)](https://shonzinger-spec.github.io/ee-portfolio/#138)
+
 An educational DSP pipeline for synchronized synthetic proximal carotid and distal femoral PPG-like waveforms. It detects pulse peaks and rising-foot crossings, refines each threshold crossing with cubic upsampling and zero-crossing interpolation, matches pulses, and reports a synthetic pulse transit time (PTT) and path-length/mean-PTT ratio.
 
 > **Not a diagnostic tool.** Signals, path length, transit delay, and noise are generated fixtures. This is not validated on people or clinical sensors, and its velocity output must not be used for diagnosis or care.

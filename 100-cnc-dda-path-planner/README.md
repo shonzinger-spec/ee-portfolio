@@ -1,5 +1,9 @@
 # Multi-axis CNC DDA path planner (simulated, open source)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#100)**
+
+[![CNC interpolation · X and Y · Time (s)](../docs/motion/100.gif)](https://shonzinger-spec.github.io/ee-portfolio/#100)
+
 Prompt 100: converts an arbitrary sequence of axis-coordinate waypoints into synchronized integer step/direction events using a multi-axis DDA accumulator. Waypoints are quantized to configured steps per unit. Each straight segment receives a triangular or trapezoidal rest-to-rest path-speed profile under a requested feed, global feed limit, path acceleration, and per-axis speed caps. The CLI writes pulse events, segment summaries, and axis-position plots.
 
 ## Simulation output

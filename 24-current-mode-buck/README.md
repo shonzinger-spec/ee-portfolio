@@ -1,5 +1,9 @@
 # Peak current-mode buck converter loop model (simulated, open source)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#24)**
+
+[![Peak current mode control · Output deviation · Time (ms)](../docs/motion/24.gif)](https://shonzinger-spec.github.io/ee-portfolio/#24)
+
 A state-space averaged model of a synchronous buck converter linearized around an operating point. The power stage includes inductor DCR and capacitor ESR. A peak-current-mode modulator includes current-sense gain and an artificial slope-compensation ramp; a PI voltage controller is analyzed through open-loop and closed-loop frequency responses. The project also integrates a small-signal reference step response.
 
 ## Simulation output

@@ -1,5 +1,9 @@
 # Prompt 70 — ground-grid voltage screening tool
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#70)**
+
+[![Ground grid voltage · Surface voltage · y (m)](../docs/motion/70.gif)](https://shonzinger-spec.github.io/ee-portfolio/#70)
+
 A Python educational screening calculator that accepts layered apparent soil resistivity inputs, grid geometry, rods, ground-fault current and current split, and maps approximate surface/touch/step voltages.
 
 ## Simulation output

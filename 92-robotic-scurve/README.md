@@ -1,5 +1,9 @@
 # Robotic joint S-curve motion planner (simulated, open source)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#92)**
+
+[![S-curve motion planning · Joint 1 and Joint 2 · Time (s)](../docs/motion/92.gif)](https://shonzinger-spec.github.io/ee-portfolio/#92)
+
 Prompt 92: plans independent rest-to-rest joint moves using the classical seven-segment constant-jerk profile. It chooses the peak velocity under per-joint velocity, acceleration, and absolute jerk limits, then time-stretches the shorter moves so all joints finish together. Exact constant-jerk integration produces sampled position, velocity, acceleration, and jerk in CSV; the CLI also writes a JSON summary and plot.
 
 ## Simulation output

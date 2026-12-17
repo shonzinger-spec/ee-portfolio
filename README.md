@@ -2,20 +2,20 @@
 
 **Shon Zinger** · Electrical Engineering, York University
 
-[Browse by field](#browse-by-field) · [Verification notes](#verification-notes) · [Embedded C libraries](#embedded-c-libraries)
+**[Open Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/)** · [Browse by field](#browse-by-field) · [Verification notes](#verification-notes) · [Embedded C libraries](#embedded-c-libraries)
 
 ## Start here
 
-Choose a plot to open the model and its tests. These results come from software simulations and synthetic data. No hardware was built.
+Choose a waveform to open its controls. [Signal Lab](https://shonzinger-spec.github.io/ee-portfolio/) has 141 interactive previews. Steer an antenna beam, change the load on a converter or pause a processor clock. All results come from software models or synthetic data.
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="02-sync-buck/"><strong>02 · Synchronous buck converter</strong><br><br><img src="02-sync-buck/docs/img/main_py_buck.png" alt="See how a 12 V to 5 V converter responds to a sudden load change." width="440"></a><br>See how a 12 V to 5 V converter responds to a sudden load change.</td>
-<td width="50%" valign="top"><a href="86-fmcw-range-doppler/"><strong>86 · FMCW radar</strong><br><br><img src="86-fmcw-range-doppler/docs/img/range_doppler.png" alt="Find two moving targets by their range and Doppler shift." width="440"></a><br>Find two moving targets by their range and Doppler shift.</td>
+<td width="50%" valign="top"><a href="https://shonzinger-spec.github.io/ee-portfolio/#02"><img src="docs/motion/02.gif" alt="02 · Synchronous buck converter" width="440"></a><br>Compare voltage dips at different loads.<br><a href="https://shonzinger-spec.github.io/ee-portfolio/#02"><strong>Open controls ↗</strong></a> · <a href="02-sync-buck/">Project files</a></td>
+<td width="50%" valign="top"><a href="https://shonzinger-spec.github.io/ee-portfolio/#86"><img src="docs/motion/86.gif" alt="86 · FMCW radar" width="440"></a><br>Move a radar target and watch the beat frequency change.<br><a href="https://shonzinger-spec.github.io/ee-portfolio/#86"><strong>Open controls ↗</strong></a> · <a href="86-fmcw-range-doppler/">Project files</a></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="10-ecg-qrs/"><strong>10 · ECG beat detection</strong><br><br><img src="10-ecg-qrs/docs/img/ecg_detection.png" alt="Compare detected heartbeats with the synthetic ECG reference." width="440"></a><br>Compare detected heartbeats with the synthetic ECG reference.</td>
-<td width="50%" valign="top"><a href="42-risc8-core/"><strong>42 · RISC pipeline timing</strong><br><br><img src="42-risc8-core/docs/img/waveform.png" alt="Trace a pipeline stall and a taken branch clock by clock." width="440"></a><br>Trace a pipeline stall and a taken branch clock by clock.</td>
+<td width="50%" valign="top"><a href="https://shonzinger-spec.github.io/ee-portfolio/#10"><img src="docs/motion/10.gif" alt="10 · ECG beat detection" width="440"></a><br>Change the simulated heart rate and compare peak spacing.<br><a href="https://shonzinger-spec.github.io/ee-portfolio/#10"><strong>Open controls ↗</strong></a> · <a href="10-ecg-qrs/">Project files</a></td>
+<td width="50%" valign="top"><a href="https://shonzinger-spec.github.io/ee-portfolio/#42"><img src="docs/motion/42.gif" alt="42 · RISC pipeline timing" width="440"></a><br>Step through the clock, stalls and branch signals.<br><a href="https://shonzinger-spec.github.io/ee-portfolio/#42"><strong>Open controls ↗</strong></a> · <a href="42-risc8-core/">Project files</a></td>
 </tr>
 </table>
 
@@ -39,6 +39,8 @@ Choose a plot to open the model and its tests. These results come from software 
 </details>
 
 ## Browse by field
+
+The galleries show full project figures. Each animated preview links to a live calculation or a recorded run with playback, zoom and sample readings. The ladder generator produces a schematic, and the four C libraries below use host tests.
 
 | Gallery | Projects | Examples |
 | :--- | ---: | :--- |

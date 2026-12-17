@@ -1,5 +1,9 @@
 # SCARA kinematics and Cartesian path tracker (simulated, open source)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#94)**
+
+[![SCARA tool path · Joint 1 and Joint 2 · Time (s)](../docs/motion/94.gif)](https://shonzinger-spec.github.io/ee-portfolio/#94)
+
 Prompt 94: a three-axis SCARA position-kinematics tool with a homogeneous-transform forward model, closed-form inverse kinematics for elbow-up and elbow-down configurations, and a Cartesian waypoint tracker that emits joint targets on a chosen elbow branch. The CLI writes CSV targets with forward-kinematics residuals, a JSON summary, and Cartesian/joint plots.
 
 ## Simulation output

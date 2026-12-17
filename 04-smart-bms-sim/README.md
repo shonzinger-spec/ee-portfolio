@@ -1,5 +1,9 @@
 # 04 - Smart Battery Management System Simulator (4S Li-ion)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#04)**
+
+[![Four-cell battery protection · Cell 1 and Cell 2 · Time (s)](../docs/motion/04.gif)](https://shonzinger-spec.github.io/ee-portfolio/#04)
+
 ![Four-cell battery protection model output](docs/img/main_py_bms.png)
 
 ## In plain words

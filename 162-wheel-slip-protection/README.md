@@ -1,5 +1,9 @@
 # Wheel-slip traction protection simulator (Prompt 162)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#162)**
+
+[![Wheel slip protection · Vehicle and Rim · Time (s)](../docs/motion/162.gif)](https://shonzinger-spec.github.io/ee-portfolio/#162)
+
 This simulated, open source educational project couples a single driven wheelset to a vehicle mass through a nonlinear adhesion-versus-slip curve. A sampled controller uses quantized and filtered vehicle/wheel speed to reduce a traction torque cap when slip rises, then restores it with hysteresis. The example compares fixed torque with the limiter across dry, wet, leaf-contaminated, and icy intervals.
 
 ## Simulation output

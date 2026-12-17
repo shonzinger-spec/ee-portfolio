@@ -1,5 +1,9 @@
 # Grounded CPW impedance and sizing (simulated, open source)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#90)**
+
+[![Coplanar waveguide sizing · 0.12 mm gap and 0.20 mm gap · Width(mm)](../docs/motion/90.gif)](https://shonzinger-spec.github.io/ee-portfolio/#90)
+
 Prompt 90: a quasi-static grounded coplanar waveguide calculator with complete elliptic integrals evaluated by the arithmetic-geometric mean. It estimates characteristic impedance and effective permittivity, solves for a target width or slot gap, and writes geometry sweeps and plots.
 
 ## Simulation output

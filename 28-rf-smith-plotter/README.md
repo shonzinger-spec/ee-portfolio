@@ -1,5 +1,9 @@
 # RF microstrip and Smith chart tool
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#28)**
+
+[![Smith chart matching · Reflection · Matching step](../docs/motion/28.gif)](https://shonzinger-spec.github.io/ee-portfolio/#28)
+
 Python utility for estimating quasi-static microstrip impedance and synthesizing ideal lumped L networks that transform a complex load to 50 ohms at 5.8 GHz. It writes the selected topology and component values to JSON and renders the impedance trajectory on a matplotlib Smith chart.
 
 Run from this folder:

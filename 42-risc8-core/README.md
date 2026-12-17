@@ -1,5 +1,9 @@
 # Pipelined 8-bit RISC core
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#42)**
+
+[![RISC pipeline timing · Signal · Time (ns)](../docs/motion/42.gif)](https://shonzinger-spec.github.io/ee-portfolio/#42)
+
 A synthesizable, small Harvard-style 8-bit processor with five pipeline stages (IF/ID/EX/MEM/WB), an explicit 16-bit instruction format, combinational ALU, register file, byte data memory, forwarding, load-use interlock, and EX-stage branch flush. The included Icarus Verilog testbench checks all ALU operations, dependent writes, store/load, one-cycle load-use stall, wrong-path store suppression, and program halt.
 
 Run `./scripts/run_tests.sh` (Icarus Verilog required). The instruction set and implementation limits are in `docs/isa.md`. This educational RTL is not a production CPU, security boundary, or validated timing-closed design.

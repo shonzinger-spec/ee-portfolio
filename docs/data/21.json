@@ -1,0 +1,1 @@
+{"axis":"Current(A)","unit":"s","names":["Primary","Backup"],"source":"docs/coordination_matrix.csv","parameter":"Scenario","cases":{"Reference":[[1500.0,3200.0,6000.0],[1.584796828,0.5114356444,0.3197037974],[3.44682932,1.043897576,0.6235264778]]}}

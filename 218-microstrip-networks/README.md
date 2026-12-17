@@ -1,5 +1,9 @@
 # Microstrip coupled-line and Wilkinson design sweeps
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#218)**
+
+[![Coupled lines and Wilkinson splitters · Through and Coupled · Frequency(GHz)](../docs/motion/218.gif)](https://shonzinger-spec.github.io/ee-portfolio/#218)
+
 This Python tool searches initial dimensions for a symmetric microstrip directional coupler and a 3-port Wilkinson divider, then sweeps their modeled S parameters around a selected center frequency.
 
 ## Simulation output

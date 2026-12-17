@@ -1,5 +1,9 @@
 # Fixed-Point 3-Band Audio Equalizer (Prompt 4)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#221)**
+
+[![Fixed-point audio equalizer · Input energy and Output energy · Frequency(Hz)](../docs/motion/221.gif)](https://shonzinger-spec.github.io/ee-portfolio/#221)
+
 A portable C11 model of a three-section audio equalizer: bass low shelf, mid peaking EQ, and treble high shelf. The DSP implementation uses signed Q1.15 samples, signed Q3.13 normalized biquad coefficients, widened integer accumulators, explicit rounding, and saturation. No floating-point types or floating-point library calls appear in `src/` or `tests/`.
 
 ## Simulation output

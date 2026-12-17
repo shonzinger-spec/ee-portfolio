@@ -1,5 +1,9 @@
 # EV motor NVH harmonic current injector
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#58)**
+
+[![Motor harmonic cancellation · Baseline and Compensated · Time (s)](../docs/motion/58.gif)](https://shonzinger-spec.github.io/ee-portfolio/#58)
+
 Prompt 58: a simulated feed-forward q-axis current injector that estimates nonlinear 6th- and 12th-electrical-order stator force/torque ripple and generates counter-current waveforms. The example compares torque ripple and a lumped torsional-mount vibration proxy with injection disabled and enabled.
 
 This is a numerical demonstration using synthetic motor and mechanical parameters. Vibration reduction in the example is relative to this model only; it is not a measured acoustic result or a production FOC calibration.

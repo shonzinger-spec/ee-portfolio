@@ -1,5 +1,9 @@
 # Prompt 134 — Synthetic Fetal ECG Separation
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#134)**
+
+[![Fetal ECG separation · Synthetic fetal estimate · Time (s)](../docs/motion/134.gif)](https://shonzinger-spec.github.io/ee-portfolio/#134)
+
 An educational signal-processing pipeline for simulated maternal abdominal ECG mixtures. It combines multi-channel whitening/symmetric FastICA to separate maternal and fetal source estimates, maternal-reference component selection, and a normalized LMS cancellation pass. It exports the synthetic source, mixed channels, separated traces, and offline QRS scoring.
 
 > **Not a clinical monitor.** This project uses generated ECG-like signals and known synthetic ground truth. It is not validated on patient data, cannot identify fetal heart conditions, and must not be used for diagnosis or care.

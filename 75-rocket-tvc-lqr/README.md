@@ -1,5 +1,9 @@
 # 75 - Rocket gimbal actuator (TVC) state-space + LQR optimizer
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#75)**
+
+[![Gimbal control response · Open loop and Closed loop · Time (s)](../docs/motion/75.gif)](https://shonzinger-spec.github.io/ee-portfolio/#75)
+
 ## Simulation output
 
 ![Tvc response](docs/img/tvc_response.png)

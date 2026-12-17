@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Signal Lab · Shon Zinger</title>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="lab.js"></script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="#82"><svg viewBox="0 0 42 32" width="42" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" d="M0 17H8L14 4L22 28L29 9L34 17H42"/></svg>Signal Lab</a>
+<span class="author">Shon Zinger</span>
+<a class="home" href="https://github.com/shonzinger-spec/ee-portfolio">EE portfolio ↗</a>
+</div></header>
+<main>
+<div class="intro"><div><div id="field" class="kicker"></div><h1 id="title">Loading simulation…</h1></div>
+<label class="library">Explore projects<select id="projects" disabled></select></label></div>
+<p id="error" role="alert" hidden></p>
+<section id="deck" hidden>
+<div class="scope">
+<div class="screen">
+<div class="readings" id="readings"></div>
+<canvas id="plot" aria-label="Signal plot. Use the position slider below to read individual samples."></canvas>
+<div id="axis"></div>
+</div>
+<div class="transport">
+<button id="play">Play</button>
+<input type="range" id="cursor" aria-label="Trace position" min="0" max="10000" value="0">
+<select aria-label="Playback speed" id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</div>
+</div>
+<aside>
+<div class="mode"><span id="badge"></span><button class="text" id="reset">Reset</button></div>
+<div id="parameters"></div>
+<label>Horizontal zoom<select id="zoom"><option value="1">Full sweep</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select></label>
+<p id="hint"></p>
+<div class="links"><a id="source">Model &amp; results ↗</a><a id="download" download>Data ↓</a></div>
+</aside>
+</section>
+<h2>Try another experiment</h2>
+<nav id="samples"></nav>
+<footer>Software models and synthetic signals only. Traces are sampled for display. Playback speed is illustrative. <a href="https://github.com/shonzinger-spec/ee-portfolio/tree/main/tools/lab">How the lab works ↗</a></footer>
+</main>
+</body></html>

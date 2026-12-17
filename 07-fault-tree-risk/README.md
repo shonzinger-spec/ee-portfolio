@@ -1,5 +1,9 @@
 # 07 - Fault Tree and Monte Carlo Risk Simulator (ISO 14971 style, hypothetical insulin pump)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#07)**
+
+[![Infusion pump fault tree · Running mean · Monte Carlo trials](../docs/motion/07.gif)](https://shonzinger-spec.github.io/ee-portfolio/#07)
+
 ![Infusion pump fault tree model output](docs/img/fault_tree.png)
 
 ## In plain words

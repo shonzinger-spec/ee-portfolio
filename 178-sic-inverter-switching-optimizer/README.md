@@ -1,5 +1,9 @@
 # SiC traction inverter gate-resistance optimizer (Prompt 178)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#178)**
+
+[![SiC gate resistance · Peak Vds · Gate resistance (Ω)](../docs/motion/178.gif)](https://shonzinger-spec.github.io/ee-portfolio/#178)
+
 This Python utility sweeps external gate resistance for a synthetic 800 V, three-phase SiC inverter with two interleaved lanes per phase. It reports estimated switching, gate-drive, and conduction losses together with peak drain voltage and slew rates. The bundled parameter set is illustrative and is not fitted to a vendor device.
 
 ## Simulation output

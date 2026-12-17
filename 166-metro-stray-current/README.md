@@ -1,5 +1,9 @@
 # Metro depot stray-current model (Prompt 166)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#166)**
+
+[![Metro stray current · Train 1 and Train 2 · Time (s)](../docs/motion/166.gif)](https://shonzinger-spec.github.io/ee-portfolio/#166)
+
 This Python utility simulates DC rail leakage into a concrete trackbed, reinforcement grounding mesh and 2D soil resistor grid. Moving trains inject scheduled traction or regenerative current into a rail, and two return stations provide the modeled rail return paths. It reports rail/rebar/soil potentials, leakage-current profiles and an outward rebar-current exposure proxy.
 
 ## Simulation output

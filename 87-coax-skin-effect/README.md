@@ -1,5 +1,9 @@
 # 87 - Coaxial cable high-frequency skin-effect model (distributed-parameter line sim)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#87)**
+
+[![Coaxial cable skin effect · Input and After 10 m · Time (ns)](../docs/motion/87.gif)](https://shonzinger-spec.github.io/ee-portfolio/#87)
+
 ## Simulation output
 
 ![Pulse and attenuation](docs/img/pulse_and_attenuation.png)

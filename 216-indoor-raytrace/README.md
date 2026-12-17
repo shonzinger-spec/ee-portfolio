@@ -1,5 +1,9 @@
 # 2D indoor 6 GHz propagation grid
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#216)**
+
+[![Indoor propagation · Signal · x (m)](../docs/motion/216.gif)](https://shonzinger-spec.github.io/ee-portfolio/#216)
+
 This Python example estimates received power and SINR on a synthetic indoor floor plan with one serving AP, one co-channel interferer, and line-segment walls. It coherently adds a direct path, finite-wall single-bounce image-source reflections, and at most one strongest endpoint diffraction path when the direct path crosses a wall.
 
 ## Simulation output

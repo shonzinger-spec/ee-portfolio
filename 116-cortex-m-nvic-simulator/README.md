@@ -1,5 +1,9 @@
 # Cortex-M NVIC event simulator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#116)**
+
+[![Interrupt latency · Arrivals and Handler starts · Cycle](../docs/motion/116.gif)](https://shonzinger-spec.github.io/ee-portfolio/#116)
+
 A Python cycle-level model of nested interrupt arbitration. It applies configurable preemption priority and subpriority, exception entry/return costs, handler execution cycles, preemption, tail-chaining, and late-arrival vector replacement. It reports first-service latency and creates a JSON trace and timeline plot.
 
 ```bash

@@ -1,5 +1,9 @@
 # Delayed bilateral haptic link
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#208)**
+
+[![Haptic link delay · Master and Slave · Time (s)](../docs/motion/208.gif)](https://shonzinger-spec.github.io/ee-portfolio/#208)
+
 Educational 1-DOF simulation of a master joystick and a remote slave contacting a compliant virtual wall. It compares direct delayed force reflection with a scattering (wave-variable) communication channel and records mechanical and channel energy.
 
 ## Simulation output

@@ -1,5 +1,9 @@
 # H-tree clock distribution RC optimizer
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#104)**
+
+[![Clock tree skew · Elmore arrival · Sink number](../docs/motion/104.gif)](https://shonzinger-spec.github.io/ee-portfolio/#104)
+
 A deterministic educational model for clock-tree layout on a virtual die. It recursively divides a sink set into median-balanced groups, connects their hubs with rectilinear Manhattan branches, estimates wire R/C, computes sink Elmore arrival times, and exhaustively evaluates uniform buffer choices at selected internal tree levels.
 
 ```bash

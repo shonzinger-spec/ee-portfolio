@@ -1,5 +1,9 @@
 # Data-center PUE optimization engine
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#62)**
+
+[![Data center energy efficiency · Dry bulb and Wet bulb · Time (h)](../docs/motion/62.gif)](https://shonzinger-spec.github.io/ee-portfolio/#62)
+
 Prompt 62: an hourly forecast optimizer that maps IT load, outdoor dry-bulb temperature, and humidity to wet-bulb conditions, then chooses tower speed/cell count, water-side economizer contribution, and staged chiller operation under capacity limits. A dynamic program minimizes cooling energy plus configurable equipment-switching penalties over the forecast.
 
 The example profile is synthetic, and equipment curves are illustrative assumptions. This is not a calibrated facility model or a claim of real-world energy savings.

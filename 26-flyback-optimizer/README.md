@@ -1,5 +1,9 @@
 # Flyback magnetic design optimizer
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#26)**
+
+[![Flyback magnetics · Copper and Core · Candidate rank](../docs/motion/26.gif)](https://shonzinger-spec.github.io/ee-portfolio/#26)
+
 An auditable Python screening tool for comparing flyback core, turns, air-gap, and wire-gauge combinations. It reads core geometry and material-loss coefficients from CSV, estimates flux excursion, gap, winding fit, copper loss with a skin-depth multiplier, Steinmetz core loss, and efficiency, then ranks feasible candidates.
 
 All bundled data is explicitly illustrative. The CSV schema accepts values transcribed from manufacturer datasheets, but this repository does not bundle vendor data and does not claim a production-ready magnetic design. Verify material coefficients, waveform convention, fringing, insulation, thermal rise, EMI, and safety clearances with the actual datasheets and hardware process.

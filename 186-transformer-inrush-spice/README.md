@@ -1,5 +1,9 @@
 # Transformer inrush and tap sag (Prompt 186)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#186)**
+
+[![Transformer inrush · Phase A and Phase B · Time (s)](../docs/motion/186.gif)](https://shonzinger-spec.github.io/ee-portfolio/#186)
+
 Educational Ngspice model of energizing a nominal 2.5 MVA, 13.8 kV delta / 480 V grounded-wye transformer from a distribution line that also feeds parallel tap loads. It sweeps breaker closing point-on-wave, starts the core at a residual flux, represents saturation with a smooth magnetizing curve, and reports (a) winding inrush current and (b) the voltage sag the inrush causes on the line taps. It is not a design, utility-planning or compliance study.
 
 ## Simulation output

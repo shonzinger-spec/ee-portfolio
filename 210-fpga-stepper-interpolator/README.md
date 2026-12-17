@@ -1,5 +1,9 @@
 # Four-axis FPGA stepper pulse interpolator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#210)**
+
+[![Stepper pulse interpolation · Signal · Time (ns)](../docs/motion/210.gif)](https://shonzinger-spec.github.io/ee-portfolio/#210)
+
 Verilog-2001 RTL for synchronized integer X/Y/Z/A step commands. A signed delta vector is accepted as one command; the largest absolute component sets the master-tick count. Four independent error accumulators distribute the remaining pulses with integer Bresenham/DDA interpolation. Each axis receives exactly the absolute requested count, while the accumulator remainder stays below the major-axis length.
 
 ## Simulation output

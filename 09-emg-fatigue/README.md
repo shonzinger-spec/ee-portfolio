@@ -1,5 +1,9 @@
 # 09 - EMG muscle-fatigue monitor (synthetic contractions)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#09)**
+
+[![EMG muscle fatigue · Mean and Median · Time (s)](../docs/motion/09.gif)](https://shonzinger-spec.github.io/ee-portfolio/#09)
+
 ## Simulation output
 
 ![Dose response](docs/img/dose_response.png)

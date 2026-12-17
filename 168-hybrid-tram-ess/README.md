@@ -1,5 +1,9 @@
 # Hybrid tram energy storage model (Prompt 168)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#168)**
+
+[![Tram energy storage · Demand and Battery · Time (s)](../docs/motion/168.gif)](https://shonzinger-spec.github.io/ee-portfolio/#168)
+
 This simulation splits signed tram traction and regenerative-braking demand between a lithium-titanate battery proxy and an ultracapacitor proxy. A low-pass battery request sends fast residual pulses to the capacitor. Both stores obey SOC, power and conversion-efficiency limits. A battery-only case provides a comparison baseline.
 
 ## Simulation output

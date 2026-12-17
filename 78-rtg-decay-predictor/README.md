@@ -1,5 +1,9 @@
 # Prompt 78 — RTG isotope and thermocouple decay model
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#78)**
+
+[![Radioisotope power decay · Hot side and Cold side · Time (years)](../docs/motion/78.gif)](https://shonzinger-spec.github.io/ee-portfolio/#78)
+
 A 50-year Python RTG performance model coupling Pu-238 activity and heat decay to a reduced thermocouple Seebeck/resistance drift model and matched-load electrical output.
 
 ## Simulation output

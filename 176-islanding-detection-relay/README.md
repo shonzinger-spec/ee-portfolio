@@ -1,5 +1,9 @@
 # Microgrid islanding relay simulation (Prompt 176)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#176)**
+
+[![Islanding detection · Island (matched load) and Grid connected · Time (s)](../docs/motion/176.gif)](https://shonzinger-spec.github.io/ee-portfolio/#176)
+
 This Python project simulates an inverter injecting a bounded active-frequency dither and reactive-power dither. A reduced-order grid/island response model feeds a relay that estimates dither-correlated frequency response, applies persistence, and latches a trip. The matched-load island case keeps passive frequency and voltage inside their bands so the active response path is exercised.
 
 ## Simulation output

@@ -1,5 +1,9 @@
 # Robust loop-shaping controller design
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#144)**
+
+[![Robust loop shaping · Nominal response · Time (s)](../docs/motion/144.gif)](https://shonzinger-spec.github.io/ee-portfolio/#144)
+
 This simulated, open-source project tunes a compact PI-plus-rolloff controller for a synthetic flexible-mode actuator. It searches a parameterized controller family against a sampled-frequency minimax weighted sensitivity objective over a finite set of plant variations, then reports closed-loop poles, crossover, phase/gain margins, peak sensitivity, weighted norm proxy, and step response.
 
 ```bash

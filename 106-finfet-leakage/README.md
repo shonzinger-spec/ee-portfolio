@@ -1,5 +1,9 @@
 # Sub-10-nm FinFET leakage profiler
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#106)**
+
+[![FinFET leakage · Total leakage · Length(nm)](../docs/motion/106.gif)](https://shonzinger-spec.github.io/ee-portfolio/#106)
+
 A compact Python sweep tool that separates thermionic subthreshold current, source-to-drain WKB tunneling, and high-k gate direct-tunneling proxy current. It varies channel length and temperature, writes a CSV and JSON summary, and plots static leakage power.
 
 ```bash

@@ -1,5 +1,9 @@
 # 59 - Battery State-of-Health degradation tracker (multi-year EV fleet)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#59)**
+
+[![Battery capacity fade · 25 °C and 35 °C · Time (years)](../docs/motion/59.gif)](https://shonzinger-spec.github.io/ee-portfolio/#59)
+
 ## Simulation output
 
 ![Soh degradation](docs/img/soh_degradation.png)

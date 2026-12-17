@@ -1,5 +1,9 @@
 # Prompt 126 — ANSI 21 Distance Relay Simulator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#126)**
+
+[![Distance relay zones · Phase A · Time (s)](../docs/motion/126.gif)](https://shonzinger-spec.github.io/ee-portfolio/#126)
+
 An educational, balanced three-phase waveform simulator for a transmission-line distance relay. It samples phase voltage/current, extracts one-cycle fundamental RMS phasors, computes the phase-A apparent impedance, and applies three forward mho zones with independent time delays.
 
 > **Not for protection or settings work.** This is a reduced synthetic model, not a protection-grade relay, commissioning tool, or standards-compliance demonstration. Have a qualified protection engineer review any real application.

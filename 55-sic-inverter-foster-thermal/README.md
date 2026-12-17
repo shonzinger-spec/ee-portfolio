@@ -1,5 +1,9 @@
 # 55 - SiC traction inverter thermal Foster network (transient T_j)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#55)**
+
+[![Inverter junction temperature · Junction · Time (s)](../docs/motion/55.gif)](https://shonzinger-spec.github.io/ee-portfolio/#55)
+
 ## Simulation output
 
 ![Foster tj](docs/img/foster_tj.png)

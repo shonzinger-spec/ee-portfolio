@@ -1,5 +1,9 @@
 # 64x8 multi-user MIMO precoding simulation
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#212)**
+
+[![Multi-user MIMO precoding · ZF and MMSE · SNR(dB)](../docs/motion/212.gif)](https://shonzinger-spec.github.io/ee-portfolio/#212)
+
 A reproducible narrowband downlink example compares zero-forcing (ZF) and regularized minimum mean-square error (MMSE) precoding for a 64-element half-wavelength ULA serving eight single-antenna users. Both methods use the same channel and are normalized to the same total transmit-power budget.
 
 ## Simulation output

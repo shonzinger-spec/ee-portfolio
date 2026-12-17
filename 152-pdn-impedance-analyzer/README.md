@@ -1,5 +1,9 @@
 # PDN impedance analyzer (Prompt 152)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#152)**
+
+[![Power distribution impedance · Impedance · Frequency(Hz)](../docs/motion/152.gif)](https://shonzinger-spec.github.io/ee-portfolio/#152)
+
 A small Python frequency-domain screening tool for a lumped decoupling network. Each capacitor is represented by its ESR, ESL, mounting loop inductance and parallel population count. A simplified plane branch uses plane loss, plane loop inductance, and interplane capacitance. Branch admittances are summed to produce total impedance from 1 kHz through 1 GHz.
 
 ## Simulation output

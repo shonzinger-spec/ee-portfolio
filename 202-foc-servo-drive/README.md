@@ -1,5 +1,9 @@
 # Cascaded PMSM FOC servo simulation
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#202)**
+
+[![Field-oriented servo control · Uncompensated and Compensated · Time (s)](../docs/motion/202.gif)](https://shonzinger-spec.github.io/ee-portfolio/#202)
+
 This Python simulation demonstrates a cascaded position and d-q current controller for a synthetic permanent-magnet synchronous motor (PMSM). It compares light and heavy payload inertias, then repeats each case with a periodic cogging torque lookup table enabled and disabled.
 
 ## Simulation output

@@ -1,5 +1,9 @@
 # Six-Axis IMU Roll/Pitch EKF (Prompt 8)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#222)**
+
+[![IMU attitude estimation · True roll and EKF · Time (s)](../docs/motion/222.gif)](https://shonzinger-spec.github.io/ee-portfolio/#222)
+
 This project simulates a flight-controller six-axis MEMS IMU and estimates gravity-referenced roll and pitch with an Extended Kalman Filter. It estimates three body-axis gyro biases, propagates nonlinear Euler-angle dynamics, integrates each sensor interval with midpoint substeps no longer than 5 ms, composes analytic discrete-step Jacobians, and inflates accelerometer measurement covariance when acceleration magnitude departs from gravity. A step that would cross the Euler pitch guard is rejected transactionally.
 
 ## Simulation output

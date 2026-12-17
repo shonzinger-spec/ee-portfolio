@@ -1,5 +1,9 @@
 # Q16.16 fixed-point EKF
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#118)**
+
+[![Fixed-point Kalman filter · True offset and Estimate · Update](../docs/motion/118.gif)](https://shonzinger-spec.github.io/ee-portfolio/#118)
+
 Pure C fixed-point extended Kalman filter for a two-state microvolt-scale drift model. It uses Q16.16 arithmetic, saturation counting, explicit 2×2 matrix inversion, nonlinear measurement prediction/Jacobian, Joseph covariance update, and no dynamic allocation.
 
 ```bash

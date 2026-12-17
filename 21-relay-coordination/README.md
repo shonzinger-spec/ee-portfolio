@@ -1,5 +1,9 @@
 # Industrial overcurrent relay coordination study (simulated, open source)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#21)**
+
+[![Protection relay coordination · Primary and Backup · Current(A)](../docs/motion/21.gif)](https://shonzinger-spec.github.io/ee-portfolio/#21)
+
 A radial factory-feeder example with a downstream primary relay and upstream backup relay. The tool converts primary fault current through each CT ratio, computes pickup multiples (PSM), evaluates inverse-time trip characteristics, searches discrete pickup and time-dial settings, and reports the coordination margin across near, mid-feeder, and remote fault cases. A baseline setting deliberately demonstrates miscoordination detection.
 
 ## Simulation output

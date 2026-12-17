@@ -1,5 +1,9 @@
 # 06 - PPG Pulse Oximetry Engine (SpO2 and Pulse Rate)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#06)**
+
+[![Pulse oximetry · Infrared · Time (s)](../docs/motion/06.gif)](https://shonzinger-spec.github.io/ee-portfolio/#06)
+
 ![Pulse oximetry model output](docs/img/signal_chain.png)
 
 ## In plain words

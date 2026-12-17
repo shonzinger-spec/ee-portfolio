@@ -1,5 +1,9 @@
 # SPICE transient reflection analyzer (Prompt 160)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#160)**
+
+[![Transmission line reflections · Incident and Reflected · Time (s)](../docs/motion/160.gif)](https://shonzinger-spec.github.io/ee-portfolio/#160)
+
 This simulated, open source utility post-processes transient voltage and current at a transmission-line reference plane. It decomposes incident/reflected voltage waves, computes a rolling complex least-squares reflection coefficient and VSWR, and groups threshold-violation intervals. The included ngspice case uses a 50-ohm line and a shunt capacitive breakout.
 
 ## Simulation output

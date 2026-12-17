@@ -1,5 +1,9 @@
 # Prompt 128 — Reduced HVDC LCC Link Simulator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#128)**
+
+[![HVDC converter control · Transferred power · Time (s)](../docs/motion/128.gif)](https://shonzinger-spec.github.io/ee-portfolio/#128)
+
 A Python teaching model of a two-terminal, 12-pulse line-commutated converter (LCC) HVDC link. It calculates positive-sequence AC voltage from three phase phasors, models average rectifier/inverter DC voltages, simulates link-current dynamics, applies a power-tracking firing-angle PI loop, and emits idealized 12-pulse firing schedules.
 
 > **Educational simulation only.** This average-value model is not a detailed valve/commutation model, equipment design, protection study, control tuning recommendation, or grid interconnection study.

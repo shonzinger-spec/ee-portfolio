@@ -1,5 +1,9 @@
 # 73 - Avionics MIL-STD-704F-style 400 Hz-class DFT power profiler (115 V AC, 360-800 Hz VF)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#73)**
+
+[![Aircraft power spectrum · Bus voltage · Time (ms)](../docs/motion/73.gif)](https://shonzinger-spec.github.io/ee-portfolio/#73)
+
 ## Simulation output
 
 ![Dft spectrum](docs/img/dft_spectrum.png)

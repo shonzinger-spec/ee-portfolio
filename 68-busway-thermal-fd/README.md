@@ -1,5 +1,9 @@
 # Prompt 68 — busway finite-difference thermal model
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#68)**
+
+[![Busway temperature · Hottest node and Coldest node · Time (s)](../docs/motion/68.gif)](https://shonzinger-spec.github.io/ee-portfolio/#68)
+
 A Python one-dimensional transient heat solver for a 60 m overhead copper busway with uneven rack loads, downstream current accumulation, airflow-dependent convective cooling, and temperature-dependent copper I²R heating.
 
 ## Simulation output

@@ -1,5 +1,9 @@
 # 29 - Synthetic Class-D half-bridge loss and thermal calculator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#29)**
+
+[![Class-D amplifier losses · Efficiency · Input amplitude](../docs/motion/29.gif)](https://shonzinger-spec.github.io/ee-portfolio/#29)
+
 ## Simulation output
 
 ![Efficiency sweep](docs/img/efficiency_sweep.png)

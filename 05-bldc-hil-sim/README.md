@@ -1,5 +1,9 @@
 # 05 - BLDC Motor Controller, 6-Step with Hardware-in-the-Loop Simulation
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#05)**
+
+[![Six-step BLDC drive · Phase A and Phase B · Time (s)](../docs/motion/05.gif)](https://shonzinger-spec.github.io/ee-portfolio/#05)
+
 ![Six-step BLDC drive model output](docs/img/main_py_bldc.png)
 
 ## In plain words

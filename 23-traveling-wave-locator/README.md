@@ -1,5 +1,9 @@
 # Two-terminal traveling-wave fault locator (simulated, open source)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#23)**
+
+[![Traveling-wave fault location · Terminal A and Terminal B · Time (s)](../docs/motion/23.gif)](https://shonzinger-spec.github.io/ee-portfolio/#23)
+
 This project creates synthetic current and voltage transients at both terminals of a long transmission line after a high-resistance fault. Distributed inductance and capacitance set wave speed and characteristic impedance; line resistance and shunt conductance approximate low-loss attenuation. A matched-filter cross-correlation estimates arrival times, and the synchronized two-ended time-difference equation estimates distance.
 
 ## Simulation output

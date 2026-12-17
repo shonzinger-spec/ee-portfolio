@@ -1,5 +1,9 @@
 # Prompt 132 — Closed-Loop Anesthesia Risk-Control Simulation
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#132)**
+
+[![Anesthesia feedback model · Synthetic BIS · Time (s)](../docs/motion/132.gif)](https://shonzinger-spec.github.io/ee-portfolio/#132)
+
 An **educational, dimensionless** simulation of a separated controller, synthetic PK/PD plant, delayed BIS-like monitor, and fail-safe supervisor. The goal is to demonstrate software hazard controls under nominal, patient-parameter variation, and stale/invalid-monitor scenarios.
 
 > **This is not clinical software.** It contains no real propofol concentration, dose, or infusion-rate units, uses no patient-derived model, is not validated for anesthesia, and must never be used to set or control a real infusion. BIS-like output is a synthetic observation and is not a complete measure of a patient's state.

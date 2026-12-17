@@ -1,5 +1,9 @@
 # Gain-scheduled PID pump simulation
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#146)**
+
+[![Gain-scheduled pump control · Reference and Flow · Time (s)](../docs/motion/146.gif)](https://shonzinger-spec.github.io/ee-portfolio/#146)
+
 This simulated, open-source project evaluates a normalized variable-head pump plant whose actuator and flow time constants and local static gain vary with operating point. A lookup table schedules PID gains across the reference range; linear interpolation, feed-forward, filtered derivative-on-measurement, actuator saturation, and anti-windup are included.
 
 ```bash

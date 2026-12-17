@@ -1,5 +1,9 @@
 # Project 10 — Real-Time ECG QRS Detection (synthetic, open source)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#10)**
+
+[![ECG beat detection · Synthetic ECG · Time (s)](../docs/motion/10.gif)](https://shonzinger-spec.github.io/ee-portfolio/#10)
+
 This Python example generates ECG-like waveforms and detects QRS complexes with a causal Pan–Tompkins-style chain: band-pass filtering, five-point derivative, squaring, moving-window integration and adaptive signal/noise thresholds. It refines each delayed energy candidate to an R-wave location using a bounded backward search. Input is synthetic; results do not describe clinical ECG performance.
 
 ## Simulation output

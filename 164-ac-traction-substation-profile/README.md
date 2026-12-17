@@ -1,5 +1,9 @@
 # AC traction substation profile (Prompt 164)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#164)**
+
+[![Traction substation demand · Train 1 and Train 2 · Time (s)](../docs/motion/164.gif)](https://shonzinger-spec.github.io/ee-portfolio/#164)
+
 This simulated, open source utility estimates quasi-static pantograph voltage and upstream phase unbalance for a 25 kV, 50 Hz corridor. Three substations connect single-phase traction transformers across AB, BC, and CA pairs on an equivalent three-phase 110 kV source. Moving freight trains draw traction, coast, and regenerate along a 30 km catenary.
 
 ## Simulation output

@@ -1,5 +1,9 @@
 # Prompt 136 — Pump Safety State-Machine Template
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#136)**
+
+[![Dialysis pump state machine · Pressure A and Pressure B · Time (s)](../docs/motion/136.gif)](https://shonzinger-spec.github.io/ee-portfolio/#136)
+
 A hardware-independent C11 control template for a simulated peristaltic pump. It uses explicit `IDLE`, `RUN`, and latched `SAFE_SHUTDOWN` states; checks two bubble sensors, two pressure transducers, a leak input, sensor freshness, external watchdog health, and pressure-channel agreement; and forces motor-off/clamp-closed outputs on a fault.
 
 > **Not medical firmware.** This host model has no real pump driver, clamp actuator, clinical pressure thresholds, hardware watchdog, validated timing path, IEC 62304 lifecycle evidence, or MISRA compliance assessment. Never connect it to a patient or medical equipment.

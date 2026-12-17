@@ -1,0 +1,1 @@
+{"axis":"Sink number","unit":"ps","names":["Elmore arrival"],"source":"output/cts-result.json","parameter":"Scenario","cases":{"Clock tree":[[0.0,1.0,2.0,3.0,4.0,5.0],[45.231,49.7192,50.9716,46.7762,50.8936,46.7126]]}}

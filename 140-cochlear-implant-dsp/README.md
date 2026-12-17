@@ -1,5 +1,9 @@
 # Cochlear implant DSP teaching prototype
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#140)**
+
+[![Cochlear implant filter bank · Band 1 and Band 2 · Time (s)](../docs/motion/140.gif)](https://shonzinger-spec.github.io/ee-portfolio/#140)
+
 This project demonstrates a small, fully synthetic audio-to-channel-event pipeline. It frames mono audio, computes a short-time spectrum, extracts per-band envelopes, selects the strongest N of M bands, compresses their levels, and schedules abstract, non-overlapping channel events.
 
 The output is **not an implant control signal**. It contains no electrode current, charge, pulse width, clinical mapping, telemetry, or hardware interface. It is not intended for hearing assessment, treatment, or use by an implant user. The simulator does not establish speech intelligibility or clinical benefit.

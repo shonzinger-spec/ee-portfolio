@@ -1,5 +1,9 @@
 # 65 - Server-blade PSU droop load-share controller (masterless)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#65)**
+
+[![Power supply load sharing · PSU 0 and PSU 1 · Time (s)](../docs/motion/65.gif)](https://shonzinger-spec.github.io/ee-portfolio/#65)
+
 ## Simulation output
 
 ![Droop share](docs/img/droop_share.png)

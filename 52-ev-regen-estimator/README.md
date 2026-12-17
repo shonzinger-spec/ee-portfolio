@@ -1,5 +1,9 @@
 # EV regenerative braking energy estimator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#52)**
+
+[![Regenerative braking · Braking and Regenerated · Time (s)](../docs/motion/52.gif)](https://shonzinger-spec.github.io/ee-portfolio/#52)
+
 Prompt 52: a time-domain longitudinal vehicle model that replays the EPA FTP-75 one-hertz speed trace and estimates the energy a regenerative braking controller can return to a battery.
 
 The model includes vehicle inertia, aerodynamic drag, rolling resistance, speed/torque-dependent motor-inverter efficiency, motor torque limits, a battery charge-power limit with high-SOC taper, and regen-first friction brake blending. The bundled drive-cycle file is the published EPA Federal Test Procedure trace. Vehicle and efficiency-map values are configurable demonstration assumptions; they are not measured vehicle data.

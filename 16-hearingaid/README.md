@@ -1,5 +1,9 @@
 # 16 - Hearing-aid multi-band dynamic range compressor (synthetic audio)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#16)**
+
+[![Hearing aid compression · Band 4 gain · Time (s)](../docs/motion/16.gif)](https://shonzinger-spec.github.io/ee-portfolio/#16)
+
 ## Simulation output
 
 ![Crossover bank](docs/img/crossover_bank.png)

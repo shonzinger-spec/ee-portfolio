@@ -1,5 +1,9 @@
 # Ultrasonic infusion-line bubble demodulator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#38)**
+
+[![Ultrasonic bubble detection · In phase and Quadrature · Time (s)](../docs/motion/38.gif)](https://shonzinger-spec.github.io/ee-portfolio/#38)
+
 Python simulation of a continuous-wave piezoelectric transmit/receive path, coherent I/Q demodulation, amplitude/phase features, and a robust baseline hypothesis test for bubble-like signal changes. The synthetic case inserts an attenuating, phase-shifted interval into an otherwise fluid-coupled signal.
 
 Run:

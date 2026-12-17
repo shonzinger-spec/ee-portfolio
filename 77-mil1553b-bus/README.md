@@ -1,5 +1,9 @@
 # 77 - MIL-STD-1553B-style avionics bus protocol handler (BC / RT / BM simulator)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#77)**
+
+[![Avionics bus timing · Bus · Half-bit](../docs/motion/77.gif)](https://shonzinger-spec.github.io/ee-portfolio/#77)
+
 ## Simulation output
 
 ![Bus waveform](docs/img/bus_waveform.png)

@@ -1,5 +1,9 @@
 # 95 - Relay-feedback PID autotuner (Astrom-Hagglund, synthetic process)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#95)**
+
+[![Relay-based PID tuning · Ziegler–Nichols and Tyreus–Luyben · Time (min)](../docs/motion/95.gif)](https://shonzinger-spec.github.io/ee-portfolio/#95)
+
 ## Simulation output
 
 ![Step responses with Ziegler–Nichols and Tyreus–Luyben tuning](docs/img/step_comparison.png)

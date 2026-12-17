@@ -1,5 +1,9 @@
 # 67 - ATS out-of-phase sync transfer logic (embedded C template, host harness)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#67)**
+
+[![Transfer switch synchronization · Utility and Generator · Time (ms)](../docs/motion/67.gif)](https://shonzinger-spec.github.io/ee-portfolio/#67)
+
 ## Simulation output
 
 ![Ats transfer](docs/img/ats_transfer.png)

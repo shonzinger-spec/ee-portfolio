@@ -1,5 +1,9 @@
 # Delta robot Newton-Euler torque study
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#204)**
+
+[![Delta robot torque · Joint 1 and Joint 2 · Time (s)](../docs/motion/204.gif)](https://shonzinger-spec.github.io/ee-portfolio/#204)
+
 This Python project models a synthetic three-leg delta robot picking a payload along a smooth Cartesian path. It solves inverse kinematics, derives joint rates/accelerations, solves the moving-platform force balance, calculates upper-arm actuator torques, and selects the shortest move duration meeting a declared motor torque limit under two gravity orientations.
 
 ## Simulation output

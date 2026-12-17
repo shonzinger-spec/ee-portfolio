@@ -1,5 +1,9 @@
 # Prompt 72 — FPGA TMR single-event-upset simulator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#72)**
+
+[![Triple modular redundancy · Signal · Time (ns)](../docs/motion/72.gif)](https://shonzinger-spec.github.io/ee-portfolio/#72)
+
 A small Verilog triple-modular-redundancy pipeline with a Python/Icarus Verilog fault-injection harness. Three replicas process the same 16-bit stream; a bitwise majority voter feeds back the accepted state to scrub a single diverged replica on the next clock.
 
 ## Simulation output

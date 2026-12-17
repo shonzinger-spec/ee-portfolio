@@ -1,5 +1,9 @@
 # 27 - IEEE 33-bus renewable dispatch study (PyPSA, synthetic profiles)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#27)**
+
+[![Solar curtailment on a 33-bus feeder · Normalized load and Solar availability · Time (h)](../docs/motion/27.gif)](https://shonzinger-spec.github.io/ee-portfolio/#27)
+
 ## Simulation output
 
 ![Curtailment vs pv](docs/img/curtailment_vs_pv.png)

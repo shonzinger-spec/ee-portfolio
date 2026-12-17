@@ -1,5 +1,9 @@
 # Prompt 130 — Bergeron Switching Surge Simulator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#130)**
+
+[![Switching surges · Source A and Remote A · Time (s)](../docs/motion/130.gif)](https://shonzinger-spec.github.io/ee-portfolio/#130)
+
 An educational numerical model of switching a 500 kV AC source onto a distributed-parameter line. It uses the Bergeron method of characteristics: incident and reflected voltage waves travel with a finite line delay, reflect at a remote open/resistive termination, and return through a Thevenin source boundary. It exports three-phase voltage traces for selectable breaker closing angles.
 
 > **Not an EMTP replacement or insulation-coordination tool.** The model is lossless and uncoupled by phase; it omits nonlinear equipment and many effects required for real switching studies.

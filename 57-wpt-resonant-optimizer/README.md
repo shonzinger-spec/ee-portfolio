@@ -1,5 +1,9 @@
 # 57 - EV wireless resonant charger optimizer (85 kHz WPT, SS + LCC)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#57)**
+
+[![Wireless charging alignment · SS and LCC · Coupling](../docs/motion/57.gif)](https://shonzinger-spec.github.io/ee-portfolio/#57)
+
 ## Simulation output
 
 ![Wpt misalignment](docs/img/wpt_misalignment.png)

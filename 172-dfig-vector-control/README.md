@@ -1,5 +1,9 @@
 # DFIG stator-flux vector control (Prompt 172)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#172)**
+
+[![Wind generator vector control · Reference and Export · Time (s)](../docs/motion/172.gif)](https://shonzinger-spec.github.io/ee-portfolio/#172)
+
 This Python simulation integrates stator and rotor flux-linkage equations in a synchronous dq frame. It recovers stator/rotor currents through the coupled inductance matrix, calculates a turbine Cp(lambda) power reference, aligns the controller frame to stator flux, and uses separate active/reactive outer loops with a rotor-current inner loop and rotor-voltage limit.
 
 ## Simulation output

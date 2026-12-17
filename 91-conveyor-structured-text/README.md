@@ -1,5 +1,9 @@
 # 91 - IEC 61131-3 Structured Text factory conveyor sorter (virtual PLC scan)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#91)**
+
+[![Conveyor sorting · Optical sensor and Solenoid · Time (s)](../docs/motion/91.gif)](https://shonzinger-spec.github.io/ee-portfolio/#91)
+
 ## Simulation output
 
 ![Sorter timeline](docs/img/sorter_timeline.png)

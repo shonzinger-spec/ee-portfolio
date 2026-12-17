@@ -1,5 +1,9 @@
 # Islanded microgrid droop simulator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#124)**
+
+[![Islanded microgrid droop · Frequency · Time (s)](../docs/motion/124.gif)](https://shonzinger-spec.github.io/ee-portfolio/#124)
+
 A reduced-order Python time-domain simulator for parallel virtual synchronous generators. It models P-f active-power droop, Q-V reactive-power droop, generator power-response lags, aggregate frequency inertia/damping, common-bus voltage response, and piecewise load steps.
 
 Run the module with: MPLCONFIGDIR=/tmp/droop-mpl PYTHONPATH=. python -m droop --input examples/islanded.json --output output

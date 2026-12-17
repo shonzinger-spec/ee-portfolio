@@ -37,4 +37,7 @@ IFS='
 # shellcheck disable=SC2086
 set -- $opts
 IFS=$old_ifs
+if [ "${EE_LAB_EXPORT:-}" = 1 ]; then
+    exec python3 "$here/lab/digital.py" "$tmp/wave.vcd" -o "$out" -s "$sigs" "$@"
+fi
 python3 "$here/vcd_plot.py" "$tmp/wave.vcd" -o "$out" -s "$sigs" "$@"

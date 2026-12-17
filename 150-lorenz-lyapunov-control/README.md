@@ -1,5 +1,9 @@
 # Lorenz attractor Lyapunov control
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#150)**
+
+[![Lorenz attractor control · State x and State y · Time (s)](../docs/motion/150.gif)](https://shonzinger-spec.github.io/ee-portfolio/#150)
+
 A simulated, open-source nonlinear control example for the Lorenz equations. It derives a state-feedback input in the x-channel that cancels the cross terms in a quadratic Lyapunov derivative, then numerically compares uncontrolled chaotic motion with controlled convergence toward the origin.
 
 ```bash

@@ -1,5 +1,9 @@
 # Dual-channel 1oo2 voting logic (simulated, open source)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#96)**
+
+[![Dual-channel voting · Channel A and Channel B · Sample](../docs/motion/96.gif)](https://shonzinger-spec.github.io/ee-portfolio/#96)
+
 Prompt 96 is implemented as a synthetic logic demonstration. Two 12-bit sensor codes map to a configurable pressure range. Either channel reaching the high trip limit requests a trip (1oo2 OR vote); a persistent channel disagreement or a detected channel/ADC fault also requests a fail-safe trip. The output latches until manual reset is acknowledged with both channels valid, healthy, agreeing, and below the reset threshold. The sample scenario set demonstrates single-channel high pressure, a drifting channel, and a stuck ADC bit detected by a simulated startup self-test.
 
 ## Simulation output

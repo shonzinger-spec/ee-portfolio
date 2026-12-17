@@ -1,5 +1,9 @@
 # Cascaded two-tank level/flow simulation (simulated, open source)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#98)**
+
+[![Cascaded tank levels · Tank 1 and Tank 2 · Time (s)](../docs/motion/98.gif)](https://shonzinger-spec.github.io/ee-portfolio/#98)
+
 Prompt 98: a nonlinear mass-balance model of two connected reservoirs, controlled by a fast inner inlet-flow PI and slower outer tank-level PID. The outer loop produces the inner-loop flow setpoint; the inner loop adjusts a first-order valve actuator whose flow changes with valve opening and available pressure head. Both tanks are integrated with fixed-step RK4. The CLI writes per-scenario CSV trajectories, JSON metrics, and response plots.
 
 ## Simulation output

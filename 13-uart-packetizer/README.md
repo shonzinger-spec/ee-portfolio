@@ -1,5 +1,9 @@
 # 13 - UART packetizer and CRC-32 data-link simulator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#13)**
+
+[![UART frame recovery · Wire length · Payload (bytes)](../docs/motion/13.gif)](https://shonzinger-spec.github.io/ee-portfolio/#13)
+
 ## Simulation output
 
 **Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.

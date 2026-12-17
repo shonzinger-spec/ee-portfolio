@@ -1,5 +1,9 @@
 # Emergency DC battery sizing screen (Prompt 194)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#194)**
+
+[![Emergency DC battery sizing · Bus voltage · Time (h)](../docs/motion/194.gif)](https://shonzinger-spec.github.io/ee-portfolio/#194)
+
 This educational Python utility screens a synthetic 125 V lead-acid emergency DC duty cycle and simulates end-of-life battery and bus voltage. It uses a section-by-section load-increment calculation with a configurable Peukert-shaped rate-capacity curve, then applies separate aging, temperature, and design-margin factors. It rounds the requirement up to a configurable candidate-cell-capacity list. A lumped transient model tracks SOC, polarization voltage, battery internal resistance, feeder resistance, and bus capacitance over the complete multi-hour load profile.
 
 ## Simulation output

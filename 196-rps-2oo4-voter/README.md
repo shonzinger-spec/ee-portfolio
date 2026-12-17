@@ -1,5 +1,9 @@
 # RPS 2oo4 voter functional example
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#196)**
+
+[![Two-out-of-four voting · Pressure 0 and Pressure 1 · Time (ms)](../docs/motion/196.gif)](https://shonzinger-spec.github.io/ee-portfolio/#196)
+
 This is a small, host-buildable C example of four-channel pressure and coolant-flow voting for a reactor protection system (RPS) concept. It demonstrates a fixed-size evaluation function, stale/invalid sample handling, channel plausibility checks, 2oo4 trip thresholds, a latched scram state, and a guarded manual reset.
 
 ## Simulation output

@@ -1,5 +1,9 @@
 # 89 - Fiber optic dispersion link budget tool (simulated long-haul link)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#89)**
+
+[![Optical link budget · OSNR · Spans](../docs/motion/89.gif)](https://shonzinger-spec.github.io/ee-portfolio/#89)
+
 ## Simulation output
 
 ![Ber and penalty](docs/img/ber_and_penalty.png)

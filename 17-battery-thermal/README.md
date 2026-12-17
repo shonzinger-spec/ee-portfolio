@@ -1,5 +1,9 @@
 # Project 17 — Battery degradation and thermal-runaway simulator (simulated, open source)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#17)**
+
+[![Battery temperature scenarios · Nominal cell · Time (s)](../docs/motion/17.gif)](https://shonzinger-spec.github.io/ee-portfolio/#17)
+
 A small, reproducible Python model for exploring how current, state of charge, cell temperature, and an illustrative exothermic side reaction interact in a single lithium-ion cell. It combines coulomb counting, a first-order polarization branch, an OCV lookup curve, resistive/polarization heat, lumped heat loss, and Arrhenius reaction heat. Current is positive on discharge and negative on charge. The fixed-step input profile is interpreted as piecewise constant from each sample to the next.
 
 ## Simulation output

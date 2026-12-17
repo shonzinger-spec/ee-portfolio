@@ -1,5 +1,9 @@
 # 93 - Modbus TCP frame parser and SCADA traffic monitor (synthetic capture)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#93)**
+
+[![Modbus traffic analysis · Cumulative faults · Frame index](../docs/motion/93.gif)](https://shonzinger-spec.github.io/ee-portfolio/#93)
+
 ## Simulation output
 
 ![Error categories](docs/img/error_categories.png)

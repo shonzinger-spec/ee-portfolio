@@ -1,5 +1,9 @@
 # 99 - Servo motor anti-cogging feed-forward calibration (synthetic axis)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#99)**
+
+[![Servo cogging compensation · Feedforward off and Feedforward on · Time (ms)](../docs/motion/99.gif)](https://shonzinger-spec.github.io/ee-portfolio/#99)
+
 ## Simulation output
 
 ![Cogging profile](docs/img/cogging_profile.png)

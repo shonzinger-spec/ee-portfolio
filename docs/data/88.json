@@ -1,0 +1,1 @@
+{"axis":"Iteration","unit":"dB","names":["Training ACLR"],"source":"output/adaptation_history.csv","parameter":"Scenario","cases":{"Reference":[[0.0,1.0,2.0],[-32.26297249,-37.40904054,-32.42454127]]}}

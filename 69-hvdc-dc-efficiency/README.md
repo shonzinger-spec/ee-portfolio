@@ -1,5 +1,9 @@
 # 69 - 48 V vs 380 V DC data-center distribution efficiency calculator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#69)**
+
+[![DC distribution efficiency · 48 V and 380 V · Copper area (mm²)](../docs/motion/69.gif)](https://shonzinger-spec.github.io/ee-portfolio/#69)
+
 ## Simulation output
 
 ![Arch compare](docs/img/arch_compare.png)

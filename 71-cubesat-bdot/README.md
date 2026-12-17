@@ -1,5 +1,9 @@
 # 71 - CubeSat ADCS B-dot magnetic detumbler (LEO simulation)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#71)**
+
+[![CubeSat detumbling · B-dot and Uncontrolled · Orbits](../docs/motion/71.gif)](https://shonzinger-spec.github.io/ee-portfolio/#71)
+
 ## Simulation output
 
 ![Bdot detumble](docs/img/bdot_detumble.png)

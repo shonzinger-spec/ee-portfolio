@@ -1,5 +1,9 @@
 # AVR/PSS lead-lag tuning study
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#198)**
+
+[![Generator voltage and stability control · AVR and AVR + PSS · Time (s)](../docs/motion/198.gif)](https://shonzinger-spec.github.io/ee-portfolio/#198)
+
 This Python project builds a synthetic reduced-order study on a 1500 MVA machine base. It evaluates five loading points, assembles a two-area equivalent against a stiff reference, models a first-order AVR field channel and a supplementary PSS-to-electrical-torque channel, optimizes lead-lag parameters against the weakest tracked oscillatory-mode damping, and writes a JSON report and plot.
 
 ## Simulation output

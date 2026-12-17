@@ -1,5 +1,9 @@
 # 02 - Digital Synchronous Buck Converter (12 V to 5 V / 3 A)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#02)**
+
+[![Synchronous buck converter · Output · Time (ms)](../docs/motion/02.gif)](https://shonzinger-spec.github.io/ee-portfolio/#02)
+
 ![Synchronous buck converter model output](docs/img/main_py_buck.png)
 
 ## In plain words

@@ -1,5 +1,9 @@
 # 63 - Data-center short-circuit matrix (Zbus) analysis + breaker AIC check
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#63)**
+
+[![Short-circuit levels · Three phase and Line to ground · Voltage factor](../docs/motion/63.gif)](https://shonzinger-spec.github.io/ee-portfolio/#63)
+
 ## Simulation output
 
 ![Fault levels](docs/img/fault_levels.png)

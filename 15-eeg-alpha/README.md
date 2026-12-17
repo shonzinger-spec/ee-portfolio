@@ -1,5 +1,9 @@
 # 15 - EEG alpha-wave neurofeedback isolator (synthetic sessions)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#15)**
+
+[![EEG alpha rhythm · O1 electrode · Time (s)](../docs/motion/15.gif)](https://shonzinger-spec.github.io/ee-portfolio/#15)
+
 ## Simulation output
 
 ![Filter response](docs/img/filter_response.png)

@@ -1,5 +1,9 @@
 # Quad-redundant command monitor — RTL example
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#200)**
+
+[![Redundant command monitor · Signal · Time (ns)](../docs/motion/200.gif)](https://shonzinger-spec.github.io/ee-portfolio/#200)
+
 This project is a synthesizable Verilog functional example that fans a command to four channels, monitors returned command echoes and current samples, latches per-channel mismatch/short faults, isolates faulted channels, and asserts a combined interrupt while any fault is latched.
 
 ## Simulation output

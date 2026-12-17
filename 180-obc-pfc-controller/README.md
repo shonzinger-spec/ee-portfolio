@@ -1,5 +1,9 @@
 # EV OBC dual-boost digital PFC controller (Prompt 180)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#180)**
+
+[![Onboard charger power factor correction · Signal · Time (ns)](../docs/motion/180.gif)](https://shonzinger-spec.github.io/ee-portfolio/#180)
+
 This project is an educational controller written with synthesizable SystemVerilog constructs for two interleaved boost lanes in a single-phase onboard-charger PFC stage. A three-state sample/calculate/commit sequencer latches normalized grid/current/bus measurements, runs the arithmetic in parallel, and commits current references, PI integrators, and duty commands. A shared rectified grid-voltage profile multiplied by a slowly adjusted conductance amplitude creates the sinusoidal current reference. Independent lane current errors feed parallel PI datapaths. The second PWM output uses an inverted carrier for a half-period phase offset.
 
 ## Simulation output

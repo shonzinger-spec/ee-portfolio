@@ -1,5 +1,9 @@
 # Synthetic wearable fall-detection FSM
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#40)**
+
+[![Fall detection · Acceleration · Time (s)](../docs/motion/40.gif)](https://shonzinger-spec.github.io/ee-portfolio/#40)
+
 Python simulation of a low-rate wearable inertial sensor and deterministic finite-state classifier. It tracks acceleration magnitude, absolute jerk, gravity-vector orientation change, impact timing, and a post-impact low-motion window before raising an alarm.
 
 Run:

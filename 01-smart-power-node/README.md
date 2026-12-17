@@ -1,5 +1,9 @@
 # 01 - Smart Power-Monitoring IoT Node (ESP32 + INA219 + SSD1306)
 
+**[Adjust the model in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#01)**
+
+[![Shunt power meter · Load · Time (ms)](../docs/motion/01.gif)](https://shonzinger-spec.github.io/ee-portfolio/#01)
+
 ![Shunt power meter model output](docs/img/main_py_frontend.png)
 
 ## In plain words

@@ -1,5 +1,9 @@
 # Reactor point-kinetics and rod-control simulation (Prompt 192)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#192)**
+
+[![Point kinetics model · Controlled flux and Rod held · Time (s)](../docs/motion/192.gif)](https://shonzinger-spec.github.io/ee-portfolio/#192)
+
 This Python project couples six-group point kinetics to two lumped temperature-deviation states and a sampled LQI feedback controller. The synthetic event at 3 s changes the commanded normalized neutron-flux target from 1.0 pu to 0.8 pu. Rod motion is represented as rate-limited, travel-limited, quantized stepper movement. The nonlinear kinetics are integrated with SciPy's stiff Radau solver between controller updates.
 
 ## Simulation output

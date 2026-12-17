@@ -1,5 +1,9 @@
 # 141 - DICOM-shaped spatial filter and PHI scrubber (synthetic slices)
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#141)**
+
+[![Synthetic CT image enhancement · Synthetic CT and Smoothed · Column (px)](../docs/motion/141.gif)](https://shonzinger-spec.github.io/ee-portfolio/#141)
+
 ## Simulation output
 
 ![Ct enhancement](docs/img/ct_enhancement.png)

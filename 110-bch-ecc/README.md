@@ -1,5 +1,9 @@
 # BCH(15,7) two-error-correcting decoder
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#110)**
+
+[![BCH error correction · Signal · Time (ns)](../docs/motion/110.gif)](https://shonzinger-spec.github.io/ee-portfolio/#110)
+
 Synthesizable combinational Verilog for a primitive narrow-sense binary BCH(15,7) code over GF(16), using primitive polynomial x⁴+x+1 and generator polynomial x⁸+x⁷+x⁶+x⁴+1. The decoder computes four syndromes, solves the t=2 Berlekamp–Massey recurrence, performs a 15-position Chien search, flips located bits, and reports a residual-syndrome failure flag.
 
 ```bash

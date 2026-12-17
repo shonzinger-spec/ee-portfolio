@@ -1,5 +1,9 @@
 # Mixed SCADA/PMU AC state estimator
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#122)**
+
+[![Power system state estimation · Normalized residual · Measurement index](../docs/motion/122.gif)](https://shonzinger-spec.github.io/ee-portfolio/#122)
+
 A Python WLS state estimator for small balanced transmission-grid snapshots. It builds the complex bus admittance matrix, models bus voltage/injection/branch-flow SCADA measurements plus voltage magnitude/angle PMU measurements, estimates voltage magnitudes and non-reference angles, and iteratively removes the largest normalized-residual measurement above threshold.
 
 ```bash

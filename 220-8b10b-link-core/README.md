@@ -1,5 +1,9 @@
 # 8b/10b Serial Link Core
 
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#220)**
+
+[![8b/10b serial link · Signal · Time (ns)](../docs/motion/220.gif)](https://shonzinger-spec.github.io/ee-portfolio/#220)
+
 Verilog-2001 example of a byte encoder, decoder, simple packet wrapper, and digital serial word aligner. The implementation uses the IBM 8b/10b code tables, tracks running disparity, recognizes K28.5 as the comma, and counts code, disparity, and unexpected-comma-phase errors.
 
 ## Simulation output
