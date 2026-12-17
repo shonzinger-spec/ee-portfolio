@@ -1,6 +1,8 @@
 # 85 - Silicon photonics MZI modulator (carrier-plasma dispersion model)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#85)**
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#85)**
+
+Two optical paths recombine at the gold output. Its radius tracks transmitted power.
 
 [![Mach–Zehnder modulator · Optical power · Drive(V)](../docs/motion/85.gif)](https://shonzinger-spec.github.io/ee-portfolio/#85)
 

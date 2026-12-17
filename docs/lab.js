@@ -1,3 +1,26 @@
+import {views} from './views.js';
+let space, resources, revision=0;
+async function mount(){
+ const turn=++revision;
+ space?.clear();
+ const note=views[project.id];
+ $('caption').hidden=!note;
+ if(!note)return;
+ $('caption').textContent=note;
+ try{
+  resources??=Promise.all([import('./space.js'),load('geometry.json')]);
+  const [mod,geometry]=await resources;
+  if(turn!==revision)return;
+  space=mod;
+  space.setup(project.id,series,data.cases,selected,geometry,+a?.value,+b?.value);
+  draw();
+ }catch(error){
+  if(turn!==revision)return;
+  space?.clear();
+  $('caption').textContent='3D unavailable. You can still explore the full trace below.';
+  console.warn(error);
+ }
+}
 import {beam, shunt, radar} from './models.js';
 
 const $ = id => document.getElementById(id);
@@ -95,6 +118,7 @@ function calculate() {
   min=Math.min(...values);max=Math.max(...values);
   if (min===max) {min-=1;max+=1;}
   $('axis').textContent=data.axis;
+  mount();
   draw();
 }
 function draw() {
@@ -138,6 +162,7 @@ function draw() {
   let j=0;
   while(j<x.length-1 && x[j+1]<=time) j++;
   if (!stepped && j<x.length-1 && time-x[j]>x[j+1]-time) j++;
+  if(space && !$('stage').hidden) space.update(j,time);
   ctx.save();ctx.beginPath();ctx.rect(left-1,0,right-left+2,h);ctx.clip();
   const cursor=X(time);
   ys.forEach((y,i)=>{
@@ -185,6 +210,8 @@ async function openProject() {
     const result=await load('data/'+p.id+'.json');
     if (seq!==request) return;
     project=p;data=result;
+    $('summary').textContent=p.summary||p.title;
+    $('space').setAttribute('aria-label',p.title+' in 3D. Drag or use arrow keys to rotate.');
     $('title').textContent=p.title;
     document.title=p.title+' · Signal Lab';
     $('field').textContent=p.id.replace('v','')+' / '+p.group;
@@ -195,7 +222,7 @@ async function openProject() {
     setup();
     toggle(!reduced.matches);
     $('samples').replaceChildren();
-    for(const key of ['02','10','82','42','86'].filter(id=>id!==p.id).slice(0,4)) {
+    for(const key of ['94','82','204','01','216'].filter(id=>id!==p.id).slice(0,4)) {
       const item=projects.find(t=>t.id===key);
       const link=document.createElement('a');
       link.href='#'+key;
@@ -222,10 +249,12 @@ function failed(e) {
 }
 try {
   projects=await load('index.json');
+  const descriptions=await load('about.json').catch(()=>({}));
+  for(const p of projects)p.summary=descriptions[p.id];
   for (const name of new Set(projects.map(p=>p.group))) {
     const group=document.createElement('optgroup');
     group.label=name;
-    for (const p of projects.filter(p=>p.group===name)) group.append(new Option(p.id.replace("v","")+' · '+p.title,p.id));
+    for (const p of projects.filter(p=>p.group===name)) group.append(new Option(p.id.replace("v","")+' · '+p.title+(views[p.id]?' · 3D':''),p.id));
     $('projects').append(group);
   }
   $('projects').disabled=false;

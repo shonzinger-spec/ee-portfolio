@@ -4,7 +4,9 @@
 
 Cooling decisions affect both electricity use and the temperatures that racks experience later. This controller looks ahead at the simulated workload and weather, compares combinations of water temperature and fan speed, and revises the plan as time advances.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#182)** · [View the plotting code](scripts/plot_results.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#182)** · [View the plotting code](scripts/plot_results.py)
+
+Rack colors compare predictive and baseline cooling power, with orange marking higher demand.
 
 [![Predictive cooling · Predictive and Baseline · Time (h)](../docs/motion/182.gif)](https://shonzinger-spec.github.io/ee-portfolio/#182)
 

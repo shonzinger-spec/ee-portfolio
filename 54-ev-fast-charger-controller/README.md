@@ -4,7 +4,9 @@
 
 A fast charger must react to changing pack conditions while its power stage catches up with each new command. This model connects a simulated battery management system to the current controller through a stream of checksummed telemetry frames.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#54)** · [View the source data](output/)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#54)** · [View the source data](output/)
+
+The two modules display actual charging current and the controller target.
 
 [![Fast charging · Actual and Target · Time (s)](../docs/motion/54.gif)](https://shonzinger-spec.github.io/ee-portfolio/#54)
 

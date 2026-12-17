@@ -4,7 +4,9 @@
 
 A ground fault can raise the soil potential unevenly across a site. This model calculates a surface map, then examines the voltage differences associated with movement across the ground and contact with the modeled grid.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#70)** · [View the source data](output/surface_profile.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#70)** · [View the source data](output/surface_profile.csv)
+
+Height represents surface voltage. The highlighted slice follows the selected x coordinate.
 
 [![Ground grid voltage · Surface voltage · y (m)](../docs/motion/70.gif)](https://shonzinger-spec.github.io/ee-portfolio/#70)
 

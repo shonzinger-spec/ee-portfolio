@@ -4,7 +4,9 @@
 
 A command sent to four output channels may be echoed correctly even when the measured current is unexpected. This logic checks both kinds of feedback, records faults by channel and signals a combined interrupt when a fault remains active.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#200)** · [View the testbench script](scripts/waveform.sh)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#200)** · [View the testbench script](scripts/waveform.sh)
+
+Each rod lights up when its corresponding enable bit is set. The testbench records logic only.
 
 [![Redundant command monitor · Signal · Time (ns)](../docs/motion/200.gif)](https://shonzinger-spec.github.io/ee-portfolio/#200)
 

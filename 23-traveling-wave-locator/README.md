@@ -4,7 +4,9 @@
 
 A line fault launches a disturbance toward both terminals. If the fault is off center, one terminal sees the disturbance first. The locator combines that time difference with the modeled propagation speed to estimate where the fault began.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#23)** · [View the source data](docs/terminal_waveforms.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#23)** · [View the source data](docs/terminal_waveforms.csv)
+
+Markers compare terminal currents as the transient arrives at each end of the line.
 
 [![Traveling-wave fault location · Terminal A and Terminal B · Time (s)](../docs/motion/23.gif)](https://shonzinger-spec.github.io/ee-portfolio/#23)
 

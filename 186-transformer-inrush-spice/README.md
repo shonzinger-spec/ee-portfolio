@@ -4,7 +4,9 @@
 
 A transformer can draw a large transient current when a breaker closes, even before its normal load changes. This simulation varies the instant of closing and tracks how the resulting current affects other loads connected to the same supply.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#186)** · [View the plotting code](scripts/plot_results.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#186)** · [View the plotting code](scripts/plot_results.py)
+
+Winding colors follow the two phase currents during startup, from blue through teal to orange.
 
 [![Transformer inrush · Phase A and Phase B · Time (s)](../docs/motion/186.gif)](https://shonzinger-spec.github.io/ee-portfolio/#186)
 

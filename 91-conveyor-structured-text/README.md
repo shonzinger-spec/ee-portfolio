@@ -1,6 +1,8 @@
 # 91 - IEC 61131-3 Structured Text factory conveyor sorter (virtual PLC scan)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#91)**
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#91)**
+
+The sensor and actuator light up with their logic levels. The diverter moves when the solenoid switches.
 
 [![Conveyor sorting · Optical sensor and Solenoid · Time (s)](../docs/motion/91.gif)](https://shonzinger-spec.github.io/ee-portfolio/#91)
 

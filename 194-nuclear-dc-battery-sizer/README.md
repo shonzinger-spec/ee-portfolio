@@ -4,7 +4,9 @@
 
 A backup battery may have enough total energy for an outage yet experience a large voltage drop during a short period of heavy demand. This study uses a synthetic sequence of loads to examine capacity and terminal voltage over the same duty cycle.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#194)** · [View the plotting code](scripts/plot_results.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#194)** · [View the plotting code](scripts/plot_results.py)
+
+Battery fill follows bus voltage over the recorded range.
 
 [![Emergency DC battery sizing · Bus voltage · Time (h)](../docs/motion/194.gif)](https://shonzinger-spec.github.io/ee-portfolio/#194)
 

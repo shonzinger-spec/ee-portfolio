@@ -4,7 +4,9 @@
 
 Closing a breaker launches a voltage wave along a transmission line. The remote end sees the change only after the wave travels the length of the line. A reflection then travels back toward the source and can overlap later waves.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#130)** · [View the source data](output/)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#130)** · [View the source data](output/)
+
+Endpoint markers compare source and remote voltages on the transmission line.
 
 [![Switching surges · Source A and Remote A · Time (s)](../docs/motion/130.gif)](https://shonzinger-spec.github.io/ee-portfolio/#130)
 

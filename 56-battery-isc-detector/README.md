@@ -4,7 +4,9 @@
 
 A small internal leakage path can drain one cell faster than its neighbors. The estimator uses pack telemetry to track each cell’s capacity and self-discharge, then compares their behavior to identify an outlier.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#56)** · [View the source code](battery_isc/__main__.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#56)** · [View the source code](battery_isc/__main__.py)
+
+The columns compare estimated and true resistance over the recorded range.
 
 [![Battery internal short detection · Estimated and True resistance · Time (h)](../docs/motion/56.gif)](https://shonzinger-spec.github.io/ee-portfolio/#56)
 

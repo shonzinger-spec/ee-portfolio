@@ -4,7 +4,9 @@
 
 The simulated supply builds a high DC voltage from a low-voltage bus by transferring charge through successive capacitor stages. The model accounts for diode drops, load current and source sag as each stage charges.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#80)** · [View the source data](output/trace.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#80)** · [View the source data](output/trace.csv)
+
+The indicators compare secondary and output voltages on one scale.
 
 [![Ion thruster grid supply · Secondary and Output · Time (s)](../docs/motion/80.gif)](https://shonzinger-spec.github.io/ee-portfolio/#80)
 

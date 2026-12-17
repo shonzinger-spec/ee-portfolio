@@ -1,6 +1,8 @@
 # 89 - Fiber optic dispersion link budget tool (simulated long-haul link)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#89)**
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#89)**
+
+Both markers show the signal quality at the selected span count. The cable represents the link.
 
 [![Optical link budget · OSNR · Spans](../docs/motion/89.gif)](https://shonzinger-spec.github.io/ee-portfolio/#89)
 

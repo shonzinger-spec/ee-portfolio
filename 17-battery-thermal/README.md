@@ -4,7 +4,9 @@
 
 A battery can warm up from electrical losses or from reactions inside the cell. This model tracks both heat sources alongside cooling and remaining charge, making it possible to compare ordinary discharge with a deliberately stressed starting condition.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#17)** · [View the source data](docs/scenario_results.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#17)** · [View the source data](docs/scenario_results.csv)
+
+The column tracks cell temperature over the recorded range.
 
 [![Battery temperature scenarios · Nominal cell · Time (s)](../docs/motion/17.gif)](https://shonzinger-spec.github.io/ee-portfolio/#17)
 

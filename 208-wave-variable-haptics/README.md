@@ -4,7 +4,9 @@
 
 A remote joystick sends motion commands across a delayed connection and receives force feedback when the remote end touches a virtual wall. The experiment compares sending the delayed force directly with encoding motion and force together as wave variables.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#208)** · [View the source code](main.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#208)** · [View the source code](main.py)
+
+Master and slave positions share the same travel scale. Watch for lag when motion reverses.
 
 [![Haptic link delay · Master and Slave · Time (s)](../docs/motion/208.gif)](https://shonzinger-spec.github.io/ee-portfolio/#208)
 

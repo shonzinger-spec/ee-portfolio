@@ -1,6 +1,8 @@
 # 83 - Microstrip directional coupler S-parameter solver (even/odd-mode, 1-10 GHz)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#83)**
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#83)**
+
+The strips brighten with relative coupled and through levels across the sweep.
 
 [![Directional coupler · Coupled and Through · Frequency(GHz)](../docs/motion/83.gif)](https://shonzinger-spec.github.io/ee-portfolio/#83)
 

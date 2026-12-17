@@ -1,6 +1,8 @@
 # 97 - AGV path tracking with Stanley steering (synthetic warehouse)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#97)**
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#97)**
+
+The front wheels turn through the achieved steering angle. The chassis stays fixed for inspection.
 
 [![Warehouse vehicle steering · Command and Achieved · Time (s)](../docs/motion/97.gif)](https://shonzinger-spec.github.io/ee-portfolio/#97)
 

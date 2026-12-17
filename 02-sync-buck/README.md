@@ -1,6 +1,8 @@
 # 02 - Digital Synchronous Buck Converter (12 V to 5 V / 3 A)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#02)**
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#02)**
+
+KiCad placement and copper segments with simplified packages. The view shows the fixed layout during the load step.
 
 [![Synchronous buck converter · Output · Time (ms)](../docs/motion/02.gif)](https://shonzinger-spec.github.io/ee-portfolio/#02)
 

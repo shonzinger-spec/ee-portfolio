@@ -4,7 +4,9 @@
 
 Some return current from an electric train can travel through the trackbed and surrounding soil instead of staying in the rail. This model follows the alternative paths through a network representing the rail, concrete, reinforcement and ground.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#166)** · [View the plotting code](scripts/plot_results.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#166)** · [View the plotting code](scripts/plot_results.py)
+
+Positions follow the metro schedules. Roof bars show return currents, with teal for negative values.
 
 [![Metro stray current · Train 1 and Train 2 · Time (s)](../docs/motion/166.gif)](https://shonzinger-spec.github.io/ee-portfolio/#166)
 

@@ -4,7 +4,9 @@
 
 A flyback transformer designer has to choose a core, winding and air gap together. The search rejects combinations that violate the model’s constraints, then ranks the remaining candidates so their losses can be compared.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#26)** · [View the source data](results/design.json)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#26)** · [View the source data](results/design.json)
+
+The winding colors compare copper and core loss across candidate designs. The core shape stays fixed.
 
 [![Flyback magnetics · Copper and Core · Candidate rank](../docs/motion/26.gif)](https://shonzinger-spec.github.io/ee-portfolio/#26)
 

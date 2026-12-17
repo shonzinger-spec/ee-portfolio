@@ -4,7 +4,9 @@
 
 This model follows power from one AC system through a DC link to another AC system. When the receiving voltage changes, the converter controller changes its firing angle, and the link current takes time to respond.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#128)** · [View the source data](output/)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#128)** · [View the source data](output/)
+
+The line connects two terminals. Both markers display transferred power on a common scale.
 
 [![HVDC converter control · Transferred power · Time (s)](../docs/motion/128.gif)](https://shonzinger-spec.github.io/ee-portfolio/#128)
 

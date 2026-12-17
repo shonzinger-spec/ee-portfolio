@@ -4,7 +4,9 @@
 
 A thermal via creates a conductive path between board layers. This optimizer adds one via at a time and evaluates where the next connection would reduce the modeled hot spot most. Each addition changes the heat paths available to the next one.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#158)** · [View the source data](output/)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#158)** · [View the source data](output/)
+
+The number of copper vias follows the sweep. Placement is illustrative.
 
 [![PCB thermal vias · Junction proxy · Vias](../docs/motion/158.gif)](https://shonzinger-spec.github.io/ee-portfolio/#158)
 

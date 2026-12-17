@@ -4,7 +4,9 @@
 
 A powered wheel can speed up faster than the vehicle when adhesion falls. The simulated controller compares vehicle speed with wheel-rim speed, reduces the torque limit when slip grows and restores torque as the two speeds converge.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#162)** · [View the source data](output/)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#162)** · [View the source data](output/)
+
+Wheel rotation integrates the recorded rim speed with a scaled display radius.
 
 [![Wheel slip protection · Vehicle and Rim · Time (s)](../docs/motion/162.gif)](https://shonzinger-spec.github.io/ee-portfolio/#162)
 

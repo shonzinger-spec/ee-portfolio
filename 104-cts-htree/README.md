@@ -4,7 +4,9 @@
 
 A clock network has to deliver the same edge to many destinations. Equal-looking branches can still have different delays because each branch drives a different combination of wire and load capacitance. This example searches for buffer placements that reduce the spread in arrival times.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#104)** · [View the source data](output/cts-result.json)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#104)** · [View the source data](output/cts-result.json)
+
+The die shows the clock tree with one illustrative Manhattan routing. Sink heights encode relative arrival times.
 
 [![Clock tree skew · Elmore arrival · Sink number](../docs/motion/104.gif)](https://shonzinger-spec.github.io/ee-portfolio/#104)
 

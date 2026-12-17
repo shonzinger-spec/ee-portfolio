@@ -4,7 +4,9 @@
 
 A directional coupler samples part of a traveling signal, while a power divider distributes that signal between two outputs. This project estimates starting dimensions for both circuits and evaluates how their transmission and isolation change around the chosen frequency.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#218)** · [View the source code](main.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#218)** · [View the source code](main.py)
+
+The microstrip pair brightens with relative transmission and coupling across the frequency sweep.
 
 [![Coupled lines and Wilkinson splitters · Through and Coupled · Frequency(GHz)](../docs/motion/218.gif)](https://shonzinger-spec.github.io/ee-portfolio/#218)
 

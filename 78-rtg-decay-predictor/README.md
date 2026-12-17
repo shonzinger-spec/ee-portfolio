@@ -4,7 +4,9 @@
 
 A radioisotope generator loses heat input as its fuel decays. Its electrical output also depends on the temperature difference across the thermocouples and how their properties change with age. The model follows both effects over 50 years.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#78)** · [View the source data](output/mission_curve.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#78)** · [View the source data](output/mission_curve.csv)
+
+Color compares the hot and cold sides of the thermoelectric generator on one scale.
 
 [![Radioisotope power decay · Hot side and Cold side · Time (years)](../docs/motion/78.gif)](https://shonzinger-spec.github.io/ee-portfolio/#78)
 

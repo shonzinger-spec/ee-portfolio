@@ -20,6 +20,10 @@
 <p id="error" role="alert" hidden></p>
 <section id="deck" hidden>
 <div class="scope">
+<div id="stage" hidden>
+<canvas id="space" tabindex="0" aria-label="Rotate model by dragging or with arrow keys"></canvas>
+<div class="toolbar"><span>3D · Drag to rotate</span><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="home3">Recenter</button></div>
+</div>
 <div class="screen">
 <div class="readings" id="readings"></div>
 <canvas id="plot" aria-label="Signal plot. Use the position slider below to read individual samples."></canvas>
@@ -33,12 +37,13 @@
 </div>
 <aside>
 <div class="mode"><span id="badge"></span><button class="text" id="reset">Reset</button></div>
-<div id="parameters"></div>
+<p id="caption" hidden></p><div id="parameters"></div>
 <label>Horizontal zoom<select id="zoom"><option value="1">Full sweep</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select></label>
 <p id="hint"></p>
 <div class="links"><a id="source">Model &amp; results ↗</a><a id="download" download>Data ↓</a></div>
 </aside>
 </section>
+<section class="description"><h2>About this project</h2><p id="summary"></p></section>
 <h2>Try another experiment</h2>
 <nav id="samples"></nav>
 <footer>Software models and synthetic signals only. Traces are sampled for display. Playback speed is illustrative. <a href="https://github.com/shonzinger-spec/ee-portfolio/tree/main/tools/lab">How the lab works ↗</a></footer>

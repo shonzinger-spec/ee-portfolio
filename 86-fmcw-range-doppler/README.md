@@ -4,7 +4,9 @@
 
 The radar transmits a frequency sweep and mixes each return with the outgoing signal. A longer round trip produces a faster beat. Comparing phase across successive sweeps adds information about how quickly a target is approaching or receding.
 
-**[Adjust the model in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#86)** · [View the source code](fmcw/model.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#86)** · [View the source code](fmcw/model.py)
+
+Targets sit at the selected range and 52 m. The pulse animation illustrates the paths at a slowed, illustrative speed.
 
 [![FMCW radar · In phase and Quadrature · Time (µs)](../docs/motion/86.gif)](https://shonzinger-spec.github.io/ee-portfolio/#86)
 

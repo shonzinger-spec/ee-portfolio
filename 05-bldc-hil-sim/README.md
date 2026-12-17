@@ -1,6 +1,8 @@
 # 05 - BLDC Motor Controller, 6-Step with Hardware-in-the-Loop Simulation
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#05)**
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#05)**
+
+Coil colors show positive and negative phase currents. The bar follows the electrical current vector, independently of mechanical rotor position.
 
 [![Six-step BLDC drive · Phase A and Phase B · Time (s)](../docs/motion/05.gif)](https://shonzinger-spec.github.io/ee-portfolio/#05)
 

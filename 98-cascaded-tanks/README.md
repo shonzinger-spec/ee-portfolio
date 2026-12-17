@@ -4,7 +4,9 @@
 
 Water has to pass through the first tank before a change in inlet flow reaches the second. The outer controller watches the downstream level and requests a flow rate. A faster inner controller adjusts the valve to deliver that flow as supply pressure varies.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#98)** · [View the plotting code](scripts/plot_results.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#98)** · [View the plotting code](scripts/plot_results.py)
+
+Water heights track the two simulated tank levels on a common scale.
 
 [![Cascaded tank levels · Tank 1 and Tank 2 · Time (s)](../docs/motion/98.gif)](https://shonzinger-spec.github.io/ee-portfolio/#98)
 

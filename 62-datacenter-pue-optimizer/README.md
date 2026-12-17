@@ -4,7 +4,9 @@
 
 Cooling a data center consumes part of the power delivered to the building. This optimizer uses hourly weather and computing demand to compare cooling configurations, including periods when outdoor conditions allow the economizer to carry part of the load.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#62)** · [View the source data](output/dispatch.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#62)** · [View the source data](output/dispatch.csv)
+
+The rack faces compare dry and wet bulb temperatures, from blue to orange.
 
 [![Data center energy efficiency · Dry bulb and Wet bulb · Time (h)](../docs/motion/62.gif)](https://shonzinger-spec.github.io/ee-portfolio/#62)
 

@@ -4,7 +4,9 @@
 
 Three arms work together to move the platform of a delta robot. Even when the tool follows a smooth path, the geometry changes how the payload and acceleration forces are shared. The model converts that motion into a torque history for each actuator.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#204)** · [View the source data](outputs/delta_torque_profiles.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#204)** · [View the source data](outputs/delta_torque_profiles.csv)
+
+Each elbow follows its recorded angle. The rods meet the platform at its simulated Cartesian position.
 
 [![Delta robot torque · Joint 1 and Joint 2 · Time (s)](../docs/motion/204.gif)](https://shonzinger-spec.github.io/ee-portfolio/#204)
 

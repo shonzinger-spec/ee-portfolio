@@ -4,7 +4,9 @@
 
 A transistor can draw current even when its gate commands it off. This model separates three paths for that current and sweeps channel length and temperature to show how the dominant contribution can change.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#106)** · [View the source data](output/leakage_sweep.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#106)** · [View the source data](output/leakage_sweep.csv)
+
+Gate width along the fin follows the selected channel length. Color tracks leakage within the temperature case.
 
 [![FinFET leakage · Total leakage · Length(nm)](../docs/motion/106.gif)](https://shonzinger-spec.github.io/ee-portfolio/#106)
 

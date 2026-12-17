@@ -4,7 +4,9 @@
 
 Solar-array output changes with illumination, orientation and gradual degradation. The estimator must separate those causes even when repeated eclipses interrupt the measurements. The simulator supplies a known degradation history for comparison.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#74)** · [View the source data](output/mission_trace.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#74)** · [View the source data](output/mission_trace.csv)
+
+Panel span represents the remaining fraction after true and estimated degradation.
 
 [![Solar array state estimation · True degradation and Estimate · Time (days)](../docs/motion/74.gif)](https://shonzinger-spec.github.io/ee-portfolio/#74)
 

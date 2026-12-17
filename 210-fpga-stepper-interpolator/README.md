@@ -4,7 +4,9 @@
 
 A four-axis move may require many pulses on one motor and only a few on another. This hardware interpolator gives all four axes a common sequence of ticks and uses an integer accumulator for each axis to decide when a pulse is due.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#210)** · [View the testbench script](scripts/waveform.sh)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#210)** · [View the testbench script](scripts/waveform.sh)
+
+The marker advances one unit per rising edge on each of the X, Y and Z step outputs. Counts are unsigned.
 
 [![Stepper pulse interpolation · Signal · Time (ns)](../docs/motion/210.gif)](https://shonzinger-spec.github.io/ee-portfolio/#210)
 

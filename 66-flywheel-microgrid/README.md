@@ -4,7 +4,9 @@
 
 A flywheel can supply energy while an engine starts after the utility supply disappears. This simulation follows the interval from the initial loss through generator synchronization and load transfer, tracking how much energy remains available during the transition.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#66)** · [View the source data](output/transient.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#66)** · [View the source data](output/transient.csv)
+
+The flywheel rim brightens as grid frequency rises within the recorded range.
 
 [![Flywheel frequency recovery · Frequency · Time (s)](../docs/motion/66.gif)](https://shonzinger-spec.github.io/ee-portfolio/#66)
 

@@ -4,7 +4,9 @@
 
 A coplanar waveguide carries a signal along a central strip with nearby ground conductors. Both the strip width and the gaps affect impedance. This calculator explores combinations that approach a target while keeping the board stack fixed.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#90)** · [View the source code](cpw/__main__.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#90)** · [View the source code](cpw/__main__.py)
+
+Compare two waveguides as the center strips widen. The left gap is 0.12 mm and the right gap is 0.20 mm.
 
 [![Coplanar waveguide sizing · 0.12 mm gap and 0.20 mm gap · Width(mm)](../docs/motion/90.gif)](https://shonzinger-spec.github.io/ee-portfolio/#90)
 

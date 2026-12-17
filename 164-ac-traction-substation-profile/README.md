@@ -4,7 +4,9 @@
 
 Two freight trains change where they draw or return power as they move along an electrified corridor. The model calculates the resulting voltage at the trains and how unevenly the substations load the upstream three-phase supply.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#164)** · [View the plotting code](scripts/plot_results.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#164)** · [View the plotting code](scripts/plot_results.py)
+
+Positions follow the freight schedules. Roof bars show power magnitude, with teal for regeneration.
 
 [![Traction substation demand · Train 1 and Train 2 · Time (s)](../docs/motion/164.gif)](https://shonzinger-spec.github.io/ee-portfolio/#164)
 

@@ -1,6 +1,8 @@
 # 71 - CubeSat ADCS B-dot magnetic detumbler (LEO simulation)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#71)**
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#71)**
+
+The two cubes rotate at scaled rates integrated from spin magnitudes. A single display axis replaces full attitude.
 
 [![CubeSat detumbling · B-dot and Uncontrolled · Orbits](../docs/motion/71.gif)](https://shonzinger-spec.github.io/ee-portfolio/#71)
 

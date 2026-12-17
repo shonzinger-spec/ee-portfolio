@@ -4,7 +4,9 @@
 
 Two traces on a chip can store charge both against their surroundings and through the electric field between them. The solver excites one conductor at a time, calculates the field across a cross section and assembles the resulting capacitance matrix.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#102)** · [View the source code](interconnect/solver.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#102)** · [View the source code](interconnect/solver.py)
+
+Conductor brightness follows the two capacitance terms across the dielectric sweep.
 
 [![Interconnect field extraction · C11 and −C12 · Relative permittivity](../docs/motion/102.gif)](https://shonzinger-spec.github.io/ee-portfolio/#102)
 

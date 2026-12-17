@@ -4,7 +4,9 @@
 
 In the ideal model, the controller can position a motion axis in two updates. The simulated drive also has a maximum acceleration and a finite set of digital command values, so some ideal requests cannot be applied exactly.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#148)** · [View the source data](output/demo/axis_trace.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#148)** · [View the source data](output/demo/axis_trace.csv)
+
+Compare the commanded and actual position along two parallel slides.
 
 [![Deadbeat positioning · Reference and Position · Time (s)](../docs/motion/148.gif)](https://shonzinger-spec.github.io/ee-portfolio/#148)
 

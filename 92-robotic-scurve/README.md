@@ -4,7 +4,9 @@
 
 A robot joint has to move from rest to a target and stop without an abrupt change in acceleration. The planner breaks each move into segments that limit jerk, the rate at which acceleration changes. Short moves can finish before the joint reaches its speed limit.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#92)** · [View the source code](scurve/__main__.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#92)** · [View the source code](scurve/__main__.py)
+
+A two-link example interprets the planned joint positions as radians. The line traces the combined motion.
 
 [![S-curve motion planning · Joint 1 and Joint 2 · Time (s)](../docs/motion/92.gif)](https://shonzinger-spec.github.io/ee-portfolio/#92)
 

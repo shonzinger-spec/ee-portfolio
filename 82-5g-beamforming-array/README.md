@@ -4,7 +4,9 @@
 
 A phased array points a radio beam by changing when each antenna element contributes to the combined signal. This model sums those contributions over a range of directions and rounds each phase command to one of 512 available settings.
 
-**[Adjust the model in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#82)** · [View the source data](output/principal_plane.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#82)** · [View the source data](output/principal_plane.csv)
+
+The array carries the selected number of elements. The curve shows the simulated angle cut above −45 dB. Gold follows the cursor.
 
 [![Phased array beam pattern · Array factor · Angle(°)](../docs/motion/82.gif)](https://shonzinger-spec.github.io/ee-portfolio/#82)
 

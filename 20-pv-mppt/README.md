@@ -4,7 +4,9 @@
 
 A solar panel’s best operating voltage moves as sunlight changes. This experiment puts two tracking algorithms on the same simulated array and converter. One perturbs the operating point and watches power, while the other estimates the slope of the power curve.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#20)** · [View the source code](run_comparison.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#20)** · [View the source code](run_comparison.py)
+
+The left and right panels change color with simulated power from each tracking algorithm.
 
 [![Solar maximum power tracking · P&O and Incremental · Time (s)](../docs/motion/20.gif)](https://shonzinger-spec.github.io/ee-portfolio/#20)
 

@@ -33,3 +33,13 @@ python3 tools/lab/verify.py
 The exporters write one JSON file per project. Each case contains an array of horizontal coordinates followed by one array per channel. The source path is relative to the corresponding project folder. The plotting adapters read numeric line data from Matplotlib before the figure is saved. When changing project plots, check the line labels and units against the selections in `channels.txt` and `figures.py`.
 
 The renderer uses the first case for the README animation and reads the project titles and groups from the gallery pages. The verification script checks the live formulas against Python, validates the trace arrays and opens every GIF.
+
+## 3D views
+
+Projects marked 3D support pointer rotation, keyboard arrows, zoom and recentering. The camera is independent of the playback cursor. WebGL 2 loads on demand. If it is unavailable the waveform and dataset remain accessible.
+
+The descriptions come from each project's plain-language introduction. Run `python3 tools/lab/spatial.py` from the root after regenerating the recordings, with NumPy, NetworkX and Matplotlib installed. The exporter reads KiCad placements and straight segments, simulated battery and orbital logs, delta joint samples, traction schedules and clock-tree coordinates. It reruns the Lorenz and rod models. Project 94 uses the example's link lengths and linear slide waypoints.
+
+Other scenes use simplified geometry to represent recorded values. Case colors and positions can be scaled for readability. Refer to the caption and numeric trace for the units and meaning. PCB bodies are approximations and omit fine features, planes and vias. Use the KiCad sources for fabrication details.
+
+The local rendering module is Three.js 0.180.0 under the [MIT license](../../docs/three.LICENSE.txt). To rebuild it, install `three@0.180.0` and `esbuild@0.25.10` in a temporary directory, copy `three-entry.js` there and run `npx esbuild three-entry.js --bundle --format=esm --minify --outfile=three.js`. Copy that output and the Three.js license into `docs/`.

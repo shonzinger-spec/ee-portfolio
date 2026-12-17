@@ -4,7 +4,9 @@
 
 A tram draws short bursts of power when it accelerates and returns power when it brakes. The controller assigns the slower changes to the battery and asks an ultracapacitor to handle the faster part of the demand.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#168)** · [View the plotting code](scripts/plot_results.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#168)** · [View the plotting code](scripts/plot_results.py)
+
+The two stationary tram symbols compare traction demand and battery power. Teal shows negative power.
 
 [![Tram energy storage · Demand and Battery · Time (s)](../docs/motion/168.gif)](https://shonzinger-spec.github.io/ee-portfolio/#168)
 

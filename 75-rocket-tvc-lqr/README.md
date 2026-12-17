@@ -1,6 +1,8 @@
 # 75 - Rocket gimbal actuator (TVC) state-space + LQR optimizer
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#75)**
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#75)**
+
+The two bodies tilt by the open-loop and closed-loop pitch angles.
 
 [![Gimbal control response · Open loop and Closed loop · Time (s)](../docs/motion/75.gif)](https://shonzinger-spec.github.io/ee-portfolio/#75)
 

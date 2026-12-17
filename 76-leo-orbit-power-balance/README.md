@@ -4,7 +4,9 @@
 
 A spacecraft continues drawing power while it passes through Earth’s shadow. The simulation uses the orbit geometry to determine when solar production stops, then tracks the battery as it supplies the load and recharges in sunlight.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#76)** · [View the source data](output/power_trace.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#76)** · [View the source data](output/power_trace.csv)
+
+Orbit phase comes from the power trace. The gold indicator disappears during eclipse. Distances are illustrative.
 
 [![Orbital energy balance · Solar and Load · Time (h)](../docs/motion/76.gif)](https://shonzinger-spec.github.io/ee-portfolio/#76)
 

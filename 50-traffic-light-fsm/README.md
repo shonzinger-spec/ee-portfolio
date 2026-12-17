@@ -4,7 +4,9 @@
 
 An emergency request can arrive while an intersection is serving the other direction. This state machine coordinates the change by tracking the active phase and timing the yellow and all-red intervals before a conflicting green can begin.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#50)** · [View the testbench script](scripts/waveform.sh)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#50)** · [View the testbench script](scripts/waveform.sh)
+
+Left and right signals show the north–south and east–west outputs at the same instant.
 
 [![Traffic signal preemption · Signal · Time (ns)](../docs/motion/50.gif)](https://shonzinger-spec.github.io/ee-portfolio/#50)
 

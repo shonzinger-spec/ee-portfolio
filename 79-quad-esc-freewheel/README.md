@@ -1,6 +1,8 @@
 # 79 - Quadcopter ESC active-freewheeling firmware template (C)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#79)**
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#79)**
+
+Module indicators compare the active and body-diode currents across timer ticks.
 
 [![ESC freewheeling · Active and Body diode · Timer-tick](../docs/motion/79.gif)](https://shonzinger-spec.github.io/ee-portfolio/#79)
 

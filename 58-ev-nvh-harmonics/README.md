@@ -4,7 +4,9 @@
 
 A motor can produce the requested average torque and still vibrate because the torque varies within each electrical revolution. This model adds current components timed to oppose two repeating disturbances and calculates the remaining ripple.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#58)** · [View the source data](output/trace.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#58)** · [View the source data](output/trace.csv)
+
+Alternating sectors compare normalized baseline and compensated torque ripple. Rotor position is fixed.
 
 [![Motor harmonic cancellation · Baseline and Compensated · Time (s)](../docs/motion/58.gif)](https://shonzinger-spec.github.io/ee-portfolio/#58)
 

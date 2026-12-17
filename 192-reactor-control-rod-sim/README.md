@@ -4,7 +4,9 @@
 
 This numerical example compares two responses to a change in a simulated power target. One run keeps the modeled actuator fixed. The other lets a feedback controller respond while the simplified dynamics and temperature states evolve.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#192)** · [View the plotting code](scripts/plot_results.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#192)** · [View the plotting code](scripts/plot_results.py)
+
+Rod travel follows the simulated control position with an exaggerated display scale.
 
 [![Point kinetics model · Controlled flux and Rod held · Time (s)](../docs/motion/192.gif)](https://shonzinger-spec.github.io/ee-portfolio/#192)
 

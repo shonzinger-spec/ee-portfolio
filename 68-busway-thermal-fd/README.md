@@ -4,7 +4,9 @@
 
 Current in a busway section depends on the racks it supplies farther down the line. This model divides the conductor into sections, calculates their electrical losses and follows how heat moves between neighboring sections and into the air.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#68)** · [View the source code](busway/model.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#68)** · [View the source code](busway/model.py)
+
+The bars show the hottest and coldest recorded nodes separately. Their positions are schematic.
 
 [![Busway temperature · Hottest node and Coldest node · Time (s)](../docs/motion/68.gif)](https://shonzinger-spec.github.io/ee-portfolio/#68)
 

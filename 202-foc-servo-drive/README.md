@@ -4,7 +4,9 @@
 
 A motor can produce a repeating position error as its rotor passes particular angles. This servo model uses a table of predicted cogging torque to compensate for that pattern and repeats the motion with two different payload inertias.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#202)** · [View the source code](foc_servo.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#202)** · [View the source code](foc_servo.py)
+
+The two carriages magnify uncompensated and compensated position errors on a common scale.
 
 [![Field-oriented servo control · Uncompensated and Compensated · Time (s)](../docs/motion/202.gif)](https://shonzinger-spec.github.io/ee-portfolio/#202)
 

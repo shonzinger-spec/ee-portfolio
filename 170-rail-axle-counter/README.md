@@ -4,7 +4,9 @@
 
 Two sensors at each boundary report axle passages in sequence. The order of their transitions tells the logic which way an axle traveled. The counter uses completed sequences to track occupancy and keeps the simulated signal locked during uncertain conditions.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#170)** · [View the testbench script](scripts/waveform.sh)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#170)** · [View the testbench script](scripts/waveform.sh)
+
+The four track detectors light up as the entry and exit pulses arrive.
 
 [![Rail axle counter · Signal · Time (ns)](../docs/motion/170.gif)](https://shonzinger-spec.github.io/ee-portfolio/#170)
 

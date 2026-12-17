@@ -4,7 +4,9 @@
 
 A jaw closing against a soft object can experience a sudden rise in force when the contact becomes stiffer. This model uses measured force to adjust jaw motion and includes a delay between the command and the simulated actuator response.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#206)** · [View the source code](gripper_impedance.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#206)** · [View the source code](gripper_impedance.py)
+
+Two sliders indicate contact force under different stiffness changes. Their travel is a force scale.
 
 [![Gripper force control · Soft to medium and Medium to firm · Time (s)](../docs/motion/206.gif)](https://shonzinger-spec.github.io/ee-portfolio/#206)
 

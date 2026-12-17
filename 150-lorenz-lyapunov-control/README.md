@@ -4,7 +4,9 @@
 
 The Lorenz equations produce motion that can change sharply with small differences in state. This example first allows the system to evolve freely, then applies feedback through one equation to drive all three states toward the origin.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#150)** · [View the plotting code](scripts/plot_results.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#150)** · [View the plotting code](scripts/plot_results.py)
+
+The marker follows all three simulated states. Feedback begins at 10 seconds.
 
 [![Lorenz attractor control · State x and State y · Time (s)](../docs/motion/150.gif)](https://shonzinger-spec.github.io/ee-portfolio/#150)
 

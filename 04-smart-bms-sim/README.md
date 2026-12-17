@@ -1,6 +1,8 @@
 # 04 - Smart Battery Management System Simulator (4S Li-ion)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#04)**
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#04)**
+
+Four cell voltages from the charge log. Fill spans the recorded voltage range and does not measure state of charge.
 
 [![Four-cell battery protection · Cell 1 and Cell 2 · Time (s)](../docs/motion/04.gif)](https://shonzinger-spec.github.io/ee-portfolio/#04)
 

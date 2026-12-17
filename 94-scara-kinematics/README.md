@@ -4,7 +4,9 @@
 
 A SCARA robot receives a path for the tip of its tool, but its motors need joint commands. This example converts each point into two rotary angles and a vertical slide position, then reconstructs the tool location to check the solution.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#94)** · [View the source code](scara/__main__.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#94)** · [View the source code](scara/__main__.py)
+
+The 350 mm and 250 mm links follow the recorded joint angles. The tool follows the slide waypoints.
 
 [![SCARA tool path · Joint 1 and Joint 2 · Time (s)](../docs/motion/94.gif)](https://shonzinger-spec.github.io/ee-portfolio/#94)
 

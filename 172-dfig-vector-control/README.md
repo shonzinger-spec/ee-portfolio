@@ -4,7 +4,9 @@
 
 Wind speed changes the power available to a generator. This simulation turns each wind step into a power reference, then uses a rotating coordinate system to control the generator’s rotor currents and follow that reference.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#172)** · [View the plotting code](scripts/plot_results.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#172)** · [View the plotting code](scripts/plot_results.py)
+
+Alternating generator sectors track reference and exported power on separate normalized scales.
 
 [![Wind generator vector control · Reference and Export · Time (s)](../docs/motion/172.gif)](https://shonzinger-spec.github.io/ee-portfolio/#172)
 

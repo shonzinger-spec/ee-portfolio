@@ -1,6 +1,8 @@
 # 55 - SiC traction inverter thermal Foster network (transient T_j)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#55)**
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#55)**
+
+Chip color follows junction temperature from cool blue to warm orange. Fin geometry is illustrative.
 
 [![Inverter junction temperature · Junction · Time (s)](../docs/motion/55.gif)](https://shonzinger-spec.github.io/ee-portfolio/#55)
 

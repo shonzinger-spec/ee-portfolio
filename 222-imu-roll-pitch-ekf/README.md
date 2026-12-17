@@ -4,7 +4,9 @@
 
 A gyroscope follows fast rotations but accumulates error when its zero reading drifts. An accelerometer supplies a gravity reference, although other acceleration can distort that reference. This estimator combines both sensors and tracks the gyro bias over time.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#222)** · [View the source code](imu_ekf/__main__.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#222)** · [View the source code](imu_ekf/__main__.py)
+
+The boards tilt by the true and estimated roll angles. Compare their edges during rapid motion.
 
 [![IMU attitude estimation · True roll and EKF · Time (s)](../docs/motion/222.gif)](https://shonzinger-spec.github.io/ee-portfolio/#222)
 

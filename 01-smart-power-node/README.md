@@ -1,6 +1,8 @@
 # 01 - Smart Power-Monitoring IoT Node (ESP32 + INA219 + SSD1306)
 
-**[Adjust the model in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#01)**
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#01)**
+
+KiCad layout with simplified component bodies. Rotate underneath to inspect the back traces. The layout stays fixed as the load changes.
 
 [![Shunt power meter · Load · Time (ms)](../docs/motion/01.gif)](https://shonzinger-spec.github.io/ee-portfolio/#01)
 

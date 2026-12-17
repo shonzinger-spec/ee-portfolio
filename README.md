@@ -6,6 +6,24 @@
 
 ## Start here
 
+**Interactive 3D models**
+
+Choose a preview to open Signal Lab. Drag to rotate, zoom in or use the arrow keys. Pause the signal and move the time slider to inspect the same instant in 3D. The library marks all 74 spatial views with **3D**. Board layouts stay fixed during playback.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://shonzinger-spec.github.io/ee-portfolio/#94"><img src="docs/previews/scara.png" alt="SCARA robot" width="440"><br><strong>SCARA robot ↗</strong></a><br>Follow the tool through three waypoints.</td>
+<td width="50%" valign="top"><a href="https://shonzinger-spec.github.io/ee-portfolio/#02"><img src="docs/previews/buck.png" alt="Buck converter" width="440"><br><strong>Buck converter ↗</strong></a><br>Inspect both sides of the KiCad layout.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://shonzinger-spec.github.io/ee-portfolio/#216"><img src="docs/previews/coverage.png" alt="Indoor RF coverage" width="440"><br><strong>Indoor RF coverage ↗</strong></a><br>Find signal dips across the room.</td>
+<td width="50%" valign="top"><a href="https://shonzinger-spec.github.io/ee-portfolio/#204"><img src="docs/previews/delta.png" alt="Delta robot" width="440"><br><strong>Delta robot ↗</strong></a><br>Compare joint loads during a pick.</td>
+</tr>
+</table>
+
+## Signal previews
+
+
 Choose a waveform to open its controls. [Signal Lab](https://shonzinger-spec.github.io/ee-portfolio/) has 141 interactive previews. Steer an antenna beam, change the load on a converter or pause a processor clock. All results come from software models or synthetic data.
 
 <table>

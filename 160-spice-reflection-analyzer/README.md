@@ -4,7 +4,9 @@
 
 A voltage probe on a transmission line sees the sum of waves traveling in both directions. This tool combines voltage and current at the same reference plane to separate the incident wave from the part returning from the load.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#160)** · [View the source data](output/analysis/reflection_analysis.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#160)** · [View the source data](output/analysis/reflection_analysis.csv)
+
+The two markers compare incident and reflected waveforms on a schematic line.
 
 [![Transmission line reflections · Incident and Reflected · Time (s)](../docs/motion/160.gif)](https://shonzinger-spec.github.io/ee-portfolio/#160)
 

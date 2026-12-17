@@ -4,7 +4,9 @@
 
 A wall can weaken the direct path from an access point while reflected signals still reach the receiver. This model combines those paths across a floor plan and separately accounts for interference from another transmitter using the same channel.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#216)** · [View the source data](artifacts/coverage_grid.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#216)** · [View the source data](artifacts/coverage_grid.csv)
+
+Height encodes received power across the indoor grid. Gold marks the selected row and sample.
 
 [![Indoor propagation · Signal · x (m)](../docs/motion/216.gif)](https://shonzinger-spec.github.io/ee-portfolio/#216)
 

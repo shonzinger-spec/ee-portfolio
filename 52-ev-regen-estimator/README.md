@@ -4,7 +4,9 @@
 
 When the drive cycle slows down, the model estimates how much braking power the wheels require and how much the electric drive can absorb. The friction brakes cover the remaining demand. Conversion losses further reduce what reaches the battery.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#52)** · [View the source data](output/trace.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#52)** · [View the source data](output/trace.csv)
+
+Indicators compare braking power and the part recovered by the drivetrain.
 
 [![Regenerative braking · Braking and Regenerated · Time (s)](../docs/motion/52.gif)](https://shonzinger-spec.github.io/ee-portfolio/#52)
 

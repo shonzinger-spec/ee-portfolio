@@ -4,7 +4,9 @@
 
 A CNC tool often needs one axis to travel farther than another during the same straight cut. This planner turns a list of coordinates into whole motor steps and distributes the shorter axis’s pulses across the longer move.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#100)** · [View the plotting code](scripts/plot_results.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#100)** · [View the plotting code](scripts/plot_results.py)
+
+The cutter follows the recorded X and Y coordinates. The bright line shows the completed path.
 
 [![CNC interpolation · X and Y · Time (s)](../docs/motion/100.gif)](https://shonzinger-spec.github.io/ee-portfolio/#100)
 

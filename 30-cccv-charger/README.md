@@ -4,7 +4,9 @@
 
 The charging model starts by regulating current. As cell voltage approaches its limit, the voltage controller gradually takes over and reduces the requested current. The design challenge is to make that handoff without creating a jump in the command.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#30)** · [View the source code](cccv_charger/__main__.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#30)** · [View the source code](cccv_charger/__main__.py)
+
+Measured and reference charging currents set the two fill levels.
 
 [![Constant-current and constant-voltage charging · Measured and Reference · Time (h)](../docs/motion/30.gif)](https://shonzinger-spec.github.io/ee-portfolio/#30)
 

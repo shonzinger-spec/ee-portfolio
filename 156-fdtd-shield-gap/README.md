@@ -4,7 +4,9 @@
 
 This model places a time-varying source inside a conducting enclosure and leaves a gap in one wall. It advances the electric and magnetic fields across a two-dimensional grid so the field leaking through the opening can be observed over time.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#156)** · [View the source data](output/)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#156)** · [View the source data](output/)
+
+Marker size follows field magnitude at each probe on separate scales. Gold indicates negative polarity.
 
 [![Shield gap fields · Inside and Outside · Time (s)](../docs/motion/156.gif)](https://shonzinger-spec.github.io/ee-portfolio/#156)
 

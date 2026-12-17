@@ -4,7 +4,9 @@
 
 This host simulation checks how a pump controller responds to faults in its inputs. A motor command depends on the operating state, sensor agreement, freshness checks and watchdog status. A fault causes the state machine to latch a shutdown.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#136)** · [View the plotting code](scripts/plot_results.py)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#136)** · [View the plotting code](scripts/plot_results.py)
+
+The two indicators follow pressure sensor counts on the simulated fluid line.
 
 [![Dialysis pump state machine · Pressure A and Pressure B · Time (s)](../docs/motion/136.gif)](https://shonzinger-spec.github.io/ee-portfolio/#136)
 

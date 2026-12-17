@@ -4,7 +4,9 @@
 
 An ultrasonic receiver sees a change in both amplitude and phase when the simulated path contains a bubble. The demodulator splits the received wave into two components so it can measure those changes relative to the surrounding fluid-only interval.
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#38)** · [View the source data](results/detection.csv)
+**[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#38)** · [View the source data](results/detection.csv)
+
+The two markers represent the in-phase and quadrature signals received across a tube.
 
 [![Ultrasonic bubble detection · In phase and Quadrature · Time (s)](../docs/motion/38.gif)](https://shonzinger-spec.github.io/ee-portfolio/#38)
 
