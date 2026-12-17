@@ -1,8 +1,18 @@
 # Delta robot Newton-Euler torque study
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#204)**
+## In plain words
+
+Three arms work together to move the platform of a delta robot. Even when the tool follows a smooth path, the geometry changes how the payload and acceleration forces are shared. The model converts that motion into a torque history for each actuator.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#204)** · [View the source data](outputs/delta_torque_profiles.csv)
 
 [![Delta robot torque · Joint 1 and Joint 2 · Time (s)](../docs/motion/204.gif)](https://shonzinger-spec.github.io/ee-portfolio/#204)
+
+**Reading the results**
+
+Switch between payload cases while keeping the gravity orientation fixed. Then hold the mass constant and compare the tilted case. The joint peaks show when each motor is most heavily loaded during the simulated pick.
+
+## Implementation
 
 This Python project models a synthetic three-leg delta robot picking a payload along a smooth Cartesian path. It solves inverse kinematics, derives joint rates/accelerations, solves the moving-platform force balance, calculates upper-arm actuator torques, and selects the shortest move duration meeting a declared motor torque limit under two gravity orientations.
 

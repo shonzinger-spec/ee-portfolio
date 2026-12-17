@@ -1,8 +1,18 @@
 # PV MPPT and averaged buck-boost simulator (simulated, open source)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#20)**
+## In plain words
+
+A solar panel’s best operating voltage moves as sunlight changes. This experiment puts two tracking algorithms on the same simulated array and converter. One perturbs the operating point and watches power, while the other estimates the slope of the power curve.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#20)** · [View the source code](run_comparison.py)
 
 [![Solar maximum power tracking · P&O and Incremental · Time (s)](../docs/motion/20.gif)](https://shonzinger-spec.github.io/ee-portfolio/#20)
+
+**Reading the results**
+
+Zoom in where the power changes abruptly. Compare how quickly each tracker settles and how much it oscillates afterward. Two trackers can reach the same peak yet deliver different amounts of energy over the full run.
+
+## Implementation
 
 A single-diode photovoltaic string model feeds an averaged non-inverting buck-boost converter. The string contains series substrings with idealized bypass-diode clamps so nonuniform irradiance creates a changing I-V/P-V curve. Two MPPT update rules, Perturb and Observe (P&O) and Incremental Conductance, adjust a PV voltage reference; an inner PI action adjusts converter duty while the averaged inductor, input-capacitor, and output-capacitor equations evolve.
 

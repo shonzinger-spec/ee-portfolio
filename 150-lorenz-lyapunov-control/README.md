@@ -1,8 +1,18 @@
 # Lorenz attractor Lyapunov control
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#150)**
+## In plain words
+
+The Lorenz equations produce motion that can change sharply with small differences in state. This example first allows the system to evolve freely, then applies feedback through one equation to drive all three states toward the origin.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#150)** · [View the plotting code](scripts/plot_results.py)
 
 [![Lorenz attractor control · State x and State y · Time (s)](../docs/motion/150.gif)](https://shonzinger-spec.github.io/ee-portfolio/#150)
+
+**Reading the results**
+
+Find the change from sustained oscillation to decay in the state traces. The full figure marks when feedback begins and shows the control effort. Compare that behavior with the Lyapunov calculation that motivates the control law.
+
+## Implementation
 
 A simulated, open-source nonlinear control example for the Lorenz equations. It derives a state-feedback input in the x-channel that cancels the cross terms in a quadratic Lyapunov derivative, then numerically compares uncontrolled chaotic motion with controlled convergence toward the origin.
 

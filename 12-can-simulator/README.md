@@ -1,8 +1,18 @@
 # Project 12 — Classical CAN bus traffic simulator (simulated, open source)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#12)**
+## In plain words
+
+The engine, brakes and battery share one communications bus. When two controllers start talking together, the bits of their message identifiers decide which one continues. The simulator records the winner and how long the others have to wait.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#12)** · [View the plotting code](scripts/plot_results.py)
 
 [![CAN arbitration · Engine speed · Time (ms)](../docs/motion/12.gif)](https://shonzinger-spec.github.io/ee-portfolio/#12)
+
+**Reading the results**
+
+The speed trace steps from 1,800 to 1,890 rpm as engine messages arrive. Compare it with the bus timeline below to see why a periodically scheduled measurement can arrive later than its nominal release time.
+
+## Implementation
 
 An event-driven software model of periodic vehicle ECUs sharing a classical CAN bus. It encodes standard and extended identifiers, applies dominant-zero arbitration, calculates CRC-15/CAN, stuffs bit sequences, and reports frame timing, arbitration losers and injected error labels. Payload bytes can be decoded into named engineering signals by the example application.
 

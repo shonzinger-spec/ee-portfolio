@@ -1,8 +1,18 @@
 # EV fleet V2G day-ahead scheduler (Prompt 174)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#174)**
+## In plain words
+
+A fleet operator can shift charging into lower-cost hours only while each vehicle is connected and still able to reach its departure target. This scheduler considers those individual constraints alongside the shared limits on importing and exporting power.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#174)** · [View the plotting code](scripts/plot_results.py)
 
 [![Vehicle-to-grid scheduling · Baseline import · Time (h)](../docs/motion/174.gif)](https://shonzinger-spec.github.io/ee-portfolio/#174)
+
+**Reading the results**
+
+The preview shows the earliest-charge baseline. Compare it with the optimized bars below to see which hours move and when vehicles return energy to the grid. The comparison uses the same fleet availability and departure requirements.
+
+## Implementation
 
 This Python tool uses `scipy.optimize.linprog` and sparse constraints to schedule 1000 EVs over 24 hourly periods. It optimizes synthetic positive day-ahead prices subject to individual plug-in windows, SOC targets, charge/discharge limits, fleet import/export caps and per-vehicle throughput budgets. A deterministic earliest-charge baseline is included.
 

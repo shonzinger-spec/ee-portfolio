@@ -1,8 +1,18 @@
 # EV fleet harmonic profiler and LC filter screen (simulated, open source)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#22)**
+## In plain words
+
+An EV charging site can draw a nearly sinusoidal fundamental current while still injecting distortion at other frequencies. This study combines individual charger currents and separates the resulting waveform into harmonic orders to assess a proposed filter.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#22)** · [View the source data](docs/harmonic_matrix.csv)
 
 [![EV charging harmonics · Baseline and Filtered · Harmonic](../docs/motion/22.gif)](https://shonzinger-spec.github.io/ee-portfolio/#22)
+
+**Reading the results**
+
+Compare the baseline and filtered currents at the same order. The preview omits the fundamental so smaller components remain visible. The full table also reports each harmonic relative to the reference load current.
+
+## Implementation
 
 This project models an aggregate fleet of interleaved active-front-end chargers, synthesizes a repeatable line-current waveform, extracts harmonic RMS values with an FFT, and reports current THD, TDD, per-order current screening, and a candidate single-tuned shunt LC design. It models low-order input-current distortion and switching-frequency ripple with deterministic phase interleaving and small unit mismatch.
 

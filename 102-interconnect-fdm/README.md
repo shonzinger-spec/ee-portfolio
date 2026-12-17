@@ -1,8 +1,18 @@
 # Interconnect FDM extractor
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#102)**
+## In plain words
+
+Two traces on a chip can store charge both against their surroundings and through the electric field between them. The solver excites one conductor at a time, calculates the field across a cross section and assembles the resulting capacitance matrix.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#102)** · [View the source code](interconnect/solver.py)
 
 [![Interconnect field extraction · C11 and −C12 · Relative permittivity](../docs/motion/102.gif)](https://shonzinger-spec.github.io/ee-portfolio/#102)
+
+**Reading the results**
+
+The preview sweeps dielectric permittivity in a uniform two-conductor test geometry. C11 describes the driven conductor’s diagonal term and −C12 shows the magnitude of the coupling term. The separate layered example below uses the geometry specified in its input file.
+
+## Implementation
 
 A small, reproducible 2D electrostatic finite-difference solver for layered dielectric cross-sections with rectangular signal conductors. It extracts a Maxwell capacitance matrix, derives a quasi-TEM inductance matrix from a second vacuum solve, and writes CSV matrices, a plot, JSON summary, and a one-section coupled SPICE approximation.
 

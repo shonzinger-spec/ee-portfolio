@@ -1,8 +1,18 @@
 # AVR/PSS lead-lag tuning study
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#198)**
+## In plain words
+
+A generator voltage regulator and a supplementary stabilizer affect different parts of an oscillatory response. This study compares a regulator on its own with the same regulator plus a tuned stabilizer across several simulated loading conditions.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#198)** · [View the source code](avr_pss_tuning.py)
 
 [![Generator voltage and stability control · AVR and AVR + PSS · Time (s)](../docs/motion/198.gif)](https://shonzinger-spec.github.io/ee-portfolio/#198)
+
+**Reading the results**
+
+Compare the spacing and decay of successive rotor-angle peaks after the disturbance. The spacing indicates the oscillation period, while the shrinking envelope indicates damping. The loading sweep below shows how that comparison changes with the operating point.
+
+## Implementation
 
 This Python project builds a synthetic reduced-order study on a 1500 MVA machine base. It evaluates five loading points, assembles a two-area equivalent against a stiff reference, models a first-order AVR field channel and a supplementary PSS-to-electrical-torque channel, optimizes lead-lag parameters against the weakest tracked oscillatory-mode damping, and writes a JSON report and plot.
 

@@ -1,8 +1,18 @@
 # Quad-redundant command monitor — RTL example
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#200)**
+## In plain words
+
+A command sent to four output channels may be echoed correctly even when the measured current is unexpected. This logic checks both kinds of feedback, records faults by channel and signals a combined interrupt when a fault remains active.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#200)** · [View the testbench script](scripts/waveform.sh)
 
 [![Redundant command monitor · Signal · Time (ns)](../docs/motion/200.gif)](https://shonzinger-spec.github.io/ee-portfolio/#200)
+
+**Reading the results**
+
+Compare the command and echo signals first, then inspect the mismatch and short-circuit flags with `channel_enable`. The trace distinguishes a bad response on one channel from the shared indication that something needs attention.
+
+## Implementation
 
 This project is a synthesizable Verilog functional example that fans a command to four channels, monitors returned command echoes and current samples, latches per-channel mismatch/short faults, isolates faulted channels, and asserts a combined interrupt while any fault is latched.
 

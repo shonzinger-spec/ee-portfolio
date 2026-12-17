@@ -1,8 +1,18 @@
 # EV 800 V smart fast-charger controller
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#54)**
+## In plain words
+
+A fast charger must react to changing pack conditions while its power stage catches up with each new command. This model connects a simulated battery management system to the current controller through a stream of checksummed telemetry frames.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#54)** · [View the source data](output/)
 
 [![Fast charging · Actual and Target · Time (s)](../docs/motion/54.gif)](https://shonzinger-spec.github.io/ee-portfolio/#54)
+
+**Reading the results**
+
+Compare the thermal-stress run with the default run. When the target itself changes, the controller is receiving a new request. A gap between actual and target current shows how the simulated power stage follows that request.
+
+## Implementation
 
 Prompt 54: an open-source Python simulation of an 800 V class DC fast charger and a battery management system (BMS). A checksummed BMS telemetry frame carries cell voltage, pack voltage, state of charge, and core temperature into a CC/CV controller. A charger current loop tracks the BMS request subject to station voltage/power limits. The BMS tapers at cell-voltage limits and steps down charge current at 45 °C, 50 °C, and 55 °C.
 

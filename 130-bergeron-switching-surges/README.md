@@ -1,8 +1,18 @@
 # Prompt 130 — Bergeron Switching Surge Simulator
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#130)**
+## In plain words
+
+Closing a breaker launches a voltage wave along a transmission line. The remote end sees the change only after the wave travels the length of the line. A reflection then travels back toward the source and can overlap later waves.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#130)** · [View the source data](output/)
 
 [![Switching surges · Source A and Remote A · Time (s)](../docs/motion/130.gif)](https://shonzinger-spec.github.io/ee-portfolio/#130)
+
+**Reading the results**
+
+Choose a closing angle and compare the first change at the source with the first change at the remote end. Repeating the comparison at a different angle separates the effect of switching time from the line’s propagation delay.
+
+## Implementation
 
 An educational numerical model of switching a 500 kV AC source onto a distributed-parameter line. It uses the Bergeron method of characteristics: incident and reflected voltage waves travel with a finite line delay, reflect at a remote open/resistive termination, and return through a Thevenin source boundary. It exports three-phase voltage traces for selectable breaker closing angles.
 

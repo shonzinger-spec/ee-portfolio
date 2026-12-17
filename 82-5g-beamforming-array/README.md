@@ -1,8 +1,18 @@
 # 5G 64-Element Beamforming Phase Array Math (Prompt 82)
 
-**[Adjust the model in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#82)**
+## In plain words
+
+A phased array points a radio beam by changing when each antenna element contributes to the combined signal. This model sums those contributions over a range of directions and rounds each phase command to one of 512 available settings.
+
+**[Adjust the model in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#82)** · [View the source data](output/principal_plane.csv)
 
 [![Phased array beam pattern · Array factor · Angle(°)](../docs/motion/82.gif)](https://shonzinger-spec.github.io/ee-portfolio/#82)
+
+**Reading the results**
+
+Move the steering angle and watch the strongest peak follow it. Then reduce the element count at a fixed angle. The width of the main peak shows how sharply the modeled array distinguishes neighboring directions.
+
+## Implementation
 
 **(simulated, open source)** A dependency-free Python model computes phase commands for a 64-element uniform linear array and evaluates its idealized array factor. The default case uses 28 GHz, half-wavelength spacing, a 45-degree scan, and a 9-bit phase quantizer. It emits per-element phases and equivalent relative-delay values, a principal-plane sweep, a JSON summary, and 2D/3D SVG radiation-pattern visualizations.
 

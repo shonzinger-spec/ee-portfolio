@@ -1,8 +1,18 @@
 # Automated Radar FMCW 2D FFT Pipeline (Prompt 86)
 
-**[Adjust the model in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#86)**
+## In plain words
+
+The radar transmits a frequency sweep and mixes each return with the outgoing signal. A longer round trip produces a faster beat. Comparing phase across successive sweeps adds information about how quickly a target is approaching or receding.
+
+**[Adjust the model in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#86)** · [View the source code](fmcw/model.py)
 
 [![FMCW radar · In phase and Quadrature · Time (µs)](../docs/motion/86.gif)](https://shonzinger-spec.github.io/ee-portfolio/#86)
+
+**Reading the results**
+
+Move the first target while the second stays at 52 m. The live view shows one noise-free chirp. The full range–Doppler map below uses a sequence of chirps to separate the two targets in both distance and velocity.
+
+## Implementation
 
 **(simulated, open source)** A dependency-free Python demonstration generates a noisy complex IF cube for two moving targets, applies Hann windows and sequential range/Doppler radix-2 FFTs, extracts peaks, and writes a full matrix CSV, detection CSV, IF preview, JSON summary, and SVG heatmap.
 

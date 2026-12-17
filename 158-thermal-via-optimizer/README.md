@@ -1,8 +1,18 @@
 # PCB thermal-via optimizer (Prompt 158)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#158)**
+## In plain words
+
+A thermal via creates a conductive path between board layers. This optimizer adds one via at a time and evaluates where the next connection would reduce the modeled hot spot most. Each addition changes the heat paths available to the next one.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#158)** · [View the source data](output/)
 
 [![PCB thermal vias · Junction proxy · Vias](../docs/motion/158.gif)](https://shonzinger-spec.github.io/ee-portfolio/#158)
+
+**Reading the results**
+
+Compare the temperature change from one via count to the next. Smaller improvements indicate diminishing returns for this placement sequence. The method chooses the best next move it evaluates and does not establish a globally optimal layout.
+
+## Implementation
 
 This is a simulated, open source educational engineering project. The tool solves a steady-state three-layer thermal resistance mesh and greedily places plated-copper vias to lower a modeled junction-temperature proxy. It reports per-layer temperatures, via placement, and the objective after each addition.
 

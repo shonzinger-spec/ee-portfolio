@@ -1,8 +1,18 @@
 # Fixed-Point 3-Band Audio Equalizer (Prompt 4)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#221)**
+## In plain words
+
+This three-band audio equalizer uses integer arithmetic to adjust bass, midrange and treble. Each filter stage rounds its output and has a limited numeric range, so the implementation must preserve small signals while handling peaks that exceed that range.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#221)** · [View the source data](docs/response.csv)
 
 [![Fixed-point audio equalizer · Input energy and Output energy · Frequency(Hz)](../docs/motion/221.gif)](https://shonzinger-spec.github.io/ee-portfolio/#221)
+
+**Reading the results**
+
+Compare input and output energy at the same test frequency. The ratio indicates which parts of the spectrum the equalizer boosts or cuts. The saturation counter helps distinguish the intended filter response from clipping.
+
+## Implementation
 
 A portable C11 model of a three-section audio equalizer: bass low shelf, mid peaking EQ, and treble high shelf. The DSP implementation uses signed Q1.15 samples, signed Q3.13 normalized biquad coefficients, widened integer accumulators, explicit rounding, and saturation. No floating-point types or floating-point library calls appear in `src/` or `tests/`.
 

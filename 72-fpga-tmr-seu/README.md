@@ -1,8 +1,18 @@
 # Prompt 72 — FPGA TMR single-event-upset simulator
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#72)**
+## In plain words
+
+Three copies of a digital circuit process the same input. A majority voter combines their outputs bit by bit. The experiment injects an upset into a replica so the internal disagreement and the externally visible result can be examined separately.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#72)** · [View the testbench script](scripts/waveform.sh)
 
 [![Triple modular redundancy · Signal · Time (ns)](../docs/motion/72.gif)](https://shonzinger-spec.github.io/ee-portfolio/#72)
+
+**Reading the results**
+
+Select `upset_a` and locate a pulse. At that cycle compare `state_a`, `state_b` and `voted_state`. The example demonstrates what the voter can mask while the other two copies agree, and why checking only the final output can hide an internal error.
+
+## Implementation
 
 A small Verilog triple-modular-redundancy pipeline with a Python/Icarus Verilog fault-injection harness. Three replicas process the same 16-bit stream; a bitwise majority voter feeds back the accepted state to scrub a single diverged replica on the next clock.
 

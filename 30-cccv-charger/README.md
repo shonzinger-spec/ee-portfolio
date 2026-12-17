@@ -1,8 +1,18 @@
 # Dual-loop CC-CV battery charger simulation
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#30)**
+## In plain words
+
+The charging model starts by regulating current. As cell voltage approaches its limit, the voltage controller gradually takes over and reduces the requested current. The design challenge is to make that handoff without creating a jump in the command.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#30)** · [View the source code](cccv_charger/__main__.py)
 
 [![Constant-current and constant-voltage charging · Measured and Reference · Time (h)](../docs/motion/30.gif)](https://shonzinger-spec.github.io/ee-portfolio/#30)
+
+**Reading the results**
+
+Compare the current request with the simulated measurement as the curves leave the 1 A plateau. The charge plot below adds the cell voltage and the blend between control modes, which explains why the current tapers.
+
+## Implementation
 
 Discrete-time simulation of an averaged charger current stage with a fast inner current PI loop and a slower outer cell-voltage PI loop. It blends CC and CV current commands smoothly near the voltage limit, uses conditional integrator anti-windup, and aligns the voltage-loop integrator for bumpless entry into CV influence.
 

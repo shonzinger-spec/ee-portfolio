@@ -1,8 +1,18 @@
 # 8b/10b Serial Link Core
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#220)**
+## In plain words
+
+A serial receiver gets one bit at a time and must determine where each encoded word begins. This design searches for a distinctive comma pattern, aligns the incoming stream and checks subsequent words for coding and running-disparity errors.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#220)** · [View the testbench script](scripts/waveform.sh)
 
 [![8b/10b serial link · Signal · Time (ns)](../docs/motion/220.gif)](https://shonzinger-spec.github.io/ee-portfolio/#220)
+
+**Reading the results**
+
+Compare `sr_comma` and `sr_locked` as the receiver finds alignment. Then inspect `sr_byte_valid` and `sr_code_err`. The distinction matters because recovering a word boundary and accepting the contents of a word are separate decisions.
+
+## Implementation
 
 Verilog-2001 example of a byte encoder, decoder, simple packet wrapper, and digital serial word aligner. The implementation uses the IBM 8b/10b code tables, tracks running disparity, recognizes K28.5 as the comma, and counts code, disparity, and unexpected-comma-phase errors.
 

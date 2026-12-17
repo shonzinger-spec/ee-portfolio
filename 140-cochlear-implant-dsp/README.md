@@ -1,8 +1,18 @@
 # Cochlear implant DSP teaching prototype
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#140)**
+## In plain words
+
+This teaching model turns sound into a sequence of channel events. It groups short sections of audio by frequency and tracks how much energy reaches each band. The resulting envelopes determine which channels receive events and when.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#140)** · [View the source data](output/two_tone/envelopes.csv)
 
 [![Cochlear implant filter bank · Band 1 and Band 2 · Time (s)](../docs/motion/140.gif)](https://shonzinger-spec.github.io/ee-portfolio/#140)
+
+**Reading the results**
+
+The preview follows two bands of a synthetic two-tone input. Compare their peaks with the event table to see how a continuous envelope becomes discrete channel activity. These are abstract software events with no hardware stimulation interface.
+
+## Implementation
 
 This project demonstrates a small, fully synthetic audio-to-channel-event pipeline. It frames mono audio, computes a short-time spectrum, extracts per-band envelopes, selects the strongest N of M bands, compresses their levels, and schedules abstract, non-overlapping channel events.
 

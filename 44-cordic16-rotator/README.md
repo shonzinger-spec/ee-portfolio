@@ -1,8 +1,18 @@
 # Pipelined 16-bit CORDIC sine/cosine engine
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#44)**
+## In plain words
+
+This digital circuit converts an angle into sine and cosine using a sequence of shifts and additions. Successive stages refine the angle, allowing different input angles to move through the circuit at the same time.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#44)** · [View the testbench script](scripts/waveform.sh)
 
 [![CORDIC sine and cosine · Signal · Time (ns)](../docs/motion/44.gif)](https://shonzinger-spec.github.io/ee-portfolio/#44)
+
+**Reading the results**
+
+Compare the input phase and valid signals against the output timing in the full waveform. The initial wait is pipeline latency. Once the pipeline fills, the spacing between accepted inputs determines how frequently new results appear.
+
+## Implementation
 
 Verilog RTL for a fully unrolled, 15-stage CORDIC rotation engine. A 16-bit unsigned turn phase is reduced by quadrant, rotated using signed add/subtract and arithmetic shifts, then saturated to signed Q1.15 sine and cosine outputs. The atan table is stored as binary-angle constants; no runtime multiplier or trigonometric function is used in RTL.
 

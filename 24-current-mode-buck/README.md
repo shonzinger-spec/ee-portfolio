@@ -1,8 +1,18 @@
 # Peak current-mode buck converter loop model (simulated, open source)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#24)**
+## In plain words
+
+This project asks how a regulated buck converter reacts when its operating point changes slightly. It models the current loop and voltage feedback together, including losses in the inductor and capacitor that affect the shape of the response.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#24)** · [View the source code](run_analysis.py)
 
 [![Peak current mode control · Output deviation · Time (ms)](../docs/motion/24.gif)](https://shonzinger-spec.github.io/ee-portfolio/#24)
+
+**Reading the results**
+
+The vertical axis shows the change in output voltage around the operating point. A reading of 0.01 V means a 10 mV shift. Use the frequency plots below to connect the transient response with loop gain and phase.
+
+## Implementation
 
 A state-space averaged model of a synchronous buck converter linearized around an operating point. The power stage includes inductor DCR and capacitor ESR. A peak-current-mode modulator includes current-sense gain and an artificial slope-compensation ramp; a PI voltage controller is analyzed through open-loop and closed-loop frequency responses. The project also integrates a small-signal reference step response.
 

@@ -1,8 +1,18 @@
 # Multi-cell battery internal-short precursor detector
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#56)**
+## In plain words
+
+A small internal leakage path can drain one cell faster than its neighbors. The estimator uses pack telemetry to track each cell’s capacity and self-discharge, then compares their behavior to identify an outlier.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#56)** · [View the source code](battery_isc/__main__.py)
 
 [![Battery internal short detection · Estimated and True resistance · Time (h)](../docs/motion/56.gif)](https://shonzinger-spec.github.io/ee-portfolio/#56)
+
+**Reading the results**
+
+The simulator records the planted resistance as well as the estimate. Compare the curves around the fault onset. A delay between them shows how much evidence the filter needs before the new condition becomes visible in its estimate.
+
+## Implementation
 
 Prompt 56: a synthetic telemetry pipeline for tracking per-cell capacity and self-discharge conductance with an augmented-state Extended Kalman Filter (EKF), then flagging sustained structural deviations. It includes voltage, pack-current, and temperature signals from a configurable multi-cell simulation, per-cell estimates, anomaly alerts, CSV output, and plots.
 

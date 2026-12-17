@@ -1,8 +1,18 @@
 # Prompt 70 — ground-grid voltage screening tool
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#70)**
+## In plain words
+
+A ground fault can raise the soil potential unevenly across a site. This model calculates a surface map, then examines the voltage differences associated with movement across the ground and contact with the modeled grid.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#70)** · [View the source data](output/surface_profile.csv)
 
 [![Ground grid voltage · Surface voltage · y (m)](../docs/motion/70.gif)](https://shonzinger-spec.github.io/ee-portfolio/#70)
+
+**Reading the results**
+
+Choose an x position to inspect a slice along the y axis. A steep part of the curve means nearby points have different potentials. The output table distinguishes surface potential from the model’s separate step and touch estimates.
+
+## Implementation
 
 A Python educational screening calculator that accepts layered apparent soil resistivity inputs, grid geometry, rods, ground-fault current and current split, and maps approximate surface/touch/step voltages.
 

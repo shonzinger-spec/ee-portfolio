@@ -1,8 +1,18 @@
 # Data-center predictive cooling controller (Prompt 182)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#182)**
+## In plain words
+
+Cooling decisions affect both electricity use and the temperatures that racks experience later. This controller looks ahead at the simulated workload and weather, compares combinations of water temperature and fan speed, and revises the plan as time advances.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#182)** · [View the plotting code](scripts/plot_results.py)
 
 [![Predictive cooling · Predictive and Baseline · Time (h)](../docs/motion/182.gif)](https://shonzinger-spec.github.io/ee-portfolio/#182)
+
+**Reading the results**
+
+Compare facility power under the predictive and conservative strategies at the same hour. Then check the rack inlet temperature plots. A lower power trace is useful only when the corresponding temperature behavior is acceptable within the study.
+
+## Implementation
 
 This Python utility simulates a synthetic 24-rack, multi-megawatt data-center floor and applies a receding-horizon controller to chilled-water setpoint and air-handler fan speed. Each control step forecasts the same deterministic IT/ambient profile for several steps, screens candidate settings against a rack-inlet temperature limit, and chooses the lowest modeled facility-energy cost. A fixed cold-water/full-fan case provides a conservative comparison.
 

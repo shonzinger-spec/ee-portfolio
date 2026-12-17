@@ -1,8 +1,18 @@
 # Saturated deadbeat motion-axis controller
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#148)**
+## In plain words
+
+In the ideal model, the controller can position a motion axis in two updates. The simulated drive also has a maximum acceleration and a finite set of digital command values, so some ideal requests cannot be applied exactly.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#148)** · [View the source data](output/demo/axis_trace.csv)
 
 [![Deadbeat positioning · Reference and Position · Time (s)](../docs/motion/148.gif)](https://shonzinger-spec.github.io/ee-portfolio/#148)
+
+**Reading the results**
+
+Compare the requested position with the actual trajectory. Where they separate, inspect the raw and applied acceleration columns. They show whether a motion limit clipped the request before the digital output was generated.
+
+## Implementation
 
 A simulated, open-source discrete double-integrator motion axis with a pole-at-zero state-feedback law, signed integer DAC output, strict acceleration saturation, and trace export. The ideal unsaturated linear model has a nilpotent closed-loop transition, so constant position steps are reached in two updates. DAC quantization and actuator bounds alter that ideal response; saturated moves are measured separately.
 

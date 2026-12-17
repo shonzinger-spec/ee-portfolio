@@ -1,8 +1,18 @@
 # Project 14 — 2-FSK software-defined radio receiver (Prompt 9)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#14)**
+## In plain words
+
+This receiver recovers a message that represents each binary digit with one of two frequencies. The transmitter and receiver start with a frequency mismatch and an unknown sampling offset, so the receiver has to find the right tone and the right moment to read it.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#14)** · [View the source code](sdr_fsk/modem.py)
 
 [![FSK demodulation · In phase and Quadrature · Time (ms)](../docs/motion/14.gif)](https://shonzinger-spec.github.io/ee-portfolio/#14)
+
+**Reading the results**
+
+Reduce the signal-to-noise ratio from 20 dB to 0 dB. The two traces are the real and imaginary components of the same received signal. The sweep below shows how the receiver handles the extra noise across repeated trials.
+
+## Implementation
 
 This software-only demonstration generates continuous-phase binary FSK complex I/Q samples, adds seeded AWGN, carrier offset, and an integer sample-phase offset, then recovers the payload. The batch receiver acquires coarse carrier frequency and timing from the known alternating preamble, digitally downconverts with an NCO, applies matched correlators for the two FSK tones, tracks residual carrier frequency with a decision-directed second-order loop, searches the sync word, and checks payload length and a 16-bit additive checksum.
 

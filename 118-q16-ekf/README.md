@@ -1,8 +1,18 @@
 # Q16.16 fixed-point EKF
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#118)**
+## In plain words
+
+A sensor reading can drift slowly even when the underlying quantity is stable. This filter estimates the offset and its rate of change using integer arithmetic suitable for studying limited-precision implementations.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#118)** · [View the plotting code](scripts/plot_results.py)
 
 [![Fixed-point Kalman filter · True offset and Estimate · Update](../docs/motion/118.gif)](https://shonzinger-spec.github.io/ee-portfolio/#118)
+
+**Reading the results**
+
+Compare the estimated offset with the known drift introduced by the simulator. The tests also exercise a singular matrix and arithmetic saturation. Those checks matter because a smooth-looking estimate can conceal a numerical failure in the update step.
+
+## Implementation
 
 Pure C fixed-point extended Kalman filter for a two-state microvolt-scale drift model. It uses Q16.16 arithmetic, saturation counting, explicit 2×2 matrix inversion, nonlinear measurement prediction/Jacobian, Joseph covariance update, and no dynamic allocation.
 

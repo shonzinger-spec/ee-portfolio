@@ -1,8 +1,18 @@
 # Project 11 — Edge vibration fault classifier (synthetic, open source)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#11)**
+## In plain words
+
+A rotating machine can vibrate because a shaft is out of balance, a bearing is damaged or two shafts are misaligned. This classifier uses short recordings from three simulated accelerometer axes to distinguish those patterns.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#11)** · [View the source code](vibration/synth.py)
 
 [![Vibration fault classification · X axis and Y axis · Time (s)](../docs/motion/11.gif)](https://shonzinger-spec.github.io/ee-portfolio/#11)
+
+**Reading the results**
+
+Compare imbalance with the outer-race fault. Look for a repeating oscillation in one case and short bursts in the other. The confusion matrices below show which categories the classifier mixes up across the synthetic examples.
+
+## Implementation
 
 This project generates three-axis accelerometer windows for four deliberately distinct synthetic signatures: normal operation, rotating imbalance, impulsive outer-race damage, and misalignment. It extracts RMS, kurtosis, crest factor, and dominant spectral frequencies, then applies a transparent fixed-point rule classifier. It is a DSP demonstration; it is not a trained model or a field-validated predictive-maintenance system.
 

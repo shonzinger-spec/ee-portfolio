@@ -1,8 +1,18 @@
 # 2D indoor 6 GHz propagation grid
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#216)**
+## In plain words
+
+A wall can weaken the direct path from an access point while reflected signals still reach the receiver. This model combines those paths across a floor plan and separately accounts for interference from another transmitter using the same channel.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#216)** · [View the source data](artifacts/coverage_grid.csv)
 
 [![Indoor propagation · Signal · x (m)](../docs/motion/216.gif)](https://shonzinger-spec.github.io/ee-portfolio/#216)
+
+**Reading the results**
+
+Choose a y position and follow signal strength across the room. Compare a dip with the floor plan and the path information in the coverage grid. The signal-to-interference-plus-noise column shows why a strong received signal alone does not guarantee a clean link.
+
+## Implementation
 
 This Python example estimates received power and SINR on a synthetic indoor floor plan with one serving AP, one co-channel interferer, and line-segment walls. It coherently adds a direct path, finite-wall single-bounce image-source reflections, and at most one strongest endpoint diffraction path when the direct path crosses a wall.
 

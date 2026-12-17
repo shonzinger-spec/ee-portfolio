@@ -1,8 +1,18 @@
 # Reactor point-kinetics and rod-control simulation (Prompt 192)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#192)**
+## In plain words
+
+This numerical example compares two responses to a change in a simulated power target. One run keeps the modeled actuator fixed. The other lets a feedback controller respond while the simplified dynamics and temperature states evolve.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#192)** · [View the plotting code](scripts/plot_results.py)
 
 [![Point kinetics model · Controlled flux and Rod held · Time (s)](../docs/motion/192.gif)](https://shonzinger-spec.github.io/ee-portfolio/#192)
+
+**Reading the results**
+
+At three seconds the target falls from 1.0 to 0.8 per unit. Compare the two normalized response curves after that point. The experiment illustrates feedback behavior in a reduced model and provides no operating guidance for a physical plant.
+
+## Implementation
 
 This Python project couples six-group point kinetics to two lumped temperature-deviation states and a sampled LQI feedback controller. The synthetic event at 3 s changes the commanded normalized neutron-flux target from 1.0 pu to 0.8 pu. Rod motion is represented as rate-limited, travel-limited, quantized stepper movement. The nonlinear kinetics are integrated with SciPy's stiff Radau solver between controller updates.
 

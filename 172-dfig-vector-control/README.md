@@ -1,8 +1,18 @@
 # DFIG stator-flux vector control (Prompt 172)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#172)**
+## In plain words
+
+Wind speed changes the power available to a generator. This simulation turns each wind step into a power reference, then uses a rotating coordinate system to control the generator’s rotor currents and follow that reference.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#172)** · [View the plotting code](scripts/plot_results.py)
 
 [![Wind generator vector control · Reference and Export · Time (s)](../docs/motion/172.gif)](https://shonzinger-spec.github.io/ee-portfolio/#172)
+
+**Reading the results**
+
+Compare requested and exported active power immediately after each step. The lower panels show the current commands and rotor voltage needed during the adjustment. Those signals help explain why exported power takes time to follow the reference.
+
+## Implementation
 
 This Python simulation integrates stator and rotor flux-linkage equations in a synchronous dq frame. It recovers stator/rotor currents through the coupled inductance matrix, calculates a turbine Cp(lambda) power reference, aligns the controller frame to stator flux, and uses separate active/reactive outer loops with a rotor-current inner loop and rotor-voltage limit.
 

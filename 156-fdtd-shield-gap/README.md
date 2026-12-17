@@ -1,8 +1,18 @@
 # 2D FDTD shielding-gap simulator (Prompt 156)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#156)**
+## In plain words
+
+This model places a time-varying source inside a conducting enclosure and leaves a gap in one wall. It advances the electric and magnetic fields across a two-dimensional grid so the field leaking through the opening can be observed over time.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#156)** · [View the source data](output/)
 
 [![Shield gap fields · Inside and Outside · Time (s)](../docs/motion/156.gif)](https://shonzinger-spec.github.io/ee-portfolio/#156)
+
+**Reading the results**
+
+Compare when the inside and outside probes first respond. Then inspect the field map for the spatial pattern around the gap. Probe location affects the reading, so one point cannot describe shielding performance throughout the enclosure.
+
+## Implementation
 
 This educational simulator models a z-polarized time-varying current inside a rectangular perfect-electric-conductor (PEC) enclosure with a single gap. It uses a two-dimensional TMz Yee-grid update in free space and a first-order Mur absorbing condition at the outer grid boundary. It writes a peak `|Ez|` envelope map, probe history, and a JSON run summary.
 

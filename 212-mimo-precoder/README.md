@@ -1,8 +1,18 @@
 # 64x8 multi-user MIMO precoding simulation
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#212)**
+## In plain words
+
+A base station serving eight users has to shape each transmission so it reaches the intended receiver while limiting interference to the others. This simulation compares two ways of weighting the same 64 antennas under a shared transmit-power budget.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#212)** · [View the source code](main.py)
 
 [![Multi-user MIMO precoding · ZF and MMSE · SNR(dB)](../docs/motion/212.gif)](https://shonzinger-spec.github.io/ee-portfolio/#212)
+
+**Reading the results**
+
+Follow the two spectral-efficiency curves as the signal-to-noise ratio changes. The per-user plot below provides a second view. A high total rate can coexist with uneven performance across receivers.
+
+## Implementation
 
 A reproducible narrowband downlink example compares zero-forcing (ZF) and regularized minimum mean-square error (MMSE) precoding for a 64-element half-wavelength ULA serving eight single-antenna users. Both methods use the same channel and are normalized to the same total transmit-power budget.
 

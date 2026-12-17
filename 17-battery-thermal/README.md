@@ -1,8 +1,18 @@
 # Project 17 — Battery degradation and thermal-runaway simulator (simulated, open source)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#17)**
+## In plain words
+
+A battery can warm up from electrical losses or from reactions inside the cell. This model tracks both heat sources alongside cooling and remaining charge, making it possible to compare ordinary discharge with a deliberately stressed starting condition.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#17)** · [View the source data](docs/scenario_results.csv)
 
 [![Battery temperature scenarios · Nominal cell · Time (s)](../docs/motion/17.gif)](https://shonzinger-spec.github.io/ee-portfolio/#17)
+
+**Reading the results**
+
+The nominal run starts at 25 °C and peaks around 26.3 °C. Use the scenario plot below to compare that gradual change with the hot-start case. The reaction parameters are illustrative, so the traces cannot establish a safe operating temperature.
+
+## Implementation
 
 A small, reproducible Python model for exploring how current, state of charge, cell temperature, and an illustrative exothermic side reaction interact in a single lithium-ion cell. It combines coulomb counting, a first-order polarization branch, an OCV lookup curve, resistive/polarization heat, lumped heat loss, and Arrhenius reaction heat. Current is positive on discharge and negative on charge. The fixed-step input profile is interpreted as piecewise constant from each sample to the next.
 

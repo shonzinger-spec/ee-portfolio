@@ -1,8 +1,18 @@
 # Six-Axis IMU Roll/Pitch EKF (Prompt 8)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#222)**
+## In plain words
+
+A gyroscope follows fast rotations but accumulates error when its zero reading drifts. An accelerometer supplies a gravity reference, although other acceleration can distort that reference. This estimator combines both sensors and tracks the gyro bias over time.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#222)** · [View the source code](imu_ekf/__main__.py)
 
 [![IMU attitude estimation · True roll and EKF · Time (s)](../docs/motion/222.gif)](https://shonzinger-spec.github.io/ee-portfolio/#222)
+
+**Reading the results**
+
+Compare estimated roll with the known simulated angle, then inspect the pitch and measurement-weight plots. The robustness table repeats the experiment with different sample rates and noise realizations. Gravity provides a reference for tilt but cannot establish heading by itself.
+
+## Implementation
 
 This project simulates a flight-controller six-axis MEMS IMU and estimates gravity-referenced roll and pitch with an Extended Kalman Filter. It estimates three body-axis gyro biases, propagates nonlinear Euler-angle dynamics, integrates each sensor interval with midpoint substeps no longer than 5 ms, composes analytic discrete-step Jacobians, and inflates accelerometer measurement covariance when acceleration magnitude departs from gravity. A step that would cross the Euler pitch guard is rejected transactionally.
 

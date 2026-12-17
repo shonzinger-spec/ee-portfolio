@@ -1,8 +1,18 @@
 # Microstrip coupled-line and Wilkinson design sweeps
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#218)**
+## In plain words
+
+A directional coupler samples part of a traveling signal, while a power divider distributes that signal between two outputs. This project estimates starting dimensions for both circuits and evaluates how their transmission and isolation change around the chosen frequency.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#218)** · [View the source code](main.py)
 
 [![Coupled lines and Wilkinson splitters · Through and Coupled · Frequency(GHz)](../docs/motion/218.gif)](https://shonzinger-spec.github.io/ee-portfolio/#218)
+
+**Reading the results**
+
+The preview compares the through and coupled ports of the directional coupler. Use the separate divider plot to compare its two outputs and their isolation. Each curve describes a different path between ports.
+
+## Implementation
 
 This Python tool searches initial dimensions for a symmetric microstrip directional coupler and a 3-port Wilkinson divider, then sweeps their modeled S parameters around a selected center frequency.
 

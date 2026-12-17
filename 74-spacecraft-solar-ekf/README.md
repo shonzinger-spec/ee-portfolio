@@ -1,8 +1,18 @@
 # Prompt 74 — spacecraft solar-array Dual EKF
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#74)**
+## In plain words
+
+Solar-array output changes with illumination, orientation and gradual degradation. The estimator must separate those causes even when repeated eclipses interrupt the measurements. The simulator supplies a known degradation history for comparison.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#74)** · [View the source data](output/mission_trace.csv)
 
 [![Solar array state estimation · True degradation and Estimate · Time (days)](../docs/motion/74.gif)](https://shonzinger-spec.github.io/ee-portfolio/#74)
+
+**Reading the results**
+
+Follow the distance between the estimated and true degradation curves over the mission. Use the mission log to check the illumination conditions around a deviation before interpreting it as an abrupt change in panel health.
+
+## Implementation
 
 A deterministic one-year spacecraft solar-array simulation with inverse-square solar intensity, panel incidence/orientation, repeating 60-minute sunlight / 35-minute eclipse cycles, a simplified single-diode I–V curve, perturb-and-observe MPPT, and separate scalar EKFs for peak-power voltage and slow array degradation.
 

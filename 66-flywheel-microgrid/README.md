@@ -1,8 +1,18 @@
 # Prompt 66 — flywheel-supported microgrid recovery
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#66)**
+## In plain words
+
+A flywheel can supply energy while an engine starts after the utility supply disappears. This simulation follows the interval from the initial loss through generator synchronization and load transfer, tracking how much energy remains available during the transition.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#66)** · [View the source data](output/transient.csv)
 
 [![Flywheel frequency recovery · Frequency · Time (s)](../docs/motion/66.gif)](https://shonzinger-spec.github.io/ee-portfolio/#66)
+
+**Reading the results**
+
+The frequency curve stays close to 60 Hz in this example. Zoom into the dip and compare its timing with the generator and flywheel power columns. Frequency recovery and replenishment of stored energy occur on different timescales.
+
+## Implementation
 
 A fixed-step Python time-domain simulation of an abrupt utility loss, flywheel inverter support, engine crank/run-up, phase/frequency matching, generator breaker closure, and staged generator loading.
 

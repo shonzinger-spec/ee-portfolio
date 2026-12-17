@@ -1,8 +1,18 @@
 # Synthetic gripper/tissue force-control model
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#206)**
+## In plain words
+
+A jaw closing against a soft object can experience a sudden rise in force when the contact becomes stiffer. This model uses measured force to adjust jaw motion and includes a delay between the command and the simulated actuator response.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#206)** · [View the source code](gripper_impedance.py)
 
 [![Gripper force control · Soft to medium and Medium to firm · Time (s)](../docs/motion/206.gif)](https://shonzinger-spec.github.io/ee-portfolio/#206)
+
+**Reading the results**
+
+Compare the force peaks as the stiffness changes. The position plot shows when the modeled jaw retracts and how the guard resets. The contact materials and force limits are synthetic examples for studying control behavior.
+
+## Implementation
 
 This project models one jaw closing against a compliant tissue element with a discrete force-admittance controller. It runs soft, medium, and firm stiffness-change scenarios, includes a sensor filter and actuator lag, and applies a hysteretic force guard that retracts the jaw before the configured force limit.
 

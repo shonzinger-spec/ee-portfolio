@@ -1,8 +1,18 @@
 # Transformer inrush and tap sag (Prompt 186)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#186)**
+## In plain words
+
+A transformer can draw a large transient current when a breaker closes, even before its normal load changes. This simulation varies the instant of closing and tracks how the resulting current affects other loads connected to the same supply.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#186)** · [View the plotting code](scripts/plot_results.py)
 
 [![Transformer inrush · Phase A and Phase B · Time (s)](../docs/motion/186.gif)](https://shonzinger-spec.github.io/ee-portfolio/#186)
+
+**Reading the results**
+
+Compare the first current peaks on phases A and B. The sweep below repeats the experiment at other closing angles and records the voltage sag at nearby taps. The reported values depend on the assumed residual flux and core model.
+
+## Implementation
 
 Educational Ngspice model of energizing a nominal 2.5 MVA, 13.8 kV delta / 480 V grounded-wye transformer from a distribution line that also feeds parallel tap loads. It sweeps breaker closing point-on-wave, starts the core at a residual flux, represents saturation with a smooth magnetizing curve, and reports (a) winding inrush current and (b) the voltage sag the inrush causes on the line taps. It is not a design, utility-planning or compliance study.
 

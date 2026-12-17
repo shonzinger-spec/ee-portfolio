@@ -1,8 +1,18 @@
 # Data-center power telemetry RTL (Prompt 190)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#190)**
+## In plain words
+
+A monitor has to collect many voltage and current readings before it can report a stable RMS value. This hardware design processes 32 three-phase branches in parallel and makes completed measurements available through a register interface.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#190)** · [View the testbench script](scripts/waveform.sh)
 
 [![Power telemetry logic · Signal · Time (ns)](../docs/motion/190.gif)](https://shonzinger-spec.github.io/ee-portfolio/#190)
+
+**Reading the results**
+
+Follow `sample_count` until a window closes. Compare `windows_completed` and `data_valid` with the later register read. This distinguishes the moment a result becomes available from the moment a reader retrieves it.
+
+## Implementation
 
 This project implements windowed RMS telemetry for 32 three-phase branch monitors. Each valid sample cycle supplies simultaneous signed 16-bit ADC codes for Va/Vb/Vc and Ia/Ib/Ic across all monitors. The RTL squares and accumulates every channel in parallel, then publishes integer RMS magnitudes at each non-overlapping power-of-two sample window. A 32-bit AXI-Lite slave exposes those metrics and a completed-window counter.
 

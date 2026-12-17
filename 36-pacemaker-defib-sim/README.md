@@ -1,8 +1,18 @@
 # Pacemaker defibrillation-transient protection model
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#36)**
+## In plain words
+
+This circuit study follows a simulated surge through a series of protection stages toward a sensitive amplifier input. Each stage changes the voltage and current seen by the next, so the model records several internal nodes during the same transient.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#36)** · [View the plotting code](scripts/plot_results.py)
 
 [![Defibrillation transient protection · Clamp and Amplifier · Time (s)](../docs/motion/36.gif)](https://shonzinger-spec.github.io/ee-portfolio/#36)
+
+**Reading the results**
+
+The preview compares the clamp and amplifier nodes. The full plot also shows the original surge on its own scale. Read the traces at the same instant to see how the stages share the transient in this teaching model.
+
+## Implementation
 
 An ngspice transient teaching model for a high-energy capacitive surge source, voltage-triggered spark-gap/GDT stage, series isolation, and secondary silicon clamps at a simplified sensing-amplifier input. The example source capacitor stores 360 J at its initial condition; the deck records the protected-node response.
 

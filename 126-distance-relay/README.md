@@ -1,8 +1,18 @@
 # Prompt 126 — ANSI 21 Distance Relay Simulator
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#126)**
+## In plain words
+
+A distance relay estimates how far away a line fault appears electrically by comparing measured voltage and current. This example places that apparent impedance on a resistance–reactance diagram and checks which protection zone contains it and for how long.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#126)** · [View the source data](output/)
 
 [![Distance relay zones · Phase A · Time (s)](../docs/motion/126.gif)](https://shonzinger-spec.github.io/ee-portfolio/#126)
+
+**Reading the results**
+
+Switch between the load case and the three fault cases. The current waveform shows the disturbance, while the impedance diagram and zone timers explain the relay decision. Current magnitude alone does not identify the operating zone.
+
+## Implementation
 
 An educational, balanced three-phase waveform simulator for a transmission-line distance relay. It samples phase voltage/current, extracts one-cycle fundamental RMS phasors, computes the phase-A apparent impedance, and applies three forward mho zones with independent time delays.
 

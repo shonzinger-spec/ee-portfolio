@@ -1,8 +1,18 @@
 # Prompt 128 — Reduced HVDC LCC Link Simulator
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#128)**
+## In plain words
+
+This model follows power from one AC system through a DC link to another AC system. When the receiving voltage changes, the converter controller changes its firing angle, and the link current takes time to respond.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#128)** · [View the source data](output/)
 
 [![HVDC converter control · Transferred power · Time (s)](../docs/motion/128.gif)](https://shonzinger-spec.github.io/ee-portfolio/#128)
+
+**Reading the results**
+
+Compare the moderate and severe cases at the start of the disturbance and during recovery. The control plot below shows how changes in converter voltage, current and firing angle combine to produce the transferred-power trace.
+
+## Implementation
 
 A Python teaching model of a two-terminal, 12-pulse line-commutated converter (LCC) HVDC link. It calculates positive-sequence AC voltage from three phase phasors, models average rectifier/inverter DC voltages, simulates link-current dynamics, applies a power-tracking firing-angle PI loop, and emits idealized 12-pulse firing schedules.
 

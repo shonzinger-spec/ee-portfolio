@@ -1,8 +1,18 @@
 # Delayed bilateral haptic link
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#208)**
+## In plain words
+
+A remote joystick sends motion commands across a delayed connection and receives force feedback when the remote end touches a virtual wall. The experiment compares sending the delayed force directly with encoding motion and force together as wave variables.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#208)** · [View the source code](main.py)
 
 [![Haptic link delay · Master and Slave · Time (s)](../docs/motion/208.gif)](https://shonzinger-spec.github.io/ee-portfolio/#208)
+
+**Reading the results**
+
+Look at how the remote position follows the joystick near contact. Then compare the force and energy plots. A position trace alone can hide energy stored in the communication channel during the delay.
+
+## Implementation
 
 Educational 1-DOF simulation of a master joystick and a remote slave contacting a compliant virtual wall. It compares direct delayed force reflection with a scattering (wave-variable) communication channel and records mechanical and channel energy.
 

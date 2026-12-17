@@ -1,8 +1,18 @@
 # SRAM butterfly and stability simulator
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#108)**
+## In plain words
+
+A memory cell must preserve a stored bit both while idle and while connected to the read circuitry. This simulation perturbs the two storage nodes to estimate how large a disturbance the cell can tolerate in each condition.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#108)** · [View the source data](output/vdd_sweep.csv)
 
 [![SRAM stability · Hold and Read · Supply(V)](../docs/motion/108.gif)](https://shonzinger-spec.github.io/ee-portfolio/#108)
+
+**Reading the results**
+
+Compare the hold and read margins at the same supply voltage. A smaller read margin means less room for disturbance during access. The butterfly curves below show the geometry used to estimate those margins.
+
+## Implementation
 
 A reduced-order 6T SRAM cell tool. It uses square-law CMOS device currents in coupled storage-node KCL differential equations, simulates hold/read/write conditions, generates inverter VTC butterfly plots, estimates the largest inscribed square SNM, and sweeps VDD to show stability scaling.
 

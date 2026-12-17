@@ -1,8 +1,18 @@
 # Two-terminal traveling-wave fault locator (simulated, open source)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#23)**
+## In plain words
+
+A line fault launches a disturbance toward both terminals. If the fault is off center, one terminal sees the disturbance first. The locator combines that time difference with the modeled propagation speed to estimate where the fault began.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#23)** · [View the source data](docs/terminal_waveforms.csv)
 
 [![Traveling-wave fault location · Terminal A and Terminal B · Time (s)](../docs/motion/23.gif)](https://shonzinger-spec.github.io/ee-portfolio/#23)
+
+**Reading the results**
+
+Look for the first abrupt change at each end. Later peaks can include reflections, so choosing the largest peak can give a different answer. The model’s known fault location provides a reference for evaluating the timing estimate.
+
+## Implementation
 
 This project creates synthetic current and voltage transients at both terminals of a long transmission line after a high-resistance fault. Distributed inductance and capacitance set wave speed and characteristic impedance; line resistance and shunt conductance approximate low-loss attenuation. A matched-filter cross-correlation estimates arrival times, and the synchronized two-ended time-difference equation estimates distance.
 

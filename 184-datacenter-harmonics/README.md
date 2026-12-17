@@ -1,8 +1,18 @@
 # Data-center bus-duct harmonic screening (Prompt 184)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#184)**
+## In plain words
+
+Server power supplies draw current at several multiples of the supply frequency. This study follows those components from individual racks through the distribution network to the shared connection, accounting for their relative phases and the impedance along the way.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#184)** · [View the plotting code](scripts/plot_results.py)
 
 [![Bus duct harmonics · Phase A and Limit · Harmonic](../docs/motion/184.gif)](https://shonzinger-spec.github.io/ee-portfolio/#184)
+
+**Reading the results**
+
+Compare the phase A current at each harmonic with its screening line. The separate voltage plot shows how the network responds to that current. The order with the largest current need not create the largest voltage distortion.
+
+## Implementation
 
 This Python tool synthesizes a coherent three-phase current waveform for distributed non-linear server PSU loads, extracts per-rack RMS harmonic phasors through order 50, and propagates them through a reduced radial source/transformer/PDU/busway/rack impedance model. It reports individual voltage harmonics, voltage THD, current harmonics as a percentage of demand current, current TDD, and aggregate neutral triplen current. Outputs are `harmonics.csv`, `summary.json`, and `pcc_harmonics.svg`.
 

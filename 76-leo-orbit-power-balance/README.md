@@ -1,8 +1,18 @@
 # Prompt 76 — LEO orbit power balance
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#76)**
+## In plain words
+
+A spacecraft continues drawing power while it passes through Earth’s shadow. The simulation uses the orbit geometry to determine when solar production stops, then tracks the battery as it supplies the load and recharges in sunlight.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#76)** · [View the source data](output/power_trace.csv)
 
 [![Orbital energy balance · Solar and Load · Time (h)](../docs/motion/76.gif)](https://shonzinger-spec.github.io/ee-portfolio/#76)
+
+**Reading the results**
+
+The solar trace falls to zero during eclipse. Compare each deficit with the later surplus and inspect the battery state of charge over several orbits. A brief surplus alone does not establish that the battery recovers before the next eclipse.
+
+## Implementation
 
 A Python circular-orbit and battery-energy simulator. Orbit altitude, inclination, RAAN, and a fixed Sun direction determine a cylindrical-shadow eclipse schedule; solar generation is integrated against a time-varying payload load and battery charge/discharge limits.
 

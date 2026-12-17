@@ -1,8 +1,18 @@
 # Prompt 136 — Pump Safety State-Machine Template
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#136)**
+## In plain words
+
+This host simulation checks how a pump controller responds to faults in its inputs. A motor command depends on the operating state, sensor agreement, freshness checks and watchdog status. A fault causes the state machine to latch a shutdown.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#136)** · [View the plotting code](scripts/plot_results.py)
 
 [![Dialysis pump state machine · Pressure A and Pressure B · Time (s)](../docs/motion/136.gif)](https://shonzinger-spec.github.io/ee-portfolio/#136)
+
+**Reading the results**
+
+Follow the two pressure channels and compare them with the state and output traces below. A change in state can also come from a bubble, leak or stale input, so the pressure graph alone cannot explain every transition.
+
+## Implementation
 
 A hardware-independent C11 control template for a simulated peristaltic pump. It uses explicit `IDLE`, `RUN`, and latched `SAFE_SHUTDOWN` states; checks two bubble sensors, two pressure transducers, a leak input, sensor freshness, external watchdog health, and pressure-channel agreement; and forces motor-off/clamp-closed outputs on a fault.
 

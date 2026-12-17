@@ -1,8 +1,18 @@
 # AC traction substation profile (Prompt 164)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#164)**
+## In plain words
+
+Two freight trains change where they draw or return power as they move along an electrified corridor. The model calculates the resulting voltage at the trains and how unevenly the substations load the upstream three-phase supply.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#164)** · [View the plotting code](scripts/plot_results.py)
 
 [![Traction substation demand · Train 1 and Train 2 · Time (s)](../docs/motion/164.gif)](https://shonzinger-spec.github.io/ee-portfolio/#164)
+
+**Reading the results**
+
+Find intervals of positive and negative power. Compare their positions and substation connections in the model. The sum of their power alone cannot explain the voltage at each pantograph.
+
+## Implementation
 
 This simulated, open source utility estimates quasi-static pantograph voltage and upstream phase unbalance for a 25 kV, 50 Hz corridor. Three substations connect single-phase traction transformers across AB, BC, and CA pairs on an equivalent three-phase 110 kV source. Moving freight trains draw traction, coast, and regenerate along a 30 km catenary.
 

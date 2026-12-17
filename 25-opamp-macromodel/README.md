@@ -1,8 +1,18 @@
 # Generic precision op-amp SPICE macro-model
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#25)**
+## In plain words
+
+An ideal voltage follower would reproduce its input exactly. This simulated amplifier has finite bandwidth and a limited ability to supply current. The test circuits separate those effects so a distorted output can be traced to a particular constraint.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#25)** · [View the plotting code](scripts/plot_results.py)
 
 [![Op-amp frequency and current limits · Input and Output · Time (ms)](../docs/motion/25.gif)](https://shonzinger-spec.github.io/ee-portfolio/#25)
+
+**Reading the results**
+
+The current-limit test applies a 10 V input pulse. The modeled output reaches only about 0.25 V under that test load. Compare the load-current trace below with the frequency response to distinguish clipping from bandwidth loss.
+
+## Implementation
 
 A parameterized behavioral subcircuit for exploring a precision, low-noise op-amp in ngspice. It includes finite open-loop gain with two poles, input offset, bias currents, a frequency-dependent common-mode path, resistor-derived input voltage noise, finite output resistance, rail headroom, and output-current limiting. This is a generic simulation model, not a model of a particular component.
 

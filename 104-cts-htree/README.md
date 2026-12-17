@@ -1,8 +1,18 @@
 # H-tree clock distribution RC optimizer
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#104)**
+## In plain words
+
+A clock network has to deliver the same edge to many destinations. Equal-looking branches can still have different delays because each branch drives a different combination of wire and load capacitance. This example searches for buffer placements that reduce the spread in arrival times.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#104)** · [View the source data](output/cts-result.json)
 
 [![Clock tree skew · Elmore arrival · Sink number](../docs/motion/104.gif)](https://shonzinger-spec.github.io/ee-portfolio/#104)
+
+**Reading the results**
+
+Compare the earliest and latest sinks. Their difference is the clock skew. The best configuration in this example produces about 5.74 ps of skew and misses the 1 ps target, so the result shows the limit of the buffer choices explored by the search.
+
+## Implementation
 
 A deterministic educational model for clock-tree layout on a virtual die. It recursively divides a sink set into median-balanced groups, connects their hubs with rectilinear Manhattan branches, estimates wire R/C, computes sink Elmore arrival times, and exhaustively evaluates uniform buffer choices at selected internal tree levels.
 

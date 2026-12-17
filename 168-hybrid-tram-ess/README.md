@@ -1,8 +1,18 @@
 # Hybrid tram energy storage model (Prompt 168)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#168)**
+## In plain words
+
+A tram draws short bursts of power when it accelerates and returns power when it brakes. The controller assigns the slower changes to the battery and asks an ultracapacitor to handle the faster part of the demand.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#168)** · [View the plotting code](scripts/plot_results.py)
 
 [![Tram energy storage · Demand and Battery · Time (s)](../docs/motion/168.gif)](https://shonzinger-spec.github.io/ee-portfolio/#168)
+
+**Reading the results**
+
+Compare the sharp demand changes with the smoother battery request. The remaining power has to come from another source or be absorbed elsewhere when the capacitor reaches a limit. The battery-only case provides a reference for the comparison.
+
+## Implementation
 
 This simulation splits signed tram traction and regenerative-braking demand between a lithium-titanate battery proxy and an ultracapacitor proxy. A low-pass battery request sends fast residual pulses to the capacitor. Both stores obey SOC, power and conversion-efficiency limits. A battery-only case provides a comparison baseline.
 

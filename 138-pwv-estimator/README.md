@@ -1,8 +1,18 @@
 # Prompt 138 — Synthetic Pulse Transit-Time Estimator
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#138)**
+## In plain words
+
+The simulator creates two pulse waveforms separated by a known travel time. The estimator finds corresponding rising edges, refines their timing between samples and uses the path length to calculate a velocity estimate.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#138)** · [View the source data](output/)
 
 [![Pulse wave velocity · Proximal and Distal · Time (s)](../docs/motion/138.gif)](https://shonzinger-spec.github.io/ee-portfolio/#138)
+
+**Reading the results**
+
+Compare the low-noise and noisy cases around the leading edge of the same pulse. A small shift in the detected crossing changes the inferred delay. Matching the wrong pair of pulses produces a much larger timing error.
+
+## Implementation
 
 An educational DSP pipeline for synchronized synthetic proximal carotid and distal femoral PPG-like waveforms. It detects pulse peaks and rising-foot crossings, refines each threshold crossing with cubic upsampling and zero-crossing interpolation, matches pulses, and reports a synthetic pulse transit time (PTT) and path-length/mean-PTT ratio.
 

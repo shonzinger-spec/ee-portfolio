@@ -1,8 +1,18 @@
 # Sub-10-nm FinFET leakage profiler
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#106)**
+## In plain words
+
+A transistor can draw current even when its gate commands it off. This model separates three paths for that current and sweeps channel length and temperature to show how the dominant contribution can change.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#106)** · [View the source data](output/leakage_sweep.csv)
 
 [![FinFET leakage · Total leakage · Length(nm)](../docs/motion/106.gif)](https://shonzinger-spec.github.io/ee-portfolio/#106)
+
+**Reading the results**
+
+Choose a temperature and follow the total leakage as the channel gets shorter. Then inspect the separate current columns in the sweep table. They help distinguish a temperature-sensitive contribution from a change associated with the tunneling model.
+
+## Implementation
 
 A compact Python sweep tool that separates thermionic subthreshold current, source-to-drain WKB tunneling, and high-k gate direct-tunneling proxy current. It varies channel length and temperature, writes a CSV and JSON summary, and plots static leakage power.
 

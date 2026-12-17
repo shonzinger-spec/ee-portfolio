@@ -1,8 +1,18 @@
 # MIMO N4SID system identification
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#142)**
+## In plain words
+
+The identification algorithm receives a record of inputs and outputs from a system with multiple channels. It estimates a smaller set of hidden states that can explain how earlier inputs influence later outputs, then fits the equations that connect those states.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#142)** · [View the plotting code](scripts/plot_results.py)
 
 [![MIMO system identification · True response and Identified · Sample](../docs/motion/142.gif)](https://shonzinger-spec.github.io/ee-portfolio/#142)
+
+**Reading the results**
+
+Compare the known and identified impulse responses for the first input and output. Agreement at the first sample checks the immediate response. Later samples reveal how well the estimated model captures the system’s memory.
+
+## Implementation
 
 A Python teaching utility that ingests synchronized input/output logs and estimates a discrete-time MIMO state-space realization using block-Hankel subspace projection, SVD, and least-squares state-space fitting. It reports A, B, C, D and estimated joint process/measurement residual covariance blocks Q, S, R.
 

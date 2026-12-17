@@ -1,8 +1,18 @@
 # Project 10 — Real-Time ECG QRS Detection (synthetic, open source)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#10)**
+## In plain words
+
+How does a heartbeat detector tell a sharp beat from a noisy baseline? This project generates an ECG with known beat times, then processes the samples in order. The detector has to make each decision using only the signal it has received so far.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#10)** · [View the source code](main.py)
 
 [![ECG beat detection · Synthetic ECG · Time (s)](../docs/motion/10.gif)](https://shonzinger-spec.github.io/ee-portfolio/#10)
+
+**Reading the results**
+
+Switch from 48 to 135 beats per minute. The peaks get closer together, leaving less time for the detector to reset. The validation script matches detections to reference beats and counts both missed beats and extra detections.
+
+## Implementation
 
 This Python example generates ECG-like waveforms and detects QRS complexes with a causal Pan–Tompkins-style chain: band-pass filtering, five-point derivative, squaring, moving-window integration and adaptive signal/noise thresholds. It refines each delayed energy candidate to an R-wave location using a bounded backward search. Input is synthetic; results do not describe clinical ECG performance.
 

@@ -1,8 +1,18 @@
 # SDR Power Amplifier Digital Predistortion Linearizer (Prompt 88)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#88)**
+## In plain words
+
+A power amplifier can distort a transmitted signal and spread energy into adjacent channels. This project learns a correction to apply before amplification, then evaluates the corrected amplifier on a separate synthetic waveform.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#88)** · [View the source data](output/adaptation_history.csv)
 
 [![Amplifier predistortion · Training ACLR · Iteration](../docs/motion/88.gif)](https://shonzinger-spec.github.io/ee-portfolio/#88)
+
+**Reading the results**
+
+The preview shows the training objective as the coefficients change. To judge whether the correction transfers, compare the held-out spectrum and adjacent-channel measurements below. Also check the higher peak-to-average power ratio required at the input.
+
+## Implementation
 
 **(simulated, open source)** A Python/NumPy OFDM baseband exercise with a synthetic memory-polynomial power amplifier and batch indirect-learning digital predistortion. Coefficients are fit on one seeded waveform, accepted only when the training leakage objective improves, then evaluated on a separate synthetic waveform. It emits adaptation and IQ/spectrum CSVs, a JSON report, and AM-AM/AM-PM, ACLR, and spectrum plots.
 

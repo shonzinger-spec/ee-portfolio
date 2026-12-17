@@ -1,8 +1,18 @@
 # Flyback magnetic design optimizer
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#26)**
+## In plain words
+
+A flyback transformer designer has to choose a core, winding and air gap together. The search rejects combinations that violate the model’s constraints, then ranks the remaining candidates so their losses can be compared.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#26)** · [View the source data](results/design.json)
 
 [![Flyback magnetics · Copper and Core · Candidate rank](../docs/motion/26.gif)](https://shonzinger-spec.github.io/ee-portfolio/#26)
+
+**Reading the results**
+
+The example retains 12 of 1,800 candidates. Each position on the horizontal axis represents a different design. Add its copper and core losses to compare total modeled dissipation, then use the design file to identify the winding and material.
+
+## Implementation
 
 An auditable Python screening tool for comparing flyback core, turns, air-gap, and wire-gauge combinations. It reads core geometry and material-loss coefficients from CSV, estimates flux excursion, gap, winding fit, copper loss with a skin-depth multiplier, Steinmetz core loss, and efficiency, then ranks feasible candidates.
 

@@ -1,8 +1,18 @@
 # BCH(15,7) two-error-correcting decoder
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#110)**
+## In plain words
+
+The encoder represents seven data bits with a 15-bit word, leaving redundancy that the decoder can use to locate changes. This hardware example follows a received word through error detection, bit correction and a final consistency check.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#110)** · [View the testbench script](scripts/waveform.sh)
 
 [![BCH error correction · Signal · Time (ns)](../docs/motion/110.gif)](https://shonzinger-spec.github.io/ee-portfolio/#110)
+
+**Reading the results**
+
+Choose a received word and compare it with the corrected word at the same point. The syndrome signals show the evidence used to locate errors. The correction guarantee covers up to two bit errors per codeword.
+
+## Implementation
 
 Synthesizable combinational Verilog for a primitive narrow-sense binary BCH(15,7) code over GF(16), using primitive polynomial x⁴+x+1 and generator polynomial x⁸+x⁷+x⁶+x⁴+1. The decoder computes four syndromes, solves the t=2 Berlekamp–Massey recurrence, performs a 15-position Chien search, flips located bits, and reports a residual-syndrome failure flag.
 

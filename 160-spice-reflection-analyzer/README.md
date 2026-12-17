@@ -1,8 +1,18 @@
 # SPICE transient reflection analyzer (Prompt 160)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#160)**
+## In plain words
+
+A voltage probe on a transmission line sees the sum of waves traveling in both directions. This tool combines voltage and current at the same reference plane to separate the incident wave from the part returning from the load.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#160)** · [View the source data](output/analysis/reflection_analysis.csv)
 
 [![Transmission line reflections · Incident and Reflected · Time (s)](../docs/motion/160.gif)](https://shonzinger-spec.github.io/ee-portfolio/#160)
+
+**Reading the results**
+
+Compare the two waveforms around a transition. Their relative size and timing help explain the calculated reflection coefficient. Check the incident amplitude before interpreting a ratio, since a very small denominator can exaggerate small numerical errors.
+
+## Implementation
 
 This simulated, open source utility post-processes transient voltage and current at a transmission-line reference plane. It decomposes incident/reflected voltage waves, computes a rolling complex least-squares reflection coefficient and VSWR, and groups threshold-violation intervals. The included ngspice case uses a 50-ohm line and a shunt capacitive breakout.
 

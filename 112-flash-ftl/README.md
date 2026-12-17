@@ -1,5 +1,17 @@
 # Raw-flash wear-leveling translation layer
 
+## In plain words
+
+Flash storage has to erase a block before it can rewrite that space. This simulator writes a replacement block elsewhere and records which physical copy belongs to each logical address. The order of those steps determines what survives a power interruption.
+
+**What the tests check**
+
+The tests cut power at different points in an update and rebuild the mapping from the journal. Check which version survives before and after the commit marker. Separate wear tests track how the choice of spare block distributes erase cycles.
+
+[View the test log](docs/verification.log)
+
+## Implementation
+
 A pure C host simulator for logical-to-physical erase-block mapping on raw NOR/NAND-style flash. It uses copy-on-write block updates, least-erased spare allocation, erase-count tracking, an append-only metadata journal with CRC and commit marker, reboot recovery, and static wear-level relocation.
 
 ```bash

@@ -1,8 +1,18 @@
 # SiC traction inverter gate-resistance optimizer (Prompt 178)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#178)**
+## In plain words
+
+An inverter designer can change how quickly a power transistor switches by changing its gate resistance. Faster transitions can reduce switching losses but also increase voltage overshoot. The simulation evaluates both effects over the same set of resistance values.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#178)** · [View the plotting code](scripts/plot_results.py)
 
 [![SiC gate resistance · Peak Vds · Gate resistance (Ω)](../docs/motion/178.gif)](https://shonzinger-spec.github.io/ee-portfolio/#178)
+
+**Reading the results**
+
+Follow the peak drain voltage as resistance increases, then compare those points with the loss breakdown below. The selected candidate depends on which settings satisfy the model’s voltage and slew constraints as well as their estimated losses.
+
+## Implementation
 
 This Python utility sweeps external gate resistance for a synthetic 800 V, three-phase SiC inverter with two interleaved lanes per phase. It reports estimated switching, gate-drive, and conduction losses together with peak drain voltage and slew rates. The bundled parameter set is illustrative and is not fitted to a vendor device.
 

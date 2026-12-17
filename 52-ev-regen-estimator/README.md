@@ -1,8 +1,18 @@
 # EV regenerative braking energy estimator
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#52)**
+## In plain words
+
+When the drive cycle slows down, the model estimates how much braking power the wheels require and how much the electric drive can absorb. The friction brakes cover the remaining demand. Conversion losses further reduce what reaches the battery.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#52)** · [View the source data](output/trace.csv)
 
 [![Regenerative braking · Braking and Regenerated · Time (s)](../docs/motion/52.gif)](https://shonzinger-spec.github.io/ee-portfolio/#52)
+
+**Reading the results**
+
+Find a braking event and compare the two mechanical power traces. Their separation shows the share left to friction. To evaluate recovered battery energy, use the electrical power column and integrate it over the drive cycle.
+
+## Implementation
 
 Prompt 52: a time-domain longitudinal vehicle model that replays the EPA FTP-75 one-hertz speed trace and estimates the energy a regenerative braking controller can return to a battery.
 

@@ -1,8 +1,18 @@
 # Grounded CPW impedance and sizing (simulated, open source)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#90)**
+## In plain words
+
+A coplanar waveguide carries a signal along a central strip with nearby ground conductors. Both the strip width and the gaps affect impedance. This calculator explores combinations that approach a target while keeping the board stack fixed.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#90)** · [View the source code](cpw/__main__.py)
 
 [![Coplanar waveguide sizing · 0.12 mm gap and 0.20 mm gap · Width(mm)](../docs/motion/90.gif)](https://shonzinger-spec.github.io/ee-portfolio/#90)
+
+**Reading the results**
+
+Follow the two gap curves at the same width, then find where each crosses 50 Ω. The shift between those crossings illustrates why changing the clearance around an existing trace can require a different trace width.
+
+## Implementation
 
 Prompt 90: a quasi-static grounded coplanar waveguide calculator with complete elliptic integrals evaluated by the arithmetic-geometric mean. It estimates characteristic impedance and effective permittivity, solves for a target width or slot gap, and writes geometry sweeps and plots.
 

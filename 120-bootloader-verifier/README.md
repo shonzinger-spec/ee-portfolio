@@ -1,5 +1,17 @@
 # Firmware boot image verifier
 
+## In plain words
+
+Before a bootloader transfers control to a firmware image, it has to establish that the image is authentic, current enough and mapped to an allowed region. This C example makes that decision on a host computer without starting the supplied program.
+
+**What the tests check**
+
+The tests change the payload, version and image boundaries to check which inputs the verifier rejects. The signature check protects authenticity, while version and address checks enforce separate policy decisions. A deployed system would also need protected keys and rollback state.
+
+[View the test log](docs/verification.log)
+
+## Implementation
+
 Host-reference C verifier for a versioned firmware image format. It checks image bounds, anti-rollback version, memory region and entry-point bounds, payload SHA-256 digest, and RSA-2048+ RSA-PSS/SHA-256 signature before returning authorization. OpenSSL EVP performs the cryptographic operations.
 
 ```bash

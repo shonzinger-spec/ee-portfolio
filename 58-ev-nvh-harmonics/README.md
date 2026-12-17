@@ -1,8 +1,18 @@
 # EV motor NVH harmonic current injector
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#58)**
+## In plain words
+
+A motor can produce the requested average torque and still vibrate because the torque varies within each electrical revolution. This model adds current components timed to oppose two repeating disturbances and calculates the remaining ripple.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#58)** · [View the source data](output/trace.csv)
 
 [![Motor harmonic cancellation · Baseline and Compensated · Time (s)](../docs/motion/58.gif)](https://shonzinger-spec.github.io/ee-portfolio/#58)
+
+**Reading the results**
+
+Compare the positive and negative peaks before and after compensation. The acceleration plot follows the disturbance through a simplified mount model. It lets you examine whether the reduction in torque ripple carries through to simulated acceleration.
+
+## Implementation
 
 Prompt 58: a simulated feed-forward q-axis current injector that estimates nonlinear 6th- and 12th-electrical-order stator force/torque ripple and generates counter-current waveforms. The example compares torque ripple and a lumped torsional-mount vibration proxy with injection disabled and enabled.
 

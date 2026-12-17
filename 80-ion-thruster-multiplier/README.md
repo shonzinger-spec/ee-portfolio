@@ -1,8 +1,18 @@
 # Ion Thruster High-Voltage Grid Supply (Prompt 80)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#80)**
+## In plain words
+
+The simulated supply builds a high DC voltage from a low-voltage bus by transferring charge through successive capacitor stages. The model accounts for diode drops, load current and source sag as each stage charges.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#80)** · [View the source data](output/trace.csv)
 
 [![Ion thruster grid supply · Secondary and Output · Time (s)](../docs/motion/80.gif)](https://shonzinger-spec.github.io/ee-portfolio/#80)
+
+**Reading the results**
+
+Follow the output during startup and compare its rise with the later plateau. The CSV also records the lowest and highest stage voltages. The saved samples are too widely spaced to reconstruct the fast secondary waveform, so use them to inspect the charging trend.
+
+## Implementation
 
 **(simulated, open source)** A Python reduced-order time-domain demonstration of a 28 V bus, resonant-transformer-equivalent drive, and ten-stage Cockcroft-Walton multiplier supplying an illustrative 1000 V electrostatic grid load.
 

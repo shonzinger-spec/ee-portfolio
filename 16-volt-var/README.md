@@ -1,8 +1,18 @@
 # Project 16 — Volt-VAR controller and OpenDSS feeder (simulated, open source)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#16v)**
+## In plain words
+
+Solar generation can change the voltage along a distribution feeder. This controller responds by requesting reactive power from an inverter. It leaves small deviations alone and limits the request when the inverter is already carrying substantial real power.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#16v)** · [View the plotting code](scripts/plot_results.py)
 
 [![Feeder Volt-VAR control · Maximum and Minimum · Time (h)](../docs/motion/16v.gif)](https://shonzinger-spec.github.io/ee-portfolio/#16v)
+
+**Reading the results**
+
+The two curves bound the bus voltages at each hour. Their separation shows how much voltage varies across the feeder at that moment. The plot below pairs those daily extremes with the controller’s response curve.
+
+## Implementation
 
 The Python controller implements a four-point Volt-VAR droop curve with a deadband and enforces the inverter capability circle, (P^2+Q^2\le S^2). The accompanying DSS file describes a small radial feeder with two PV systems and a substation transformer/regulator. `run_opendss.py` applies hourly solar output, solves the feeder, reads bus voltages, and sets PV reactive power from the controller.
 

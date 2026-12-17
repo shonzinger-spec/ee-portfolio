@@ -1,8 +1,18 @@
 # Prompt 134 — Synthetic Fetal ECG Separation
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#134)**
+## In plain words
+
+An abdominal recording can contain several overlapping rhythms. This experiment generates the sources separately, mixes them across simulated channels and attempts to recover the weaker rhythm using source separation and adaptive cancellation.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#134)** · [View the source code](fetal_ecg/model.py)
 
 [![Fetal ECG separation · Synthetic fetal estimate · Time (s)](../docs/motion/134.gif)](https://shonzinger-spec.github.io/ee-portfolio/#134)
+
+**Reading the results**
+
+Switch between strong maternal interference and the noisier mixture. Compare the recovered waveform with the known synthetic source in the project output. The timing comparison can expose missed peaks even when the overall shape looks plausible.
+
+## Implementation
 
 An educational signal-processing pipeline for simulated maternal abdominal ECG mixtures. It combines multi-channel whitening/symmetric FastICA to separate maternal and fetal source estimates, maternal-reference component selection, and a normalized LMS cancellation pass. It exports the synthetic source, mixed channels, separated traces, and offline QRS scoring.
 

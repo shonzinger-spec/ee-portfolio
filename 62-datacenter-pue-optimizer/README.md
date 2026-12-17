@@ -1,8 +1,18 @@
 # Data-center PUE optimization engine
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#62)**
+## In plain words
+
+Cooling a data center consumes part of the power delivered to the building. This optimizer uses hourly weather and computing demand to compare cooling configurations, including periods when outdoor conditions allow the economizer to carry part of the load.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#62)** · [View the source data](output/dispatch.csv)
 
 [![Data center energy efficiency · Dry bulb and Wet bulb · Time (h)](../docs/motion/62.gif)](https://shonzinger-spec.github.io/ee-portfolio/#62)
+
+**Reading the results**
+
+Compare dry-bulb and wet-bulb temperatures across the day. Their separation helps explain why two hours with similar outdoor temperatures can offer different cooling opportunities. The dispatch table records equipment choices and power usage effectiveness for each hour.
+
+## Implementation
 
 Prompt 62: an hourly forecast optimizer that maps IT load, outdoor dry-bulb temperature, and humidity to wet-bulb conditions, then chooses tower speed/cell count, water-side economizer contribution, and staged chiller operation under capacity limits. A dynamic program minimizes cooling energy plus configurable equipment-switching penalties over the forecast.
 

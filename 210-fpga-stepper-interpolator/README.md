@@ -1,8 +1,18 @@
 # Four-axis FPGA stepper pulse interpolator
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#210)**
+## In plain words
+
+A four-axis move may require many pulses on one motor and only a few on another. This hardware interpolator gives all four axes a common sequence of ticks and uses an integer accumulator for each axis to decide when a pulse is due.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#210)** · [View the testbench script](scripts/waveform.sh)
 
 [![Stepper pulse interpolation · Signal · Time (ns)](../docs/motion/210.gif)](https://shonzinger-spec.github.io/ee-portfolio/#210)
+
+**Reading the results**
+
+Compare `master_tick` with the individual step outputs. Count the pulses on a slower axis and check their spacing before `done` rises. The direction bits carry the sign of each requested displacement separately from the pulse count.
+
+## Implementation
 
 Verilog-2001 RTL for synchronized integer X/Y/Z/A step commands. A signed delta vector is accepted as one command; the largest absolute component sets the master-tick count. Four independent error accumulators distribute the remaining pulses with integer Bresenham/DDA interpolation. Each axis receives exactly the absolute requested count, while the accumulator remainder stays below the major-axis length.
 

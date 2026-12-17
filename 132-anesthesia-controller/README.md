@@ -1,8 +1,18 @@
 # Prompt 132 — Closed-Loop Anesthesia Risk-Control Simulation
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#132)**
+## In plain words
+
+This software exercise asks what happens to a feedback loop when its measurement arrives late or disappears. It separates the simulated process, monitor, controller and supervisor so each component’s response to missing information can be inspected independently.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#132)** · [View the source data](output/)
 
 [![Anesthesia feedback model · Synthetic BIS · Time (s)](../docs/motion/132.gif)](https://shonzinger-spec.github.io/ee-portfolio/#132)
+
+**Reading the results**
+
+Compare the nominal run with monitor dropout. The preview shows the simulator’s internal index, which can keep changing while the controller lacks a valid reading. The full log also records monitor validity and the supervisor’s response. All quantities are synthetic.
+
+## Implementation
 
 An **educational, dimensionless** simulation of a separated controller, synthetic PK/PD plant, delayed BIS-like monitor, and fail-safe supervisor. The goal is to demonstrate software hazard controls under nominal, patient-parameter variation, and stale/invalid-monitor scenarios.
 

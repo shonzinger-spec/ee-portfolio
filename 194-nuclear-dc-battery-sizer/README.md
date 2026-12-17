@@ -1,8 +1,18 @@
 # Emergency DC battery sizing screen (Prompt 194)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#194)**
+## In plain words
+
+A backup battery may have enough total energy for an outage yet experience a large voltage drop during a short period of heavy demand. This study uses a synthetic sequence of loads to examine capacity and terminal voltage over the same duty cycle.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#194)** · [View the plotting code](scripts/plot_results.py)
 
 [![Emergency DC battery sizing · Bus voltage · Time (h)](../docs/motion/194.gif)](https://shonzinger-spec.github.io/ee-portfolio/#194)
+
+**Reading the results**
+
+Find the lowest bus voltage and compare its timing with the current profile. Then check how much charge remains. The voltage minimum can occur before the battery reaches its lowest state of charge.
+
+## Implementation
 
 This educational Python utility screens a synthetic 125 V lead-acid emergency DC duty cycle and simulates end-of-life battery and bus voltage. It uses a section-by-section load-increment calculation with a configurable Peukert-shaped rate-capacity curve, then applies separate aging, temperature, and design-margin factors. It rounds the requirement up to a configurable candidate-cell-capacity list. A lumped transient model tracks SOC, polarization voltage, battery internal resistance, feeder resistance, and bus capacitance over the complete multi-hour load profile.
 

@@ -1,8 +1,18 @@
 # Cascaded PMSM FOC servo simulation
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#202)**
+## In plain words
+
+A motor can produce a repeating position error as its rotor passes particular angles. This servo model uses a table of predicted cogging torque to compensate for that pattern and repeats the motion with two different payload inertias.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#202)** · [View the source code](foc_servo.py)
 
 [![Field-oriented servo control · Uncompensated and Compensated · Time (s)](../docs/motion/202.gif)](https://shonzinger-spec.github.io/ee-portfolio/#202)
+
+**Reading the results**
+
+Compare the light-payload error curves with compensation disabled and enabled. The detailed results repeat the comparison under a heavier load. Separating those runs makes it easier to distinguish a periodic disturbance from slower tracking caused by inertia.
+
+## Implementation
 
 This Python simulation demonstrates a cascaded position and d-q current controller for a synthetic permanent-magnet synchronous motor (PMSM). It compares light and heavy payload inertias, then repeats each case with a periodic cogging torque lookup table enabled and disabled.
 

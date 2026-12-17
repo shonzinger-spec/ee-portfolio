@@ -1,8 +1,18 @@
 # Microgrid energy-management MILP (simulated, open source)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#19)**
+## In plain words
+
+A microgrid must meet demand even when solar output drops. This scheduler plans a day of grid purchases, diesel generation and battery use together. A decision to discharge now changes how much energy is available for the evening.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#19)** · [View the source data](docs/dispatch.csv)
 
 [![Microgrid energy dispatch · Load and Solar used · Time (h)](../docs/motion/19.gif)](https://shonzinger-spec.github.io/ee-portfolio/#19)
+
+**Reading the results**
+
+Compare the load and solar curves hour by hour. The gap is the demand that the remaining sources must cover before accounting for battery charging. The dispatch table separates those contributions and shows when the battery changes roles.
+
+## Implementation
 
 A SciPy/HiGHS mixed-integer optimizer schedules solar, a grid import connection, a 500 kW diesel generator, and a battery for one hourly-dispatch day. It includes a time-of-use tariff, diesel fuel/fixed/startup costs, battery throughput degradation cost, charge/discharge exclusivity, efficiency-adjusted state-of-charge dynamics, and an explicit high-cost unserved-load variable. Initial and final battery energy are equal so the daily objective cannot benefit from emptying the battery at the horizon.
 

@@ -1,8 +1,18 @@
 # Ultrasonic infusion-line bubble demodulator
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#38)**
+## In plain words
+
+An ultrasonic receiver sees a change in both amplitude and phase when the simulated path contains a bubble. The demodulator splits the received wave into two components so it can measure those changes relative to the surrounding fluid-only interval.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#38)** · [View the source data](results/detection.csv)
 
 [![Ultrasonic bubble detection · In phase and Quadrature · Time (s)](../docs/motion/38.gif)](https://shonzinger-spec.github.io/ee-portfolio/#38)
+
+**Reading the results**
+
+Find the interval where the in-phase signal drops, then compare the quadrature signal over that interval. The detection plot below shows how the algorithm turns the change into a score and an alarm for this synthetic example.
+
+## Implementation
 
 Python simulation of a continuous-wave piezoelectric transmit/receive path, coherent I/Q demodulation, amplitude/phase features, and a robust baseline hypothesis test for bubble-like signal changes. The synthetic case inserts an attenuating, phase-shifted interval into an otherwise fluid-coupled signal.
 

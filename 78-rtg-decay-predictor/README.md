@@ -1,8 +1,18 @@
 # Prompt 78 — RTG isotope and thermocouple decay model
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#78)**
+## In plain words
+
+A radioisotope generator loses heat input as its fuel decays. Its electrical output also depends on the temperature difference across the thermocouples and how their properties change with age. The model follows both effects over 50 years.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#78)** · [View the source data](output/mission_curve.csv)
 
 [![Radioisotope power decay · Hot side and Cold side · Time (years)](../docs/motion/78.gif)](https://shonzinger-spec.github.io/ee-portfolio/#78)
+
+**Reading the results**
+
+The cold side stays at 180 K in this scenario while the hot side cools. Compare that narrowing temperature gap with the electrical power curve below to see how the conversion model changes the long-term output.
+
+## Implementation
 
 A 50-year Python RTG performance model coupling Pu-238 activity and heat decay to a reduced thermocouple Seebeck/resistance drift model and matched-load electrical output.
 

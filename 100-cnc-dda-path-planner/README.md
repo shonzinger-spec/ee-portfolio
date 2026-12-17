@@ -1,8 +1,18 @@
 # Multi-axis CNC DDA path planner (simulated, open source)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#100)**
+## In plain words
+
+A CNC tool often needs one axis to travel farther than another during the same straight cut. This planner turns a list of coordinates into whole motor steps and distributes the shorter axis’s pulses across the longer move.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#100)** · [View the plotting code](scripts/plot_results.py)
 
 [![CNC interpolation · X and Y · Time (s)](../docs/motion/100.gif)](https://shonzinger-spec.github.io/ee-portfolio/#100)
+
+**Reading the results**
+
+Compare the staircases for X and Y. Each step corresponds to a commanded position change. The path plot below shows how those discrete moves approximate each segment, including segments where one axis reverses direction.
+
+## Implementation
 
 Prompt 100: converts an arbitrary sequence of axis-coordinate waypoints into synchronized integer step/direction events using a multi-axis DDA accumulator. Waypoints are quantized to configured steps per unit. Each straight segment receives a triangular or trapezoidal rest-to-rest path-speed profile under a requested feed, global feed limit, path acceleration, and per-axis speed caps. The CLI writes pulse events, segment summaries, and axis-position plots.
 

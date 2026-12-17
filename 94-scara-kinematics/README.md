@@ -1,8 +1,18 @@
 # SCARA kinematics and Cartesian path tracker (simulated, open source)
 
-**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#94)**
+## In plain words
+
+A SCARA robot receives a path for the tip of its tool, but its motors need joint commands. This example converts each point into two rotary angles and a vertical slide position, then reconstructs the tool location to check the solution.
+
+**[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#94)** · [View the source code](scara/__main__.py)
 
 [![SCARA tool path · Joint 1 and Joint 2 · Time (s)](../docs/motion/94.gif)](https://shonzinger-spec.github.io/ee-portfolio/#94)
+
+**Reading the results**
+
+Follow the two angle traces while comparing them with the Cartesian path below. A straight segment at the tool can require both motors to change speed. The reconstruction error measures the geometry calculation separately from any motor dynamics.
+
+## Implementation
 
 Prompt 94: a three-axis SCARA position-kinematics tool with a homogeneous-transform forward model, closed-form inverse kinematics for elbow-up and elbow-down configurations, and a Cartesian waypoint tracker that emits joint targets on a chosen elbow branch. The CLI writes CSV targets with forward-kinematics residuals, a JSON summary, and Cartesian/joint plots.
 
