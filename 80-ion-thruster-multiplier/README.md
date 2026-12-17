@@ -4,6 +4,10 @@
 
 The state model tracks each stage's capacitor voltage, alternating charge windows, diode-drop-limited charging, stage-dependent load draw, and battery source sag. It writes a trace, summary, and SVG. It is not a full MNA circuit solver: transformer resonance, switching-device dynamics, parasitics, insulation, arcing, thermal effects, and spacecraft qualification are outside scope. This is not a thruster design or flight-power prediction.
 
+## Simulation output
+
+![Waveforms](output/waveforms.svg)
+
 ## Run
 
 ```sh

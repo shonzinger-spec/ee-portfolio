@@ -4,6 +4,12 @@
 
 The model is narrowband and uses isotropic elements, uniform amplitude, and free-space phase. It excludes element radiation patterns, mutual coupling, RF feed losses, calibration, propagation, hardware behavior, and 5G protocol/regulatory qualification. The equivalent relative delays are informational; the simulated controls are quantized phase shifts.
 
+## Simulation output
+
+![Pattern 2d](output/pattern_2d.svg)
+
+![Pattern 3d](output/pattern_3d.svg)
+
 ## Run
 
 ```sh

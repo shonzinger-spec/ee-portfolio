@@ -10,3 +10,7 @@ python3 -m bubble_demod --output results/detection.csv --plot results/detection.
 ```
 
 This is a simulated signal-processing example, not a medical-grade detector, infusion-pump design, validated alarm, or clinical safety claim. The simulated waveform does not represent patient data or a calibrated sensor. Read `docs/model.md` and the Opus review checklist before interpreting it.
+
+## Simulation output
+
+![Ultrasonic envelope and simulated bubble detection](results/detection.png)

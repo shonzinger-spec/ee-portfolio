@@ -2,6 +2,12 @@
 
 This Python utility simulates a synthetic 24-rack, multi-megawatt data-center floor and applies a receding-horizon controller to chilled-water setpoint and air-handler fan speed. Each control step forecasts the same deterministic IT/ambient profile for several steps, screens candidate settings against a rack-inlet temperature limit, and chooses the lowest modeled facility-energy cost. A fixed cold-water/full-fan case provides a conservative comparison.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Cooling mpc](docs/img/cooling_mpc.png)
+
 ## Run
 
 ```sh

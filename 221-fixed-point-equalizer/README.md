@@ -2,6 +2,10 @@
 
 A portable C11 model of a three-section audio equalizer: bass low shelf, mid peaking EQ, and treble high shelf. The DSP implementation uses signed Q1.15 samples, signed Q3.13 normalized biquad coefficients, widened integer accumulators, explicit rounding, and saturation. No floating-point types or floating-point library calls appear in `src/` or `tests/`.
 
+## Simulation output
+
+![Response](docs/response.png)
+
 ## Build and run
 
 ```sh

@@ -2,6 +2,10 @@
 
 A 50-year Python RTG performance model coupling Pu-238 activity and heat decay to a reduced thermocouple Seebeck/resistance drift model and matched-load electrical output.
 
+## Simulation output
+
+![Decay curve](output/decay_curve.svg)
+
 ## Run
 
 Requires Python 3.10+; standard library only.

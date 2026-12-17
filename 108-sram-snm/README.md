@@ -10,3 +10,11 @@ bash tests/negative_gate.sh
 ```
 
 The model uses synthetic transistor parameters and ideal bitline voltage sources. See [model notes](docs/model.md). With the example cell at VDD = 0.8 V, hold SNM is 0.3237 V and read SNM is 0.1622 V, so read disturb roughly halves the margin (`docs/verification.log`). Results are demonstrations and are not foundry SRAM signoff. **Opus review is required before calling this verified.**
+
+## Simulation output
+
+![Butterfly](output/butterfly.png)
+
+![Snm vs vdd](output/snm_vs_vdd.png)
+
+![Transients](output/transients.png)

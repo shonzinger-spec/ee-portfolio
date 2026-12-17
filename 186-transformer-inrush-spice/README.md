@@ -2,6 +2,14 @@
 
 Educational Ngspice model of energizing a nominal 2.5 MVA, 13.8 kV delta / 480 V grounded-wye transformer from a distribution line that also feeds parallel tap loads. It sweeps breaker closing point-on-wave, starts the core at a residual flux, represents saturation with a smooth magnetizing curve, and reports (a) winding inrush current and (b) the voltage sag the inrush causes on the line taps. It is not a design, utility-planning or compliance study.
 
+## Simulation output
+
+**Recreate the plot** · Run the default ngspice sweep below in a path without spaces, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Inrush waveforms](docs/img/inrush_waveforms.png)
+
+![Inrush sweep](docs/img/inrush_sweep.png)
+
 ## Run
 
 Requirements: Python 3.10+, Ngspice 40+ (tested with Ngspice 47), NumPy, and Matplotlib.

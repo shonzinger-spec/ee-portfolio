@@ -4,6 +4,10 @@ Prompt 56: a synthetic telemetry pipeline for tracking per-cell capacity and sel
 
 This is a software experiment with synthetic data. An alert means only that the simulated cell deviates under the model assumptions. It is not a validated internal-short detector, a prediction of thermal runaway, or a battery safety system.
 
+## Simulation output
+
+![Isc estimate](output/isc_estimate.png)
+
 ## Run
 
 ```sh

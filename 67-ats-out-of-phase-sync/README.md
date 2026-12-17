@@ -1,5 +1,9 @@
 # 67 - ATS out-of-phase sync transfer logic (embedded C template, host harness)
 
+## Simulation output
+
+![Ats transfer](docs/img/ats_transfer.png)
+
 ## In plain words
 
 - **What it is:** an embedded **C control template for a data-center Automatic Transfer Switch (ATS)** safety logic. It samples two independent voltage wave streams — an active utility grid and an idling backup generator — runs **zero-crossing detection with linear interpolation**, estimates each channel's **frequency** and the **phase angle difference** between them, and implements the **interlock**: an open-transition transfer command is allowed only when both sources are synced (frequency in band, |Δφ| ≤ 15°, voltage in window); otherwise it is **blocked** and the utility contactor stays closed. Allowed transfers execute **break-before-make** with a 5 ms dead time, so the two sources are never paralleled.

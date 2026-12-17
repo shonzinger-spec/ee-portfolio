@@ -2,6 +2,10 @@
 
 A Python one-dimensional transient heat solver for a 60 m overhead copper busway with uneven rack loads, downstream current accumulation, airflow-dependent convective cooling, and temperature-dependent copper I²R heating.
 
+## Simulation output
+
+![Temperature heatmap](output/temperature_heatmap.svg)
+
 ## Run
 
 Python 3.10+; standard library only.

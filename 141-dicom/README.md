@@ -1,5 +1,13 @@
 # 141 - DICOM-shaped spatial filter and PHI scrubber (synthetic slices)
 
+## Simulation output
+
+![Ct enhancement](docs/img/ct_enhancement.png)
+
+![Gaussian sobel edge](docs/img/gaussian_sobel_edge.png)
+
+![Mri enhancement](docs/img/mri_enhancement.png)
+
 ## In plain words
 
 - **What it is:** a dependency-light Python utility for 2-D grayscale arrays shaped like CT or MRI pixel matrices and a DICOM-shaped metadata dictionary. It smooths tissue noise with an adjustable Gaussian, finds bone boundaries with Sobel gradients, sharpens only the high-intensity side of those boundaries, and runs a strict metadata anonymization loop.

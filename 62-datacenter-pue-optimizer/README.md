@@ -4,6 +4,10 @@ Prompt 62: an hourly forecast optimizer that maps IT load, outdoor dry-bulb temp
 
 The example profile is synthetic, and equipment curves are illustrative assumptions. This is not a calibrated facility model or a claim of real-world energy savings.
 
+## Simulation output
+
+![Pue dispatch](output/pue_dispatch.png)
+
 ## Run
 
 ```sh

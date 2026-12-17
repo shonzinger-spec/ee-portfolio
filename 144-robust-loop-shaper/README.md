@@ -10,3 +10,7 @@ bash tests/negative_gate.sh
 ```
 
 The result is an educational robust loop-shaping demonstration. The optimizer uses a sampled-frequency H-infinity-style objective for a fixed low-order controller family. It does not implement full-order `hinfsyn` synthesis or prove robust stability for all possible plant uncertainty. See [model notes](docs/model.md), [verification log](docs/verification.log), and the [Opus review checklist](OPUS_REVIEW_REQUIRED.md).
+
+## Simulation output
+
+![Overview](output/design/overview.svg)

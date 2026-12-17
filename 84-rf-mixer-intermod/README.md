@@ -4,6 +4,10 @@
 
 Default inputs are 2.45 GHz RF and 2.40 GHz LO. Default polynomial coefficients and input amplitudes are synthetic, illustrative values; they are not fitted to a physical mixer. This model does not calculate real device conversion loss, filtering, noise, compression, or receiver performance.
 
+## Simulation output
+
+![Spectrum](output/spectrum.svg)
+
 ## Run
 
 ```sh

@@ -1,5 +1,11 @@
 # 89 - Fiber optic dispersion link budget tool (simulated long-haul link)
 
+## Simulation output
+
+![Ber and penalty](docs/img/ber_and_penalty.png)
+
+![Osnr vs spans](docs/img/osnr_vs_spans.png)
+
 ## In plain words
 
 - **What it is:** a Python link-budget and transmission simulation for a long-haul single-mode fiber link: cascaded 80 km spans punctuated by EDFAs, tracking fiber attenuation, splices and connectors, chromatic dispersion, polarization-mode dispersion, ASE noise from every amplifier, the cascaded OSNR, and the resulting BER curve. Every formula is the textbook one and is named next to the code.

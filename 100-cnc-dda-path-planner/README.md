@@ -2,6 +2,12 @@
 
 Prompt 100: converts an arbitrary sequence of axis-coordinate waypoints into synchronized integer step/direction events using a multi-axis DDA accumulator. Waypoints are quantized to configured steps per unit. Each straight segment receives a triangular or trapezoidal rest-to-rest path-speed profile under a requested feed, global feed limit, path acceleration, and per-axis speed caps. The CLI writes pulse events, segment summaries, and axis-position plots.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Dda path](docs/img/dda_path.png)
+
 ## Run
 
 ```bash

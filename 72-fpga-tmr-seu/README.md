@@ -2,6 +2,12 @@
 
 A small Verilog triple-modular-redundancy pipeline with a Python/Icarus Verilog fault-injection harness. Three replicas process the same 16-bit stream; a bitwise majority voter feeds back the accepted state to scrub a single diverged replica on the next clock.
 
+## Simulation output
+
+![Waveform](docs/img/waveform.png)
+
+Regenerate with `./scripts/waveform.sh` (Icarus Verilog, Python 3, matplotlib).
+
 ## Run
 
 Requires Python 3.10+, Icarus Verilog (`iverilog` and `vvp`), and uses no Python packages.

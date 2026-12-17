@@ -1,5 +1,15 @@
 # 29 - Synthetic Class-D half-bridge loss and thermal calculator
 
+## Simulation output
+
+![Efficiency sweep](docs/img/efficiency_sweep.png)
+
+![Loss breakdown](docs/img/loss_breakdown.png)
+
+![Sweeps](docs/img/sweeps.png)
+
+![Thermal feedback](docs/img/thermal_feedback.png)
+
 ## In plain words
 
 - **What it is:** a deterministic Python simulator for a hypothetical three-level Class-D half-bridge amplifier. It turns a sine-wave command into a switching waveform, runs that waveform through an LC output filter with capacitor ESR, accounts for each loss bucket, and then heats the switching devices until their temperature-dependent on-resistance and temperature agree.

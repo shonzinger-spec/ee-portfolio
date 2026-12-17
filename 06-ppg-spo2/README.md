@@ -1,5 +1,7 @@
 # 06 - PPG Pulse Oximetry Engine (SpO2 and Pulse Rate)
 
+![Pulse oximetry model output](docs/img/signal_chain.png)
+
 ## In plain words
 
 - **What it is:** the signal-processing part of a pulse oximeter, the clip-on fingertip device that reports blood oxygen (SpO2) and pulse rate from red and infrared light.
@@ -192,7 +194,7 @@ Ten of the fifteen mutants are caught one at a time, including every protection 
 
 Signal chain under room light (raw samples, DC after ambient subtraction, normalised AC with tracked beats):
 
-![Signal chain](docs/img/signal_chain.png)
+[Open the full-size figure](docs/img/signal_chain.png)
 
 Ratio-of-ratios calibration: calibration pairs, the fitted line, the textbook line and the Beer-Lambert model:
 

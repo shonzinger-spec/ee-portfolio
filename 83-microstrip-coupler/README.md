@@ -1,5 +1,9 @@
 # 83 - Microstrip directional coupler S-parameter solver (even/odd-mode, 1-10 GHz)
 
+## Simulation output
+
+![Coupler sparams](docs/img/coupler_sparams.png)
+
 ## In plain words
 
 - **What it is:** an analytical microwave network model of a high-frequency microstrip parallel-line directional coupler: the even- and odd-mode characteristic impedances (`Z0e = Z0*sqrt((1+C)/(1-C))`, `Z0o = Z0*sqrt((1-C)/(1+C))`), each mode propagated as a single line of electrical length `theta(f)` on a dispersive microstrip, combined into the full 4-port S-parameters S11/S21/S31/S41 across a 1-10 GHz sweep - with directivity and insertion-loss tracking.

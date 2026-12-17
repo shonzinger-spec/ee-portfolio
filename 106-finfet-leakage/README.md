@@ -10,3 +10,7 @@ bash tests/negative_gate.sh
 ```
 
 The default sweep covers 4–9 nm and 250–400 K. Prefactors, barriers, and geometry in the sample are illustrative and not fitted to a foundry process. Read [the model and limitations](docs/model.md). This is not TCAD, compact-model qualification, or power signoff. **Opus review is required before this is considered verified.**
+
+## Simulation output
+
+![Leakage profile](output/leakage_profile.png)

@@ -4,6 +4,10 @@ An educational signal-processing pipeline for simulated maternal abdominal ECG m
 
 > **Not a clinical monitor.** This project uses generated ECG-like signals and known synthetic ground truth. It is not validated on patient data, cannot identify fetal heart conditions, and must not be used for diagnosis or care.
 
+## Simulation output
+
+![Synthetic ECG separation with channel crosstalk](output/crosstalk/separation_plot.svg)
+
 ## Run
 
 Python 3.10+ and NumPy are required.

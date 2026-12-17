@@ -2,6 +2,10 @@
 
 A Python circular-orbit and battery-energy simulator. Orbit altitude, inclination, RAAN, and a fixed Sun direction determine a cylindrical-shadow eclipse schedule; solar generation is integrated against a time-varying payload load and battery charge/discharge limits.
 
+## Simulation output
+
+![Power balance](output/power_balance.svg)
+
 ## Run
 
 Requires Python 3.10+; standard library only.

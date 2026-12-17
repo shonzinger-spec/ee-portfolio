@@ -2,6 +2,12 @@
 
 This simulated, open source utility estimates quasi-static pantograph voltage and upstream phase unbalance for a 25 kV, 50 Hz corridor. Three substations connect single-phase traction transformers across AB, BC, and CA pairs on an equivalent three-phase 110 kV source. Moving freight trains draw traction, coast, and regenerate along a 30 km catenary.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Traction profile](docs/img/traction_profile.png)
+
 ## Run
 
 ```sh

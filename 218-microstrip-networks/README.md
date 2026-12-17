@@ -2,6 +2,10 @@
 
 This Python tool searches initial dimensions for a symmetric microstrip directional coupler and a 3-port Wilkinson divider, then sweeps their modeled S parameters around a selected center frequency.
 
+## Simulation output
+
+![Network sweeps](artifacts/network_sweeps.svg)
+
 ## Run
 
 ```sh

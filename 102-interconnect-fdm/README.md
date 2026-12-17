@@ -2,6 +2,10 @@
 
 A small, reproducible 2D electrostatic finite-difference solver for layered dielectric cross-sections with rectangular signal conductors. It extracts a Maxwell capacitance matrix, derives a quasi-TEM inductance matrix from a second vacuum solve, and writes CSV matrices, a plot, JSON summary, and a one-section coupled SPICE approximation.
 
+## Simulation output
+
+![Matrices](output/matrices.png)
+
 ## Run
 
 ```bash

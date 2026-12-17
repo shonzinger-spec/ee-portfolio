@@ -2,6 +2,12 @@
 
 This Python project couples six-group point kinetics to two lumped temperature-deviation states and a sampled LQI feedback controller. The synthetic event at 3 s changes the commanded normalized neutron-flux target from 1.0 pu to 0.8 pu. Rod motion is represented as rate-limited, travel-limited, quantized stepper movement. The nonlinear kinetics are integrated with SciPy's stiff Radau solver between controller updates.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Control transient](docs/img/control_transient.png)
+
 ## Run
 
 Python 3.10+ with NumPy, SciPy, and Matplotlib:

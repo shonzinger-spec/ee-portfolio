@@ -4,6 +4,10 @@ A Python teaching model of a two-terminal, 12-pulse line-commutated converter (L
 
 > **Educational simulation only.** This average-value model is not a detailed valve/commutation model, equipment design, protection study, control tuning recommendation, or grid interconnection study.
 
+## Simulation output
+
+![Converter control response in the severe disturbance case](output/severe/control_plot.svg)
+
 ## Run
 
 Python 3.10+ and NumPy are required.

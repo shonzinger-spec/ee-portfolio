@@ -2,6 +2,10 @@
 
 This Python example generates ECG-like waveforms and detects QRS complexes with a causal Pan–Tompkins-style chain: band-pass filtering, five-point derivative, squaring, moving-window integration and adaptive signal/noise thresholds. It refines each delayed energy candidate to an R-wave location using a bounded backward search. Input is synthetic; results do not describe clinical ECG performance.
 
+## Simulation output
+
+![Ecg detection](docs/img/ecg_detection.png)
+
 ## Run
 
 Install `requirements.txt`, then run `python3 main.py`, `python3 -m pytest -q`, and `python3 validate.py`. The validation uses deterministic held-out seeds 5100–5119 and writes a diagnostic plot under `docs/img/`.

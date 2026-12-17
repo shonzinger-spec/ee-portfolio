@@ -1,5 +1,9 @@
 # 65 - Server-blade PSU droop load-share controller (masterless)
 
+## Simulation output
+
+![Droop share](docs/img/droop_share.png)
+
 ## In plain words
 
 - **What it is:** a closed-loop **simulation of N parallel hot-swappable DC-DC PSUs** tied to a shared server-blade midplane bus, each running an independent **proportional droop law** in its own converter firmware: `V_cmd = V0 − m·I` — no central master controller. The averaged model integrates each output inductor (`L dI/dt = V_cmd − R_o·I − V_bus`) and the bus capacitor (`C dV/dt = ΣI − I_load(t)`) with RK4, and is tested across a **step-load jump** (10 A → 30 A) and a **hot unplug** of one PSU.

@@ -4,6 +4,10 @@ Prompt 54: an open-source Python simulation of an 800 V class DC fast charger an
 
 The pack, charger limits, thermal network, cell model, and communication telegram are simulated assumptions. This is not a charging protocol standard implementation, high-voltage equipment design, battery-safety validation, or a hardware-ready controller.
 
+## Simulation output
+
+![Charge profile](output/charge_profile.png)
+
 ## Run
 
 ```sh

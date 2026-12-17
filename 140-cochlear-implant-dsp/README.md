@@ -4,6 +4,10 @@ This project demonstrates a small, fully synthetic audio-to-channel-event pipeli
 
 The output is **not an implant control signal**. It contains no electrode current, charge, pulse width, clinical mapping, telemetry, or hardware interface. It is not intended for hearing assessment, treatment, or use by an implant user. The simulator does not establish speech intelligibility or clinical benefit.
 
+## Simulation output
+
+![Overview](output/two_tone/overview.svg)
+
 ## Run
 
 Requires Python 3.10+ and NumPy. From this directory:

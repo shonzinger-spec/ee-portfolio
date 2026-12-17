@@ -2,6 +2,10 @@
 
 This project models one jaw closing against a compliant tissue element with a discrete force-admittance controller. It runs soft, medium, and firm stiffness-change scenarios, includes a sensor filter and actuator lag, and applies a hysteretic force guard that retracts the jaw before the configured force limit.
 
+## Simulation output
+
+![Gripper impedance results](outputs/gripper_impedance_results.png)
+
 ## Model
 
 The unilateral tissue contact is a Kelvin-Voigt element:

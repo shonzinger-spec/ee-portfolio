@@ -2,6 +2,12 @@
 
 This synthesizable RTL example uses synchronized, consecutive-sample filters on two sensor pairs at the entry and exit boundaries of a corridor. Ordered A/B and B/A sensor transitions count axles entering and leaving. The block asserts signal lockout while occupied, during an incomplete sensor sequence, during reset, or after a fault. Ambiguous sequences, timeouts, underflow and configured-capacity overflow latch a fault and keep lockout asserted.
 
+## Simulation output
+
+![Waveform](docs/img/waveform.png)
+
+Regenerate with `./scripts/waveform.sh` (Icarus Verilog, Python 3, matplotlib).
+
 ## Verify with Icarus Verilog
 
 ```sh

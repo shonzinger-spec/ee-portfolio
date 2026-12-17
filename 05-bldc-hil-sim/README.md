@@ -1,5 +1,7 @@
 # 05 - BLDC Motor Controller, 6-Step with Hardware-in-the-Loop Simulation
 
+![Six-step BLDC drive model output](docs/img/main_py_bldc.png)
+
 ## In plain words
 
 - **What it is:** the controller for a brushless motor, the quiet, efficient kind found in drones, fans and power tools, which must switch its three windings in the right order to spin.
@@ -101,7 +103,7 @@ RESULT: 26/26 PASS
   wrote docs/img/main_py_bldc.png
 ```
 
-![main.py figure](docs/img/main_py_bldc.png)
+[Open the full-size figure](docs/img/main_py_bldc.png)
 
 Top left: start from standstill to 2000 rpm against a 0.05 N m load, then a step to 0.20 N m (Python averaged model; the C firmware on the switch-level plant gives the same curve to within the C08-C13 tolerances). Bottom left: the current reference from the speed loop and the sampled DC-link current. Top middle: phase currents over one electrical revolution from the C host test (docs/hil_trace.csv): each phase carries current for 120 deg, and the short pulses after each commutation are the outgoing phase freewheeling through its body diode. Bottom middle: phase A terminal voltage; in the two floating sectors the terminal follows the back-EMF plus the neutral voltage, which is what a sensorless controller would read. Top right: one rising edge of the PWM leg at 31.25 ns resolution (docs/pwm_trace.csv): low gate off, 500 ns later high gate on, and the switches following 437.5 ns and 187.5 ns after their gates. Bottom right: ngspice dead-time sweep of one leg.
 

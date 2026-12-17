@@ -2,6 +2,10 @@
 
 This Python project models a synthetic three-leg delta robot picking a payload along a smooth Cartesian path. It solves inverse kinematics, derives joint rates/accelerations, solves the moving-platform force balance, calculates upper-arm actuator torques, and selects the shortest move duration meeting a declared motor torque limit under two gravity orientations.
 
+## Simulation output
+
+![Delta torque results](outputs/delta_torque_results.png)
+
 ## Model
 
 For each leg, inverse kinematics solves the intersection of the upper-arm circle and lower-rod sphere. The moving platform's translational Newton-Euler balance is

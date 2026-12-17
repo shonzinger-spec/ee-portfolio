@@ -4,6 +4,10 @@ An educational numerical model of switching a 500 kV AC source onto a distribute
 
 > **Not an EMTP replacement or insulation-coordination tool.** The model is lossless and uncoupled by phase; it omits nonlinear equipment and many effects required for real switching studies.
 
+## Simulation output
+
+![Surge plot](output/90deg/surge_plot.svg)
+
 ## Run
 
 Python 3.10+ and NumPy are required.

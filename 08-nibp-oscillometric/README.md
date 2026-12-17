@@ -1,5 +1,7 @@
 # 08 - Oscillometric Blood-Pressure (NIBP) Simulator and Analyzer (synthetic subjects)
 
+![Oscillometric cuff pressure model output](docs/img/cuff_trace.png)
+
 ## In plain words
 
 - **What it is:** a program that simulates an automatic arm blood-pressure cuff measuring a simulated patient, plus the signal processing that turns the cuff's tiny heartbeat wobbles into systolic (SBP), mean (MAP) and diastolic (DBP) pressure.
@@ -234,7 +236,7 @@ All 7 mutants are caught, each by patching one safeguard: the motion-artefact ma
 
 Raw cuff trace with inflate/hold/deflate shading, and a zoom on the heartbeat oscillations with their extracted envelope:
 
-![Cuff trace](docs/img/cuff_trace.png)
+[Open the full-size figure](docs/img/cuff_trace.png)
 
 The MOA method on one held-out subject: pressure-binned envelope, the fitted ratio levels and the readings against the subject's true pressures:
 

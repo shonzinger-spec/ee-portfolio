@@ -2,6 +2,10 @@
 
 This simulated, open source educational project couples a single driven wheelset to a vehicle mass through a nonlinear adhesion-versus-slip curve. A sampled controller uses quantized and filtered vehicle/wheel speed to reduce a traction torque cap when slip rises, then restores it with hysteresis. The example compares fixed torque with the limiter across dry, wet, leaf-contaminated, and icy intervals.
 
+## Simulation output
+
+![Slip response](output/demo/slip_response.svg)
+
 ## Run
 
 ```sh

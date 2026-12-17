@@ -2,6 +2,14 @@
 
 Prompt 98: a nonlinear mass-balance model of two connected reservoirs, controlled by a fast inner inlet-flow PI and slower outer tank-level PID. The outer loop produces the inner-loop flow setpoint; the inner loop adjusts a first-order valve actuator whose flow changes with valve opening and available pressure head. Both tanks are integrated with fixed-step RK4. The CLI writes per-scenario CSV trajectories, JSON metrics, and response plots.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Fixed level with supply head disturbance](docs/img/fixed_level_with_supply_head_disturbance.png)
+
+![Level step and supply head disturbance](docs/img/level_step_and_supply_head_disturbance.png)
+
 ## Run
 
 ```bash

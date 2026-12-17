@@ -1,5 +1,15 @@
 # 99 - Servo motor anti-cogging feed-forward calibration (synthetic axis)
 
+## Simulation output
+
+![Cogging profile](docs/img/cogging_profile.png)
+
+![Calibration convergence](docs/img/calibration_convergence.png)
+
+![Ripple spectrum](docs/img/ripple_spectrum.png)
+
+![Tracking demo](docs/img/tracking_demo.png)
+
 ## In plain words
 
 - **What it is:** a program that simulates the calibration cycle and runtime compensation of an industrial brushless servo drive whose shaft has position-dependent "cogging" - a magnetic torque ripple that repeats every fraction of a revolution and makes the axis judder at low speed no matter how good the tuning is. The program drags the axis slowly in both directions, learns a torque correction table (one entry per 0.25 degrees of shaft angle), and then plays that table back as feed-forward torque in real time.

@@ -2,6 +2,12 @@
 
 Verilog-2001 example of a byte encoder, decoder, simple packet wrapper, and digital serial word aligner. The implementation uses the IBM 8b/10b code tables, tracks running disparity, recognizes K28.5 as the comma, and counts code, disparity, and unexpected-comma-phase errors.
 
+## Simulation output
+
+![Waveform](docs/img/waveform.png)
+
+Regenerate with `./scripts/waveform.sh` (Icarus Verilog, Python 3, matplotlib).
+
 ## Run
 
 Requirements: Python 3, GNU Make, Icarus Verilog, and `vvp`.

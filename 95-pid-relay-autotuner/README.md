@@ -1,5 +1,9 @@
 # 95 - Relay-feedback PID autotuner (Astrom-Hagglund, synthetic process)
 
+## Simulation output
+
+![Step responses with Ziegler–Nichols and Tyreus–Luyben tuning](docs/img/step_comparison.png)
+
 ## In plain words
 
 - **What it is:** a program that tunes a PID controller without knowing anything about the process it controls: it deliberately bangs the heater between two levels (a relay), waits for the resulting oscillation to settle into a steady limit cycle, measures the oscillation's amplitude and period, and from those two numbers computes tuned PID terms - the classic Astrom-Hagglund relay-feedback autotuning method that industrial temperature controllers run at the push of a button.

@@ -1,5 +1,15 @@
 # 27 - IEEE 33-bus renewable dispatch study (PyPSA, synthetic profiles)
 
+## Simulation output
+
+![Curtailment vs pv](docs/img/curtailment_vs_pv.png)
+
+![Dispatch stack s2](docs/img/dispatch_stack_s2.png)
+
+![Lmp curve](docs/img/lmp_curve.png)
+
+![Voltage band](docs/img/voltage_band.png)
+
 ## In plain words
 
 - **What it is:** a PyPSA planning model of the published Baran-Wu / IEEE 33-bus radial distribution feeder over one 24-hour day, with time-varying load, solar PV, wind and battery storage, and four dispatch scenarios: baseline, high-DER without storage, high-DER with storage, and a 100%-renewable-generation target.

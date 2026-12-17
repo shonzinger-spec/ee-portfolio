@@ -1,5 +1,9 @@
 # 81 - RF LC matching network synthesis utility (L / Pi / T to 50 ohm + VSWR)
 
+## Simulation output
+
+![Vswr curves](docs/img/vswr_curves.png)
+
 ## In plain words
 
 - **What it is:** an algebraic synthesis tool that takes an arbitrary complex load impedance - here a highly reactive antenna-like 30 + j40 ohm at 2.4 GHz - and solves in closed form for the exact L and C component values of an **L**, **Pi**, or **T** matching network that presents 50 ohm at the input. It also maps **VSWR curves** versus frequency for each synthesized network.

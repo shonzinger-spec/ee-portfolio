@@ -2,6 +2,12 @@
 
 This project implements windowed RMS telemetry for 32 three-phase branch monitors. Each valid sample cycle supplies simultaneous signed 16-bit ADC codes for Va/Vb/Vc and Ia/Ib/Ic across all monitors. The RTL squares and accumulates every channel in parallel, then publishes integer RMS magnitudes at each non-overlapping power-of-two sample window. A 32-bit AXI-Lite slave exposes those metrics and a completed-window counter.
 
+## Simulation output
+
+![Waveform](docs/img/waveform.png)
+
+Regenerate with `./scripts/waveform.sh` (Icarus Verilog, Python 3, matplotlib).
+
 ## Build and simulate
 
 The RTL is Verilog-2005 style; the testbench runs with Icarus Verilog 11 or newer.

@@ -1,5 +1,7 @@
 # 07 - Fault Tree and Monte Carlo Risk Simulator (ISO 14971 style, hypothetical insulin pump)
 
+![Infusion pump fault tree model output](docs/img/fault_tree.png)
+
 ## In plain words
 
 - **What it is:** a tool that estimates how likely a medical device is to fail dangerously, using a hypothetical insulin pump as the worked example, much like asking which combinations of small faults could lead to a serious one.
@@ -254,7 +256,7 @@ exit code 0
 
 Fault tree (initial design, life-average probabilities):
 
-![Fault tree](docs/img/fault_tree.png)
+[Open the full-size figure](docs/img/fault_tree.png)
 
 Component models: latent-fault sawtooth, reference drift paths, drift first passage against path simulation, and the risk control's effect on the drift fault:
 

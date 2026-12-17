@@ -10,3 +10,7 @@ bash tests/negative_gate.sh
 ```
 
 All axis values are synthetic. See [model notes](docs/model.md), [verification record](docs/verification.log), and [Opus review checklist](OPUS_REVIEW_REQUIRED.md). This simulation is not a machine controller or motion-safety certification.
+
+## Simulation output
+
+![Overview](output/demo/overview.svg)

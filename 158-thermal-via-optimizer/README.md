@@ -2,6 +2,12 @@
 
 This is a simulated, open source educational engineering project. The tool solves a steady-state three-layer thermal resistance mesh and greedily places plated-copper vias to lower a modeled junction-temperature proxy. It reports per-layer temperatures, via placement, and the objective after each addition.
 
+## Simulation output
+
+![Optimization](output/demo/optimization.svg)
+
+![Temperature map](output/demo/temperature_map.svg)
+
 ## Run
 
 ```sh

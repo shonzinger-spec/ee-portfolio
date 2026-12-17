@@ -2,6 +2,12 @@
 
 Prompt 92: plans independent rest-to-rest joint moves using the classical seven-segment constant-jerk profile. It chooses the peak velocity under per-joint velocity, acceleration, and absolute jerk limits, then time-stretches the shorter moves so all joints finish together. Exact constant-jerk integration produces sampled position, velocity, acceleration, and jerk in CSV; the CLI also writes a JSON summary and plot.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Scurve trajectory](docs/img/scurve_trajectory.png)
+
 ## Run
 
 ```bash

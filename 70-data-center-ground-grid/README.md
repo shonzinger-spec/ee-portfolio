@@ -2,6 +2,10 @@
 
 A Python educational screening calculator that accepts layered apparent soil resistivity inputs, grid geometry, rods, ground-fault current and current split, and maps approximate surface/touch/step voltages.
 
+## Simulation output
+
+![Grounding map](output/grounding_map.svg)
+
 ## Run
 
 Python 3.10+; standard library only.

@@ -1,5 +1,15 @@
 # 09 - EMG muscle-fatigue monitor (synthetic contractions)
 
+## Simulation output
+
+![Dose response](docs/img/dose_response.png)
+
+![Cohort validation](docs/img/cohort_validation.png)
+
+![Edge cases](docs/img/edge_cases.png)
+
+![Spectral tracking](docs/img/spectral_tracking.png)
+
 ## In plain words
 
 - **What it is:** a program that simulates surface-EMG recordings of a muscle holding a constant-force contraction, plus the signal processing that turns the downward drift of the signal's frequency content into a muscle-fatigue index.

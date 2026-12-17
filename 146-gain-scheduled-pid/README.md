@@ -10,3 +10,7 @@ bash tests/negative_gate.sh
 ```
 
 All variables are normalized and synthetic. This is a control teaching model, not a real pump/controller design or safety case. See [model notes](docs/model.md), [verification results](docs/verification.log), and [Opus review instructions](OPUS_REVIEW_REQUIRED.md).
+
+## Simulation output
+
+![Overview](output/demo/overview.svg)

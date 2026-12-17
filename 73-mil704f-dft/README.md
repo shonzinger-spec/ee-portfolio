@@ -1,5 +1,9 @@
 # 73 - Avionics MIL-STD-704F-style 400 Hz-class DFT power profiler (115 V AC, 360-800 Hz VF)
 
+## Simulation output
+
+![Dft spectrum](docs/img/dft_spectrum.png)
+
 ## In plain words
 
 - **What it is:** an airborne power-quality **monitor simulation** in the style of MIL-STD-704F: it synthesizes an aircraft's primary **115 V AC variable-frequency (360-800 Hz)** bus - corrupted with generator switching noise, DC offset, and non-linear avionics-load harmonics - measures it with a **high-resolution DFT** (Hann window + 16x zero-padding + parabolic peak interpolation for the fundamental, windowed Goertzel bins for harmonics 1-20), and runs **automated limit checks** that flag out-of-spec voltage, frequency, THD, single-harmonic spikes, and DC content.

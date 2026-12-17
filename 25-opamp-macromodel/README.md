@@ -2,6 +2,12 @@
 
 A parameterized behavioral subcircuit for exploring a precision, low-noise op-amp in ngspice. It includes finite open-loop gain with two poles, input offset, bias currents, a frequency-dependent common-mode path, resistor-derived input voltage noise, finite output resistance, rail headroom, and output-current limiting. This is a generic simulation model, not a model of a particular component.
 
+## Simulation output
+
+**Recreate the plot** · With ngspice, NumPy and Matplotlib installed, run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Opamp results](docs/img/opamp_results.png)
+
 ## Run
 
 Requirements: ngspice 39+ and Python 3.10+. From this folder:

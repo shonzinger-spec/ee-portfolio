@@ -1,5 +1,9 @@
 # 55 - SiC traction inverter thermal Foster network (transient T_j)
 
+## Simulation output
+
+![Foster tj](docs/img/foster_tj.png)
+
 ## In plain words
 
 - **What it is:** a thermal profiling utility that computes the **transient silicon junction temperature T_j** of a SiC MOSFET traction-inverter leg during an **aggressive 0→120 km/h acceleration profile** (12 s, then cruise, 20 s total). A simulated 800 V vehicle model (1800 kg, aero drag, rolling resistance) gives the mechanical power; the SVM current approximation `I = P/(1.5·Vdc·m)` gives the phase current. Per-switch **conduction loss** uses temperature-dependent curves (`Vce = V0(1+α_T·ΔT) + Rds(on)(T)·I`, with `Rds(on) = r25(1+β_T·ΔT)`) and **switching loss** `P_sw = f_sw·k_sw(1+γ_T·ΔT)·Vdc·I_pk/π`. These losses drive a **4-stage lumped Foster RC network** (R = 4/6/8/12 mK/W, C = 2 m/10 m/50 m/20 J/K) solved **exactly per timestep with a matrix exponential** (zero-order-hold update).

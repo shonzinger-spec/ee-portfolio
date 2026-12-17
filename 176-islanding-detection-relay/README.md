@@ -2,6 +2,12 @@
 
 This Python project simulates an inverter injecting a bounded active-frequency dither and reactive-power dither. A reduced-order grid/island response model feeds a relay that estimates dither-correlated frequency response, applies persistence, and latches a trip. The matched-load island case keeps passive frequency and voltage inside their bands so the active response path is exercised.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Relay response](docs/img/relay_response.png)
+
 ## Run
 
 ```sh

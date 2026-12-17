@@ -1,5 +1,11 @@
 # 69 - 48 V vs 380 V DC data-center distribution efficiency calculator
 
+## Simulation output
+
+![Arch compare](docs/img/arch_compare.png)
+
+![Waste matrix](docs/img/waste_matrix.png)
+
 ## In plain words
 
 - **What it is:** a parametric **energy-balance simulation** comparing three power-distribution architectures for a data hall: a traditional multi-stage AC-DC chain (UPS → PDU → server PSU → VRM), a **48 V low-voltage DC** plant, and a **380 V high-voltage DC (HVDC)** plant. It models copper transmission-line losses `P = 2 I² ρ L / A` over varying cable cross-sections (out+return pair, ρ = 1.72e-8 Ω·m), per-stage conversion efficiencies from grid AC down to the 12 V server rail, and annualizes everything over 8760 h into **total annual energy-waste matrices** over load × distance × copper area.

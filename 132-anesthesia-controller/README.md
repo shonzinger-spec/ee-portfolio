@@ -4,6 +4,10 @@ An **educational, dimensionless** simulation of a separated controller, syntheti
 
 > **This is not clinical software.** It contains no real propofol concentration, dose, or infusion-rate units, uses no patient-derived model, is not validated for anesthesia, and must never be used to set or control a real infusion. BIS-like output is a synthetic observation and is not a complete measure of a patient's state.
 
+## Simulation output
+
+![Loop plot](output/nominal/loop_plot.svg)
+
 ## Run
 
 Python 3.10+ and NumPy are required.

@@ -2,6 +2,14 @@
 
 Prompt 90: a quasi-static grounded coplanar waveguide calculator with complete elliptic integrals evaluated by the arithmetic-geometric mean. It estimates characteristic impedance and effective permittivity, solves for a target width or slot gap, and writes geometry sweeps and plots.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Width gap sweep](docs/img/width_gap_sweep.png)
+
+![Width sensitivity](docs/img/width_sensitivity.png)
+
 ## Quick start
 
 ```bash

@@ -2,6 +2,10 @@
 
 A deterministic one-year spacecraft solar-array simulation with inverse-square solar intensity, panel incidence/orientation, repeating 60-minute sunlight / 35-minute eclipse cycles, a simplified single-diode I–V curve, perturb-and-observe MPPT, and separate scalar EKFs for peak-power voltage and slow array degradation.
 
+## Simulation output
+
+![Dual ekf](output/dual_ekf.svg)
+
 ## Run
 
 Requires Python 3.10+; standard library only.

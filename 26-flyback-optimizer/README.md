@@ -4,6 +4,12 @@ An auditable Python screening tool for comparing flyback core, turns, air-gap, a
 
 All bundled data is explicitly illustrative. The CSV schema accepts values transcribed from manufacturer datasheets, but this repository does not bundle vendor data and does not claim a production-ready magnetic design. Verify material coefficients, waveform convention, fringing, insulation, thermal rise, EMI, and safety clearances with the actual datasheets and hardware process.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Flyback candidates](docs/img/flyback_candidates.png)
+
 ## Quick start
 
 Python 3.10+; from this folder run:

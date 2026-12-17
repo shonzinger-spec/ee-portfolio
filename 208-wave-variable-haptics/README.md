@@ -2,6 +2,10 @@
 
 Educational 1-DOF simulation of a master joystick and a remote slave contacting a compliant virtual wall. It compares direct delayed force reflection with a scattering (wave-variable) communication channel and records mechanical and channel energy.
 
+## Simulation output
+
+![Response](artifacts/response.svg)
+
 ## Run
 
 ```sh

@@ -1,5 +1,9 @@
 # 97 - AGV path tracking with Stanley steering (synthetic warehouse)
 
+## Simulation output
+
+![Steering along the warehouse route](docs/img/warehouse_route.png)
+
 ## In plain words
 
 - **What it is:** a program that simulates an autonomous guided vehicle following a pre-mapped spline path around a warehouse - a 58 m closed circuit with rounded corners and one tight 2.6 m pillar detour - using the classic non-linear Stanley steering law, and measures how fast and how tightly the vehicle converges onto the path from bad starting poses.

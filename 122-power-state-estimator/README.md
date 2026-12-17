@@ -10,3 +10,7 @@ bash tests/negative_gate.sh
 ```
 
 The bundled five-bus case is synthetic. Review [model assumptions and limits](docs/model.md); this is not an EMS deployment or operational grid estimate. **Opus review is required before considering it verified.**
+
+## Simulation output
+
+![Estimate](output/estimate.png)

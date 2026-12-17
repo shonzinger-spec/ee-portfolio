@@ -1,5 +1,9 @@
 # 85 - Silicon photonics MZI modulator (carrier-plasma dispersion model)
 
+## Simulation output
+
+![Mzi transfer and rf](docs/img/mzi_transfer_and_rf.png)
+
 ## In plain words
 
 - **What it is:** a physics-based behavioral model of a silicon Mach-Zehnder interferometer (MZI) electro-optic modulator: the Soref-Bennett carrier-plasma dispersion equations turn injected carrier density into a refractive-index change and an absorption change, which become a phase shift and an insertion-loss penalty in one MZI arm; a first-order carrier-lifetime low-pass gives the dynamic response to an RF drive; the output field, modulation depth and chirp factor are evaluated from the MZI transfer.

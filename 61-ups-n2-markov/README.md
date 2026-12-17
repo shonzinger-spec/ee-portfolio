@@ -1,5 +1,9 @@
 # 61 - UPS N+2 redundant Markov reliability model (CTMC)
 
+## Simulation output
+
+![Markov reliability](docs/img/markov_reliability.png)
+
 ## In plain words
 
 - **What it is:** a continuous-time **Markov chain (CTMC) reliability simulation** of a Tier IV-style critical power path: **M = N+2 redundant static double-conversion online UPS modules**, N needed to carry the load. States are `k = 0..M` failed modules; from state k the failure rate is `(M−k)·λ` (each working module fails independently, λ = 1/MTBF) and the repair rate is `μ` (one crew, μ = 1/MTTR). The system is down when `k ≥ 3`. The exact steady state is solved from `πQ = 0`, and the probability mass on the down states is the **exact probability of complete data-center power failure**. A battery-vs-blackout term handles outages longer than ride-through.

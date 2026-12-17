@@ -2,6 +2,10 @@
 
 A SciPy/HiGHS mixed-integer optimizer schedules solar, a grid import connection, a 500 kW diesel generator, and a battery for one hourly-dispatch day. It includes a time-of-use tariff, diesel fuel/fixed/startup costs, battery throughput degradation cost, charge/discharge exclusivity, efficiency-adjusted state-of-charge dynamics, and an explicit high-cost unserved-load variable. Initial and final battery energy are equal so the daily objective cannot benefit from emptying the battery at the horizon.
 
+## Simulation output
+
+![Dispatch plot](docs/dispatch_plot.png)
+
 ## Run
 
 ```sh

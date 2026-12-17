@@ -5,3 +5,9 @@ An event-driven software model of periodic vehicle ECUs sharing a classical CAN 
 Run `python3 -m pytest -q`, `python3 main.py`, and `python3 validate.py`.
 
 The model is a teaching simulator, not a certified CAN controller or a complete ISO 11898 implementation. It abstracts physical propagation, ACK participation, error flags, bus-off recovery, retransmission timing, bit timing segments, and sampling points. Injected errors are annotations for validation rather than a full protocol error-state machine. No hardware was built, and no protocol-conformance claim is made. Have Opus specifically audit the bit layout, CRC/stuffing boundaries, arbitration, time accounting, and all documented omissions before relying on the model.
+
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Can bus timeline](docs/img/can_bus_timeline.png)

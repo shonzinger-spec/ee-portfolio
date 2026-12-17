@@ -1,5 +1,9 @@
 # 71 - CubeSat ADCS B-dot magnetic detumbler (LEO simulation)
 
+## Simulation output
+
+![Bdot detumble](docs/img/bdot_detumble.png)
+
 ## In plain words
 
 - **What it is:** a flight-control **simulation of a CubeSat's attitude determination and control system (ADCS)** right after deployment: a 500 km circular LEO orbit, a tilted-dipole geomagnetic field model in ECI, rigid-body attitude dynamics (quaternion + body rates, RK4), a simulated magnetometer, and the classic cross-product **B-dot control law** `m = -k·Ḃ/|B|²` driving saturated magnetorquer rods, starting from a chaotic tip-off spin.

@@ -2,6 +2,12 @@
 
 This educational Python utility screens a synthetic 125 V lead-acid emergency DC duty cycle and simulates end-of-life battery and bus voltage. It uses a section-by-section load-increment calculation with a configurable Peukert-shaped rate-capacity curve, then applies separate aging, temperature, and design-margin factors. It rounds the requirement up to a configurable candidate-cell-capacity list. A lumped transient model tracks SOC, polarization voltage, battery internal resistance, feeder resistance, and bus capacitance over the complete multi-hour load profile.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Bus voltage soc](docs/img/bus_voltage_soc.png)
+
 ## Run
 
 ```sh

@@ -2,6 +2,10 @@
 
 This educational simulator models a z-polarized time-varying current inside a rectangular perfect-electric-conductor (PEC) enclosure with a single gap. It uses a two-dimensional TMz Yee-grid update in free space and a first-order Mur absorbing condition at the outer grid boundary. It writes a peak `|Ez|` envelope map, probe history, and a JSON run summary.
 
+## Simulation output
+
+![Near field](output/demo/near_field.svg)
+
 ## Run
 
 ```sh

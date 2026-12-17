@@ -1,5 +1,9 @@
 # 77 - MIL-STD-1553B-style avionics bus protocol handler (BC / RT / BM simulator)
 
+## Simulation output
+
+![Bus waveform](docs/img/bus_waveform.png)
+
 ## In plain words
 
 - **What it is:** a data-link-layer **simulator** of a deterministic avionics bus in the style of MIL-STD-1553B: a primary **Bus Controller (BC)** runs a cyclic schedule of messages, **Remote Terminals (RTs)** answer with flight-surface sensor payloads and a status word, and a passive **Bus Monitor (BM)** logs every word without ever driving the bus. Words are 20 bit-times at 1 Mbps with **Manchester II bi-phase** encoding (bit 1 = high-to-low), a 3-bit-time sync (distinct for command vs data), and an **odd parity** bit; a dead RT triggers the **response-timeout** path (14 us), one retry, then a fault flag.

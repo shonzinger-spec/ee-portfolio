@@ -9,3 +9,9 @@ bash tests/negative_gate.sh
 ```
 
 The testbench checks all 128 messages without errors and all 15 single-bit plus 105 two-bit error patterns for a nonzero codeword (248 vectors total). This is a small block-code demonstration, not a flash-controller datapath or production ECC IP. See [limitations and Opus checklist](docs/model.md). **Opus review is required before considering this verified.**
+
+## Simulation output
+
+![Waveform](docs/img/waveform.png)
+
+Regenerate with `./scripts/waveform.sh` (Icarus Verilog, Python 3, matplotlib).

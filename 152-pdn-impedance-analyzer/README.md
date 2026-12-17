@@ -2,6 +2,10 @@
 
 A small Python frequency-domain screening tool for a lumped decoupling network. Each capacitor is represented by its ESR, ESL, mounting loop inductance and parallel population count. A simplified plane branch uses plane loss, plane loop inductance, and interplane capacitance. Branch admittances are summed to produce total impedance from 1 kHz through 1 GHz.
 
+## Simulation output
+
+![Impedance](output/demo/impedance.svg)
+
 ## Run
 
 ```sh

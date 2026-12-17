@@ -1,5 +1,7 @@
 # 04 - Smart Battery Management System Simulator (4S Li-ion)
 
+![Four-cell battery protection model output](docs/img/main_py_bms.png)
+
 ## In plain words
 
 - **What it is:** the "guardian" circuit of a laptop-style battery pack: it watches four lithium-ion cells and cuts off charging or discharging before they are damaged or overheat.
@@ -107,7 +109,7 @@ RESULT: 30/30 PASS
   wrote docs/img/main_py_bms.png
 ```
 
-![main.py figure](docs/img/main_py_bms.png)
+[Open the full-size figure](docs/img/main_py_bms.png)
 
 Top left: CC/CV charge of the unbalanced pack and the pack current; cell 2 (2.94 Ah, highest resistance) leads all the way and ends the charge at 4.20 V. Top right: true SoC of each cell against the BMS estimate (coulomb counting with a +15 mA current-sense offset, reset to 100 % at the end of charge). Bottom left: SoC spread and the number of bleed resistors on. Bottom right: hottest cell with a charger that has lost CV regulation, with and without the BMS.
 

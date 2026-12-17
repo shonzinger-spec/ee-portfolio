@@ -1,5 +1,11 @@
 # 57 - EV wireless resonant charger optimizer (85 kHz WPT, SS + LCC)
 
+## Simulation output
+
+![Wpt misalignment](docs/img/wpt_misalignment.png)
+
+![Wpt tuning](docs/img/wpt_tuning.png)
+
 ## In plain words
 
 - **What it is:** a mathematical **optimization/analysis solver for an EV wireless power transfer (WPT) resonant inductive charger at 85 kHz**. Transmitter/receiver pads are modeled as coupled inductors (`M = k·√(L1·L2)`, k = coupling = misalignment). A **frequency-domain phasor circuit solver** evaluates system efficiency across coil misalignments for **Series-Series (SS)** and **LCC-primary/series-secondary** compensation, and sweeps tuning capacitances to find the **optimal arrays** (which peak exactly at the analytic `1/(ω²L)` values).

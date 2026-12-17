@@ -1,5 +1,15 @@
 # 16 - Hearing-aid multi-band dynamic range compressor (synthetic audio)
 
+## Simulation output
+
+![Crossover bank](docs/img/crossover_bank.png)
+
+![Edge cases](docs/img/edge_cases.png)
+
+![Envelope dynamics](docs/img/envelope_dynamics.png)
+
+![Programme demo](docs/img/programme_demo.png)
+
 ## In plain words
 
 - **What it is:** a program that simulates the audio path of a digital hearing aid: it splits a mono microphone stream into seven frequency bands, raises the quiet parts and holds down the loud parts of each band independently, and keeps the total output below a hard ceiling - the compression loop that lets a hearing-aid user hear whispers without door slams hurting.

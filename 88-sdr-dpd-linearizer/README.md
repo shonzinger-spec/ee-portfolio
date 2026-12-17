@@ -4,6 +4,14 @@
 
 The model is not fitted to a specific PA. ACLR uses educational baseband adjacent-channel masks, and DPD raises waveform PAPR; exact held-out metrics are recorded in `docs/verification.log`. No RF hardware, DAC/ADC, standard compliance, or regulatory performance is claimed.
 
+## Simulation output
+
+![Aclr comparison](output/aclr_comparison.png)
+
+![Pa characteristics](output/pa_characteristics.png)
+
+![Spectrum](output/spectrum.png)
+
 ## Run
 
 ```sh

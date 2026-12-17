@@ -1,5 +1,9 @@
 # 75 - Rocket gimbal actuator (TVC) state-space + LQR optimizer
 
+## Simulation output
+
+![Tvc response](docs/img/tvc_response.png)
+
 ## In plain words
 
 - **What it is:** a state-space control-loop simulation of a launch vehicle's rocket-engine **gimbaled thrust vector control (TVC)** pitch channel. The plant has 8 states - pitch angle/rate, a fuel-slosh mode, an aero-structural flex mode, and the gimbal actuator servo - with the dynamic matrices written out explicitly. An **LQR controller** is synthesized through the continuous algebraic Riccati equation (CARE, via scipy) with an output-feedback tracking feedforward, and the closed loop is flown through a deterministic **wind-shear gust**.

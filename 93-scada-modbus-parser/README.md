@@ -1,5 +1,13 @@
 # 93 - Modbus TCP frame parser and SCADA traffic monitor (synthetic capture)
 
+## Simulation output
+
+![Error categories](docs/img/error_categories.png)
+
+![Fc distribution](docs/img/fc_distribution.png)
+
+![Traffic timeline](docs/img/traffic_timeline.png)
+
 ## In plain words
 
 - **What it is:** a program that ingests raw Modbus/TCP traffic as hex character streams, validates every frame field-by-field (transaction id, protocol id, length field, unit id, function code and its per-function data rules), flags malformed frames with machine-readable error codes, and reports stream statistics - per-function-code counts, fault categories, and which responses actually answered which requests (transaction-ID pairing).

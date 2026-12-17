@@ -1,5 +1,11 @@
 # 13 - UART packetizer and CRC-32 data-link simulator
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Uart fault sweeps](docs/img/uart_fault_sweeps.png)
+
 ## In plain words
 
 - **What it is:** a small C99 data-link library that turns telemetry payloads into framed UART bytes and parses them back. Each frame has explicit start and end markers, escapes bytes that could look like those markers, carries a sequence number and payload length, and ends with a CRC-32 checksum.

@@ -1,5 +1,9 @@
 # 79 - Quadcopter ESC active-freewheeling firmware template (C)
 
+## Simulation output
+
+![Esc gates ripple](docs/img/esc_gates_ripple.png)
+
 ## In plain words
 
 - **What it is:** an embedded motor-control firmware **template in C** for a high-performance quadcopter ESC: six-step three-phase commutation driven by a high-speed PWM on hardware timers (100 timer ticks per 24 kHz period), with **active freewheeling (synchronous rectification)** - during every off-cycle the complementary low-side MOSFET of the driven leg is turned on so the inductive phase current recirculates through the FET channel instead of the body diode. A BRAKE mode shorts all three phases through the low-side FETs for active braking; a dead time is inserted on both edges of every leg.

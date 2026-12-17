@@ -2,6 +2,10 @@
 
 This project creates synthetic current and voltage transients at both terminals of a long transmission line after a high-resistance fault. Distributed inductance and capacitance set wave speed and characteristic impedance; line resistance and shunt conductance approximate low-loss attenuation. A matched-filter cross-correlation estimates arrival times, and the synchronized two-ended time-difference equation estimates distance.
 
+## Simulation output
+
+![Waveforms](docs/waveforms.png)
+
 ## Run
 
 ```sh

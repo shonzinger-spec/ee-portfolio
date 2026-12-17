@@ -10,3 +10,7 @@ bash tests/negative_gate.sh
 ```
 
 Lower numeric priorities are treated as higher urgency. Subpriority orders pending peers but cannot preempt an active interrupt with the same preemption group. This is a configurable event simulator, not a cycle-accurate ARM implementation. See [model limitations](docs/model.md). **Opus review is required before this is considered verified.**
+
+## Simulation output
+
+![Latency timeline](output/latency_timeline.png)

@@ -6,6 +6,12 @@ The default simulated detections are evidence for this synthetic model only. It 
 
 The code does not sample the 77 GHz RF carrier. It synthesizes dechirped IF beat signals directly, keeps Doppler separate from fast-time beat, and uses a simple relative-threshold peak picker. It is not a validated automotive radar, range-Doppler coupling model, CFAR detector, or safety system.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Range doppler](docs/img/range_doppler.png)
+
 ## Run
 
 ```sh

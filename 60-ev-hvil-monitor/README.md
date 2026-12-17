@@ -4,6 +4,12 @@ Prompt 60: a host-testable embedded C monitor for a simulated 1 kHz high-voltage
 
 This is educational firmware logic using a host compiler and synthetic timestamps. It is not safety-certified, tied to a specific MCU, or suitable for a real vehicle without platform integration and independent safety engineering.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Hvil state trace](docs/img/hvil_state_trace.png)
+
 ## Build and run
 
 ```sh

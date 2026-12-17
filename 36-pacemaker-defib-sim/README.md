@@ -5,3 +5,9 @@ An ngspice transient teaching model for a high-energy capacitive surge source, v
 The pulse and protector are idealized abstractions. They do not reproduce a standardized test generator or any specific external defibrillator waveform. IEC 60601-2-4 does not define one universal shock waveshape; see `docs/references.md`. The circuit is not a device design, a compliance test, or evidence of safe pacemaker operation. No hardware guidance should be inferred. Standards-based medical-device protection requires qualified engineering, controlled test equipment, and formal risk management.
 
 Requirements: ngspice 39+. Run `./sim/run_spice.sh` and `./tests/negative_gate.sh`. The result is simulated and open source. Read `docs/model.md` and the Opus checklist before interpreting the output.
+
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `sh sim/run_spice.sh && PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Defib protection](docs/img/defib_protection.png)

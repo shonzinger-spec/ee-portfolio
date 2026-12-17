@@ -2,6 +2,10 @@
 
 This Python example estimates received power and SINR on a synthetic indoor floor plan with one serving AP, one co-channel interferer, and line-segment walls. It coherently adds a direct path, finite-wall single-bounce image-source reflections, and at most one strongest endpoint diffraction path when the direct path crosses a wall.
 
+## Simulation output
+
+![Indoor coverage](artifacts/indoor_coverage.svg)
+
 ## Run
 
 ```sh

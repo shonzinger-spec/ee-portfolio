@@ -2,6 +2,10 @@
 
 This simulated, open source utility post-processes transient voltage and current at a transmission-line reference plane. It decomposes incident/reflected voltage waves, computes a rolling complex least-squares reflection coefficient and VSWR, and groups threshold-violation intervals. The included ngspice case uses a 50-ohm line and a shunt capacitive breakout.
 
+## Simulation output
+
+![Reflection coefficient and standing wave ratio](output/analysis/reflection_vswr.svg)
+
 ## Run
 
 ```sh

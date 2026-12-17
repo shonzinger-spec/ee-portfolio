@@ -1,5 +1,9 @@
 # 87 - Coaxial cable high-frequency skin-effect model (distributed-parameter line sim)
 
+## Simulation output
+
+![Pulse and attenuation](docs/img/pulse_and_attenuation.png)
+
 ## In plain words
 
 - **What it is:** a distributed-parameter (telegrapher's-equation) simulator for an extended coaxial cable, built from scratch in Python: skin depth `delta = sqrt(2 rho / (omega mu))`, surface resistance `R_s = rho/delta`, frequency-dependent per-unit-length conductor resistance `R'(f) = R_s / (2 pi a)`, dielectric conductance `G'(f) = 2 pi omega eps tan_delta / ln(b/a)`, the propagation constant `gamma = sqrt((R'+jwL')(G'+jwC'))` and characteristic impedance `Z0`, and transient pulses propagated through the cable in the frequency domain with `H(f) = exp(-gamma(f) l)`.

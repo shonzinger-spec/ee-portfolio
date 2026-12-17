@@ -2,6 +2,12 @@
 
 Verilog-2001 RTL for synchronized integer X/Y/Z/A step commands. A signed delta vector is accepted as one command; the largest absolute component sets the master-tick count. Four independent error accumulators distribute the remaining pulses with integer Bresenham/DDA interpolation. Each axis receives exactly the absolute requested count, while the accumulator remainder stays below the major-axis length.
 
+## Simulation output
+
+![Waveform](docs/img/waveform.png)
+
+Regenerate with `./scripts/waveform.sh` (Icarus Verilog, Python 3, matplotlib).
+
 ## Build and simulate
 
 Requires Icarus Verilog (`iverilog`, `vvp`). From this directory:

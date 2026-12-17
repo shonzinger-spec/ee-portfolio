@@ -2,6 +2,10 @@
 
 This project models an aggregate fleet of interleaved active-front-end chargers, synthesizes a repeatable line-current waveform, extracts harmonic RMS values with an FFT, and reports current THD, TDD, per-order current screening, and a candidate single-tuned shunt LC design. It models low-order input-current distortion and switching-frequency ripple with deterministic phase interleaving and small unit mismatch.
 
+## Simulation output
+
+![Harmonics](docs/harmonics.png)
+
 ## Run
 
 ```sh

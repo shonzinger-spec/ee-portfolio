@@ -4,6 +4,10 @@ This software-only demonstration generates continuous-phase binary FSK complex I
 
 The default synthetic link uses 96 ksample/s, 1.2 ksymbol/s, 80 samples per symbol, and tones at ±2.4 kHz; bit 1 selects the positive tone. A frame contains a 16-bit alternating preamble, an 8-bit sync word, an 8-bit payload length, up to 255 payload bytes, and a 16-bit additive checksum.
 
+## Simulation output
+
+![FSK reception across the signal-to-noise sweep](docs/snr_sweep.png)
+
 ## Run
 
 Use free, open-source Python, NumPy, Matplotlib, and pytest. Install dependencies with `python3 -m pip install -r requirements.txt`, then run:

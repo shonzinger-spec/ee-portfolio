@@ -1,5 +1,9 @@
 # 63 - Data-center short-circuit matrix (Zbus) analysis + breaker AIC check
 
+## Simulation output
+
+![Fault levels](docs/img/fault_levels.png)
+
 ## In plain words
 
 - **What it is:** an automated **matrix-based short-circuit fault analysis** for a 480 V data-center radial network: utility source (500 MVA, X/R 15) → 2 MVA transformer (uk 6%, Dyn) → main LV switchboard bus → 100 m cable → PDU bus. It builds the **positive/negative/zero-sequence bus impedance matrices** by Ybus inversion, computes **symmetrical 3-phase and line-to-ground fault currents** plus the **asymmetrical peak** `ip = κ√2·I"k`, and verifies the installed **circuit-breaker AIC (breaking capacity) ratings** against the fault levels at each bus.

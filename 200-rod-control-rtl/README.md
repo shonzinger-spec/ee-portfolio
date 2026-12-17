@@ -2,6 +2,12 @@
 
 This project is a synthesizable Verilog functional example that fans a command to four channels, monitors returned command echoes and current samples, latches per-channel mismatch/short faults, isolates faulted channels, and asserts a combined interrupt while any fault is latched.
 
+## Simulation output
+
+![Waveform](docs/img/waveform.png)
+
+Regenerate with `./scripts/waveform.sh` (Icarus Verilog, Python 3, matplotlib).
+
 ## Interface timing and behavior
 
 - `command_valid` captures `command_in` on a rising clock edge and marks the command active.

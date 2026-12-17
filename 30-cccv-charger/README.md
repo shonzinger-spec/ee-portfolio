@@ -10,3 +10,7 @@ python3 -m cccv_charger --output results/charge.csv --plot results/charge.png
 ```
 
 The plant is a simple single-cell equivalent model for control-law exploration. It is simulated and open source; it is not a safety-certified charger, cell characterization, battery-management system, or hardware design. Never use these gains or results to charge a real cell.
+
+## Simulation output
+
+![Charge current and voltage through the CC and CV stages](results/charge.png)

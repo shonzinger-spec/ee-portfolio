@@ -1,5 +1,9 @@
 # 91 - IEC 61131-3 Structured Text factory conveyor sorter (virtual PLC scan)
 
+## Simulation output
+
+![Sorter timeline](docs/img/sorter_timeline.png)
+
 ## In plain words
 
 - **What it is:** a complete Structured Text (ST) automation program conforming to the industrial IEC 61131-3 shape - `FUNCTION_BLOCK` / `PROGRAM` units, `VAR_INPUT`/`VAR_OUTPUT`/`VAR` sections, `TON` timers, `IF/ELSIF/ELSE`, time literals like `T#50MS` - for a high-speed sorting conveyor with four optical proximity sensors and three pneumatic sorting gates. Because no PLC exists here, the project also contains a small ST interpreter that parses and executes the program cycle by cycle (1 ms scan) against a virtual conveyor with a piston model, so the logic is genuinely exercised, not just eyeballed.

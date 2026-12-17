@@ -2,6 +2,10 @@
 
 A fixed-step Python time-domain simulation of an abrupt utility loss, flywheel inverter support, engine crank/run-up, phase/frequency matching, generator breaker closure, and staged generator loading.
 
+## Simulation output
+
+![Bus frequency](output/bus_frequency.svg)
+
 ## Run
 
 Requires Python 3.10+ and uses only the standard library.

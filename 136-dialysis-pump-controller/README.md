@@ -4,6 +4,12 @@ A hardware-independent C11 control template for a simulated peristaltic pump. It
 
 > **Not medical firmware.** This host model has no real pump driver, clamp actuator, clinical pressure thresholds, hardware watchdog, validated timing path, IEC 62304 lifecycle evidence, or MISRA compliance assessment. Never connect it to a patient or medical equipment.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Pump state trace](docs/img/pump_state_trace.png)
+
 ## Build and run
 
 ```sh

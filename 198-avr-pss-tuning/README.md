@@ -2,6 +2,10 @@
 
 This Python project builds a synthetic reduced-order study on a 1500 MVA machine base. It evaluates five loading points, assembles a two-area equivalent against a stiff reference, models a first-order AVR field channel and a supplementary PSS-to-electrical-torque channel, optimizes lead-lag parameters against the weakest tracked oscillatory-mode damping, and writes a JSON report and plot.
 
+## Simulation output
+
+![Avr pss tuning](outputs/avr_pss_tuning.png)
+
 ## Model
 
 The states are area-1 rotor-angle/speed deviation, area-2 rotor-angle/speed deviation, field/exciter deviation, and two realization states for the PSS. Both areas have synthetic synchronizing connections to a stiff reference; `Kt` couples the areas. The reduced equations are:

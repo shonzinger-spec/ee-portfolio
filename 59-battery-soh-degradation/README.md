@@ -1,5 +1,9 @@
 # 59 - Battery State-of-Health degradation tracker (multi-year EV fleet)
 
+## Simulation output
+
+![Soh degradation](docs/img/soh_degradation.png)
+
 ## In plain words
 
 - **What it is:** a multi-year **battery degradation / SoH predictive simulation** for an EV-fleet-style duty profile. A disclosed semi-empirical model combines **calendar aging** (`A·exp(−Ea/RT)·V^γ` per day — temperature Arrhenius + voltage power law) with **cyclic aging** (`A_cyc·C^α·DoD^β` per Ah of throughput, tracking Ah-throughput, mean C-rate and depth of discharge), grows internal resistance proportionally to fade (`ΔR/R0 = K_R·(1−SoH)`), and reports SoH = Q/Q0 and years-to-EOL at 80% over a 10-year daily simulation.

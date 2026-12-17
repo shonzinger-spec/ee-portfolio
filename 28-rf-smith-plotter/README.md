@@ -10,3 +10,7 @@ python3 -m rf_smith --input data/example.json --output results/match.json --plot
 ```
 
 The matching search considers series-first and shunt-first L/C networks. It reports infeasible loads explicitly. For the 25+j40 ohm example load it finds four exact solutions, two of each topology (`docs/verification.log`). The chart uses normalized impedance reflection coefficient; plotted points are ideal circuit calculations. Parasitics, component Q, self-resonance, board stackup dispersion, finite copper thickness, launch effects, and fabrication tolerance are not modeled. Simulated and open source; validate with a field solver and VNA before fabrication.
+
+## Simulation output
+
+![Impedance transformation on the Smith chart](results/smith.png)

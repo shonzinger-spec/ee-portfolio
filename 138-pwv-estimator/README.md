@@ -4,6 +4,10 @@ An educational DSP pipeline for synchronized synthetic proximal carotid and dist
 
 > **Not a diagnostic tool.** Signals, path length, transit delay, and noise are generated fixtures. This is not validated on people or clinical sensors, and its velocity output must not be used for diagnosis or care.
 
+## Simulation output
+
+![Pulse timing in the low-noise case](output/low_noise/wave_plot.svg)
+
 ## Run
 
 Python 3.10+ and NumPy are required.

@@ -2,6 +2,10 @@
 
 This Python simulation demonstrates a cascaded position and d-q current controller for a synthetic permanent-magnet synchronous motor (PMSM). It compares light and heavy payload inertias, then repeats each case with a periodic cogging torque lookup table enabled and disabled.
 
+## Simulation output
+
+![Foc servo results](outputs/foc_servo_results.png)
+
 ## Model and control structure
 
 The electrical state equations are integrated at a fixed 10 kHz sample rate:

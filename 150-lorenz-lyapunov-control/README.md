@@ -10,3 +10,9 @@ bash tests/negative_gate.sh
 ```
 
 The analytical negative-definite derivative applies to the continuous, unsaturated controller and exact model. The RK4 trace is a numerical demonstration. This is not a physical satellite model or a hardware control design. See [model and proof](docs/model.md), [verification log](docs/verification.log), and [Opus review checklist](OPUS_REVIEW_REQUIRED.md).
+
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Lorenz control](docs/img/lorenz_control.png)

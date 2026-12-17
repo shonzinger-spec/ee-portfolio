@@ -2,6 +2,12 @@
 
 This Python utility sweeps external gate resistance for a synthetic 800 V, three-phase SiC inverter with two interleaved lanes per phase. It reports estimated switching, gate-drive, and conduction losses together with peak drain voltage and slew rates. The bundled parameter set is illustrative and is not fitted to a vendor device.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Gate resistance sweep](docs/img/gate_resistance_sweep.png)
+
 ## Run
 
 ```sh

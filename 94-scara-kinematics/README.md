@@ -2,6 +2,14 @@
 
 Prompt 94: a three-axis SCARA position-kinematics tool with a homogeneous-transform forward model, closed-form inverse kinematics for elbow-up and elbow-down configurations, and a Cartesian waypoint tracker that emits joint targets on a chosen elbow branch. The CLI writes CSV targets with forward-kinematics residuals, a JSON summary, and Cartesian/joint plots.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Cartesian path](docs/img/cartesian_path.png)
+
+![Joint targets](docs/img/joint_targets.png)
+
 ## Run
 
 ```bash

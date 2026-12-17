@@ -2,6 +2,12 @@
 
 Prompt 96 is implemented as a synthetic logic demonstration. Two 12-bit sensor codes map to a configurable pressure range. Either channel reaching the high trip limit requests a trip (1oo2 OR vote); a persistent channel disagreement or a detected channel/ADC fault also requests a fail-safe trip. The output latches until manual reset is acknowledged with both channels valid, healthy, agreeing, and below the reset threshold. The sample scenario set demonstrates single-channel high pressure, a drifting channel, and a stuck ADC bit detected by a simulated startup self-test.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Scenarios](docs/img/scenarios.png)
+
 ## Run
 
 ```bash

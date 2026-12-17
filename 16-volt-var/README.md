@@ -3,3 +3,9 @@
 The Python controller implements a four-point Volt-VAR droop curve with a deadband and enforces the inverter capability circle, (P^2+Q^2\le S^2). The accompanying DSS file describes a small radial feeder with two PV systems and a substation transformer/regulator. `run_opendss.py` applies hourly solar output, solves the feeder, reads bus voltages, and sets PV reactive power from the controller.
 
 OpenDSSDirect 0.9.4 executed the 24-hour control run successfully. The model produced bus voltages from 0.9785 to 1.0028 pu in this particular feeder/profile setup. These values are simulation outputs only, not a claim of ANSI compliance or real feeder performance. The controller and feeder integration tests pass; see `docs/opendss_run.log` for the command and output.
+
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Volt var 24h](docs/img/volt_var_24h.png)

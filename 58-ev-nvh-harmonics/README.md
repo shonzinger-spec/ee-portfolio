@@ -4,6 +4,10 @@ Prompt 58: a simulated feed-forward q-axis current injector that estimates nonli
 
 This is a numerical demonstration using synthetic motor and mechanical parameters. Vibration reduction in the example is relative to this model only; it is not a measured acoustic result or a production FOC calibration.
 
+## Simulation output
+
+![Harmonic cancellation](output/harmonic_cancellation.png)
+
 ## Run
 
 ```sh

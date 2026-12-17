@@ -1,8 +1,26 @@
-# EE Portfolio - Shon Zinger
+# Electrical engineering portfolio
 
-Electrical engineering projects by Shon Zinger, a York University EE graduate. Each project is fully virtual and reproducible with free tools: a standalone Python model runs with numpy and matplotlib (projects 06-16 also use scipy), and the simulation, schematic and firmware checks are documented with real output pasted into the project README. No hardware was built.
+**Shon Zinger** · Electrical Engineering, York University
+
+[Browse by field](#browse-by-field) · [Verification notes](#verification-notes) · [Embedded C libraries](#embedded-c-libraries)
 
 ## Start here
+
+Choose a plot to open the model and its tests. These results come from software simulations and synthetic data. No hardware was built.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="02-sync-buck/"><strong>02 · Synchronous buck converter</strong><br><br><img src="02-sync-buck/docs/img/main_py_buck.png" alt="See how a 12 V to 5 V converter responds to a sudden load change." width="440"></a><br>See how a 12 V to 5 V converter responds to a sudden load change.</td>
+<td width="50%" valign="top"><a href="86-fmcw-range-doppler/"><strong>86 · FMCW radar</strong><br><br><img src="86-fmcw-range-doppler/docs/img/range_doppler.png" alt="Find two moving targets by their range and Doppler shift." width="440"></a><br>Find two moving targets by their range and Doppler shift.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="10-ecg-qrs/"><strong>10 · ECG beat detection</strong><br><br><img src="10-ecg-qrs/docs/img/ecg_detection.png" alt="Compare detected heartbeats with the synthetic ECG reference." width="440"></a><br>Compare detected heartbeats with the synthetic ECG reference.</td>
+<td width="50%" valign="top"><a href="42-risc8-core/"><strong>42 · RISC pipeline timing</strong><br><br><img src="42-risc8-core/docs/img/waveform.png" alt="Trace a pipeline stall and a taken branch clock by clock." width="440"></a><br>Trace a pipeline stall and a taken branch clock by clock.</td>
+</tr>
+</table>
+
+<details>
+<summary>More starting points in plain language</summary>
 
 - 01 - [A small meter that shows how much power a gadget draws](01-smart-power-node/)
 - 02 - [A power converter that steps 12 V down to 5 V, controlled by software](02-sync-buck/)
@@ -18,7 +36,38 @@ Electrical engineering projects by Shon Zinger, a York University EE graduate. E
 - 16 - [The audio path of a hearing aid: seven bands that raise whispers and hold down slams within a latency budget](16-hearingaid/)
 - 29 - [A synthetic Class-D amplifier model that tracks switching losses and temperature feedback](29-class-d-loss-thermal/)
 
-Each project folder has a plain-words summary at the top and the full evidence below.
+</details>
+
+## Browse by field
+
+| Gallery | Projects | Examples |
+| :--- | ---: | :--- |
+| [Circuits and power electronics](gallery/power.md) | 14 | [Shunt power meter](01-smart-power-node/) · [Motor starter schematic](03-ladder-dxf/) · [Six-step BLDC drive](05-bldc-hil-sim/) |
+| [Biomedical signals and audio](gallery/signals.md) | 17 | [Pulse oximetry](06-ppg-spo2/) · [Oscillometric cuff pressure](08-nibp-oscillometric/) · [EMG muscle fatigue](09-emg-fatigue/) |
+| [Grid studies and renewable energy](gallery/grid.md) | 17 | [Solar curtailment on a 33-bus feeder](27-pypsa/) · [Wind generator vector control](172-dfig-vector-control/) |
+| [Digital logic and semiconductor design](gallery/digital.md) | 15 | [I²C multi-master arbitration](46-i2c-multimaster/) · [SRAM stability](108-sram-snm/) |
+| [Electric vehicles and rail](gallery/transport.md) | 15 | [Regenerative braking](52-ev-regen-estimator/) · [Rail axle counter](170-rail-axle-counter/) |
+| [RF, optics and wireless](gallery/rf.md) | 17 | [Smith chart matching](28-rf-smith-plotter/) · [Phased array beam pattern](82-5g-beamforming-array/) |
+| [Robotics and feedback control](gallery/control.md) | 17 | [SCARA tool path](94-scara-kinematics/) · [Lorenz attractor control](150-lorenz-lyapunov-control/) |
+| [Embedded systems and automation](gallery/embedded.md) | 8 | [CAN arbitration](12-can-simulator/) · [UART frame recovery](13-uart-packetizer/) |
+| [Spacecraft and avionics](gallery/space.md) | 9 | [CubeSat detumbling](71-cubesat-bdot/) · [Orbital energy balance](76-leo-orbit-power-balance/) |
+| [Data centers and plant systems](gallery/infrastructure.md) | 13 | [Busway temperature](68-busway-thermal-fd/) · [Predictive cooling](182-datacenter-cooling-mpc/) |
+
+## Embedded C libraries
+
+These projects demonstrate behavior through host tests. Open each project for the test commands and results.
+
+- [18 · Memory pool](18-memory-pool/)
+- [112 · Flash translation layer](112-flash-ftl/)
+- [114 · FreeRTOS profiler](114-freertos-profiler/)
+- [120 · Bootloader verifier](120-bootloader-verifier/)
+
+## Verification notes
+
+Tools vary by project. Each gallery links to the project folder with the relevant setup, assumptions and limitations.
+
+<details>
+<summary>Selected projects and verification results</summary>
 
 | # | Project | What it shows | Verification |
 |---|---|---|---|
@@ -38,25 +87,8 @@ Each project folder has a plain-words summary at the top and the full evidence b
 | 27 | [IEEE 33-bus renewable dispatch study](27-pypsa/) | PyPSA-based 24-hour linear-OPF study of the Baran-Wu radial feeder: solar/wind profiles, thermal line limits and battery storage model with throughput degradation; validated with 26 checks, 70 tests, 6 negative-gate mutants, branch-aligned I^2R loss estimates and scenario energy/cost residuals | main.py 26/26, pytest 70/70, negative gate 6/6, scenario S3 penetration 1.01807, BESS savings 166.421 USD, branch-1 peak loss 10.982 kW |
 | 29 | [Synthetic Class-D half-bridge loss and thermal calculator](29-class-d-loss-thermal/) | Deterministic three-level half-bridge PWM with symmetric split rails, an RK4 LC/ESR output filter, duty-weighted MOSFET conduction, explicit gate, `Eoss`, and output-capacitance losses, an inductor core-loss proxy, an independent source-side energy ledger, and temperature-dependent thermal feedback (simulated, open source) | main.py 39/39, pytest 54 passed, negative gate 16/16, simulated output power 16.114522377288232 W, simulated efficiency 70.48426481100705%, filter residual 0.00031919314923094564% |
 
+</details>
 
-Highlights of project 01:
+[Back to top](#electrical-engineering-portfolio) · [MIT license](LICENSE)
 
-- INA219 high-side current sensing: shunt sizing, PGA and calibration choices, saturation handling
-- FreeRTOS on the ESP32: two pinned tasks, an overwrite-queue mailbox, a mutex-protected I2C bus
-- KiCad schematic generated by script, checked with ERC and a netlist check
-- Shunt front-end simulated in LTspice and cross-checked in ngspice
-- Wokwi live run of the unmodified firmware against a custom INA219 chip model
-
-## Repository conventions
-
-- A dedicated folder per project (`NN-name/`).
-- A standalone main file (for example `main.py`) that runs without a complex install chain.
-- A Verification section in each project README, with plots, logs and metrics pasted from real runs.
-- A three-sentence Engineering why on the project's trade-offs.
-- A Credits section stating what the author did and where AI assisted.
-
-Author: Shon Zinger
-
-AI assistance: Claude (Anthropic) helped with parts of each project; the Credits section of each project README says which.
-
-License: MIT, see [LICENSE](LICENSE).
+Author: Shon Zinger. Claude assisted with project development. Codex assisted with the gallery and plot verification.

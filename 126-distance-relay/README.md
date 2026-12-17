@@ -4,6 +4,10 @@ An educational, balanced three-phase waveform simulator for a transmission-line 
 
 > **Not for protection or settings work.** This is a reduced synthetic model, not a protection-grade relay, commissioning tool, or standards-compliance demonstration. Have a qualified protection engineer review any real application.
 
+## Simulation output
+
+![Apparent impedance in the zone 2 fault scenario](output/zone2/rx_plot.svg)
+
 ## Run
 
 Requires Python 3.10+ and NumPy. From this directory:

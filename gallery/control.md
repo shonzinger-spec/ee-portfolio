@@ -1,0 +1,45 @@
+[← All projects](../README.md#browse-by-field)
+
+# Robotics and feedback control
+
+Select a figure to open the project, its method and its results. All examples use simulated or synthetic inputs.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="../92-robotic-scurve/"><strong>92 · S-curve motion planning</strong><br><br><img src="../92-robotic-scurve/docs/img/scurve_trajectory.png" alt="S-curve motion planning" width="440"></a></td>
+<td width="50%" valign="top"><a href="../94-scara-kinematics/"><strong>94 · SCARA tool path</strong><br><br><img src="../94-scara-kinematics/docs/img/cartesian_path.png" alt="SCARA tool path" width="440"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../95-pid-relay-autotuner/"><strong>95 · Relay-based PID tuning</strong><br><br><img src="../95-pid-relay-autotuner/docs/img/step_comparison.png" alt="Relay-based PID tuning" width="440"></a></td>
+<td width="50%" valign="top"><a href="../97-agv-stanley-steering/"><strong>97 · Warehouse vehicle steering</strong><br><br><img src="../97-agv-stanley-steering/docs/img/warehouse_route.png" alt="Warehouse vehicle steering" width="440"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../98-cascaded-tanks/"><strong>98 · Cascaded tank levels</strong><br><br><img src="../98-cascaded-tanks/docs/img/fixed_level_with_supply_head_disturbance.png" alt="Cascaded tank levels" width="440"></a></td>
+<td width="50%" valign="top"><a href="../99-servo-anti-cogging/"><strong>99 · Servo cogging compensation</strong><br><br><img src="../99-servo-anti-cogging/docs/img/cogging_profile.png" alt="Servo cogging compensation" width="440"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../100-cnc-dda-path-planner/"><strong>100 · CNC interpolation</strong><br><br><img src="../100-cnc-dda-path-planner/docs/img/dda_path.png" alt="CNC interpolation" width="440"></a></td>
+<td width="50%" valign="top"><a href="../142-n4sid-system-id/"><strong>142 · MIMO system identification</strong><br><br><img src="../142-n4sid-system-id/docs/img/n4sid_identification.png" alt="MIMO system identification" width="440"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../144-robust-loop-shaper/"><strong>144 · Robust loop shaping</strong><br><br><img src="../144-robust-loop-shaper/output/design/overview.svg" alt="Robust loop shaping" width="440"></a></td>
+<td width="50%" valign="top"><a href="../146-gain-scheduled-pid/"><strong>146 · Gain-scheduled pump control</strong><br><br><img src="../146-gain-scheduled-pid/output/demo/overview.svg" alt="Gain-scheduled pump control" width="440"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../148-deadbeat-axis-controller/"><strong>148 · Deadbeat positioning</strong><br><br><img src="../148-deadbeat-axis-controller/output/demo/overview.svg" alt="Deadbeat positioning" width="440"></a></td>
+<td width="50%" valign="top"><a href="../150-lorenz-lyapunov-control/"><strong>150 · Lorenz attractor control</strong><br><br><img src="../150-lorenz-lyapunov-control/docs/img/lorenz_control.png" alt="Lorenz attractor control" width="440"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../202-foc-servo-drive/"><strong>202 · Field-oriented servo control</strong><br><br><img src="../202-foc-servo-drive/outputs/foc_servo_results.png" alt="Field-oriented servo control" width="440"></a></td>
+<td width="50%" valign="top"><a href="../204-delta-ne-torque/"><strong>204 · Delta robot torque</strong><br><br><img src="../204-delta-ne-torque/outputs/delta_torque_results.png" alt="Delta robot torque" width="440"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../206-gripper-impedance/"><strong>206 · Gripper force control</strong><br><br><img src="../206-gripper-impedance/outputs/gripper_impedance_results.png" alt="Gripper force control" width="440"></a></td>
+<td width="50%" valign="top"><a href="../208-wave-variable-haptics/"><strong>208 · Haptic link delay</strong><br><br><img src="../208-wave-variable-haptics/artifacts/response.svg" alt="Haptic link delay" width="440"></a></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../222-imu-roll-pitch-ekf/"><strong>222 · IMU attitude estimation</strong><br><br><img src="../222-imu-roll-pitch-ekf/docs/attitude_estimate.png" alt="IMU attitude estimation" width="440"></a></td>
+</tr>
+</table>
+
+[← All projects](../README.md#browse-by-field)

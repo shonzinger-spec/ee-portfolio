@@ -21,3 +21,9 @@ python -m n4sid --csv plant_log.csv --inputs pump_cmd,valve_cmd --outputs flow,p
 The result is a coordinate-dependent realization: state matrices may differ from a reference realization while describing the same input/output behavior. `docs/verification.log` records the synthetic checks. The simulator does not establish plant safety, controller performance, or predictive validity beyond the generated examples.
 
 Opus should independently inspect the projection orientation, time alignment, covariance calculation, and test evidence; see [OPUS_REVIEW_REQUIRED.md](OPUS_REVIEW_REQUIRED.md).
+
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![N4sid identification](docs/img/n4sid_identification.png)

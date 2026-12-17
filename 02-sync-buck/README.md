@@ -1,5 +1,7 @@
 # 02 - Digital Synchronous Buck Converter (12 V to 5 V / 3 A)
 
+![Synchronous buck converter model output](docs/img/main_py_buck.png)
+
 ## In plain words
 
 - **What it is:** a power converter that steps 12 V down to 5 V, like the adapter that turns a car's supply into a phone charge, but with the control loop done in software on a microcontroller (a small programmable chip).
@@ -158,7 +160,7 @@ RESULT: 59/59 PASS
 figure: docs/img/main_py_buck.png
 ```
 
-![main.py figure](docs/img/main_py_buck.png)
+[Open the full-size figure](docs/img/main_py_buck.png)
 
 *main.py: modelled inductor current and output ripple at 3 A (top left), efficiency from the loss budget with the LTspice and ngspice points (top right), digital loop gain at three loads (bottom left), and the Python port of the controller through soft start and the 2.5 A load steps (bottom right).*
 

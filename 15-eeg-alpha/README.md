@@ -1,5 +1,15 @@
 # 15 - EEG alpha-wave neurofeedback isolator (synthetic sessions)
 
+## Simulation output
+
+![Filter response](docs/img/filter_response.png)
+
+![Cohort rates](docs/img/cohort_rates.png)
+
+![Edge cases](docs/img/edge_cases.png)
+
+![Multichannel trace](docs/img/multichannel_trace.png)
+
 ## In plain words
 
 - **What it is:** a program that simulates 10-electrode EEG recordings of a person alternating between eyes-open and eyes-closed rest, plus the real-time signal processing that turns the 8-12 Hz alpha rhythm into a "relaxation" alert - the loop a consumer neurofeedback headband runs.

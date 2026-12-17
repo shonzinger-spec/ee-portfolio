@@ -2,6 +2,12 @@
 
 This Python tool synthesizes a coherent three-phase current waveform for distributed non-linear server PSU loads, extracts per-rack RMS harmonic phasors through order 50, and propagates them through a reduced radial source/transformer/PDU/busway/rack impedance model. It reports individual voltage harmonics, voltage THD, current harmonics as a percentage of demand current, current TDD, and aggregate neutral triplen current. Outputs are `harmonics.csv`, `summary.json`, and `pcc_harmonics.svg`.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Pcc harmonics](docs/img/pcc_harmonics.png)
+
 ## Run
 
 ```sh

@@ -1,5 +1,7 @@
 # 01 - Smart Power-Monitoring IoT Node (ESP32 + INA219 + SSD1306)
 
+![Shunt power meter model output](docs/img/main_py_frontend.png)
+
 ## In plain words
 
 - **What it is:** a small meter that shows how much power a gadget on a 5 V supply draws, built around an ESP32 (a low-cost Wi-Fi microcontroller) and an INA219 (a chip that measures current and voltage) with a small screen.
@@ -76,7 +78,7 @@ RESULT: ALL PASS
 
 The Wokwi side of this comparison runs this repository's own INA219 chip model (sim/wokwi/ina219.chip.c), so the match confirms the firmware read-out path and the Python port of that model, not the behaviour of real INA219 silicon.
 
-![main.py front-end figure](docs/img/main_py_frontend.png)
+[Open the full-size figure](docs/img/main_py_frontend.png)
 
 *main.py figure: load current with the INA219 CURRENT reading as markers (top); Vsh and the filtered V(inp,inn) in mV (bottom), with an inset on the 2 A ramp where the 2 us filter lag is visible. The firmware samples every 100 ms, which would put one sample (t = 0) inside this 30 ms profile, so the markers are spaced 1 ms apart.*
 

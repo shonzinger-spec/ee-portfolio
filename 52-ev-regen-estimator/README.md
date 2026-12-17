@@ -4,6 +4,10 @@ Prompt 52: a time-domain longitudinal vehicle model that replays the EPA FTP-75 
 
 The model includes vehicle inertia, aerodynamic drag, rolling resistance, speed/torque-dependent motor-inverter efficiency, motor torque limits, a battery charge-power limit with high-SOC taper, and regen-first friction brake blending. The bundled drive-cycle file is the published EPA Federal Test Procedure trace. Vehicle and efficiency-map values are configurable demonstration assumptions; they are not measured vehicle data.
 
+## Simulation output
+
+![Regen profile](output/regen_profile.png)
+
 ## Run
 
 ```sh

@@ -2,6 +2,12 @@
 
 This is a small, host-buildable C example of four-channel pressure and coolant-flow voting for a reactor protection system (RPS) concept. It demonstrates a fixed-size evaluation function, stale/invalid sample handling, channel plausibility checks, 2oo4 trip thresholds, a latched scram state, and a guarded manual reset.
 
+## Simulation output
+
+**Recreate the plot** · Install the project dependencies and Matplotlib, then run `PYTHONPATH=. python3 scripts/plot_results.py` from this folder.
+
+![Voter trace](docs/img/voter_trace.png)
+
 ## Behavior
 
 - Pressure votes when a plausible channel is at or above `pressure_high_trip_raw`.
