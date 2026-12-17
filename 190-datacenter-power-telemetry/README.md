@@ -1,8 +1,12 @@
-# Data-center power telemetry RTL (Prompt 190)
+# Data-center power telemetry RTL
 
 ## In plain words
 
-A monitor has to collect many voltage and current readings before it can report a stable RMS value. This hardware design processes 32 three-phase branches in parallel and makes completed measurements available through a register interface.
+**How can hardware summarize 32 three-phase power feeds without storing every sample?**
+
+1. Each valid clock cycle supplies voltage and current readings for all three phases of every monitored branch.
+2. Parallel circuits square the readings and accumulate them over a fixed window, then calculate the square root of each mean.
+3. A published value represents the effective magnitude for one complete window. Check the sample count at the update to see whether gaps in valid data affected timing.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#190)** · [View the testbench script](scripts/waveform.sh)
 

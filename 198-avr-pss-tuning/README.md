@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A generator voltage regulator and a supplementary stabilizer affect different parts of an oscillatory response. This study compares a regulator on its own with the same regulator plus a tuned stabilizer across several simulated loading conditions.
+**Can a generator stabilizer damp oscillations at several different load levels?**
+
+1. The program builds a small model of generator and voltage-regulator behavior at five operating points.
+2. It identifies oscillations that decay slowly and searches for stabilizer timing settings that improve the weakest case.
+3. Compare the least damped oscillation before and after tuning at every load. A good result at one point can hide poor damping elsewhere.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#198)** · [View the source code](avr_pss_tuning.py)
 

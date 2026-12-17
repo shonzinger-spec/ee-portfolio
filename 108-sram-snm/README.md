@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A memory cell must preserve a stored bit both while idle and while connected to the read circuitry. This simulation perturbs the two storage nodes to estimate how large a disturbance the cell can tolerate in each condition.
+**How much electrical noise can a memory cell tolerate before it loses a bit?**
+
+1. The model connects two inverting circuits so that each keeps the other in its current state. It simulates holding, reading and writing a bit.
+2. The program overlays their voltage response curves and fits a square into the space between them.
+3. The square’s side estimates the tolerable disturbance. Comparing hold and read conditions shows how connecting the read circuitry affects the stored value.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#108)** · [View the source data](output/vdd_sweep.csv)
 

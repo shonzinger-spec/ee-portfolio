@@ -2,7 +2,11 @@
 
 ## In plain words
 
-This C example explores how a four-channel voter handles disagreement between simulated sensors. It separates the question of whether a sample is usable from the question of whether enough channels have requested a trip.
+**How does a four-channel monitor decide whether enough sensors agree to trigger a trip?**
+
+1. The example checks each pressure and flow sample for freshness, validity and plausibility before evaluating the voting rules.
+2. The logic looks for the required two votes among four channels and records a trip in a latched state.
+3. Compare one abnormal reading with two, then inspect the result after the readings return to normal. The reset conditions are a separate part of the decision.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#196)** · [View the plotting code](scripts/plot_results.py)
 

@@ -2,7 +2,11 @@
 
 ## In plain words
 
-Grid operators receive measurements of voltage and power at different locations, and those readings rarely agree exactly. This estimator fits a single set of bus voltages to the available measurements while accounting for their assigned uncertainties.
+**How can a grid operator estimate voltages when meters give inconsistent readings?**
+
+1. The estimator begins with a network model and a proposed voltage magnitude and angle at each bus.
+2. It calculates what each meter would read, compares predictions with observations and adjusts the proposed state, giving more weight to precise measurements.
+3. The remaining differences show which readings the fitted network struggles to explain. Those residuals are useful for investigating suspect measurements.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#122)** · [View the source data](output/residuals.csv)
 

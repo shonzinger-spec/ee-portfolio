@@ -1,8 +1,12 @@
-# Project 14 — 2-FSK software-defined radio receiver (Prompt 9)
+# Project 14 — 2-FSK software-defined radio receiver
 
 ## In plain words
 
-This receiver recovers a message that represents each binary digit with one of two frequencies. The transmitter and receiver start with a frequency mismatch and an unknown sampling offset, so the receiver has to find the right tone and the right moment to read it.
+**How does a radio recover bits when the carrier frequency and timing are slightly off?**
+
+1. The transmitter encodes each bit as one of two tones. The simulation adds noise and offsets to the complex samples.
+2. The receiver uses a known opening pattern to estimate timing and frequency offsets. For each bit it compares the corrected samples with both tones and picks the stronger match.
+3. Comparing the recovered bits with the original sequence reveals when an offset moves decisions across the boundary between tones.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#14)** · [View the source code](sdr_fsk/modem.py)
 

@@ -2,7 +2,11 @@
 
 ## In plain words
 
-An emergency request can arrive while an intersection is serving the other direction. This state machine coordinates the change by tracking the active phase and timing the yellow and all-red intervals before a conflicting green can begin.
+**How can a traffic light handle an emergency request without giving both roads green?**
+
+1. The controller records which direction has priority and counts how long the current lights have been active.
+2. A request for the other road sends the active direction through yellow and then an interval when both roads are red.
+3. The test checks the lamp outputs at every transition. Even simultaneous requests must leave only one road with permission to move.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#50)** · [View the testbench script](scripts/waveform.sh)
 

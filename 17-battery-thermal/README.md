@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A battery can warm up from electrical losses or from reactions inside the cell. This model tracks both heat sources alongside cooling and remaining charge, making it possible to compare ordinary discharge with a deliberately stressed starting condition.
+**Why can a battery keep warming even after the load changes?**
+
+1. The model uses current to update charge and calculate internal heating. The cell also exchanges heat with its surroundings.
+2. Each time step carries the previous temperature forward. A separate illustrative reaction can add heat as the cell gets hotter.
+3. Compare heat entering and leaving the cell. Temperature continues to rise whenever heating exceeds cooling, even if current has already fallen.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#17)** · [View the source data](docs/scenario_results.csv)
 

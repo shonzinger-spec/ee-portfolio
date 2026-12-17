@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A pipelined processor works on several instructions at once. If one instruction needs a result that the previous one has yet to produce, the processor must forward the value or pause. A taken branch also invalidates work already in progress.
+**How can a processor keep working when one instruction needs another’s unfinished result?**
+
+1. Consider a load followed by an addition that uses the loaded byte. The processor decodes the addition while the load is still in progress.
+2. Control logic checks the register numbers. It forwards a ready result directly or pauses the dependent instruction for a cycle if memory has yet to return the byte.
+3. The test checks the final value as well as the stall. A pipeline can appear busy while quietly using stale data.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#42)** · [View the testbench script](scripts/waveform.sh)
 

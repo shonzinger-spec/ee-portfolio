@@ -1,5 +1,13 @@
 # 87 - Coaxial cable high-frequency skin-effect model (distributed-parameter line sim)
 
+## In plain words
+
+**Why does a sharp voltage pulse become rounded after traveling through a cable?**
+
+1. The program breaks a pulse into frequency components. At higher frequencies, current crowds toward the surface of the conductor, raising its effective resistance.
+2. The cable model changes the amplitude and phase of each component according to distance and then reconstructs the pulse.
+3. Compare the leading edge before and after 10 m. Losing the high-frequency components that form a sharp edge makes the transition more gradual.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#87)**
 
 Rotate the coaxial cable cutaway. Markers compare the input and the pulse after ten metres.
@@ -10,7 +18,7 @@ Rotate the coaxial cable cutaway. Markers compare the input and the pulse after 
 
 ![Pulse and attenuation](docs/img/pulse_and_attenuation.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a distributed-parameter (telegrapher's-equation) simulator for an extended coaxial cable, built from scratch in Python: skin depth `delta = sqrt(2 rho / (omega mu))`, surface resistance `R_s = rho/delta`, frequency-dependent per-unit-length conductor resistance `R'(f) = R_s / (2 pi a)`, dielectric conductance `G'(f) = 2 pi omega eps tan_delta / ln(b/a)`, the propagation constant `gamma = sqrt((R'+jwL')(G'+jwC'))` and characteristic impedance `Z0`, and transient pulses propagated through the cable in the frequency domain with `H(f) = exp(-gamma(f) l)`.
 - **Why it matters:** at high frequency the current in a coax no longer uses the whole copper cross-section - it crowds into a surface layer of depth delta, so the resistance grows as sqrt(f) (not linearly, and not at all at DC). That frequency-dependent loss plus dielectric dissipation is what rounds off fast pulse edges over long cable runs; a simulator that gets the exponent wrong predicts the wrong cable length for a given rise time.

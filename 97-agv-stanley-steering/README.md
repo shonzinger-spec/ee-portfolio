@@ -1,5 +1,13 @@
 # 97 - AGV path tracking with Stanley steering (synthetic warehouse)
 
+## In plain words
+
+**How does a warehouse vehicle steer back onto its route after drifting sideways?**
+
+1. The program finds the nearest part of the planned route and measures both sideways distance and the difference in heading.
+2. The steering command combines those errors with vehicle speed. The simulated steering mechanism limits how quickly the wheels can turn.
+3. Compare the requested and achieved angles after a disturbance. Then check the distance from the path to see whether the correction actually brings the vehicle back.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#97)**
 
 The front wheels turn through the achieved steering angle. The chassis stays fixed for inspection.
@@ -10,7 +18,7 @@ The front wheels turn through the achieved steering angle. The chassis stays fix
 
 ![Steering along the warehouse route](docs/img/warehouse_route.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a program that simulates an autonomous guided vehicle following a pre-mapped spline path around a warehouse - a 58 m closed circuit with rounded corners and one tight 2.6 m pillar detour - using the classic non-linear Stanley steering law, and measures how fast and how tightly the vehicle converges onto the path from bad starting poses.
 - **Why it matters:** every warehouse AGV, automated forklift and robo-shuttle tracks a mapped route by repeatedly answering two questions - "where exactly am I relative to the path?" and "what steering angle brings my nose back onto it?" Stanley's answer (steer by the heading offset plus an arctangent of the cross-track error over speed) is the industry workhorse because it is one line of maths that self-stabilises across a 40:1 speed range - but it has four classic failure modes (sign conventions, the 90-degree slam at zero speed, the search-window seam at the route's start/finish line, and the +/-180 degree tangent seam of rectangular routes) that each look like a tuning problem and are actually bugs. This project gates all of them.

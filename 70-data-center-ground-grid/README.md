@@ -1,8 +1,12 @@
-# Prompt 70 — ground-grid voltage screening tool
+# 70 — ground-grid voltage screening tool
 
 ## In plain words
 
-A ground fault can raise the soil potential unevenly across a site. This model calculates a surface map, then examines the voltage differences associated with movement across the ground and contact with the modeled grid.
+**How uneven is the ground voltage around a buried electrical grid?**
+
+1. The study combines an assumed fault current with soil properties and the arrangement of buried conductors and rods.
+2. It estimates the surface voltage at a grid of locations and compares nearby points and accessible equipment potentials.
+3. A steep change over a short distance can matter more than the absolute voltage at one point. The map is a screening example for the assumed soil model.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#70)** · [View the source data](output/surface_profile.csv)
 

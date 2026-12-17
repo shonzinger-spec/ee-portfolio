@@ -1,5 +1,13 @@
 # 89 - Fiber optic dispersion link budget tool (simulated long-haul link)
 
+## In plain words
+
+**Why can a fiber link become unreliable even when each amplifier restores the signal level?**
+
+1. A span of fiber weakens and spreads the optical signal. An amplifier restores power but contributes noise of its own.
+2. The program carries signal power, accumulated noise and pulse spreading forward from one span to the next.
+3. Compare the signal-to-noise ratio and estimated error rate as spans are added. Restoring brightness cannot undo noise already introduced upstream.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#89)**
 
 Both markers show the signal quality at the selected span count. The cable represents the link.
@@ -12,7 +20,7 @@ Both markers show the signal quality at the selected span count. The cable repre
 
 ![Osnr vs spans](docs/img/osnr_vs_spans.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a Python link-budget and transmission simulation for a long-haul single-mode fiber link: cascaded 80 km spans punctuated by EDFAs, tracking fiber attenuation, splices and connectors, chromatic dispersion, polarization-mode dispersion, ASE noise from every amplifier, the cascaded OSNR, and the resulting BER curve. Every formula is the textbook one and is named next to the code.
 - **Why it matters:** in a real amplified link the power budget is not the binding constraint - the amplifiers restore the power after every span. What limits reach is noise accumulation (OSNR falls 10 dB per 10 spans because noise powers add) and chromatic dispersion (pulse broadening grows linearly with distance, so uncompensated 10 Gb/s over 800 km at 1550 nm is not viable). Getting those two laws wrong - e.g. averaging OSNR instead of summing noise powers, or making PMD grow linearly with distance - is exactly the kind of bug that survives a demo and kills a design review.

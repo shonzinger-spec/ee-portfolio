@@ -1,8 +1,12 @@
-# Prompt 74 — spacecraft solar-array Dual EKF
+# 74 — spacecraft solar-array Dual EKF
 
 ## In plain words
 
-Solar-array output changes with illumination, orientation and gradual degradation. The estimator must separate those causes even when repeated eclipses interrupt the measurements. The simulator supplies a known degradation history for comparison.
+**How can a spacecraft tell panel aging from a temporary change in sunlight?**
+
+1. The simulated panel receives different amounts of sunlight as its orientation and distance from the Sun change. A separate slow decline represents aging.
+2. The estimator predicts output for the current lighting and uses the difference from observed output to update its degradation estimate.
+3. Compare that estimate with the simulated decline across the year. A brief fall in power need not mean the panel permanently lost capacity.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#74)** · [View the source data](output/mission_trace.csv)
 

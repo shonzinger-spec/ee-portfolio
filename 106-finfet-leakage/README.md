@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A transistor can draw current even when its gate commands it off. This model separates three paths for that current and sweeps channel length and temperature to show how the dominant contribution can change.
+**Where does current leak through a tiny transistor when it should be off?**
+
+1. The model sweeps channel length and temperature. It estimates current from carriers crossing a barrier, tunneling through it and passing through the gate insulation.
+2. The three contributions are added at each operating point.
+3. Compare the component curves before interpreting the total. The dominant leakage path can change as the channel shrinks or the temperature rises.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#106)** · [View the source data](output/leakage_sweep.csv)
 

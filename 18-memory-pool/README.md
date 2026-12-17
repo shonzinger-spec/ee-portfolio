@@ -2,7 +2,11 @@
 
 ## In plain words
 
-An embedded program with a fixed memory budget needs a predictable answer when it requests another block. This allocator reserves its storage up front and tracks available blocks in a linked list. When the pool fills, allocation fails explicitly.
+**What happens when embedded software runs out of memory blocks?**
+
+1. At startup the allocator links a fixed set of equal-sized blocks. A request takes the first free block without searching the entire pool.
+2. Returning a valid block puts it back on the list. Invalid pointers and attempts to return the same block twice trigger checks.
+3. Request one more block than the pool holds, then free one and retry. This distinguishes expected exhaustion from a lost block.
 
 **What the tests check**
 

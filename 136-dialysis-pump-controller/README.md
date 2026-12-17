@@ -1,8 +1,12 @@
-# Prompt 136 — Pump Safety State-Machine Template
+# 136 — Pump Safety State-Machine Template
 
 ## In plain words
 
-This host simulation checks how a pump controller responds to faults in its inputs. A motor command depends on the operating state, sensor agreement, freshness checks and watchdog status. A fault causes the state machine to latch a shutdown.
+**How should a simulated pump respond when a sensor stops updating?**
+
+1. The controller receives pressure readings, bubble and leak signals, timestamps and a watchdog status.
+2. It checks whether the inputs are recent, mutually consistent and within the modeled operating conditions before allowing the run state to continue.
+3. A fault can latch the shutdown state. Inspect the motor and clamp commands after the fault clears to see why a fresh reading alone cannot restart the model.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#136)** · [View the plotting code](scripts/plot_results.py)
 

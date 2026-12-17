@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A sensor reading can drift slowly even when the underlying quantity is stable. This filter estimates the offset and its rate of change using integer arithmetic suitable for studying limited-precision implementations.
+**Can a small processor estimate sensor drift without floating-point arithmetic?**
+
+1. The filter predicts a signal and its slowly changing drift, then compares the next sensor reading with that prediction.
+2. It updates the estimate using integer values with 16 fractional bits. The program counts calculations that hit the representable limits.
+3. Compare estimation error with the saturation count. A smooth estimate can still conceal lost precision or arithmetic clipping.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#118)** · [View the plotting code](scripts/plot_results.py)
 

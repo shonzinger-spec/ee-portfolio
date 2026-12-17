@@ -1,5 +1,13 @@
 # 61 - UPS N+2 redundant Markov reliability model (CTMC)
 
+## In plain words
+
+**How much downtime might spare power modules prevent?**
+
+1. The model represents each possible number of working modules as a separate state. The load stays supplied while enough modules remain available.
+2. Failure and repair rates determine how often the system moves between neighboring states.
+3. Add the long-run probabilities of states with too few modules to serve the load. This estimates unavailability under the assumed rates and repair model.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#61)**
 
 [![UPS redundancy · State probability · Failed modules](../docs/motion/61.gif)](https://shonzinger-spec.github.io/ee-portfolio/#61)
@@ -8,7 +16,7 @@
 
 ![Markov reliability](docs/img/markov_reliability.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a continuous-time **Markov chain (CTMC) reliability simulation** of a Tier IV-style critical power path: **M = N+2 redundant static double-conversion online UPS modules**, N needed to carry the load. States are `k = 0..M` failed modules; from state k the failure rate is `(M−k)·λ` (each working module fails independently, λ = 1/MTBF) and the repair rate is `μ` (one crew, μ = 1/MTTR). The system is down when `k ≥ 3`. The exact steady state is solved from `πQ = 0`, and the probability mass on the down states is the **exact probability of complete data-center power failure**. A battery-vs-blackout term handles outages longer than ride-through.
 - **Why it matters:** the whole point of N+2 is that no single (or double) module failure kills the load. The (M−k) failure scaling, the single-crew repair rate, the k≥3 threshold, and correct normalization of π are each load-bearing — break any one and the failure probability is wrong by orders of magnitude.

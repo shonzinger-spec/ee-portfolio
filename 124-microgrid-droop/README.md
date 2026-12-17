@@ -2,7 +2,11 @@
 
 ## In plain words
 
-Two simulated generators share a load without a connection to a larger grid. When demand rises, their frequency response changes how much active power each contributes. The model also tracks the relationship between reactive power and voltage.
+**How do two generators share a sudden increase in demand without a central dispatcher?**
+
+1. Each simulated generator monitors frequency and voltage. A small frequency drop prompts additional real power, while voltage changes affect reactive power.
+2. The chosen response slopes determine how much each generator contributes. Their outputs in turn change the shared electrical conditions.
+3. Compare the final power split with the frequency dip during the transition. Reaching the desired split and recovering smoothly are separate objectives.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#124)** · [View the source data](output/timeseries.csv)
 

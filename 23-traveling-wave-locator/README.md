@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A line fault launches a disturbance toward both terminals. If the fault is off center, one terminal sees the disturbance first. The locator combines that time difference with the modeled propagation speed to estimate where the fault began.
+**Can two measurements locate a fault along a long power line?**
+
+1. A simulated fault launches waves in both directions along a line with a known length and propagation speed.
+2. The algorithm identifies the first disturbance at each terminal and compares their arrival times. The common fault start time cancels in the difference.
+3. Equal arrival times indicate a midpoint fault in the uniform model. An earlier arrival at one end places the fault closer to that end.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#23)** · [View the source data](docs/terminal_waveforms.csv)
 

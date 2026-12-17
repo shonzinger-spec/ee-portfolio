@@ -1,8 +1,12 @@
-# Prompt 138 — Synthetic Pulse Transit-Time Estimator
+# 138 — Synthetic Pulse Transit-Time Estimator
 
 ## In plain words
 
-The simulator creates two pulse waveforms separated by a known travel time. The estimator finds corresponding rising edges, refines their timing between samples and uses the path length to calculate a velocity estimate.
+**How can two pulse recordings reveal how fast a wave traveled?**
+
+1. The generator creates synchronized signals at two virtual measurement sites separated by a known distance.
+2. The estimator matches corresponding beats and interpolates the start of each rising edge to estimate the travel delay between samples.
+3. Divide the path length by the mean delay to estimate speed. A small timing error matters more when the two arrivals are close together.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#138)** · [View the source data](output/)
 

@@ -2,7 +2,11 @@
 
 ## In plain words
 
-An ultrasonic receiver sees a change in both amplitude and phase when the simulated path contains a bubble. The demodulator splits the received wave into two components so it can measure those changes relative to the surrounding fluid-only interval.
+**Can a brief change in an ultrasonic signal reveal a bubble passing through a tube?**
+
+1. The simulation sends a continuous tone through a modeled fluid path. A passing bubble changes the strength and timing of the received wave.
+2. The receiver compares the signal with two reference waves a quarter cycle apart to recover amplitude and phase.
+3. The detector compares those features with a quiet baseline. A brief departure from normal variation becomes a candidate event.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#38)** · [View the source data](results/detection.csv)
 

@@ -2,7 +2,11 @@
 
 ## In plain words
 
-Flash storage has to erase a block before it can rewrite that space. This simulator writes a replacement block elsewhere and records which physical copy belongs to each logical address. The order of those steps determines what survives a power interruption.
+**How can flash storage change one logical block without losing its previous contents mid-write?**
+
+1. The simulator keeps a table that maps the block number seen by software to a location in flash.
+2. For an update it writes a replacement into a different physical block, then changes which copy the mapping selects.
+3. Follow a repeated write to the same logical address. The returned data should change even though the caller continues using the same block number.
 
 **What the tests check**
 

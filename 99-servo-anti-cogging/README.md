@@ -1,5 +1,13 @@
 # 99 - Servo motor anti-cogging feed-forward calibration (synthetic axis)
 
+## In plain words
+
+**Can a motor compensate for a magnetic disturbance that repeats every revolution?**
+
+1. The simulation moves the shaft slowly in both directions and records how much torque is needed at different angles.
+2. It builds a position-indexed table of the repeating disturbance. During normal motion the drive uses that table to apply an opposing correction.
+3. Compare speed variation over the same angles with the table enabled and disabled. A reduction at repeating positions indicates that the compensation addresses the modeled disturbance.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#99)**
 
 Alternating sectors compare speed ripple with compensation off and on. Each channel uses its own range.
@@ -16,7 +24,7 @@ Alternating sectors compare speed ripple with compensation off and on. Each chan
 
 ![Tracking demo](docs/img/tracking_demo.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a program that simulates the calibration cycle and runtime compensation of an industrial brushless servo drive whose shaft has position-dependent "cogging" - a magnetic torque ripple that repeats every fraction of a revolution and makes the axis judder at low speed no matter how good the tuning is. The program drags the axis slowly in both directions, learns a torque correction table (one entry per 0.25 degrees of shaft angle), and then plays that table back as feed-forward torque in real time.
 - **Why it matters:** a velocity PI loop cannot follow a disturbance that repeats 60-180 times per revolution - at 60 rpm that is 60-180 Hz, right at and above the loop's bandwidth - so the ripple passes straight into the finished surface of a CNC axis, the tracking jitter of a telescope mount, or the audible whine of a robot joint. Anti-cogging feed-forward is the standard industrial fix, and a bad calibration (wrong sign, too few points, too few averages, misaligned encoder) makes the ripple *worse*, which is why this project gates every safeguard with a check that must fail when the safeguard is broken.

@@ -1,5 +1,13 @@
 # 59 - Battery State-of-Health degradation tracker (multi-year EV fleet)
 
+## In plain words
+
+**How do heat and repeated use affect battery life differently?**
+
+1. The model follows a daily pattern of use and calculates capacity lost while the cell ages and while charge moves through it.
+2. It updates remaining capacity day by day and repeats the calculation at two temperatures.
+3. Compare when each curve crosses the same capacity threshold. The difference is a projection under the assumed use pattern and aging rates.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#59)**
 
 Cell fills compare remaining capacity across the recorded range for the two temperatures.
@@ -10,7 +18,7 @@ Cell fills compare remaining capacity across the recorded range for the two temp
 
 ![Soh degradation](docs/img/soh_degradation.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a multi-year **battery degradation / SoH predictive simulation** for an EV-fleet-style duty profile. A disclosed semi-empirical model combines **calendar aging** (`A·exp(−Ea/RT)·V^γ` per day — temperature Arrhenius + voltage power law) with **cyclic aging** (`A_cyc·C^α·DoD^β` per Ah of throughput, tracking Ah-throughput, mean C-rate and depth of discharge), grows internal resistance proportionally to fade (`ΔR/R0 = K_R·(1−SoH)`), and reports SoH = Q/Q0 and years-to-EOL at 80% over a 10-year daily simulation.
 - **Why it matters:** capacity fade and resistance growth decide when a pack hits end of life — and they compound: hot storage ages the pack even parked, hard driving ages it per Ah. The Arrhenius sign, the Kelvin conversion, the DoD/C-rate exponents, cumulative Ah tracking, and the Q-based (not R-based) SoH are each load-bearing.

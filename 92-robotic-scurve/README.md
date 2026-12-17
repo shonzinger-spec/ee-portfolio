@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A robot joint has to move from rest to a target and stop without an abrupt change in acceleration. The planner breaks each move into segments that limit jerk, the rate at which acceleration changes. Short moves can finish before the joint reaches its speed limit.
+**How can a robot start and stop without a sudden jolt?**
+
+1. The planner takes a travel distance and limits on speed, acceleration and how quickly acceleration can change.
+2. It divides each move into intervals that build acceleration gradually, hold speed where possible, and bring the joint back to rest.
+3. Compare a short move with a long one. The shorter move can begin braking before it reaches the allowed top speed.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#92)** · [View the source code](scurve/__main__.py)
 

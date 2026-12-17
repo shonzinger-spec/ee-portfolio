@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A jaw closing against a soft object can experience a sudden rise in force when the contact becomes stiffer. This model uses measured force to adjust jaw motion and includes a delay between the command and the simulated actuator response.
+**How can a gripper limit contact force when a soft object suddenly gets stiffer?**
+
+1. A simulated jaw closes against a surface whose stiffness changes during the experiment. A sensor measures the resulting force with filtering and delay.
+2. The controller changes jaw motion according to force error. A separate guard can request retraction as force approaches the configured limit.
+3. Compare peak force and how long it takes to settle after the change. The delay explains why force may keep rising briefly after the command changes.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#206)** · [View the source code](gripper_impedance.py)
 

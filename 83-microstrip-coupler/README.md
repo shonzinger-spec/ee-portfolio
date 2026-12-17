@@ -1,5 +1,13 @@
 # 83 - Microstrip directional coupler S-parameter solver (even/odd-mode, 1-10 GHz)
 
+## In plain words
+
+**How can a circuit sample a radio signal without sending most of it away from the main path?**
+
+1. Two nearby copper traces share electric and magnetic fields. Their widths, spacing and length determine how strongly they interact.
+2. The program estimates how waves travel along the pair and calculates the signal reaching each port across a frequency sweep.
+3. Compare the main output with the sampled and isolated ports. The desired sample should be strong enough to measure while little energy leaks in the unwanted direction.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#83)**
 
 The strips brighten with relative coupled and through levels across the sweep.
@@ -10,7 +18,7 @@ The strips brighten with relative coupled and through levels across the sweep.
 
 ![Coupler sparams](docs/img/coupler_sparams.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** an analytical microwave network model of a high-frequency microstrip parallel-line directional coupler: the even- and odd-mode characteristic impedances (`Z0e = Z0*sqrt((1+C)/(1-C))`, `Z0o = Z0*sqrt((1-C)/(1+C))`), each mode propagated as a single line of electrical length `theta(f)` on a dispersive microstrip, combined into the full 4-port S-parameters S11/S21/S31/S41 across a 1-10 GHz sweep - with directivity and insertion-loss tracking.
 - **Why it matters:** a backward-wave coupler's whole specification is where the coupled power goes: at the design frequency (theta = pi/2) the model must give S11 = S31 = 0, |S41| = C and |S21| = sqrt(1-C^2), and power must be conserved at every frequency. Off-center the coupling rolls off and the insertion loss varies - the frequency-dependent deviations a real sweep would show. Getting the even/odd split or the port combination wrong silently swaps the coupled and isolated ports.

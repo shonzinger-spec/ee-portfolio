@@ -2,7 +2,11 @@
 
 ## In plain words
 
-When the drive cycle slows down, the model estimates how much braking power the wheels require and how much the electric drive can absorb. The friction brakes cover the remaining demand. Conversion losses further reduce what reaches the battery.
+**How much braking energy can an electric vehicle actually recover?**
+
+1. The model replays a recorded speed schedule and calculates how much slowing comes from drag and rolling resistance.
+2. It estimates the braking power still required and applies the limits of the regenerative path to find what can flow back to the battery.
+3. Add up power over time to compare available braking energy with recovered energy. A short, tall peak can contribute less than a long, gentle stop.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#52)** · [View the source data](output/trace.csv)
 

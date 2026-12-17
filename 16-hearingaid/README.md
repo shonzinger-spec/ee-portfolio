@@ -1,5 +1,13 @@
 # 16 - Hearing-aid multi-band dynamic range compressor (synthetic audio)
 
+## In plain words
+
+**How can an audio processor lift quiet speech without amplifying a door slam just as much?**
+
+1. A bank of filters separates the input into seven frequency bands. Each band follows its own changing sound level.
+2. A short delay gives the gain controller time to react to a loud transient. It applies more gain to soft passages and less to loud ones.
+3. The bands recombine into one output. Compare quiet and loud passages and the delay between input and output to see the tradeoff.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#16)**
 
 [![Hearing aid compression · Band 4 gain · Time (s)](../docs/motion/16.gif)](https://shonzinger-spec.github.io/ee-portfolio/#16)
@@ -14,7 +22,7 @@
 
 ![Programme demo](docs/img/programme_demo.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a program that simulates the audio path of a digital hearing aid: it splits a mono microphone stream into seven frequency bands, raises the quiet parts and holds down the loud parts of each band independently, and keeps the total output below a hard ceiling - the compression loop that lets a hearing-aid user hear whispers without door slams hurting.
 - **Why it matters:** a hearing aid must squeeze roughly a 100 dB range of environmental sound into the ~30 dB a damaged ear can use, within about 10 ms of latency (any more and your own voice sounds like you are in a barrel). Doing that with seven overlapping bands, per-band fast attack/slow release smoothing and a safety limiter - while never amplifying silence into noise - is the core DSP problem of every hearing aid and premium hearable.

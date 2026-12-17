@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A SCARA robot receives a path for the tip of its tool, but its motors need joint commands. This example converts each point into two rotary angles and a vertical slide position, then reconstructs the tool location to check the solution.
+**How can a robot draw a straight line when both of its arms rotate?**
+
+1. The planner calculates intermediate points between the requested tool positions. For each point it uses the two arm lengths to find a shoulder and elbow angle on the chosen elbow branch.
+2. The vertical slide sets the tool height. The program then runs the geometry in the opposite direction to reconstruct the tip from those joint commands.
+3. The distance between requested and reconstructed points checks the geometry. A physical motor could add tracking error beyond this calculation.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#94)** · [View the source code](scara/__main__.py)
 

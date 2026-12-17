@@ -2,7 +2,11 @@
 
 ## In plain words
 
-This teaching model turns sound into a sequence of channel events. It groups short sections of audio by frequency and tracks how much energy reaches each band. The resulting envelopes determine which channels receive events and when.
+**How can a processor represent a changing sound using only a few active channels?**
+
+1. The processor splits a sound recording into short windows and calculates which frequencies are present in each one.
+2. The program measures the strength of each frequency band, selects the strongest bands and compresses their levels into a smaller range.
+3. The output schedules separate channel events without overlap. Follow a moving tone to see when the selected channels change. The events are abstract software outputs.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#140)** · [View the source data](output/two_tone/envelopes.csv)
 

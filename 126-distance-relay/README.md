@@ -1,8 +1,12 @@
-# Prompt 126 — ANSI 21 Distance Relay Simulator
+# 126 — ANSI 21 Distance Relay Simulator
 
 ## In plain words
 
-A distance relay estimates how far away a line fault appears electrically by comparing measured voltage and current. This example places that apparent impedance on a resistance–reactance diagram and checks which protection zone contains it and for how long.
+**How can a relay estimate whether a fault lies within its assigned stretch of line?**
+
+1. The relay model samples voltage and current over a cycle and extracts the magnitude and phase of their fundamental components.
+2. Dividing voltage by current gives apparent impedance. The relay checks where that value falls relative to three configured protection regions.
+3. A nearby fault can enter a fast region while a more distant one starts a longer timer. The timing trace shows which region actually completes its delay.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#126)** · [View the source data](output/)
 

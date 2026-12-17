@@ -1,5 +1,13 @@
 # 57 - EV wireless resonant charger optimizer (85 kHz WPT, SS + LCC)
 
+## In plain words
+
+**How does poorer alignment affect wireless power transfer?**
+
+1. The model varies how strongly two coils are magnetically coupled. Weaker coupling represents less of the transmitter’s field reaching the receiver.
+2. It solves two compensation circuits at each setting and calculates power delivered to the load and lost in the components.
+3. Compare efficiency at the same coupling. If the curves overlap, inspect the component currents before concluding that both designs place the same demands on the hardware.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#57)**
 
 The coils move closer as coupling increases. Spacing illustrates the sweep without assigning a physical distance.
@@ -12,7 +20,7 @@ The coils move closer as coupling increases. Spacing illustrates the sweep witho
 
 ![Wpt tuning](docs/img/wpt_tuning.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a mathematical **optimization/analysis solver for an EV wireless power transfer (WPT) resonant inductive charger at 85 kHz**. Transmitter/receiver pads are modeled as coupled inductors (`M = k·√(L1·L2)`, k = coupling = misalignment). A **frequency-domain phasor circuit solver** evaluates system efficiency across coil misalignments for **Series-Series (SS)** and **LCC-primary/series-secondary** compensation, and sweeps tuning capacitances to find the **optimal arrays** (which peak exactly at the analytic `1/(ω²L)` values).
 - **Why it matters:** misalignment drops coupling k, which collapses the reflected impedance and the efficiency; the compensation topology decides how much power survives. SS transfers more power at high k but swings wildly with misalignment; LCC holds power flatter. The tuning caps must hit resonance or efficiency craters. The mutual-inductance formula, the reflected-impedance math, and the cap formulas are each load-bearing.

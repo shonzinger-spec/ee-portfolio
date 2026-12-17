@@ -1,5 +1,13 @@
 # 13 - UART packetizer and CRC-32 data-link simulator
 
+## In plain words
+
+**How does a serial receiver find the next message after a byte gets damaged?**
+
+1. The sender wraps a payload in a frame with a length and a checksum calculated from the data.
+2. The receiver builds a frame one byte at a time, checks its bounds and recomputes the checksum before releasing the payload.
+3. Feed it a damaged frame followed by a valid one. The useful test is whether it rejects the bad payload and still delivers the next message intact.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#13)**
 
 [![UART frame recovery · Wire length · Payload (bytes)](../docs/motion/13.gif)](https://shonzinger-spec.github.io/ee-portfolio/#13)
@@ -10,7 +18,7 @@
 
 ![Uart fault sweeps](docs/img/uart_fault_sweeps.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a small C99 data-link library that turns telemetry payloads into framed UART bytes and parses them back. Each frame has explicit start and end markers, escapes bytes that could look like those markers, carries a sequence number and payload length, and ends with a CRC-32 checksum.
 - **Why it matters:** a UART receiver sees a stream, not messages. Without unambiguous framing, one truncated or corrupted byte can make the receiver swallow the next message or interpret garbage as valid data. Delimiters, byte escaping, a length check, a checksum, and a bounded recovery rule work together so a bad frame is rejected and the receiver can look for the next frame.

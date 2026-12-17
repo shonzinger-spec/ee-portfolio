@@ -1,8 +1,12 @@
-# 5G 64-Element Beamforming Phase Array Math (Prompt 82)
+# 5G 64-Element Beamforming Phase Array Math
 
 ## In plain words
 
-A phased array points a radio beam by changing when each antenna element contributes to the combined signal. This model sums those contributions over a range of directions and rounds each phase command to one of 512 available settings.
+**How can an antenna point its beam without physically turning?**
+
+1. The model places antennas half a wavelength apart. It shifts the phase of each transmitted wave so the waves arrive in step in the chosen direction.
+2. It rounds each phase to an available hardware setting and adds the waves at every viewing angle. The sum gives the shape of the beam.
+3. Steer to 45 degrees, then reduce the element count. Compare the direction and width of the strongest peak to separate steering from directivity.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#82)** · [View the source data](output/principal_plane.csv)
 

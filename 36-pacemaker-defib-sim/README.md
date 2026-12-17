@@ -2,7 +2,11 @@
 
 ## In plain words
 
-This circuit study follows a simulated surge through a series of protection stages toward a sensitive amplifier input. Each stage changes the voltage and current seen by the next, so the model records several internal nodes during the same transient.
+**How much of a simulated electrical surge reaches a sensing input?**
+
+1. The circuit simulation applies a brief surge to a model of a protected input and records voltages at successive stages.
+2. The first protection stage diverts part of the pulse. Series impedance limits current into a second set of clamps.
+3. Compare the source peak with the residual peak at the input. The result describes this circuit model and cannot establish medical device safety.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#36)** · [View the plotting code](scripts/plot_results.py)
 

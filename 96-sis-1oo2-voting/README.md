@@ -2,7 +2,11 @@
 
 ## In plain words
 
-Two pressure sensors watch the same simulated process. Either one can request a shutdown, which keeps one low reading from hiding a high reading on the other channel. The logic also checks whether the two readings disagree for too long.
+**What should a two-sensor monitor do when the sensors disagree?**
+
+1. Each digital sensor value is converted to pressure. Either channel can request a trip if pressure reaches the high threshold.
+2. The logic also watches for invalid inputs and persistent disagreement, so a low reading from one sensor cannot silently cancel a high reading from the other.
+3. Once the trip latches, inspect what happens when pressure falls. Reset requires a deliberate request and healthy readings that agree.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#96)** · [View the plotting code](scripts/plot_results.py)
 

@@ -2,7 +2,11 @@
 
 ## In plain words
 
-The encoder represents seven data bits with a 15-bit word, leaving redundancy that the decoder can use to locate changes. This hardware example follows a received word through error detection, bit correction and a final consistency check.
+**How can a receiver reconstruct a short message after two bits flip?**
+
+1. The encoder expands seven information bits into a 15-bit word by adding redundant checks.
+2. The receiver calculates check values from the received word and uses their pattern to locate and correct up to two flipped positions.
+3. The test compares the repaired word with the original. Beyond the correction limit, a passing check alone cannot guarantee the original message was recovered.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#110)** · [View the testbench script](scripts/waveform.sh)
 

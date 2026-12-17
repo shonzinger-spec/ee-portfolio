@@ -1,5 +1,13 @@
 # 69 - 48 V vs 380 V DC data-center distribution efficiency calculator
 
+## In plain words
+
+**When does a higher distribution voltage save energy in a data center?**
+
+1. The comparison holds the useful computing load fixed and works backward through each chain of power converters.
+2. It calculates the current needed at each bus voltage, then uses conductor resistance and the square of current to estimate wiring loss.
+3. A higher voltage reduces current for the same power. Compare that saving with the losses of any extra conversion stages to find the overall effect.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#69)**
 
 [![DC distribution efficiency · 48 V and 380 V · Copper area (mm²)](../docs/motion/69.gif)](https://shonzinger-spec.github.io/ee-portfolio/#69)
@@ -10,7 +18,7 @@
 
 ![Waste matrix](docs/img/waste_matrix.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a parametric **energy-balance simulation** comparing three power-distribution architectures for a data hall: a traditional multi-stage AC-DC chain (UPS → PDU → server PSU → VRM), a **48 V low-voltage DC** plant, and a **380 V high-voltage DC (HVDC)** plant. It models copper transmission-line losses `P = 2 I² ρ L / A` over varying cable cross-sections (out+return pair, ρ = 1.72e-8 Ω·m), per-stage conversion efficiencies from grid AC down to the 12 V server rail, and annualizes everything over 8760 h into **total annual energy-waste matrices** over load × distance × copper area.
 - **Why it matters:** at 1 MW the 48 V bus carries ~20.8 kA, so the same copper loses `(48/380)² ≈ 1.6%` of what 380 V loses — line loss is a pure `I²R` penalty of low voltage, while 380 V pays a slightly better conversion chain. The calculator makes the trade-off quantitative: which architecture wastes the least annual energy for a given hall size, cable run and copper budget.

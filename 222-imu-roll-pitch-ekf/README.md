@@ -1,8 +1,12 @@
-# Six-Axis IMU Roll/Pitch EKF (Prompt 8)
+# Six-Axis IMU Roll/Pitch EKF
 
 ## In plain words
 
-A gyroscope follows fast rotations but accumulates error when its zero reading drifts. An accelerometer supplies a gravity reference, although other acceleration can distort that reference. This estimator combines both sensors and tracks the gyro bias over time.
+**How can a device estimate tilt when its rotation sensor slowly drifts?**
+
+1. The estimator integrates gyroscope readings to follow fast turns. Even a small constant offset accumulates into an angle error.
+2. Accelerometer measurements provide a reference for the direction of gravity. The filter uses the difference from its prediction to correct tilt and estimate sensor bias.
+3. Compare estimated roll and pitch with the known simulated angles over time. The long-term gap shows whether the filter is removing drift.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#222)** · [View the source code](imu_ekf/__main__.py)
 

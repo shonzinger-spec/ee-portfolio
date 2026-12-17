@@ -1,5 +1,13 @@
 # 65 - Server-blade PSU droop load-share controller (masterless)
 
+## In plain words
+
+**Why might one power supply carry most of a shared load?**
+
+1. Two supplies feed the same bus. Each lowers its target voltage slightly as its own current increases.
+2. When demand rises, their voltage settings, wiring resistance and programmed slopes determine how the extra current divides.
+3. Compare the final current split with the predicted steady state. Matching bus voltage alone can hide an uneven load split.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#65)**
 
 [![Power supply load sharing · PSU 0 and PSU 1 · Time (s)](../docs/motion/65.gif)](https://shonzinger-spec.github.io/ee-portfolio/#65)
@@ -8,7 +16,7 @@
 
 ![Droop share](docs/img/droop_share.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a closed-loop **simulation of N parallel hot-swappable DC-DC PSUs** tied to a shared server-blade midplane bus, each running an independent **proportional droop law** in its own converter firmware: `V_cmd = V0 − m·I` — no central master controller. The averaged model integrates each output inductor (`L dI/dt = V_cmd − R_o·I − V_bus`) and the bus capacitor (`C dV/dt = ΣI − I_load(t)`) with RK4, and is tested across a **step-load jump** (10 A → 30 A) and a **hot unplug** of one PSU.
 - **Why it matters:** on a shared bus, converters without droop fight over the load (the lowest-impedance unit hogs current). Droop makes each unit's reference fall with its own current, so all units settle at the same current automatically. The sign of the droop, the inductor/bus equations, the bus capacitance, and the unplug behavior are each load-bearing — break any one and sharing or stability measurably degrades.

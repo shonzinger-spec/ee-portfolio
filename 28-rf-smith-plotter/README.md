@@ -2,7 +2,11 @@
 
 ## In plain words
 
-This example matches a complex load of 25 + j40 Ω to a 50 Ω source at 5.8 GHz. It computes two possible orders for the series and shunt components and traces how each element moves the impedance across a Smith chart.
+**How can a radio deliver more power to a load that differs from its 50-ohm feed line?**
+
+1. The design starts with a complex load impedance at 5.8 GHz and calculates combinations of two reactive components.
+2. Each component moves the apparent impedance along a different path on a Smith chart. The matching network aims for the chart center.
+3. The center represents a 50-ohm match. Follow the sweep away from the design frequency to see how quickly the match deteriorates.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#28)** · [View the source data](results/match.json)
 

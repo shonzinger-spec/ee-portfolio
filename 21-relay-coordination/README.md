@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A fault on a branch should give the nearest relay time to act before the upstream backup trips. The model calculates both operating times at each fault current so the coordination margin can be inspected directly.
+**Will the nearest relay clear a branch fault before the backup disconnects the whole feeder?**
+
+1. The study converts the same fault current into the current each relay sees through its own measuring transformer.
+2. It compares each reading with the relay pickup setting and uses a timing curve to calculate the delay before a trip.
+3. Subtract the primary delay from the backup delay. A small or negative margin flags a setting where a local fault could cause a wider outage.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#21)** · [View the source data](docs/coordination_matrix.csv)
 

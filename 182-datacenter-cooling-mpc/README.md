@@ -1,8 +1,12 @@
-# Data-center predictive cooling controller (Prompt 182)
+# Data-center predictive cooling controller
 
 ## In plain words
 
-Cooling decisions affect both electricity use and the temperatures that racks experience later. This controller looks ahead at the simulated workload and weather, compares combinations of water temperature and fan speed, and revises the plan as time advances.
+**Can a data center cool in advance of a busy period without wasting power?**
+
+1. The simulation combines a workload forecast and outside conditions with a model of temperatures across 24 racks.
+2. The controller compares possible fan speeds and water temperatures over the next several intervals. It applies the first decision and replans after the next measurement.
+3. Compare electricity use with the baseline and check the warmest rack inlet. A lower power bill is useful only if the temperature constraint also holds.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#182)** · [View the plotting code](scripts/plot_results.py)
 

@@ -1,8 +1,12 @@
-# Prompt 68 — busway finite-difference thermal model
+# 68 — busway finite-difference thermal model
 
 ## In plain words
 
-Current in a busway section depends on the racks it supplies farther down the line. This model divides the conductor into sections, calculates their electrical losses and follows how heat moves between neighboring sections and into the air.
+**Where will a long power conductor run hottest when racks draw unequal loads?**
+
+1. The model divides the conductor into short sections. Each section carries the current needed by the racks farther along the run.
+2. It calculates resistive heating in each section, heat moving between neighbors and heat escaping to the air.
+3. The temperature map shows where heat accumulates. Comparing the hottest point with the average reveals a local problem that a single temperature reading could miss.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#68)** · [View the source code](busway/model.py)
 

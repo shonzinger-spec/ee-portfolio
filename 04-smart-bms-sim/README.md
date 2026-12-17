@@ -1,5 +1,13 @@
 # 04 - Smart Battery Management System Simulator (4S Li-ion)
 
+## In plain words
+
+**Why can one battery cell overcharge while the total pack voltage looks normal?**
+
+1. Four simulated cells carry the same pack current but start with different charge levels. The model updates voltage and temperature for each cell.
+2. The controller checks the individual readings, diverts current around selected cells and can interrupt charging when a limit is reached.
+3. Compare the highest cell voltage with the sum. A low cell can mask a high one in the total, which is why the controller needs all four readings.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#04)**
 
 Four cell voltages from the charge log. Fill spans the recorded voltage range and does not measure state of charge.
@@ -8,7 +16,7 @@ Four cell voltages from the charge log. Fill spans the recorded voltage range an
 
 ![Four-cell battery protection model output](docs/img/main_py_bms.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** the "guardian" circuit of a laptop-style battery pack: it watches four lithium-ion cells and cuts off charging or discharging before they are damaged or overheat.
 - **Why it matters:** lithium-ion cells can catch fire if overcharged, so every e-bike, power tool and laptop pack has a battery management system (BMS).

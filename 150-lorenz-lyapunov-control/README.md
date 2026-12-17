@@ -2,7 +2,11 @@
 
 ## In plain words
 
-The Lorenz equations produce motion that can change sharply with small differences in state. This example first allows the system to evolve freely, then applies feedback through one equation to drive all three states toward the origin.
+**Can feedback through one equation settle three interacting, chaotic signals?**
+
+1. The program first evolves the three Lorenz states without intervention so their interaction produces an irregular trajectory.
+2. At 10 seconds it switches on a correction in the first equation. The correction is chosen so a combined measure of all three states decreases in the ideal model.
+3. Rotate the trajectory and follow it toward the origin. A single coordinate can rise briefly even while the combined measure falls.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#150)** · [View the plotting code](scripts/plot_results.py)
 

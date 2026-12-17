@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A high-voltage interlock monitor receives a repeating sequence of edges. Electrical interference can add extra transitions, while a broken loop can stop them altogether. The firmware checks the timing and order of edges before accepting them as evidence of continuity.
+**How can a controller tell a broken interlock wire from an electrical glitch?**
+
+1. A healthy loop sends a repeating signal. The monitor timestamps each rising and falling edge and checks the interval since the previous one.
+2. It rejects pulses that arrive too soon or out of sequence. A valid edge refreshes the timer used to detect a missing signal.
+3. Compare a brief noise burst with a disconnected loop. The first can produce rejected edges while the second eventually causes a timeout.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#60)** · [View the source data](output/hvil_sim.csv)
 

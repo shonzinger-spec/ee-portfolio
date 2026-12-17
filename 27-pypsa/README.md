@@ -1,5 +1,13 @@
 # 27 - IEEE 33-bus renewable dispatch study (PyPSA, synthetic profiles)
 
+## In plain words
+
+**Why might a feeder have to turn down solar generation even when customers need power?**
+
+1. The model places loads and generators on a 33-bus radial network and assigns a capacity to each branch.
+2. An optimizer chooses how much power each source supplies while balancing demand and keeping flows within the assumed limits.
+3. Trace a reduction in solar output back to a heavily loaded branch. A local transport limit can prevent useful generation from reaching demand elsewhere.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#27)**
 
 [![Solar curtailment on a 33-bus feeder · Normalized load and Solar availability · Time (h)](../docs/motion/27.gif)](https://shonzinger-spec.github.io/ee-portfolio/#27)
@@ -14,7 +22,7 @@
 
 ![Voltage band](docs/img/voltage_band.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a PyPSA planning model of the published Baran-Wu / IEEE 33-bus radial distribution feeder over one 24-hour day, with time-varying load, solar PV, wind and battery storage, and four dispatch scenarios: baseline, high-DER without storage, high-DER with storage, and a 100%-renewable-generation target.
 - **Why it matters:** adding solar and wind to a small radial feeder does not only change energy totals; it creates reverse power flow, congestion and curtailment. The useful question is not "can renewable generation exceed annual load?" but "what does the network do in the hours when the generation is available but the feeder cannot take it?"

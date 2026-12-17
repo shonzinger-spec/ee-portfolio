@@ -1,5 +1,13 @@
 # 71 - CubeSat ADCS B-dot magnetic detumbler (LEO simulation)
 
+## In plain words
+
+**How can a small satellite slow its tumble without firing a thruster?**
+
+1. A simulated magnetometer records how Earth’s magnetic field changes in the rotating spacecraft’s frame.
+2. The controller uses that change to command magnetic coils. Their interaction with the surrounding field produces a torque that changes the rotation.
+3. Run the same initial tumble with the coils disabled. The difference in spin rate over successive orbits shows how much rotation the controller removes.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#71)**
 
 The two cubes rotate at scaled rates integrated from spin magnitudes. A single display axis replaces full attitude.
@@ -10,7 +18,7 @@ The two cubes rotate at scaled rates integrated from spin magnitudes. A single d
 
 ![Bdot detumble](docs/img/bdot_detumble.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a flight-control **simulation of a CubeSat's attitude determination and control system (ADCS)** right after deployment: a 500 km circular LEO orbit, a tilted-dipole geomagnetic field model in ECI, rigid-body attitude dynamics (quaternion + body rates, RK4), a simulated magnetometer, and the classic cross-product **B-dot control law** `m = -k·Ḃ/|B|²` driving saturated magnetorquer rods, starting from a chaotic tip-off spin.
 - **Why it matters:** right after deployment a CubeSat tumbles at several rad/s and must detumble before anything else works. B-dot is the standard energy-dissipative law: it commands the rod dipole anti-parallel to the field's rotation in the body frame, so `m × B` always opposes the spin. The physics chain - orbit, dipole field, correct frame transform, live Ḃ estimator, rod saturation - each part is load-bearing; break any one and the satellite does not detumble.

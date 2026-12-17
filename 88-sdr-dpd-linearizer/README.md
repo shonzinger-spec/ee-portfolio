@@ -1,8 +1,12 @@
-# SDR Power Amplifier Digital Predistortion Linearizer (Prompt 88)
+# SDR Power Amplifier Digital Predistortion Linearizer
 
 ## In plain words
 
-A power amplifier can distort a transmitted signal and spread energy into adjacent channels. This project learns a correction to apply before amplification, then evaluates the corrected amplifier on a separate synthetic waveform.
+**Can intentionally distorting a signal make an amplifier’s output cleaner?**
+
+1. A simulated amplifier changes the signal according to its present and recent samples. The program records what went in and what came out.
+2. It fits a correction that bends the input in the opposite direction before amplification.
+3. The correction is tested on a separate generated waveform. Compare energy leaking into adjacent frequencies to see whether the improvement carries beyond the fitting data.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#88)** · [View the source data](output/adaptation_history.csv)
 

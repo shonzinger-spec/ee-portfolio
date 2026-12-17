@@ -1,5 +1,13 @@
 # 91 - IEC 61131-3 Structured Text factory conveyor sorter (virtual PLC scan)
 
+## In plain words
+
+**How does a conveyor divert one item without reacting twice to a flickering sensor?**
+
+1. The controller waits for the optical signal to stay stable before accepting an item. This filters out short transitions.
+2. A sequence of timed states extends the gate, keeps it out long enough to divert the item and then retracts it.
+3. Follow one accepted detection through the solenoid trace. A single item should produce a complete gate cycle even if the raw sensor flickers.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#91)**
 
 The sensor and actuator light up with their logic levels. The diverter moves when the solenoid switches.
@@ -10,7 +18,7 @@ The sensor and actuator light up with their logic levels. The diverter moves whe
 
 ![Sorter timeline](docs/img/sorter_timeline.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a complete Structured Text (ST) automation program conforming to the industrial IEC 61131-3 shape - `FUNCTION_BLOCK` / `PROGRAM` units, `VAR_INPUT`/`VAR_OUTPUT`/`VAR` sections, `TON` timers, `IF/ELSIF/ELSE`, time literals like `T#50MS` - for a high-speed sorting conveyor with four optical proximity sensors and three pneumatic sorting gates. Because no PLC exists here, the project also contains a small ST interpreter that parses and executes the program cycle by cycle (1 ms scan) against a virtual conveyor with a piston model, so the logic is genuinely exercised, not just eyeballed.
 - **Why it matters:** conveyor sorters live or die on three details that are easy to get wrong in code: optical sensors flicker, so a raw edge fires phantom sorts (fixed with a symmetric 50 ms debounce); a pneumatic cylinder can fail to extend, so the solenoid command alone proves nothing (fixed with a 200 ms extend-confirmation timeout that latches a jam); and a jam must stop the belt and force the gates safe, not just raise a flag. The SCADA recipe arrives as a bit pattern (`gate_pattern`, bit i = divert the next item at gate i), which only works if `AND` on INTs is bitwise, as IEC 61131-3 defines.

@@ -1,8 +1,12 @@
-# Fixed-Point 3-Band Audio Equalizer (Prompt 4)
+# Fixed-Point 3-Band Audio Equalizer
 
 ## In plain words
 
-This three-band audio equalizer uses integer arithmetic to adjust bass, midrange and treble. Each filter stage rounds its output and has a limited numeric range, so the implementation must preserve small signals while handling peaks that exceed that range.
+**Can a small processor adjust bass, mids and treble using only integer math?**
+
+1. The equalizer sends each audio sample through three filters in sequence. Each filter keeps a small history of earlier values.
+2. It uses wider intermediate sums, rounds the result and limits values that would exceed the output range.
+3. Compare frequency response and clipping as gain rises. A filter can produce the desired boost for quiet audio while running out of range on loud peaks.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#221)** · [View the source data](docs/response.csv)
 

@@ -1,8 +1,12 @@
-# Data-center bus-duct harmonic screening (Prompt 184)
+# Data-center bus-duct harmonic screening
 
 ## In plain words
 
-Server power supplies draw current at several multiples of the supply frequency. This study follows those components from individual racks through the distribution network to the shared connection, accounting for their relative phases and the impedance along the way.
+**Why can a modest harmonic current cause a large voltage disturbance in a server room?**
+
+1. The study generates current waveforms for racks on three phases and separates the contributions at each multiple of the supply frequency.
+2. It combines those contributions with their relative timing and applies the network impedance at each frequency.
+3. Compare the largest current harmonic with the largest voltage harmonic. They can occur at different frequencies because the wiring responds differently to each one.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#184)** · [View the plotting code](scripts/plot_results.py)
 

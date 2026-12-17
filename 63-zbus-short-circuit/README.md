@@ -1,5 +1,13 @@
 # 63 - Data-center short-circuit matrix (Zbus) analysis + breaker AIC check
 
+## In plain words
+
+**Would the same fault draw the same current at every point in a network?**
+
+1. The program converts line and source impedances into a network model that describes the electrical paths back to each source.
+2. It applies a simulated fault at each bus and uses the appropriate paths for a balanced fault or a fault to ground.
+3. The resulting current depends on the impedance seen from that location. Comparing peak and sustained values with equipment ratings identifies cases for further review.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#63)**
 
 [![Short-circuit levels · Three phase and Line to ground · Voltage factor](../docs/motion/63.gif)](https://shonzinger-spec.github.io/ee-portfolio/#63)
@@ -8,7 +16,7 @@
 
 ![Fault levels](docs/img/fault_levels.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** an automated **matrix-based short-circuit fault analysis** for a 480 V data-center radial network: utility source (500 MVA, X/R 15) → 2 MVA transformer (uk 6%, Dyn) → main LV switchboard bus → 100 m cable → PDU bus. It builds the **positive/negative/zero-sequence bus impedance matrices** by Ybus inversion, computes **symmetrical 3-phase and line-to-ground fault currents** plus the **asymmetrical peak** `ip = κ√2·I"k`, and verifies the installed **circuit-breaker AIC (breaking capacity) ratings** against the fault levels at each bus.
 - **Why it matters:** a breaker must interrupt the maximum fault current at its bus; if I"k exceeds its AIC rating the breaker can fail catastrophically. The sequence networks, the √3 / c-voltage factors, and the R/X-dependent κ are each load-bearing — drop one and the fault level or the safety verdict changes.

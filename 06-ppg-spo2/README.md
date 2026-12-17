@@ -1,12 +1,20 @@
 # 06 - PPG Pulse Oximetry Engine (SpO2 and Pulse Rate)
 
+## In plain words
+
+**How can a pulse oximeter separate a heartbeat from changes in room lighting?**
+
+1. The simulation generates red and infrared light readings with known pulse rates and oxygen levels. It includes background light and motion.
+2. The algorithm removes the background and divides each color’s pulsating component by its steady level. It compares the two normalized signals to estimate saturation.
+3. The synthetic reference reveals both inaccurate estimates and readings withheld during motion. These tests measure behavior on generated signals only.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#06)**
 
 [![Pulse oximetry · Infrared · Time (s)](../docs/motion/06.gif)](https://shonzinger-spec.github.io/ee-portfolio/#06)
 
 ![Pulse oximetry model output](docs/img/signal_chain.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** the signal-processing part of a pulse oximeter, the clip-on fingertip device that reports blood oxygen (SpO2) and pulse rate from red and infrared light.
 - **Why it matters:** motion and room light corrupt the raw signal, so a good device must filter them and refuse to show a number it cannot trust.

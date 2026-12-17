@@ -1,8 +1,12 @@
-# Prompt 132 — Closed-Loop Anesthesia Risk-Control Simulation
+# 132 — Closed-Loop Anesthesia Risk-Control Simulation
 
 ## In plain words
 
-This software exercise asks what happens to a feedback loop when its measurement arrives late or disappears. It separates the simulated process, monitor, controller and supervisor so each component’s response to missing information can be inspected independently.
+**What happens to a feedback controller when its monitor falls behind?**
+
+1. A dimensionless simulation sends a control request into a model whose response changes gradually. The monitor reports that response after a delay.
+2. The controller adjusts its request using the reported value. An independent supervisor checks whether the reading is valid and recent enough to use.
+3. Compare a slow but valid response with a stale reading. The example tests software behavior under uncertainty and provides no clinical dosing guidance.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#132)** · [View the source data](output/)
 

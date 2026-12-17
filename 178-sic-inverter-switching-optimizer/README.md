@@ -1,8 +1,12 @@
-# SiC traction inverter gate-resistance optimizer (Prompt 178)
+# SiC traction inverter gate-resistance optimizer
 
 ## In plain words
 
-An inverter designer can change how quickly a power transistor switches by changing its gate resistance. Faster transitions can reduce switching losses but also increase voltage overshoot. The simulation evaluates both effects over the same set of resistance values.
+**How much switching speed should an inverter trade for lower voltage spikes?**
+
+1. The model repeats the same switching conditions with different resistors in the transistor gate circuit.
+2. For each resistor it estimates transition speed, peak device voltage and energy lost during switching and conduction.
+3. Compare the loss curve with the voltage and rate-of-change limits. The lowest-loss setting may create a larger transient than the study allows.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#178)** · [View the plotting code](scripts/plot_results.py)
 

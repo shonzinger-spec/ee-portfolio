@@ -6,6 +6,17 @@
 
 ## Start here
 
+Each project starts with an engineering question and walks through the inputs, the method and how to interpret the result. Open a project for the code and test evidence, or use Signal Lab to follow a run.
+
+| Question | Project | What to look for |
+| --- | --- | --- |
+| Why does a power supply dip when demand rises? | [12 V to 5 V converter](02-sync-buck/) | Compare the voltage drop at 30 ms with the recovery that follows. |
+| How can two rotating joints draw a straight line? | [SCARA robot](94-scara-kinematics/) | Follow the tool path while the shoulder and elbow change speed. |
+| Can one flipped bit change a circuit’s answer? | [Redundant logic](72-fpga-tmr-seu/) | Compare the damaged copy with the majority vote. |
+| How do you spot a missed heartbeat? | [ECG detector](10-ecg-qrs/) | Match each detection to a known beat in a synthetic recording. |
+
+[Browse all 146 projects by field](#browse-by-field)
+
 **Interactive 3D models**
 
 Choose a preview to open Signal Lab. Drag to rotate, zoom in or use the arrow keys. Pause the signal and move the time slider to inspect the same instant in 3D. The library marks all 74 spatial views with **3D**. Board layouts stay fixed during playback.
@@ -77,10 +88,10 @@ The galleries show full project figures. Each animated preview links to a live c
 
 These projects demonstrate behavior through host tests. Open each project for the test commands and results.
 
-- [18 · Memory pool](18-memory-pool/)
-- [112 · Flash translation layer](112-flash-ftl/)
-- [114 · FreeRTOS profiler](114-freertos-profiler/)
-- [120 · Bootloader verifier](120-bootloader-verifier/)
+- [18 · Memory pool](18-memory-pool/) — What happens when embedded software runs out of memory blocks?
+- [112 · Flash translation layer](112-flash-ftl/) — How can flash storage change one logical block without losing its previous contents mid-write?
+- [114 · FreeRTOS profiler](114-freertos-profiler/) — Which embedded task uses the most processor time or comes closest to exhausting its stack?
+- [120 · Bootloader verifier](120-bootloader-verifier/) — What must a bootloader check before it accepts a firmware image?
 
 ## Verification notes
 

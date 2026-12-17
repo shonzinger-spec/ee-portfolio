@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A command sent to four output channels may be echoed correctly even when the measured current is unexpected. This logic checks both kinds of feedback, records faults by channel and signals a combined interrupt when a fault remains active.
+**How can a controller notice a failed output when the device echoes the right command?**
+
+1. The digital circuit sends the same command to four channels and collects both the returned command and a current sample from each.
+2. It checks the echoed data and electrical response separately, then records faults on the affected channels.
+3. Compare the enable bits with the combined interrupt. The interrupt says a fault exists, while the bits show which channels the logic isolated.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#200)** · [View the testbench script](scripts/waveform.sh)
 

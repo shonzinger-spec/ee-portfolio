@@ -1,8 +1,12 @@
-# 2D FDTD shielding-gap simulator (Prompt 156)
+# 2D FDTD shielding-gap simulator
 
 ## In plain words
 
-This model places a time-varying source inside a conducting enclosure and leaves a gap in one wall. It advances the electric and magnetic fields across a two-dimensional grid so the field leaking through the opening can be observed over time.
+**How much of an electromagnetic disturbance escapes through a small opening?**
+
+1. A simulated source excites a grid inside a conducting enclosure. One wall has a gap.
+2. The solver updates the electric and magnetic fields in alternating steps, allowing the disturbance to travel through the grid and reach the opening.
+3. Compare the arrival and magnitude at probes inside and outside. The field map shows why changing probe location can change the apparent shielding.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#156)** · [View the source data](output/)
 

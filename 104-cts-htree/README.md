@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A clock network has to deliver the same edge to many destinations. Equal-looking branches can still have different delays because each branch drives a different combination of wire and load capacitance. This example searches for buffer placements that reduce the spread in arrival times.
+**Why might two parts of the same chip receive a clock edge at different times?**
+
+1. The program groups clock destinations by position and connects them through a branching tree.
+2. Each branch has resistance and must charge its wire and downstream loads. The program estimates those delays for different buffer choices.
+3. Subtract the earliest arrival from the latest. The best example still has about 5.74 ps of spread against a 1 ps target, so the search exposes a missed requirement.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#104)** · [View the source data](output/cts-result.json)
 

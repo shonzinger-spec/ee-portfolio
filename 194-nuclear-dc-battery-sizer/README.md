@@ -1,8 +1,12 @@
-# Emergency DC battery sizing screen (Prompt 194)
+# Emergency DC battery sizing screen
 
 ## In plain words
 
-A backup battery may have enough total energy for an outage yet experience a large voltage drop during a short period of heavy demand. This study uses a synthetic sequence of loads to examine capacity and terminal voltage over the same duty cycle.
+**Can a backup battery supply a brief heavy load near the end of an outage?**
+
+1. The input describes which DC loads turn on and off during each part of a hypothetical outage.
+2. The sizing calculation accounts for discharge rate, aging and temperature. A second calculation follows the battery voltage as the loads change.
+3. Find the lowest voltage as well as the total energy used. A short surge can cause a voltage shortfall while the model still shows stored energy.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#194)** · [View the plotting code](scripts/plot_results.py)
 

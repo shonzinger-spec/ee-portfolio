@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A motor can produce the requested average torque and still vibrate because the torque varies within each electrical revolution. This model adds current components timed to oppose two repeating disturbances and calculates the remaining ripple.
+**Can carefully timed motor current reduce a repeating vibration?**
+
+1. The model measures torque variation against electrical angle and isolates components that repeat six and twelve times per electrical cycle.
+2. It adds a compensating current with the timing and sign needed to oppose those repeating components.
+3. Compare torque ripple over the same interval with compensation enabled and disabled. A smaller oscillation means a smoother simulated drive.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#58)** · [View the source data](output/trace.csv)
 

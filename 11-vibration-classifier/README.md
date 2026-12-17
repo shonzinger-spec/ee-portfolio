@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A rotating machine can vibrate because a shaft is out of balance, a bearing is damaged or two shafts are misaligned. This classifier uses short recordings from three simulated accelerometer axes to distinguish those patterns.
+**Can a vibration recording distinguish an unbalanced rotor from repeated impacts?**
+
+1. The generator creates short three-axis recordings for several machine conditions, with a known label for each window.
+2. The classifier compares features of the vibration, including how energy is distributed across frequencies and how sharply the signal peaks.
+3. A repeating imbalance concentrates energy near the rotation rate. Brief impacts spread it over more frequencies. The test checks these deliberately distinct synthetic patterns.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#11)** · [View the source code](vibration/synth.py)
 

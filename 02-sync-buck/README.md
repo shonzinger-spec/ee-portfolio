@@ -1,5 +1,13 @@
 # 02 - Digital Synchronous Buck Converter (12 V to 5 V / 3 A)
 
+## In plain words
+
+**How can a converter hold 5 V when the load changes?**
+
+1. A switch connects the 12 V input to an inductor for part of each cycle. The inductor and capacitor smooth the pulses into a lower output voltage.
+2. The controller compares the output with 5 V. It adjusts the fraction of each cycle spent on, using both the present voltage error and the error accumulated over time.
+3. When the load increases, the capacitor initially supplies the extra current. The depth of the voltage dip and the time to recover show how well the loop responds.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#02)**
 
 KiCad placement and copper segments with simplified packages. The view shows the fixed layout during the load step.
@@ -8,7 +16,7 @@ KiCad placement and copper segments with simplified packages. The view shows the
 
 ![Synchronous buck converter model output](docs/img/main_py_buck.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a power converter that steps 12 V down to 5 V, like the adapter that turns a car's supply into a phone charge, but with the control loop done in software on a microcontroller (a small programmable chip).
 - **Why it matters:** converters like this sit inside nearly every electronic product, and wasting less power as heat means smaller, cooler devices.

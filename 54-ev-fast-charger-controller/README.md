@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A fast charger must react to changing pack conditions while its power stage catches up with each new command. This model connects a simulated battery management system to the current controller through a stream of checksummed telemetry frames.
+**Why might a fast charger deliver less current than requested?**
+
+1. The simulated battery reports its condition to the charger. The controller chooses a current target subject to the charging limits.
+2. The power stage takes time to reach the target. As the pack changes, the controller updates the request.
+3. Compare the target with actual current during thermal stress. A falling target indicates a limit taking effect, while a gap after a step shows response lag.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#54)** · [View the source data](output/)
 

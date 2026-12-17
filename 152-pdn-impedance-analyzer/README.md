@@ -1,8 +1,12 @@
-# PDN impedance analyzer (Prompt 152)
+# PDN impedance analyzer
 
 ## In plain words
 
-A board can have plenty of total capacitance and still present a high impedance at particular frequencies. Each capacitor also has resistance and inductance, so its contribution changes as frequency rises and interacts with the other branches.
+**Why can adding more capacitors make a power rail noisier at some frequencies?**
+
+1. The calculation includes each capacitor’s resistance, inductance and mounting path as well as its capacitance.
+2. It combines all the paths in parallel and sweeps frequency. At some frequencies their opposing responses leave the network with a high impedance.
+3. A current disturbance at an impedance peak creates a larger voltage disturbance. Compare peaks with the target across the whole band before choosing a capacitor mix.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#152)** · [View the source data](output/)
 

@@ -2,7 +2,11 @@
 
 ## In plain words
 
-An interrupt request can arrive while the processor is entering another handler or already servicing one. This simulator tracks those events in clock cycles and applies priority rules to decide when each handler actually starts.
+**How long must an interrupt wait when another handler is already running?**
+
+1. The simulator places interrupt requests on a cycle-by-cycle timeline with configured priorities.
+2. A higher preemption priority can interrupt an active handler. Other pending requests wait, and subpriority helps decide which eligible request runs next.
+3. Measure the gap from request to handler entry. It includes the work already in progress and the processor’s entry and return overhead.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#116)** · [View the source data](output/trace.json)
 

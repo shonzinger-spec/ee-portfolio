@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A serial receiver gets one bit at a time and must determine where each encoded word begins. This design searches for a distinctive comma pattern, aligns the incoming stream and checks subsequent words for coding and running-disparity errors.
+**How does a receiver find byte boundaries in a continuous stream of bits?**
+
+1. The encoder maps each byte into a ten-bit pattern while tracking the balance of ones and zeros.
+2. The receiver looks for a distinctive alignment symbol, groups the stream into words and checks whether each pattern is valid for the running balance.
+3. Compare a shifted stream with a corrupted symbol. Losing the word boundary and receiving a bad code can produce different error indications.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#220)** · [View the testbench script](scripts/waveform.sh)
 

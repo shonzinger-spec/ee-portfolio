@@ -1,5 +1,13 @@
 # 67 - ATS out-of-phase sync transfer logic (embedded C template, host harness)
 
+## In plain words
+
+**How does a transfer controller know when two electricity sources are aligned?**
+
+1. The controller samples the utility and generator voltages and estimates the instants when each waveform crosses zero.
+2. The time between crossings gives frequency. The offset between corresponding crossings gives the relative position of the two waves in their cycles.
+3. Watch the permission signal as the waves drift apart. Matching voltage magnitudes alone cannot tell the controller whether the sources are aligned.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#67)**
 
 [![Transfer switch synchronization · Utility and Generator · Time (ms)](../docs/motion/67.gif)](https://shonzinger-spec.github.io/ee-portfolio/#67)
@@ -8,7 +16,7 @@
 
 ![Ats transfer](docs/img/ats_transfer.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** an embedded **C control template for a data-center Automatic Transfer Switch (ATS)** safety logic. It samples two independent voltage wave streams — an active utility grid and an idling backup generator — runs **zero-crossing detection with linear interpolation**, estimates each channel's **frequency** and the **phase angle difference** between them, and implements the **interlock**: an open-transition transfer command is allowed only when both sources are synced (frequency in band, |Δφ| ≤ 15°, voltage in window); otherwise it is **blocked** and the utility contactor stays closed. Allowed transfers execute **break-before-make** with a 5 ms dead time, so the two sources are never paralleled.
 - **Why it matters:** closing onto an out-of-phase source can destroy upstream distribution assets (huge circulating current at the moment of paralleling). The phase-matching check, the frequency/voltage windows, the dead time, and the never-both-closed sequencing are each load-bearing — break any one and a bad transfer either goes through or the contactors overlap.

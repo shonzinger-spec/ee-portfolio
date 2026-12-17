@@ -2,7 +2,11 @@
 
 ## In plain words
 
-Solar generation can change the voltage along a distribution feeder. This controller responds by requesting reactive power from an inverter. It leaves small deviations alone and limits the request when the inverter is already carrying substantial real power.
+**How much can a solar inverter correct local voltage while it is exporting power?**
+
+1. The controller compares the local voltage with a four-point response curve. Inside the central band it requests no correction.
+2. Outside that band it asks the inverter to supply or absorb reactive power. The available amount depends on how much real power the inverter already carries.
+3. Compare the request with the delivered correction. Near the inverter’s rating, the remaining capacity can be too small to meet the full request.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#16v)** · [View the plotting code](scripts/plot_results.py)
 

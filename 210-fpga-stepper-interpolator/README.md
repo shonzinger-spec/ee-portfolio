@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A four-axis move may require many pulses on one motor and only a few on another. This hardware interpolator gives all four axes a common sequence of ticks and uses an integer accumulator for each axis to decide when a pulse is due.
+**How can four motors finish a move together when each needs a different pulse count?**
+
+1. The hardware takes the largest requested step count as the length of a shared sequence of ticks.
+2. On each tick an accumulator for each axis adds that axis’s requested distance. Crossing the common threshold emits a step and keeps the remainder.
+3. Count each output’s pulses when the move finishes. A short axis should spread its fewer steps across the move instead of finishing early and waiting.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#210)** · [View the testbench script](scripts/waveform.sh)
 

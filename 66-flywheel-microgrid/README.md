@@ -1,8 +1,12 @@
-# Prompt 66 — flywheel-supported microgrid recovery
+# 66 — flywheel-supported microgrid recovery
 
 ## In plain words
 
-A flywheel can supply energy while an engine starts after the utility supply disappears. This simulation follows the interval from the initial loss through generator synchronization and load transfer, tracking how much energy remains available during the transition.
+**Can a spinning flywheel keep a microgrid running while the backup engine starts?**
+
+1. The utility supply disappears while the simulated load continues drawing power. The initial shortage pulls grid frequency down.
+2. The flywheel releases stored rotational energy through an inverter while the engine starts and ramps up.
+3. Compare the lowest frequency with the remaining flywheel energy when the engine takes over. Both determine whether the modeled gap can be covered.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#66)** · [View the source data](output/transient.csv)
 

@@ -1,5 +1,13 @@
 # 77 - MIL-STD-1553B-style avionics bus protocol handler (BC / RT / BM simulator)
 
+## In plain words
+
+**How can a receiver tell a valid avionics message from a malformed one?**
+
+1. The transmitter represents each bit with a timed transition and adds a synchronization pattern and parity bit to each word.
+2. The receiver checks the transitions, identifies the word type and checks parity before interpreting the fields.
+3. An injected timing error and a parity error exercise different checks. Their reported causes help distinguish a damaged waveform from an inconsistent word.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#77)**
 
 [![Avionics bus timing · Bus · Half-bit](../docs/motion/77.gif)](https://shonzinger-spec.github.io/ee-portfolio/#77)
@@ -8,7 +16,7 @@
 
 ![Bus waveform](docs/img/bus_waveform.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a data-link-layer **simulator** of a deterministic avionics bus in the style of MIL-STD-1553B: a primary **Bus Controller (BC)** runs a cyclic schedule of messages, **Remote Terminals (RTs)** answer with flight-surface sensor payloads and a status word, and a passive **Bus Monitor (BM)** logs every word without ever driving the bus. Words are 20 bit-times at 1 Mbps with **Manchester II bi-phase** encoding (bit 1 = high-to-low), a 3-bit-time sync (distinct for command vs data), and an **odd parity** bit; a dead RT triggers the **response-timeout** path (14 us), one retry, then a fault flag.
 - **Why it matters:** determinism is the whole point of this bus class - the BC must know exactly when an RT is allowed to talk, every word must be unambiguous on the wire (sync + Manchester + parity), and a silent RT must be detected by timeout, not by guessing. Getting the Manchester convention backwards, the parity even, the sync swapped, or the timeout disabled breaks exactly those guarantees.

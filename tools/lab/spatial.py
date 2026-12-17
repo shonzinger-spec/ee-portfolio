@@ -19,10 +19,12 @@ def write(name, value):
 
 
 def intro(folder):
-    raw = (folder/'README.md').read_text().split('## In plain words')[1].strip().splitlines()[0]
-    raw = raw.removeprefix('- **What it is:** ').replace('**', '').replace('`', '')
-    raw = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', raw)
-    return raw[0].upper()+raw[1:]
+    section = (folder/'README.md').read_text().split('## In plain words', 1)[1].strip()
+    question, steps, _ = section.split('\n\n', 2)
+    lines = steps.splitlines()
+    if len(lines) != 3 or any(not line.startswith(f'{i}. ') for i, line in enumerate(lines, 1)):
+        raise ValueError(f'Expected three steps in {folder}')
+    return '\n\n'.join([question.strip('*'), *(line[3:] for line in lines)])
 
 
 write('about.json', {k: intro(v) for k, v in folders.items()})

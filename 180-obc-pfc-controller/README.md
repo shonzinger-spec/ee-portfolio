@@ -1,8 +1,12 @@
-# EV OBC dual-boost digital PFC controller (Prompt 180)
+# EV OBC dual-boost digital PFC controller
 
 ## In plain words
 
-This digital controller coordinates two boost stages in an onboard charger. It samples the incoming measurements, calculates how much current the stages should draw and commits a new pair of duty commands together. The sequencing keeps both outputs tied to the same set of inputs.
+**How does an onboard charger keep two switching stages working from the same measurement?**
+
+1. The circuit accepts a set of digital voltage and current samples and calculates the current the charger should draw at that instant.
+2. It compares that request with the two measured currents and calculates the fraction of each cycle that each switch should conduct.
+3. Both commands become available together. Count the clocks between sample acceptance and the update to see whether the controller finishes in time.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#180)** · [View the testbench script](scripts/waveform.sh)
 

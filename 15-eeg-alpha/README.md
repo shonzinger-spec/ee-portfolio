@@ -1,5 +1,13 @@
 # 15 - EEG alpha-wave neurofeedback isolator (synthetic sessions)
 
+## In plain words
+
+**When is an apparent increase in brain-wave activity actually a bad recording?**
+
+1. A synthetic EEG mixes several rhythms with background noise, blinks and electrode faults.
+2. The processor measures energy in the alpha band and checks whether artifacts make the window unreliable.
+3. Compare a clean increase in alpha with a contaminated window. Withholding a score distinguishes missing evidence from a low relaxation estimate.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#15)**
 
 [![EEG alpha rhythm · O1 electrode · Time (s)](../docs/motion/15.gif)](https://shonzinger-spec.github.io/ee-portfolio/#15)
@@ -14,7 +22,7 @@
 
 ![Multichannel trace](docs/img/multichannel_trace.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a program that simulates 10-electrode EEG recordings of a person alternating between eyes-open and eyes-closed rest, plus the real-time signal processing that turns the 8-12 Hz alpha rhythm into a "relaxation" alert - the loop a consumer neurofeedback headband runs.
 - **Why it matters:** alpha power over the occipital lobe rises within a couple of seconds of closing the eyes (the Berger effect) and collapses when attention returns. Isolating that band while ignoring blinks, mains hum, dead electrodes and drowsiness is the whole engineering problem of consumer EEG.

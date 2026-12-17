@@ -2,7 +2,11 @@
 
 ## In plain words
 
-This project asks how a regulated buck converter reacts when its operating point changes slightly. It models the current loop and voltage feedback together, including losses in the inductor and capacitor that affect the shape of the response.
+**How does a small load disturbance travel through a converter’s control loops?**
+
+1. The model starts from a steady operating point and approximates how small changes affect inductor current and capacitor voltage.
+2. The inner loop controls current while the voltage loop adjusts the current request. The calculation includes losses in the inductor and capacitor.
+3. A load step shows the output deviation and any ringing. The approximation is most useful near the operating point where it was derived.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#24)** · [View the source code](run_analysis.py)
 

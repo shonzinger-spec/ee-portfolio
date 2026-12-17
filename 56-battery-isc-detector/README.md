@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A small internal leakage path can drain one cell faster than its neighbors. The estimator uses pack telemetry to track each cell’s capacity and self-discharge, then compares their behavior to identify an outlier.
+**Can battery measurements reveal a cell that slowly discharges itself?**
+
+1. The simulation creates pack current, cell voltages and temperatures while changing the leakage path inside a cell.
+2. A filter predicts each voltage and uses the difference from the simulated measurement to revise its estimates of capacity and leakage.
+3. Persistent changes trigger a flag. Compare the estimated leakage resistance with the hidden value used by the generator to see how long detection takes.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#56)** · [View the source code](battery_isc/__main__.py)
 

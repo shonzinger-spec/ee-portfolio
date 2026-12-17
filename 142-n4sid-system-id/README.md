@@ -2,7 +2,11 @@
 
 ## In plain words
 
-The identification algorithm receives a record of inputs and outputs from a system with multiple channels. It estimates a smaller set of hidden states that can explain how earlier inputs influence later outputs, then fits the equations that connect those states.
+**Can a system’s internal dynamics be inferred from a log of commands and responses?**
+
+1. The program aligns input and output samples and arranges overlapping stretches of the log into past and future blocks.
+2. It finds patterns in the past that help explain future outputs and fits equations for how those patterns evolve under each input.
+3. Compare predicted and recorded responses. A persistent pattern in the errors suggests that the fitted model left some behavior unexplained.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#142)** · [View the plotting code](scripts/plot_results.py)
 

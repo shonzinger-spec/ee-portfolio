@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A remote joystick sends motion commands across a delayed connection and receives force feedback when the remote end touches a virtual wall. The experiment compares sending the delayed force directly with encoding motion and force together as wave variables.
+**Why can a remote joystick vibrate when its operator touches a virtual wall?**
+
+1. The model sends motion to a remote actuator and returns the force from a simulated wall. Network delay shifts that force relative to the operator’s motion.
+2. One run returns the force directly. Another encodes force and velocity together as traveling waves before sending them through the delay.
+3. Compare oscillations and stored energy in both runs. The plots show the tradeoff between a stable interaction and how closely the remote end follows the joystick.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#208)** · [View the source code](main.py)
 

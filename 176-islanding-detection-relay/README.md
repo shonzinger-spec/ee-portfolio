@@ -1,8 +1,12 @@
-# Microgrid islanding relay simulation (Prompt 176)
+# Microgrid islanding relay simulation
 
 ## In plain words
 
-When local generation closely matches demand, a disconnected microgrid can briefly maintain ordinary voltage and frequency. This simulation tests whether a small deliberate change in inverter output reveals the loss of the grid connection.
+**How can a relay recognize a disconnected grid when local supply and demand happen to match?**
+
+1. The inverter model adds a small known variation to its commands. A connected grid and an isolated local network respond differently to that variation.
+2. The relay checks whether the measured frequency repeatedly follows the injected pattern.
+3. Compare the response before and after separation. Ordinary voltage and frequency readings can remain close to normal even when the correlation changes.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#176)** · [View the plotting code](scripts/plot_results.py)
 

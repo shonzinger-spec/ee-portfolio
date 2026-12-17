@@ -1,8 +1,12 @@
-# Transformer inrush and tap sag (Prompt 186)
+# Transformer inrush and tap sag
 
 ## In plain words
 
-A transformer can draw a large transient current when a breaker closes, even before its normal load changes. This simulation varies the instant of closing and tracks how the resulting current affects other loads connected to the same supply.
+**Why do nearby loads see a voltage dip when a transformer first switches on?**
+
+1. A circuit simulation closes a breaker at several points in the supply cycle while accounting for magnetism already present in the transformer core.
+2. Some combinations push the core into saturation and produce a large startup current. That current causes a voltage drop across the shared supply path.
+3. Compare the first current peaks with the lowest voltage at each nearby tap. Changing only the closing instant separates this effect from a change in load.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#186)** · [View the plotting code](scripts/plot_results.py)
 

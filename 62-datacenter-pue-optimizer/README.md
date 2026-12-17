@@ -2,7 +2,11 @@
 
 ## In plain words
 
-Cooling a data center consumes part of the power delivered to the building. This optimizer uses hourly weather and computing demand to compare cooling configurations, including periods when outdoor conditions allow the economizer to carry part of the load.
+**When can outside air reduce the cost of cooling a data center?**
+
+1. An hourly forecast supplies equipment load, air temperature and humidity. The model estimates how much cooling evaporation can provide.
+2. It compares feasible cooling settings for the same workload and estimates the extra facility power each needs.
+3. Divide facility power by computing power to compare overhead. Two hours with the same air temperature can have different cooling costs because humidity changes the available cooling.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#62)** · [View the source data](output/dispatch.csv)
 

@@ -2,7 +2,11 @@
 
 ## In plain words
 
-Before a bootloader transfers control to a firmware image, it has to establish that the image is authentic, current enough and mapped to an allowed region. This C example makes that decision on a host computer without starting the supplied program.
+**What must a bootloader check before it accepts a firmware image?**
+
+1. The verifier reads the image header, checks sizes and permitted memory locations, and compares the version with the allowed minimum.
+2. It hashes the payload and verifies the signature against the trusted public key. Each check answers a different question about the image.
+3. A correctly signed older image can still fail the version check. The test separates authorization, integrity and rollback protection.
 
 **What the tests check**
 

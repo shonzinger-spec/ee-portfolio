@@ -1,8 +1,12 @@
-# Prompt 78 — RTG isotope and thermocouple decay model
+# 78 — RTG isotope and thermocouple decay model
 
 ## In plain words
 
-A radioisotope generator loses heat input as its fuel decays. Its electrical output also depends on the temperature difference across the thermocouples and how their properties change with age. The model follows both effects over 50 years.
+**Why can a spacecraft power source lose electrical output faster than it loses heat?**
+
+1. The model follows radioactive heat production over 50 years and estimates temperatures on the two sides of a thermoelectric converter.
+2. The temperature difference produces a voltage. Internal resistance and the connected load determine how much useful power reaches the output.
+3. Compare the heat and electrical power curves. As the temperature difference shrinks, the converter’s ability to turn the remaining heat into electricity changes too.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#78)** · [View the source data](output/mission_curve.csv)
 

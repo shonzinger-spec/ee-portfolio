@@ -1,5 +1,13 @@
 # 81 - RF LC matching network synthesis utility (L / Pi / T to 50 ohm + VSWR)
 
+## In plain words
+
+**Which combination of coils and capacitors makes a radio load look matched?**
+
+1. The calculator takes a load impedance, a source impedance and an operating frequency.
+2. It solves alternative arrangements of inductors and capacitors, then independently calculates the input impedance of each candidate.
+3. A candidate is useful when the source sees the desired resistance and little residual reactance. The component values show how different networks can reach the same match.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#81)**
 
 [![LC matching networks · L match and Pi match · Frequency(GHz)](../docs/motion/81.gif)](https://shonzinger-spec.github.io/ee-portfolio/#81)
@@ -8,7 +16,7 @@
 
 ![Vswr curves](docs/img/vswr_curves.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** an algebraic synthesis tool that takes an arbitrary complex load impedance - here a highly reactive antenna-like 30 + j40 ohm at 2.4 GHz - and solves in closed form for the exact L and C component values of an **L**, **Pi**, or **T** matching network that presents 50 ohm at the input. It also maps **VSWR curves** versus frequency for each synthesized network.
 - **Why it matters:** a mismatched antenna reflects power (here VSWR = 3.0 bare). The matching network must transform the complex load to exactly 50 + j0 at the design frequency - which is only true if the solver handles the load *reactance* correctly (absorbing X_L into a series arm, or carrying the load susceptance through the Pi transform) and if the components then disperse with frequency by the true physical laws (X_L = wL, X_C = -1/(wC)). Getting the Q formulas, the virtual-resistance transforms, or the L/C laws wrong leaves residual mismatch that the VSWR curve exposes.

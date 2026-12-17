@@ -1,5 +1,13 @@
 # 141 - DICOM-shaped spatial filter and PHI scrubber (synthetic slices)
 
+## In plain words
+
+**How do you smooth a synthetic scan without blurring an important boundary?**
+
+1. The program averages neighboring pixels with greater weight near the center. A second operation finds places where intensity changes sharply.
+2. It adds detail back on the bright side of selected edges. A separate metadata check limits which fields survive the example export.
+3. Compare a row that crosses a boundary with a row through a uniform region. The useful combination is less variation in the flat area and a clear transition at the edge.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#141)**
 
 Height represents synthetic CT values across eight sampled rows of one slice. Gold marks the selected row.
@@ -14,7 +22,7 @@ Height represents synthetic CT values across eight sampled rows of one slice. Go
 
 ![Mri enhancement](docs/img/mri_enhancement.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a dependency-light Python utility for 2-D grayscale arrays shaped like CT or MRI pixel matrices and a DICOM-shaped metadata dictionary. It smooths tissue noise with an adjustable Gaussian, finds bone boundaries with Sobel gradients, sharpens only the high-intensity side of those boundaries, and runs a strict metadata anonymization loop.
 - **Why it matters:** a PACS-side image utility has two failure modes that matter: a smoothing filter that quietly moves the anatomy it is supposed to preserve, and a "de-identified" export that still carries a name in an obscure tag, a comment, or a nested value. This project makes both explicit: the Gaussian and Sobel kernels are hand-written and hand-checked, and metadata is treated as default-deny - only listed technical tags survive.

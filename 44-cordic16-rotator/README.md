@@ -2,7 +2,11 @@
 
 ## In plain words
 
-This digital circuit converts an angle into sine and cosine using a sequence of shifts and additions. Successive stages refine the angle, allowing different input angles to move through the circuit at the same time.
+**How can digital hardware rotate a vector using shifts and additions?**
+
+1. The circuit maps the requested angle into a quadrant it can handle and starts with a vector and a remaining angle.
+2. Each stage makes a smaller clockwise or counterclockwise turn. Shifting the coordinates supplies the scaled terms needed for each update.
+3. After 15 stages the output coordinates approximate the desired rotation. Compare them with the ideal coordinates to see the effect of finite precision.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#44)** · [View the testbench script](scripts/waveform.sh)
 

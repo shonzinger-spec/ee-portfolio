@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A pump can respond differently to the same command at low and high flow. This controller changes its gains with the operating point. A second controller keeps the gains from the middle of the range so the two approaches can be compared.
+**Why does a pump respond well at one flow rate and poorly at another?**
+
+1. The pump model changes its sensitivity and response time with the operating point.
+2. The controller looks up feedback settings for nearby flow targets and blends them as the requested flow changes. It also accounts for the actuator reaching its limits.
+3. Compare tracking at low and high flow. A change in settling time or overshoot shows where a single set of gains would struggle.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#146)** · [View the source code](gainpid/model.py)
 

@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A motor can produce a repeating position error as its rotor passes particular angles. This servo model uses a table of predicted cogging torque to compensate for that pattern and repeats the motion with two different payload inertias.
+**Why can a servo miss the same position by a small amount on every revolution?**
+
+1. The simulation moves a motor with different payloads and includes a magnetic disturbance that repeats with shaft position.
+2. An outer loop requests motion corrections and faster current loops produce torque. A lookup table adds compensation based on the current angle.
+3. Compare the error with the table on and off for the same load. Repeating error that remains after compensation points to other limits in the model.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#202)** · [View the source code](foc_servo.py)
 

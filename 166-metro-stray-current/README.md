@@ -1,8 +1,12 @@
-# Metro depot stray-current model (Prompt 166)
+# Metro depot stray-current model
 
 ## In plain words
 
-Some return current from an electric train can travel through the trackbed and surrounding soil instead of staying in the rail. This model follows the alternative paths through a network representing the rail, concrete, reinforcement and ground.
+**Where can current leave a metro rail instead of returning through the intended path?**
+
+1. The model places moving current sources along a rail connected through the trackbed to reinforcement and soil.
+2. It represents the possible return paths as resistors and solves for their voltages as the trains move.
+3. Use voltage differences to follow leakage into the surrounding material. The point of greatest leakage can move even when the rail layout stays fixed.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#166)** · [View the plotting code](scripts/plot_results.py)
 

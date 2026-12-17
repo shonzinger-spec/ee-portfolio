@@ -1,8 +1,12 @@
-# Prompt 128 — Reduced HVDC LCC Link Simulator
+# 128 — Reduced HVDC LCC Link Simulator
 
 ## In plain words
 
-This model follows power from one AC system through a DC link to another AC system. When the receiving voltage changes, the converter controller changes its firing angle, and the link current takes time to respond.
+**How does a high-voltage DC link respond when the AC supply weakens?**
+
+1. The model starts from three AC phase voltages and estimates the voltage available to the converters at each end of the link.
+2. It calculates how the difference between the two DC terminal voltages changes line current. A feedback loop adjusts switching timing to track the requested power.
+3. Compare moderate and severe disturbances. A controller can change timing quickly while the current and available transfer power still take time to recover.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#128)** · [View the source data](output/)
 

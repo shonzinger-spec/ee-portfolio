@@ -1,8 +1,12 @@
-# Hybrid tram energy storage model (Prompt 168)
+# Hybrid tram energy storage model
 
 ## In plain words
 
-A tram draws short bursts of power when it accelerates and returns power when it brakes. The controller assigns the slower changes to the battery and asks an ultracapacitor to handle the faster part of the demand.
+**Can a capacitor absorb the sharp power bursts that would otherwise reach a tram battery?**
+
+1. The simulation reads signed power demand, including braking intervals when energy flows back into storage.
+2. A filter sends slower changes to the battery and the remaining fast pulses to the ultracapacitor. Both have power and stored-energy limits.
+3. Compare battery peaks with the battery-only case. If the capacitor fills or empties, its ability to absorb the next burst changes.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#168)** · [View the plotting code](scripts/plot_results.py)
 

@@ -2,7 +2,11 @@
 
 ## In plain words
 
-Water has to pass through the first tank before a change in inlet flow reaches the second. The outer controller watches the downstream level and requests a flow rate. A faster inner controller adjusts the valve to deliver that flow as supply pressure varies.
+**Why does the second tank keep filling after the inlet valve changes?**
+
+1. Water entering the first tank changes its level and therefore the rate at which water reaches the second tank.
+2. A slower controller watches the downstream level and requests a flow. A faster controller adjusts the inlet to achieve that request.
+3. Follow a change through both levels. Water stored upstream explains why a quick inlet correction can take much longer to appear downstream.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#98)** · [View the plotting code](scripts/plot_results.py)
 

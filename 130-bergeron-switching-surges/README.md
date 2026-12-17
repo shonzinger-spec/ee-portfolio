@@ -1,8 +1,12 @@
-# Prompt 130 — Bergeron Switching Surge Simulator
+# 130 — Bergeron Switching Surge Simulator
 
 ## In plain words
 
-Closing a breaker launches a voltage wave along a transmission line. The remote end sees the change only after the wave travels the length of the line. A reflection then travels back toward the source and can overlap later waves.
+**Why can the far end of a line see a larger voltage than the source applies?**
+
+1. The model closes a breaker at a chosen point on an AC waveform. The resulting voltage change travels down the line with a finite delay.
+2. At the remote end, part of the wave reflects. The arriving and reflected waves add together before the reflection travels back.
+3. Compare the first remote peak across closing angles. Its timing reveals travel delay, and its height shows the effect of wave overlap.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#130)** · [View the source data](output/)
 

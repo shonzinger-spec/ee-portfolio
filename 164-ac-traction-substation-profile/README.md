@@ -1,8 +1,12 @@
-# AC traction substation profile (Prompt 164)
+# AC traction substation profile
 
 ## In plain words
 
-Two freight trains change where they draw or return power as they move along an electrified corridor. The model calculates the resulting voltage at the trains and how unevenly the substations load the upstream three-phase supply.
+**How do two moving freight trains change the load on neighboring substations?**
+
+1. The timetable gives each train a position and a power request at every sample. Braking can make the request negative as energy returns to the line.
+2. The model updates electrical distances to substations and solves for current and voltage at the train connections.
+3. Compare train voltage with upstream phase loading. The same total demand can produce different results when the trains draw power at different locations.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#164)** · [View the plotting code](scripts/plot_results.py)
 

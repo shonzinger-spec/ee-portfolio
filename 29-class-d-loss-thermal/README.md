@@ -1,5 +1,13 @@
 # 29 - Synthetic Class-D half-bridge loss and thermal calculator
 
+## In plain words
+
+**Why does a switching amplifier warm up even when its output sounds clean?**
+
+1. The simulation turns the audio signal into switching pulses and passes them through an output filter.
+2. It adds losses from conducting current, switching the transistors and driving their gates. The thermal model feeds temperature changes back into the loss calculation.
+3. Compare efficiency at low and high output levels. Some switching costs remain even when the amplifier delivers little useful power.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#29)**
 
 [![Class-D amplifier losses · Efficiency · Input amplitude](../docs/motion/29.gif)](https://shonzinger-spec.github.io/ee-portfolio/#29)
@@ -14,7 +22,7 @@
 
 ![Thermal feedback](docs/img/thermal_feedback.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a deterministic Python simulator for a hypothetical three-level Class-D half-bridge amplifier. It turns a sine-wave command into a switching waveform, runs that waveform through an LC output filter with capacitor ESR, accounts for each loss bucket, and then heats the switching devices until their temperature-dependent on-resistance and temperature agree.
 - **Why it matters:** amplifier design is a trade-off. A lower on-resistance reduces conduction heat, but a hotter device raises its resistance again. Faster switching can make the output easier to filter, but it also increases transition loss and gate-drive demand. A model that shows those links in one place is more useful than separate spreadsheets that can silently disagree.

@@ -1,8 +1,12 @@
-# PCB thermal-via optimizer (Prompt 158)
+# PCB thermal-via optimizer
 
 ## In plain words
 
-A thermal via creates a conductive path between board layers. This optimizer adds one via at a time and evaluates where the next connection would reduce the modeled hot spot most. Each addition changes the heat paths available to the next one.
+**Where will another copper via do the most to cool a circuit board?**
+
+1. The program divides three board layers into cells connected by thermal resistances and calculates the starting temperature distribution.
+2. It tries adding a copper path between layers at candidate sites and keeps the location that most reduces the modeled chip temperature.
+3. Compare the temperature drop after the first via with the drop after the last. The changing benefit helps decide when extra holes are of little use.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#158)** · [View the source data](output/)
 

@@ -1,5 +1,13 @@
 # 85 - Silicon photonics MZI modulator (carrier-plasma dispersion model)
 
+## In plain words
+
+**How can an electrical signal change the brightness of light in a chip?**
+
+1. A splitter sends light down two paths. Applying a voltage changes the speed and loss of light in the active path.
+2. When the paths meet again, the difference in the waves’ phases determines how strongly they reinforce or cancel each other.
+3. Follow the power curve as voltage changes. The brightest and darkest points show the usable contrast of the modeled modulator.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#85)**
 
 Two optical paths recombine at the gold output. Its radius tracks transmitted power.
@@ -10,7 +18,7 @@ Two optical paths recombine at the gold output. Its radius tracks transmitted po
 
 ![Mzi transfer and rf](docs/img/mzi_transfer_and_rf.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a physics-based behavioral model of a silicon Mach-Zehnder interferometer (MZI) electro-optic modulator: the Soref-Bennett carrier-plasma dispersion equations turn injected carrier density into a refractive-index change and an absorption change, which become a phase shift and an insertion-loss penalty in one MZI arm; a first-order carrier-lifetime low-pass gives the dynamic response to an RF drive; the output field, modulation depth and chirp factor are evaluated from the MZI transfer.
 - **Why it matters:** in silicon photonics the free-carrier plasma effect is what makes a phase shifter work at all - and it couples phase and loss, which is exactly what produces chirp (the frequency sweep of the modulated light) and sets the insertion-loss penalty. The dynamic limit is set by carrier lifetime: past ~1/(2 pi tau) the phase can no longer follow the drive, and the modulation depth rolls off. Getting the dN^0.8 power law, the phase/loss coupling, or the low-pass wrong changes every headline number.

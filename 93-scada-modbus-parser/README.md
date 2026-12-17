@@ -1,5 +1,13 @@
 # 93 - Modbus TCP frame parser and SCADA traffic monitor (synthetic capture)
 
+## In plain words
+
+**How can a monitoring system tell which device requests received valid replies?**
+
+1. The parser reads each Modbus message header to determine its length, destination and transaction number.
+2. It checks the requested operation and its data fields against the rules for that operation. It then pairs replies with requests using their identifiers.
+3. A malformed reply and a missing reply leave different evidence. The summary separates format errors from transactions that never received a matching answer.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#93)**
 
 [![Modbus traffic analysis · Cumulative faults · Frame index](../docs/motion/93.gif)](https://shonzinger-spec.github.io/ee-portfolio/#93)
@@ -12,7 +20,7 @@
 
 ![Traffic timeline](docs/img/traffic_timeline.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a program that ingests raw Modbus/TCP traffic as hex character streams, validates every frame field-by-field (transaction id, protocol id, length field, unit id, function code and its per-function data rules), flags malformed frames with machine-readable error codes, and reports stream statistics - per-function-code counts, fault categories, and which responses actually answered which requests (transaction-ID pairing).
 - **Why it matters:** Modbus/TCP is the most widely used industrial control protocol on plant networks, and it has no authentication or framing redundancy beyond its own length field - a SCADA monitor's entire value is telling a legitimate write-single-coil from a corrupted length field that silently swallows the next three frames. The classic parser bugs are all here: accepting a non-zero protocol id, trusting a length field that disagrees with the actual bytes, letting illegal quantities (0, or 126 registers where the spec stops at 125) through, missing the FC5 coil-state rule (only 0x0000/0xFF00 exist), mishandling exception frames, and - the subtle one - failing to resolve FC5/FC6 responses, which are byte-identical echoes of their requests, from the requests themselves.

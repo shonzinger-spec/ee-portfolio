@@ -2,7 +2,11 @@
 
 ## In plain words
 
-Two I²C controllers can try to send different bytes on the same pair of wires. A transmitter that releases the data line for a high bit but observes a low bit has lost arbitration and must yield to its peer.
+**What happens when two devices try to control the same pair of wires?**
+
+1. Each transmitter can pull the shared data line low or release it. A released line rises only if nobody else holds it low.
+2. While sending a byte, each controller checks the actual line during the clock’s high phase.
+3. A controller that releases the line but reads zero knows another device has won. It stops transmitting so the winning byte can finish.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#46)** · [View the testbench script](scripts/waveform.sh)
 

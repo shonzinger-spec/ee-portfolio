@@ -2,7 +2,11 @@
 
 ## In plain words
 
-An ideal voltage follower would reproduce its input exactly. This simulated amplifier has finite bandwidth and a limited ability to supply current. The test circuits separate those effects so a distorted output can be traced to a particular constraint.
+**When does a real amplifier stop behaving like an ideal gain block?**
+
+1. The circuit model gives the amplifier limited gain and bandwidth, along with small input errors and noise.
+2. Separate simulations vary the input frequency and operating conditions so each limitation can be examined on its own.
+3. A gain drop at high frequency points to bandwidth. An output shift with a steady input points to a different source of error, such as offset or bias current.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#25)** · [View the plotting code](scripts/plot_results.py)
 

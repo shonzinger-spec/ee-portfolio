@@ -1,8 +1,12 @@
-# Reactor point-kinetics and rod-control simulation (Prompt 192)
+# Reactor point-kinetics and rod-control simulation
 
 ## In plain words
 
-This numerical example compares two responses to a change in a simulated power target. One run keeps the modeled actuator fixed. The other lets a feedback controller respond while the simplified dynamics and temperature states evolve.
+**How does a simulated control rod respond when the requested power falls?**
+
+1. A numerical model links neutron population and temperature changes. A sampled controller compares the model response with a lower target.
+2. The controller requests changes in rod position, which are represented in discrete steps. A comparison run holds the rod stationary.
+3. Compare the two normalized responses after the target change. The difference isolates feedback in this simplified educational model.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#192)** · [View the plotting code](scripts/plot_results.py)
 

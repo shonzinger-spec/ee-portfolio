@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A small embedded system needs to know which tasks consume processor time and which are running out of stack space. This profiler records task switches, measures elapsed cycles and queues diagnostics so another part of the system can send them later.
+**Which embedded task uses the most processor time or comes closest to exhausting its stack?**
+
+1. The profiler records a cycle count when a task starts running and again when another task takes over.
+2. It attributes elapsed cycles to the outgoing task and checks how much stack space remains untouched and whether boundary markers are intact.
+3. The report separates processor demand from memory pressure. A rarely scheduled task can still need a large stack during a single call.
 
 **What the tests check**
 

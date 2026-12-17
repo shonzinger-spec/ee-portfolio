@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A base station serving eight users has to shape each transmission so it reaches the intended receiver while limiting interference to the others. This simulation compares two ways of weighting the same 64 antennas under a shared transmit-power budget.
+**How can one antenna array send different messages to eight receivers at once?**
+
+1. The simulation describes how a signal from each of 64 antennas reaches each receiver.
+2. One method chooses antenna weights to cancel interference. The other balances cancellation against the effect of noise. Both use the same total transmit power.
+3. Compare how much information the users receive per unit of bandwidth as noise changes. Check individual users too, since a high total can hide a weak connection.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#212)** · [View the source code](main.py)
 

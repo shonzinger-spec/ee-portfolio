@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A flyback transformer designer has to choose a core, winding and air gap together. The search rejects combinations that violate the model’s constraints, then ranks the remaining candidates so their losses can be compared.
+**Which transformer design wastes the least power while meeting the electrical constraints?**
+
+1. The search combines candidate cores, winding counts, air gaps and wire sizes from the design inputs.
+2. It checks whether the windings fit and the core stays within its limits, then estimates heating in both the wire and the magnetic material.
+3. Compare the two loss terms for each surviving design. Adding turns can reduce magnetic stress while increasing wire resistance.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#26)** · [View the source data](results/design.json)
 

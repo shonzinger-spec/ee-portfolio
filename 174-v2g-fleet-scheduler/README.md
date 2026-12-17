@@ -1,8 +1,12 @@
-# EV fleet V2G day-ahead scheduler (Prompt 174)
+# EV fleet V2G day-ahead scheduler
 
 ## In plain words
 
-A fleet operator can shift charging into lower-cost hours only while each vehicle is connected and still able to reach its departure target. This scheduler considers those individual constraints alongside the shared limits on importing and exporting power.
+**Can a fleet shift charging to cheaper hours and still have every car ready on time?**
+
+1. Each simulated vehicle has a connection window, starting charge, departure target and limits on energy transfer.
+2. The optimizer chooses hourly charging and discharge amounts for 1,000 vehicles while respecting the shared grid connection and individual battery limits.
+3. Compare the schedule with charging as early as possible. Check departure charge and fleet peaks alongside the cost to see what the schedule achieves.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#174)** · [View the plotting code](scripts/plot_results.py)
 

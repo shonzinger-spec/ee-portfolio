@@ -58,6 +58,10 @@ footer{padding:32px 0 40px}
 .toolbar button{pointer-events:auto;background:#102c46;border-color:#42607a;min-width:34px;min-height:34px;padding:6px}
 .toolbar button:hover{border-color:#5ce3de}
 #stage:not([hidden])+.screen #plot{height:145px;flex:none}
-#caption,.description p{margin:0;color:var(--dim);font-size:15px;line-height:1.6}
+#caption,.description ol{margin:0;color:var(--dim);font-size:15px;line-height:1.6}
 .description{max-width:78ch}
 @media(max-width:600px){.toolbar{font-size:11px;inset:6px 6px auto}#space{height:320px}}
+
+.description ol{padding-left:1.5rem}
+.description li{padding-left:.35rem;margin-bottom:.55rem}
+.description li::marker{font-weight:700;color:var(--blue)}

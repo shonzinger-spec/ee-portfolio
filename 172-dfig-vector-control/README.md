@@ -1,8 +1,12 @@
-# DFIG stator-flux vector control (Prompt 172)
+# DFIG stator-flux vector control
 
 ## In plain words
 
-Wind speed changes the power available to a generator. This simulation turns each wind step into a power reference, then uses a rotating coordinate system to control the generator’s rotor currents and follow that reference.
+**How does a wind generator follow changing wind while controlling power sent to the grid?**
+
+1. A turbine model uses wind and rotor speed to calculate the requested real power.
+2. The controller expresses measured electrical quantities in a rotating reference frame. It adjusts rotor currents to influence useful power and reactive power separately.
+3. Compare requested and exported power after a wind change. Their separation shows how quickly the electrical control can follow the turbine model.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#172)** · [View the plotting code](scripts/plot_results.py)
 

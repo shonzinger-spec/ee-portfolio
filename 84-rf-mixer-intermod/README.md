@@ -1,8 +1,12 @@
-# RF Mixer Intermodulation Spurious Product Mapper (Prompt 84)
+# RF Mixer Intermodulation Spurious Product Mapper
 
 ## In plain words
 
-A nonlinear mixer produces several combinations of its two input frequencies. With the default 2.45 GHz radio signal and 2.40 GHz local oscillator, the desired difference is 50 MHz. Other combinations can land near the same output band.
+**Which unwanted tones could a radio mixer mistake for a useful signal?**
+
+1. The model feeds a radio signal and a local oscillator into a mathematical approximation of a nonlinear mixer.
+2. It expands their interaction into sums and differences of frequencies and combines terms that land at the same frequency.
+3. The output table flags products inside the receiver’s chosen band. A weak unwanted tone there is harder to filter out than a strong one far away.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#84)** · [View the source data](output/products.csv)
 

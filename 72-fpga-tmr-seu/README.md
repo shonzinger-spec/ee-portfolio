@@ -1,8 +1,12 @@
-# Prompt 72 — FPGA TMR single-event-upset simulator
+# 72 — FPGA TMR single-event-upset simulator
 
 ## In plain words
 
-Three copies of a digital circuit process the same input. A majority voter combines their outputs bit by bit. The experiment injects an upset into a replica so the internal disagreement and the externally visible result can be examined separately.
+**Can a circuit keep producing the right answer after one internal bit flips?**
+
+1. Three copies of the same logic receive the same input. A test harness deliberately changes a bit in one copy.
+2. A voter compares the three outputs bit by bit and passes the value supported by at least two copies.
+3. Compare the damaged copy with the voted output. A correct output can hide an internal fault, and two copies failing alike can defeat the vote.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#72)** · [View the testbench script](scripts/waveform.sh)
 

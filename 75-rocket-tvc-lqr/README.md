@@ -1,5 +1,13 @@
 # 75 - Rocket gimbal actuator (TVC) state-space + LQR optimizer
 
+## In plain words
+
+**How much does feedback reduce a rocket’s pitch error after a disturbance?**
+
+1. The model subjects the vehicle to a gust while accounting for engine motion, structural flex and moving fuel.
+2. The controller combines estimates of these motions to calculate a corrective engine angle. A second run leaves the feedback off.
+3. Compare peak pitch error and the time it takes oscillations to die away. The paired runs isolate the effect of feedback in the model.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#75)**
 
 The two bodies tilt by the open-loop and closed-loop pitch angles.
@@ -10,7 +18,7 @@ The two bodies tilt by the open-loop and closed-loop pitch angles.
 
 ![Tvc response](docs/img/tvc_response.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a state-space control-loop simulation of a launch vehicle's rocket-engine **gimbaled thrust vector control (TVC)** pitch channel. The plant has 8 states - pitch angle/rate, a fuel-slosh mode, an aero-structural flex mode, and the gimbal actuator servo - with the dynamic matrices written out explicitly. An **LQR controller** is synthesized through the continuous algebraic Riccati equation (CARE, via scipy) with an output-feedback tracking feedforward, and the closed loop is flown through a deterministic **wind-shear gust**.
 - **Why it matters:** gimbal TVC is what keeps a rocket pointed where it should be: the actuator torque must dominate the aero/slosh/flex disturbances, the closed loop must be stable, track the commanded pitch, reject the gust, and never drive the gimbal past its mechanical limit. The sign of the control authority, the presence of the slosh/flex modes in A, the Riccati solution, and the feedforward sign are each load-bearing - break any one and the response degrades measurably.

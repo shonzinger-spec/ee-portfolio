@@ -1,8 +1,12 @@
-# Prompt 76 — LEO orbit power balance
+# 76 — LEO orbit power balance
 
 ## In plain words
 
-A spacecraft continues drawing power while it passes through Earth’s shadow. The simulation uses the orbit geometry to determine when solar production stops, then tracks the battery as it supplies the load and recharges in sunlight.
+**Will a satellite recover enough charge before its next eclipse?**
+
+1. The orbit model determines when Earth blocks sunlight. The power model compares what the panels generate with what the spacecraft consumes.
+2. The battery supplies deficits and stores surplus energy within its limits. Its ending charge becomes the starting charge for the next interval.
+3. Compare the lowest charge from orbit to orbit. A declining sequence reveals a persistent energy deficit even if the battery survives the first eclipse.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#76)** · [View the source data](output/power_trace.csv)
 

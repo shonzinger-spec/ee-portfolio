@@ -1,8 +1,12 @@
-# Prompt 134 — Synthetic Fetal ECG Separation
+# 134 — Synthetic Fetal ECG Separation
 
 ## In plain words
 
-An abdominal recording can contain several overlapping rhythms. This experiment generates the sources separately, mixes them across simulated channels and attempts to recover the weaker rhythm using source separation and adaptive cancellation.
+**Can a weak heartbeat be separated from a stronger rhythm recorded by the same sensors?**
+
+1. The generator mixes two known heart rhythms into several synthetic channels in different proportions.
+2. The algorithm looks for components that vary independently, identifies the dominant maternal rhythm using a reference and reduces its remaining contribution with an adaptive filter.
+3. Compare the recovered peaks with the original simulated sources. Suppressing the stronger signal is useful only if the weaker beats survive.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#134)** · [View the source code](fetal_ecg/model.py)
 

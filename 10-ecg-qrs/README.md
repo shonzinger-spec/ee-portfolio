@@ -2,7 +2,11 @@
 
 ## In plain words
 
-How does a heartbeat detector tell a sharp beat from a noisy baseline? This project generates an ECG with known beat times, then processes the samples in order. The detector has to make each decision using only the signal it has received so far.
+**How can software count heartbeats without counting a noisy spike twice?**
+
+1. A synthetic ECG supplies known beat times. A filter suppresses slow drift and high-frequency noise before the detector looks for steep changes.
+2. Squaring and averaging the changes produces a peak around each sharp heartbeat complex. A threshold and a short waiting period limit repeat detections.
+3. Match detections to the known beats. A plausible average heart rate can hide a missed beat and an extra detection that cancel each other out.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#10)** · [View the source code](main.py)
 

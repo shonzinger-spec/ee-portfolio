@@ -1,8 +1,12 @@
-# Automated Radar FMCW 2D FFT Pipeline (Prompt 86)
+# Automated Radar FMCW 2D FFT Pipeline
 
 ## In plain words
 
-The radar transmits a frequency sweep and mixes each return with the outgoing signal. A longer round trip produces a faster beat. Comparing phase across successive sweeps adds information about how quickly a target is approaching or receding.
+**How can radar tell how far away two objects are and how fast they move?**
+
+1. The radar sends repeated frequency sweeps. Each target returns a delayed copy whose phase changes as the target moves.
+2. Mixing the return with the transmitted sweep produces a beat frequency. The processor uses variation within a sweep for distance and between sweeps for motion.
+3. Move the first target while leaving the second at 52 m. The live trace shows one sweep, while the full range and velocity map uses many.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#86)** · [View the source code](fmcw/model.py)
 

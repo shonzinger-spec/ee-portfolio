@@ -1,12 +1,20 @@
 # 08 - Oscillometric Blood-Pressure (NIBP) Simulator and Analyzer (synthetic subjects)
 
+## In plain words
+
+**How can an arm cuff infer blood pressure from tiny pressure pulses?**
+
+1. The model inflates and deflates a cuff around a simulated arm while each heartbeat adds a small oscillation to the pressure.
+2. Filtering separates the pulses from the slow pressure change. The algorithm measures how pulse amplitude grows and falls as the cuff deflates.
+3. The peak and points on either side give pressure estimates. Comparing them with the simulated subject’s known values exposes errors caused by noise or unusual pulse shapes.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#08)**
 
 [![Oscillometric cuff pressure · Cuff pressure · Time (s)](../docs/motion/08.gif)](https://shonzinger-spec.github.io/ee-portfolio/#08)
 
 ![Oscillometric cuff pressure model output](docs/img/cuff_trace.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a program that simulates an automatic arm blood-pressure cuff measuring a simulated patient, plus the signal processing that turns the cuff's tiny heartbeat wobbles into systolic (SBP), mean (MAP) and diastolic (DBP) pressure.
 - **Why it matters:** nearly every home and hospital blood-pressure monitor uses this oscillometric method. The hard parts are pulling a ~1 mmHg oscillation off a 165 mmHg deflation ramp, and knowing when *not* to show a number at all.

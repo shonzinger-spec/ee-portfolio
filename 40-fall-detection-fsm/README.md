@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A dropped device can produce a sharper impact than a simulated fall. The classifier therefore looks at the sequence of motion before and after impact, including orientation change and the period of stillness that follows.
+**How can a wearable distinguish a fall from a sudden but harmless movement?**
+
+1. The model generates accelerometer readings for falls and similar motions. It tracks acceleration, how quickly it changes and the direction of gravity.
+2. A sequence of states checks whether the expected events occur in order and within the allowed time windows.
+3. Compare a fall with a near fall. Both can contain a large acceleration peak, but the posture and motion afterward may differ.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#40)** · [View the source code](fall_fsm/detector.py)
 

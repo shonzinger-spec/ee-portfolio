@@ -2,7 +2,11 @@
 
 ## In plain words
 
-An EV charging site can draw a nearly sinusoidal fundamental current while still injecting distortion at other frequencies. This study combines individual charger currents and separates the resulting waveform into harmonic orders to assess a proposed filter.
+**How much distortion do several EV chargers add to the supply current?**
+
+1. The simulation combines switching currents from multiple chargers, including the offsets between their switching cycles.
+2. A frequency transform separates the main supply frequency from its multiples. The program measures the current in each component.
+3. Compare the individual harmonics with the total distortion. Changing switching offsets can cancel some components while leaving others almost unchanged.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#22)** · [View the source data](docs/harmonic_matrix.csv)
 

@@ -2,7 +2,11 @@
 
 ## In plain words
 
-The charging model starts by regulating current. As cell voltage approaches its limit, the voltage controller gradually takes over and reduces the requested current. The design challenge is to make that handoff without creating a jump in the command.
+**Why does battery charging slow down near the voltage limit?**
+
+1. The charger first requests a steady current. A faster feedback loop corrects the difference between requested and measured current.
+2. As cell voltage approaches its limit, a second loop reduces the current request to keep the voltage near its target.
+3. Compare requested and measured current during the transition. A deliberate taper appears in both, while a tracking error opens a gap between them.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#30)** · [View the source code](cccv_charger/__main__.py)
 

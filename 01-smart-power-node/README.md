@@ -1,5 +1,13 @@
 # 01 - Smart Power-Monitoring IoT Node (ESP32 + INA219 + SSD1306)
 
+## In plain words
+
+**How much power does a device draw from a 5 V supply?**
+
+1. The meter passes the load current through a small sensing resistor. At 2 A, a 50 milliohm resistor produces a 100 mV drop.
+2. The firmware divides that drop by the resistance to recover current, then multiplies by the measured bus voltage to estimate power.
+3. A larger resistor makes the signal easier to measure but takes more voltage away from the device. The saturation check catches readings outside the sensor range.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#01)**
 
 KiCad layout with simplified component bodies. Rotate underneath to inspect the back traces. The layout stays fixed as the load changes.
@@ -8,7 +16,7 @@ KiCad layout with simplified component bodies. Rotate underneath to inspect the 
 
 ![Shunt power meter model output](docs/img/main_py_frontend.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a small meter that shows how much power a gadget on a 5 V supply draws, built around an ESP32 (a low-cost Wi-Fi microcontroller) and an INA219 (a chip that measures current and voltage) with a small screen.
 - **Why it matters:** products from power supplies to smart plugs need to know their own power draw to log it, limit it or warn about faults.

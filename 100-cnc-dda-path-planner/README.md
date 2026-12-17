@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A CNC tool often needs one axis to travel farther than another during the same straight cut. This planner turns a list of coordinates into whole motor steps and distributes the shorter axis’s pulses across the longer move.
+**How can two stepper motors draw a diagonal when they need different numbers of steps?**
+
+1. The planner converts each segment between waypoints into whole motor steps and a direction for each axis.
+2. It distributes the smaller axis move across the larger one, carrying fractional progress forward until another step is due.
+3. Plot both coordinates together. Uneven spacing in one motor’s pulse train can be exactly what keeps the tool near the intended line.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#100)** · [View the plotting code](scripts/plot_results.py)
 

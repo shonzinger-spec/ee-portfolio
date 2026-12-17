@@ -2,7 +2,11 @@
 
 ## In plain words
 
-Three arms work together to move the platform of a delta robot. Even when the tool follows a smooth path, the geometry changes how the payload and acceleration forces are shared. The model converts that motion into a torque history for each actuator.
+**Which motor works hardest when a delta robot picks up a load?**
+
+1. The planner defines the platform’s path. Geometry converts each point into angles for the three arms, then calculates how quickly those angles change.
+2. The model balances payload weight and acceleration against forces in the rods. Each force acts through a changing lever arm to produce motor torque.
+3. Compare peak torque for the same move with a heavier payload or a tilted gravity direction. The three motors need not share the load equally.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#204)** · [View the source data](outputs/delta_torque_profiles.csv)
 

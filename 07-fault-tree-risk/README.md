@@ -1,12 +1,20 @@
 # 07 - Fault Tree and Monte Carlo Risk Simulator (ISO 14971 style, hypothetical insulin pump)
 
+## In plain words
+
+**Which combinations of faults could interrupt a simulated insulin delivery?**
+
+1. A fault tree describes which failures must coincide and which can cause an interruption on their own.
+2. One calculation evaluates the combinations directly. A second samples many hypothetical pump lifetimes and counts interruptions.
+3. Agreement checks the implementation under the assumed failure rates. Changing a rate reveals which assumptions most affect the estimate.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#07)**
 
 [![Infusion pump fault tree · Running mean · Monte Carlo trials](../docs/motion/07.gif)](https://shonzinger-spec.github.io/ee-portfolio/#07)
 
 ![Infusion pump fault tree model output](docs/img/fault_tree.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a tool that estimates how likely a medical device is to fail dangerously, using a hypothetical insulin pump as the worked example, much like asking which combinations of small faults could lead to a serious one.
 - **Why it matters:** medical device makers must show that risks are understood and reduced (the ISO 14971 standard), and doing the probability arithmetic correctly is the hard part.

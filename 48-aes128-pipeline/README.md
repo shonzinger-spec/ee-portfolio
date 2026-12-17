@@ -2,7 +2,11 @@
 
 ## In plain words
 
-This hardware design divides AES block encryption into registered rounds. A block advances through the rounds over several clock cycles, while later blocks can enter behind it. The testbench checks when encrypted blocks become available and whether their values match reference vectors.
+**How can an encryption circuit process several blocks at once?**
+
+1. The hardware accepts a block and key, then carries the intermediate values through a sequence of AES rounds.
+2. Each pipeline stage performs part of the transformation while earlier stages start work on later blocks. A validity signal travels alongside the data.
+3. Match each output to the input accepted several clocks earlier. The delay for one block and the interval between consecutive results measure different things.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#48)** · [View the testbench script](scripts/waveform.sh)
 

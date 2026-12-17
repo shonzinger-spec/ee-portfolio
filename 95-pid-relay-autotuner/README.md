@@ -1,5 +1,13 @@
 # 95 - Relay-feedback PID autotuner (Astrom-Hagglund, synthetic process)
 
+## In plain words
+
+**How can a heating controller tune itself when the heater responds slowly?**
+
+1. The test switches a simulated heater between two power levels as temperature crosses the target.
+2. Once the oscillation settles, the program measures its height and period and uses those measurements to calculate feedback gains.
+3. Apply the resulting settings to a temperature change. Compare overshoot and settling time to judge whether faster heating comes with excessive oscillation.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#95)**
 
 [![Relay-based PID tuning · Ziegler–Nichols and Tyreus–Luyben · Time (min)](../docs/motion/95.gif)](https://shonzinger-spec.github.io/ee-portfolio/#95)
@@ -8,7 +16,7 @@
 
 ![Step responses with Ziegler–Nichols and Tyreus–Luyben tuning](docs/img/step_comparison.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a program that tunes a PID controller without knowing anything about the process it controls: it deliberately bangs the heater between two levels (a relay), waits for the resulting oscillation to settle into a steady limit cycle, measures the oscillation's amplitude and period, and from those two numbers computes tuned PID terms - the classic Astrom-Hagglund relay-feedback autotuning method that industrial temperature controllers run at the push of a button.
 - **Why it matters:** tuning a PID by hand means guessing three constants against a process whose gain, time constant and dead time are unknown and possibly drifting. The relay test finds the one operating point every control engineer cares about - where the loop oscillates at 180 degrees of phase lag - with a single automated experiment, no process model required. Doing it wrong (wrong relay bias, missing hysteresis, half the period) either never oscillates, chatters the actuator to death on a noisy transmitter, or hands the loop a detuned set of constants that look plausible.

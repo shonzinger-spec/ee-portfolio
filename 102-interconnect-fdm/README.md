@@ -2,7 +2,11 @@
 
 ## In plain words
 
-Two traces on a chip can store charge both against their surroundings and through the electric field between them. The solver excites one conductor at a time, calculates the field across a cross section and assembles the resulting capacitance matrix.
+**How strongly can a voltage change on one chip wire affect a neighboring wire?**
+
+1. The solver draws conductors and insulating layers on a grid and sets one conductor to a known voltage.
+2. It solves for voltage in the surrounding space, then uses the electric field at each conductor to estimate charge.
+3. The driven wire’s charge gives its own capacitance term. Charge on its neighbor reveals coupling, which changes when the insulating material changes.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#102)** · [View the source code](interconnect/solver.py)
 

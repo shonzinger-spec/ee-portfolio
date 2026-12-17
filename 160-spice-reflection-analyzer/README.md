@@ -1,8 +1,12 @@
-# SPICE transient reflection analyzer (Prompt 160)
+# SPICE transient reflection analyzer
 
 ## In plain words
 
-A voltage probe on a transmission line sees the sum of waves traveling in both directions. This tool combines voltage and current at the same reference plane to separate the incident wave from the part returning from the load.
+**How much of a signal bounces back from the end of a line?**
+
+1. The analyzer reads voltage and current at the same location in a circuit simulation.
+2. Using the line impedance, it separates the wave moving toward the load from the wave returning to the source. It compares them over successive time windows.
+3. The reflection estimate shows how large the return is relative to the incident signal. Grouped intervals distinguish a brief excursion from a sustained mismatch.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#160)** · [View the source data](output/analysis/reflection_analysis.csv)
 

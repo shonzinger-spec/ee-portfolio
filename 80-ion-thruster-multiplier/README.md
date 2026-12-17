@@ -1,8 +1,12 @@
-# Ion Thruster High-Voltage Grid Supply (Prompt 80)
+# Ion Thruster High-Voltage Grid Supply
 
 ## In plain words
 
-The simulated supply builds a high DC voltage from a low-voltage bus by transferring charge through successive capacitor stages. The model accounts for diode drops, load current and source sag as each stage charges.
+**How does a low-voltage spacecraft supply produce a much higher DC voltage?**
+
+1. The simulation starts with a 28 V supply and models an alternating voltage at the transformer output.
+2. Diodes steer charge into successive capacitors on alternate portions of the waveform. The stored voltages add across the stages.
+3. Compare the alternating input with the rising DC output. The startup delay reflects the time required to charge the stages under load.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#80)** · [View the source data](output/trace.csv)
 

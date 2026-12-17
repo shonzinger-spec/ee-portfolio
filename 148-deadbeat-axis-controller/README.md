@@ -2,7 +2,11 @@
 
 ## In plain words
 
-In the ideal model, the controller can position a motion axis in two updates. The simulated drive also has a maximum acceleration and a finite set of digital command values, so some ideal requests cannot be applied exactly.
+**Can a motorized axis reach a new position in just two controller updates?**
+
+1. The ideal model uses the current position and velocity to calculate an acceleration that moves the axis toward its target.
+2. The next command removes the remaining velocity. The simulated hardware then repeats the exercise with discrete command levels and an acceleration limit.
+3. Compare the ideal two-update response with the limited one. If the requested acceleration is unavailable, the mathematical guarantee no longer applies.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#148)** · [View the source data](output/demo/axis_trace.csv)
 

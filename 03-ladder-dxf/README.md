@@ -2,6 +2,14 @@
 
 ## In plain words
 
+**Can a parts list become a wiring diagram that stays consistent with its wire list?**
+
+1. The generator reads devices and connections from a spreadsheet and groups them into paths called rungs.
+2. It checks that each path has a valid load before assigning device tags, terminal references and wire numbers.
+3. The drawing and parts lists use those same identifiers. Pick a contact on the drawing and follow its reference to the matching coil to check the result.
+
+## Design and test details
+
 - **What it is:** a small program that draws an electrical control diagram for you, the way a spreadsheet of parts can be turned into a finished drawing for a motor start/stop circuit.
 - **Why it matters:** factories and machines are wired from drawings like this, and drawing them by hand in CAD (computer-aided drawing) software is slow and error-prone.
 - **What was done:** I wrote the program in Python. It takes a list of devices, tags and numbers them automatically, and writes a DXF file (a drawing file that CAD programs open) plus parts and wire lists in Excel. It is software only: no hardware was involved or built.

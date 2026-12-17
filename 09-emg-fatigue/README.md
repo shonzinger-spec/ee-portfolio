@@ -1,5 +1,13 @@
 # 09 - EMG muscle-fatigue monitor (synthetic contractions)
 
+## In plain words
+
+**What changes in a muscle signal when someone sustains the same effort?**
+
+1. A simulated muscle recruits motor units to maintain force while fatigue slows the electrical impulses traveling along the fibers.
+2. Virtual electrodes record the combined activity. The processor splits the recording into windows and finds the frequency that divides signal power in half.
+3. A falling median frequency can reveal the modeled fatigue even while force stays nearly constant. Comparing both traces helps separate effort from fatigue.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#09)**
 
 [![EMG muscle fatigue · Mean and Median · Time (s)](../docs/motion/09.gif)](https://shonzinger-spec.github.io/ee-portfolio/#09)
@@ -14,7 +22,7 @@
 
 ![Spectral tracking](docs/img/spectral_tracking.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** a program that simulates surface-EMG recordings of a muscle holding a constant-force contraction, plus the signal processing that turns the downward drift of the signal's frequency content into a muscle-fatigue index.
 - **Why it matters:** during a sustained contraction, muscle-fibre conduction velocity falls, and the EMG spectrum shifts down with it. Tracking that shift (mean frequency MNF, median frequency MDF) is the standard non-invasive fatigue marker in rehab, ergonomics and sports science.

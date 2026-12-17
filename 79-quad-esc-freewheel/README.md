@@ -1,5 +1,13 @@
 # 79 - Quadcopter ESC active-freewheeling firmware template (C)
 
+## In plain words
+
+**Where does motor current go between switching pulses?**
+
+1. Motor windings store energy, so their current continues when a drive pulse ends. The simulation compares two paths for that current.
+2. One path uses a transistor’s built-in diode. The other turns on a transistor after a short delay to provide a lower-resistance path.
+3. Compare current during the off interval and the estimated losses. Similar current traces can still correspond to different heating.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#79)**
 
 Module indicators compare the active and body-diode currents across timer ticks.
@@ -10,7 +18,7 @@ Module indicators compare the active and body-diode currents across timer ticks.
 
 ![Esc gates ripple](docs/img/esc_gates_ripple.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** an embedded motor-control firmware **template in C** for a high-performance quadcopter ESC: six-step three-phase commutation driven by a high-speed PWM on hardware timers (100 timer ticks per 24 kHz period), with **active freewheeling (synchronous rectification)** - during every off-cycle the complementary low-side MOSFET of the driven leg is turned on so the inductive phase current recirculates through the FET channel instead of the body diode. A BRAKE mode shorts all three phases through the low-side FETs for active braking; a dead time is inserted on both edges of every leg.
 - **Why it matters:** in a quad ESC the freewheel path decides both efficiency and braking response. Letting the body diode conduct wastes I·Vd (~10.8 W here) and heats the FET; turning the complementary MOSFET on during the off-cycle recirculates the current through R_ds_on (~1.2 W) - about 9x less conduction loss - and gives crisp braking. But the complementary switch must never overlap with the high-side: the dead time on both edges is what prevents shoot-through.

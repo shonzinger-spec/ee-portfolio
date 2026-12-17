@@ -2,7 +2,11 @@
 
 ## In plain words
 
-The engine, brakes and battery share one communications bus. When two controllers start talking together, the bits of their message identifiers decide which one continues. The simulator records the winner and how long the others have to wait.
+**Which vehicle message gets through when two controllers transmit together?**
+
+1. Each simulated controller schedules messages on a shared bus. When transmissions overlap, both send the identifying bits while listening to the line.
+2. At the first difference, a controller sending a recessive bit sees the dominant bit and yields. It retries after the winning frame finishes.
+3. Compare the scheduled and actual transmission times. A low-priority message can wait through several frames even when its own transmission is short.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#12)** · [View the plotting code](scripts/plot_results.py)
 

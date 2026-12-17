@@ -1,5 +1,13 @@
 # 05 - BLDC Motor Controller, 6-Step with Hardware-in-the-Loop Simulation
 
+## In plain words
+
+**How does a brushless motor recover when its shaft suddenly becomes harder to turn?**
+
+1. The motor model returns speed, current and rotor position signals to the controller. Position tells it which windings to energize next.
+2. The speed loop requests more current when the motor slows. A faster current loop adjusts the switching pulses that drive the windings.
+3. After a load change, inspect speed recovery alongside phase current. Recovering quickly can cost extra current, so both traces matter.
+
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#05)**
 
 Coil colors show positive and negative phase currents. The bar follows the electrical current vector, independently of mechanical rotor position.
@@ -8,7 +16,7 @@ Coil colors show positive and negative phase currents. The bar follows the elect
 
 ![Six-step BLDC drive model output](docs/img/main_py_bldc.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** the controller for a brushless motor, the quiet, efficient kind found in drones, fans and power tools, which must switch its three windings in the right order to spin.
 - **Why it matters:** a motor controller that switches wrongly can short its own power transistors or burn out the motor, so protection matters as much as speed.

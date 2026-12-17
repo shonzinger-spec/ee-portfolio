@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A microgrid must meet demand even when solar output drops. This scheduler plans a day of grid purchases, diesel generation and battery use together. A decision to discharge now changes how much energy is available for the evening.
+**When should a microgrid use stored energy instead of buying electricity?**
+
+1. The optimizer receives hourly demand, solar production, grid prices and limits on the generator and battery.
+2. It balances supply against demand for each hour while carrying battery charge into the next hour. Starting the generator and saving energy for later both affect the schedule.
+3. Read the dispatch beside the charge history. Cheap electricity now may be worth storing if it displaces a more expensive purchase later.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#19)** · [View the source data](docs/dispatch.csv)
 

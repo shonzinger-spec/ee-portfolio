@@ -1,5 +1,13 @@
 # 73 - Avionics MIL-STD-704F-style 400 Hz-class DFT power profiler (115 V AC, 360-800 Hz VF)
 
+## In plain words
+
+**How do you measure distortion when an aircraft’s supply frequency changes?**
+
+1. The generator combines an AC waveform with harmonics, offset and noise at a known operating frequency.
+2. The analyzer finds the main frequency from the spectrum and measures components at multiples of that estimate.
+3. Compare the recovered frequency and distortion with the injected values. A fixed frequency assumption would put the measurement points in the wrong places.
+
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#73)**
 
 [![Aircraft power spectrum · Bus voltage · Time (ms)](../docs/motion/73.gif)](https://shonzinger-spec.github.io/ee-portfolio/#73)
@@ -8,7 +16,7 @@
 
 ![Dft spectrum](docs/img/dft_spectrum.png)
 
-## In plain words
+## Design and test details
 
 - **What it is:** an airborne power-quality **monitor simulation** in the style of MIL-STD-704F: it synthesizes an aircraft's primary **115 V AC variable-frequency (360-800 Hz)** bus - corrupted with generator switching noise, DC offset, and non-linear avionics-load harmonics - measures it with a **high-resolution DFT** (Hann window + 16x zero-padding + parabolic peak interpolation for the fundamental, windowed Goertzel bins for harmonics 1-20), and runs **automated limit checks** that flag out-of-spec voltage, frequency, THD, single-harmonic spikes, and DC content.
 - **Why it matters:** avionics loads are only allowed to see a clean bus. The monitor has to nail the fundamental frequency even with switching noise present (sub-0.02 Hz here), recover individual harmonic amplitudes without fundamental leakage, and flag both gross THD violations *and* a single out-of-limit harmonic even when total THD is fine. Missing the windowing, the interpolation, or the per-harmonic limit each let a bad bus pass.

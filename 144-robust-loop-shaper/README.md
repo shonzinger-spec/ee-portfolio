@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A controller tuned for one actuator can behave differently when a flexible mode shifts. This search evaluates each candidate across several simulated plants and gives particular weight to the case where the controller performs worst.
+**Can one controller keep an actuator stable as its resonant frequency changes?**
+
+1. The study creates several versions of a flexible actuator and evaluates candidate controllers across a range of frequencies.
+2. It scores each candidate by its worst weighted response across the simulated variations, then checks stability and margins.
+3. Inspect the least favorable case alongside the nominal one. Strong performance at the nominal resonance can conceal a large response at a nearby frequency.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#144)** · [View the source data](output/design/nominal_step.csv)
 

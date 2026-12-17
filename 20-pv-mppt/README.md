@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A solar panel’s best operating voltage moves as sunlight changes. This experiment puts two tracking algorithms on the same simulated array and converter. One perturbs the operating point and watches power, while the other estimates the slope of the power curve.
+**Why can a shaded solar panel settle on the wrong power peak?**
+
+1. The panel model calculates current at different voltages. Bypass paths around shaded sections can create multiple peaks in the power curve.
+2. One tracker nudges the operating point and checks whether power rose. The other uses the local slope to choose a direction.
+3. Compare their recovered power with the full curve. A tracker can settle at a nearby peak while another operating point would yield more power.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#20)** · [View the source code](run_comparison.py)
 

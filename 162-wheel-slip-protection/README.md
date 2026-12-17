@@ -1,8 +1,12 @@
-# Wheel-slip traction protection simulator (Prompt 162)
+# Wheel-slip traction protection simulator
 
 ## In plain words
 
-A powered wheel can speed up faster than the vehicle when adhesion falls. The simulated controller compares vehicle speed with wheel-rim speed, reduces the torque limit when slip grows and restores torque as the two speeds converge.
+**How can a train reduce wheel spin without cutting traction unnecessarily?**
+
+1. The model compares the speed of the wheel rim with the vehicle’s forward speed. Excess rim speed indicates that rotation is no longer producing proportional travel.
+2. The controller lowers the torque limit when slip grows and restores torque after slip falls through a separate threshold.
+3. Compare the two speed traces with and without the limiter. The gap shows wheel spin, while vehicle speed shows whether the train is still accelerating.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#162)** · [View the source data](output/)
 

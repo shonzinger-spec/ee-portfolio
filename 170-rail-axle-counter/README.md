@@ -1,8 +1,12 @@
-# Directional rail axle counter (Prompt 170)
+# Directional rail axle counter
 
 ## In plain words
 
-Two sensors at each boundary report axle passages in sequence. The order of their transitions tells the logic which way an axle traveled. The counter uses completed sequences to track occupancy and keeps the simulated signal locked during uncertain conditions.
+**How does a rail signal know when the last axle has left a section?**
+
+1. Two sensors at each boundary produce pulses as a wheel passes. Their order tells the logic which direction the axle moved.
+2. The circuit filters brief changes, accepts complete sequences and updates a count of axles still inside.
+3. An unfinished sequence can leave the section uncertain even when the count is zero. Inspect the lockout signal as well as the count.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#170)** · [View the testbench script](scripts/waveform.sh)
 

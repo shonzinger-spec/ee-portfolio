@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A wall can weaken the direct path from an access point while reflected signals still reach the receiver. This model combines those paths across a floor plan and separately accounts for interference from another transmitter using the same channel.
+**Why might moving a wireless receiver a short distance change reception dramatically?**
+
+1. The program places a transmitter, a second transmitter using the same channel and walls on a floor plan.
+2. At each receiver location it adds direct, reflected and modeled edge paths with their phases. Paths arriving out of step can partly cancel.
+3. Compare the signal map with the map that includes interference and noise. A strong signal can still share the channel with a strong competing transmitter.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#216)** · [View the source data](artifacts/coverage_grid.csv)
 

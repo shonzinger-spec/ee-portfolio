@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A directional coupler samples part of a traveling signal, while a power divider distributes that signal between two outputs. This project estimates starting dimensions for both circuits and evaluates how their transmission and isolation change around the chosen frequency.
+**How can a copper pattern split radio power or sample just part of it?**
+
+1. The program starts from a target frequency and board material and searches for trace widths, gaps and lengths.
+2. It calculates how much signal reaches each port across a band of frequencies for a directional coupler and a two-way divider.
+3. Check the coupled fraction for the sampler. For the divider, compare both output levels and how effectively the outputs are isolated from each other.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#218)** · [View the source code](main.py)
 

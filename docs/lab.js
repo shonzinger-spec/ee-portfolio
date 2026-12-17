@@ -210,7 +210,13 @@ async function openProject() {
     const result=await load('data/'+p.id+'.json');
     if (seq!==request) return;
     project=p;data=result;
-    $('summary').textContent=p.summary||p.title;
+    const [question,...steps]=(p.summary||p.title).split('\n\n');
+    $('summary').textContent=question;
+    $('steps').replaceChildren(...steps.map(text=>{
+      const item=document.createElement('li');
+      item.textContent=text;
+      return item;
+    }));
     $('space').setAttribute('aria-label',p.title+' in 3D. Drag or use arrow keys to rotate.');
     $('title').textContent=p.title;
     document.title=p.title+' · Signal Lab';

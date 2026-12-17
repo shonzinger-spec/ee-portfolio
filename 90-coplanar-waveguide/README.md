@@ -2,7 +2,11 @@
 
 ## In plain words
 
-A coplanar waveguide carries a signal along a central strip with nearby ground conductors. Both the strip width and the gaps affect impedance. This calculator explores combinations that approach a target while keeping the board stack fixed.
+**How wide should a signal trace be when the ground conductors are close beside it?**
+
+1. The model fixes the board material and layer structure, then varies the center conductor width for two gap sizes.
+2. It estimates how the electric field is shared between air and board material and uses that to calculate the line impedance.
+3. Find where each curve crosses the target impedance. The two widths can differ because nearby ground changes the field even on the same board.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#90)** · [View the source code](cpw/__main__.py)
 
