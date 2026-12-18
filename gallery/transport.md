@@ -36,6 +36,21 @@ Select a figure to open the project, its method and its results. All examples us
 <tr>
 <td width="50%" valign="top"><a href="../180-obc-pfc-controller/"><strong>180 · Onboard charger power factor correction</strong><br><br><img src="../180-obc-pfc-controller/docs/img/waveform.png" alt="Onboard charger power factor correction" width="440"></a><br><br>How does an onboard charger keep two switching stages working from the same measurement?</td>
 </tr>
+<tr>
+<td width="50%" valign="top"><a href="../51-pack-active-balancing/"><strong>51 · Active balancing in a 100-cell pack</strong><br><br><img src="../docs/previews/51.jpg" alt="Active balancing in a 100-cell pack" width="440"></a><br><br>Can energy redistribution bring a series string closer to a common voltage?</td>
+<td width="50%" valign="top"><a href="../53-pmsm-foc-svmpwm/"><strong>53 · Permanent magnet motor speed control</strong><br><br><img src="../docs/previews/53.jpg" alt="Permanent magnet motor speed control" width="440"></a><br><br>How does a motor follow a speed command as its electrical angle changes?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../161-traction-feeders/"><strong>161 · DC traction along a 30 km corridor</strong><br><br><img src="../docs/previews/161.jpg" alt="DC traction along a 30 km corridor" width="440"></a><br><br>Where do two trains see the deepest supply dip?</td>
+<td width="50%" valign="top"><a href="../163-track-circuit/"><strong>163 · Audio-frequency rail shunting</strong><br><br><img src="../docs/previews/163.jpg" alt="Audio-frequency rail shunting" width="440"></a><br><br>How does an axle change the signal reaching the end of a rail section?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../165-npc-drive/"><strong>165 · Three-level traction inverter</strong><br><br><img src="../docs/previews/165.jpg" alt="Three-level traction inverter" width="440"></a><br><br>How does switching frequency affect phase current ripple?</td>
+<td width="50%" valign="top"><a href="../167-moving-block/"><strong>167 · Moving-block braking distance</strong><br><br><img src="../docs/previews/167.jpg" alt="Moving-block braking distance" width="440"></a><br><br>How does a downhill section change when a following train begins to slow?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../169-pantograph-contact/"><strong>169 · Pantograph contact loss</strong><br><br><img src="../docs/previews/169.jpg" alt="Pantograph contact loss" width="440"></a><br><br>When does the collector separate from an oscillating wire?</td>
+</tr>
 </table>
 
 [← All projects](../README.md#browse-by-field)

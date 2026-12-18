@@ -1,0 +1,29 @@
+$ python3 main.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+Pack active balancing 51 - main.py (100S string, max->min energy moves; simulated cells, no hardware)
+Configuration
+  100 cells x 50 Ah, v0 3.7 V, sigma 0.05 V, seed 42
+  active: dq = alpha C (V_hi - V_lo), alpha 0.02, eta 0.9; passive: bleed hi toward v0, beta 0.02
+  target spread 5 mV, max_iter 20000
+  deterministic: seeded RNG, no other randomness
+
+[1] Initial cell distribution (seeded mismatch)
+  G01 100 cells, initial spread in (0.15, 0.25) V, min/max pinned to seed min 3.6024 max 3.8071 spread 0.2046 V          PASS
+  D01 determinism: same seed -> identical array            bitwise equal                                  PASS
+
+[2] Matrix-switch state machine (one iteration)
+  S01 picks argmax as donor, argmin as receiver; dq = alpha C (V_hi - V_lo) i 1, j 3, dq 0.4000 Ah                         PASS
+  S02 donor drops dV, receiver gains eta*dV; spread shrinks by (1 - alpha(1+eta)) new spread 0.384800 V                          PASS
+  E01 single-transfer energy change matches formula and is negative dE -0.297104 vs formula -0.297104              PASS
+
+[3] Full balancing runs
+  C01 active balancing reaches 5 mV spread within max_iter 2943 iterations, final spread 4.98 mV          PASS
+    METRIC active_iters = 2943
+  C02 spread non-increasing over the whole run             spread 204.6 mV -> 4.98 mV                     PASS
+  C03 pack energy non-increasing over the whole run        E 34182.2 -> 34149.7                           PASS
+  C04 mean cell voltage drift < 5 mV (energy goes to the low cell, not lost wholesale) mean 3.6975 -> 3.6959 V                        PASS
+  X01 at equal iterations (200) active spread < passive spread active 71.1 mV < passive 135.9 mV              PASS
+  X02 passive bleed alone never reaches the 5 mV target (active moves energy both ways) passive spread after 20000 iters: 97.6 mV      PASS
+  X03 active retains more pack energy than passive at equal iterations E active 34173.1 > passive 34142.8             PASS
+
+12/12 checks passed
+exit code 0

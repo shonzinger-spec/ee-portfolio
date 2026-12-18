@@ -36,6 +36,33 @@ Select a figure to open the project, its method and its results. All examples us
 <tr>
 <td width="50%" valign="top"><a href="../220-8b10b-link-core/"><strong>220 · 8b/10b serial link</strong><br><br><img src="../220-8b10b-link-core/docs/img/waveform.png" alt="8b/10b serial link" width="440"></a><br><br>How does a receiver find byte boundaries in a continuous stream of bits?</td>
 </tr>
+<tr>
+<td width="50%" valign="top"><a href="../41-axi-cdc-fifo/"><strong>41 · Dual-clock AXI stream FIFO</strong><br><br><img src="../docs/previews/41.jpg" alt="Dual-clock AXI stream FIFO" width="440"></a><br><br>How can a fast producer send packets to a slower receiver that periodically stops reading?</td>
+<td width="50%" valign="top"><a href="../43-spi-master/"><strong>43 · Programmable SPI master</strong><br><br><img src="../docs/previews/43.jpg" alt="Programmable SPI master" width="440"></a><br><br>How does a serial controller keep both devices on the same clock edge?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../45-dds-awg/"><strong>45 · Direct digital waveform synthesis</strong><br><br><img src="../docs/previews/45.jpg" alt="Direct digital waveform synthesis" width="440"></a><br><br>How can a fixed clock produce different output tones?</td>
+<td width="50%" valign="top"><a href="../47-cnn-line-buffer/"><strong>47 · Sliding-window image buffer</strong><br><br><img src="../docs/previews/47.jpg" alt="Sliding-window image buffer" width="440"></a><br><br>How can a pixel stream supply nine neighbors at once?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../49-lfsr-bist/"><strong>49 · LFSR hardware self-test</strong><br><br><img src="../docs/previews/49.jpg" alt="LFSR hardware self-test" width="440"></a><br><br>How can a circuit generate a repeatable test pattern with only a few gates?</td>
+<td width="50%" valign="top"><a href="../103-junction-transport/"><strong>103 · Carrier transport through a PN junction</strong><br><br><img src="../docs/previews/103.jpg" alt="Carrier transport through a PN junction" width="440"></a><br><br>How does forward bias change the depleted region?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../105-metal-stress/"><strong>105 · Interconnect wear at a constriction</strong><br><br><img src="../docs/previews/105.jpg" alt="Interconnect wear at a constriction" width="440"></a><br><br>Where does a pulsed current concentrate wear?</td>
+<td width="50%" valign="top"><a href="../107-march-bist/"><strong>107 · March C− memory self-test controller</strong><br><br><img src="../docs/previews/107.jpg" alt="March C− memory self-test controller" width="440"></a><br><br>How can a circuit find a damaged memory bit even when a simple write and read looks fine?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../109-pam4-rls/"><strong>109 · 56 Gb/s PAM4 decision feedback</strong><br><br><img src="../docs/previews/109.jpg" alt="56 Gb/s PAM4 decision feedback" width="440"></a><br><br>Can a receiver separate four levels after echoes smear them together?</td>
+<td width="50%" valign="top"><a href="../119-qspi-cache/"><strong>119 · Quad-SPI flash cache</strong><br><br><img src="../docs/previews/119.jpg" alt="Quad-SPI flash cache" width="440"></a><br><br>Why does every fourth sequential word take much longer to read?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../153-fabrication-check/"><strong>153 · Copper and drill rule checks</strong><br><br><img src="../docs/previews/153.jpg" alt="Copper and drill rule checks" width="440"></a><br><br>Which drawn features fail the fabricator’s limits?</td>
+<td width="50%" valign="top"><a href="../155-bypass-routing/"><strong>155 · Bypass loop layout audit</strong><br><br><img src="../docs/previews/155.jpg" alt="Bypass loop layout audit" width="440"></a><br><br>How much does a layer change cost in a bypass loop?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../157-flyby-skew/"><strong>157 · DDR fly-by timing compensation</strong><br><br><img src="../docs/previews/157.jpg" alt="DDR fly-by timing compensation" width="440"></a><br><br>How much extra length compensates for clock flight time?</td>
+</tr>
 </table>
 
 [← All projects](../README.md#browse-by-field)

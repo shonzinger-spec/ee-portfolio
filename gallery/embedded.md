@@ -21,6 +21,17 @@ Select a figure to open the project, its method and its results. All examples us
 <td width="50%" valign="top"><a href="../116-cortex-m-nvic-simulator/"><strong>116 · Interrupt latency</strong><br><br><img src="../116-cortex-m-nvic-simulator/output/latency_timeline.png" alt="Interrupt latency" width="440"></a><br><br>How long must an interrupt wait when another handler is already running?</td>
 <td width="50%" valign="top"><a href="../118-q16-ekf/"><strong>118 · Fixed-point Kalman filter</strong><br><br><img src="../118-q16-ekf/docs/img/ekf_tracking.png" alt="Fixed-point Kalman filter" width="440"></a><br><br>Can a small processor estimate sensor drift without floating-point arithmetic?</td>
 </tr>
+<tr>
+<td width="50%" valign="top"><a href="../111-adc-dma/"><strong>111 · ADC capture with double-buffered DMA</strong><br><br><img src="../docs/previews/111.jpg" alt="ADC capture with double-buffered DMA" width="440"></a><br><br>What happens to sensor samples when the application stops reading while capture continues?</td>
+<td width="50%" valign="top"><a href="../113-int8-cnn/"><strong>113 · Integer convolution classifier</strong><br><br><img src="../docs/previews/113.jpg" alt="Integer convolution classifier" width="440"></a><br><br>Can a small processor distinguish rising from falling sensor readings using only integers?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../115-spi-packetizer/"><strong>115 · SPI packet framing and stream recovery</strong><br><br><img src="../docs/previews/115.jpg" alt="SPI packet framing and stream recovery" width="440"></a><br><br>How can a receiver find the next valid packet after damaged or missing bytes?</td>
+<td width="50%" valign="top"><a href="../117-amp-ipc/"><strong>117 · Shared memory between cores</strong><br><br><img src="../docs/previews/117.jpg" alt="Shared memory between cores" width="440"></a><br><br>How can one core pass a complete vector to another without overwriting unread work?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../219-qos-router/"><strong>219 · Ethernet priority queues</strong><br><br><img src="../docs/previews/219.jpg" alt="Ethernet priority queues" width="440"></a><br><br>When a bulk transfer fills a queue, how quickly can a voice packet get through?</td>
+</tr>
 </table>
 
 [← All projects](../README.md#browse-by-field)

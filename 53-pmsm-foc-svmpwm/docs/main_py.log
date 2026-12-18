@@ -1,0 +1,41 @@
+$ python3 main.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+PMSM FOC simulator 53 - main.py (Clarke/Park, dq PI anti-windup, SVPWM; simulated motor, no hardware)
+Configuration
+  Rs 0.5 ohm, Ld=Lq 0.8 mH, psi_f 0.05 Wb, p 4, J 0.002 kg m^2, Vdc 400 V
+  dt 20 us, T 0.8 s; speed step 0 -> 1500 rpm at t=0.2 s; load 0.5 N m at t=0.5 s
+  deterministic: fixed-step RK4, no randomness
+
+[1] Clarke / Park transforms
+  T01 Clarke->inverse Clarke round trip exact              err 0.0e+00                                    PASS
+  T02 balanced abc sums to zero through Clarke             alpha=1, beta=0                                PASS
+  T03 Park->inverse Park round trip exact                  err 5.6e-17                                    PASS
+  T04 rotating 100 Hz vector -> constant d (std < 1e-9)    mean 5.000000, std 3.6e-16                     PASS
+
+[2] RK4 integrator accuracy
+  I01 RK4 on harmonic oscillator matches cos/sin to 1e-5 after 1000 steps x = [0.96496524, 0.26237734] vs [0.96496603, 0.26237485] PASS
+
+[3] SVPWM inverter
+  V01 SVPWM volt-second equivalence: reconstructed alpha-beta = commanded (all angles/voltages) max err 9.24e-14 V                             PASS
+  V02 all duties within [0, 1] over the sweep              min >= 0, max <= 1                             PASS
+  V03 applied v_dq equals commanded v_dq (unsaturated regime) max err 4.97e-14 V                             PASS
+
+[4] PI anti-windup
+  A01 saturated PI clamps output and integrator does not wind up over 10 steps u all 5.0, xint after 10 steps -89999.5 (bounded) PASS
+  A02 negative saturation clamps at u_min                  u -5.0                                         PASS
+
+[5] Closed-loop FOC run (speed step + load step)
+  S01 speed tracks 1500 rpm at end within 1%               w_end 1500.0 rpm vs ref 1500 rpm               PASS
+    METRIC w_end_rpm = 1499.99
+  S02 90% rise time in (0.05, 0.5) s                       t90 = 0.238 s                                  PASS
+    METRIC t90_s = 0.238
+  S03 load step at 0.5 s: real dip (0.2-5%), recovers to ref by end dip 1471 rpm, end 1500 rpm                     PASS
+  C01 steady i_q = (0.5 N m + B w) / (1.5 p psi_f)         i_q 1.706 A vs theory 1.719 A                  PASS
+    METRIC i_q_ss_a = 1.7061
+  C02 i_d regulated to ~0 (|i_d| < 0.5 A at end)           i_d end 0.0002 A                               PASS
+  C03 dq currents ~DC in steady state (ripple std < 0.5 A) i_q std 0.089 A                                PASS
+  E01 torque = 1.5 p psi_f i_q at i_d=0                    Te(i_q=2) = 0.6000 N m                         PASS
+  E02 steady-state voltage equations: v_q = Rs i_q + w_e(Ld i_d + psi_f), v_d = Rs i_d - w_e Lq i_q residuals v_q -0.000 V, v_d 0.000 V            PASS
+  D01 determinism: two runs identical                      bitwise equal                                  PASS
+
+19/19 checks passed
+exit code 0

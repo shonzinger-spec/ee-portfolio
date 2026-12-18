@@ -40,6 +40,22 @@ Select a figure to open the project, its method and its results. All examples us
 <tr>
 <td width="50%" valign="top"><a href="../222-imu-roll-pitch-ekf/"><strong>222 · IMU attitude estimation</strong><br><br><img src="../222-imu-roll-pitch-ekf/docs/attitude_estimate.png" alt="IMU attitude estimation" width="440"></a><br><br>How can a device estimate tilt when its rotation sensor slowly drifts?</td>
 </tr>
+<tr>
+<td width="50%" valign="top"><a href="../143-sliding-pole/"><strong>143 · Sliding-mode pendulum stabilization</strong><br><br><img src="../docs/previews/143.jpg" alt="Sliding-mode pendulum stabilization" width="440"></a><br><br>Can a bounded actuator recover an upright pendulum after a push?</td>
+<td width="50%" valign="top"><a href="../145-range-ekf/"><strong>145 · Range-aided vehicle odometry</strong><br><br><img src="../docs/previews/145.jpg" alt="Range-aided vehicle odometry" width="440"></a><br><br>How much can fixed beacons correct wheel drift on a bend?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../147-plant-identification/"><strong>147 · Identifying a resonant plant</strong><br><br><img src="../docs/previews/147.jpg" alt="Identifying a resonant plant" width="440"></a><br><br>Can a noisy input-output log reveal a hidden resonance?</td>
+<td width="50%" valign="top"><a href="../149-lqg-process/"><strong>149 · Coupled process regulation with LQG</strong><br><br><img src="../docs/previews/149.jpg" alt="Coupled process regulation with LQG" width="440"></a><br><br>How much actuator effort does faster disturbance rejection cost?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../205-warehouse-fusion/"><strong>205 · Warehouse robot localization</strong><br><br><img src="../docs/previews/205.jpg" alt="Warehouse robot localization" width="440"></a><br><br>Can a robot stay on a rectangular route when its position sensor drops out?</td>
+<td width="50%" valign="top"><a href="../207-bearing-orbit/"><strong>207 · Active bearing rotor orbit</strong><br><br><img src="../docs/previews/207.jpg" alt="Active bearing rotor orbit" width="440"></a><br><br>How does feedback damping change rotor whirl?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../209-jump-contact/"><strong>209 · Robotic leg takeoff and landing</strong><br><br><img src="../docs/previews/209.jpg" alt="Robotic leg takeoff and landing" width="440"></a><br><br>When does the foot leave the ground and how hard does it land?</td>
+<td width="50%" valign="top"><a href="../225-delayed-mpc/"><strong>225 · Predictive control with transport delay</strong><br><br><img src="../docs/previews/225.jpg" alt="Predictive control with transport delay" width="440"></a><br><br>How early should a controller act when commands arrive late?</td>
+</tr>
 </table>
 
 [← All projects](../README.md#browse-by-field)

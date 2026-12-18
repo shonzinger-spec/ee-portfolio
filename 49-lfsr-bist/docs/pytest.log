@@ -1,0 +1,14 @@
+$ python3 -m pytest -v   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2, Icarus Verilog 11.0 (iverilog/vvp)
+============================= test session starts ==============================
+platform darwin -- Python 3.13.2, pytest-9.0.2, pluggy-1.6.0
+rootdir: 49-lfsr-bist
+configfile: pytest.ini
+testpaths: tests
+plugins: asyncio-1.4.0, anyio-4.13.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 4 items
+
+tests/test_lfsr.py ....                                                  [100%]
+
+============================== 4 passed in 5.79s ===============================
+exit code 0

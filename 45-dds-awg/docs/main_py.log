@@ -1,0 +1,23 @@
+$ python3 main.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2, Icarus Verilog 11.0 (iverilog/vvp)
+DDS AWG 45 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  32-bit phase accumulator + FTW, top 12 bits -> sine ROM (2^12 x 12-bit), signed 12-bit output
+  runs: 4096 samples at FTW=bin 100, bin 200, FTW=0 (DC); deterministic
+
+[1] Frequency accuracy and spectral purity
+  G01 FTW=bin 100 -> FFT peak at bin 100 of 4096           peak bin 100                                   PASS
+  G02 doubling FTW -> peak bin 200                         peak bin 200                                   PASS
+  S01 SFDR >= 80 dB (spectral purity, 4096-pt FFT)         SFDR 88.7 dB                                   PASS
+    METRIC sfdr_db = 88.7085
+
+[2] Amplitude, DC offset, golden model
+  S02 peak amplitude = full-scale LUT max 2047 (within rounding) peak 2047                                      PASS
+  S03 mean output ~ 0 (no DC offset)                       mean 0.000                                     PASS
+  S04 first 64 samples match independent Python DDS model within 1 LSB max dev 0 LSB                                  PASS
+  S05 FTW=0 -> constant DC output = ROM[0] = 0             all zero: True                                 PASS
+
+[3] Determinism
+  D01 re-run bitwise identical                             equal                                          PASS
+
+8/8 checks passed
+exit code 0

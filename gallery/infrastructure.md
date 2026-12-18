@@ -32,6 +32,21 @@ Select a figure to open the project, its method and its results. All examples us
 <tr>
 <td width="50%" valign="top"><a href="../196-rps-2oo4-voter/"><strong>196 · Two-out-of-four voting</strong><br><br><img src="../196-rps-2oo4-voter/docs/img/voter_trace.png" alt="Two-out-of-four voting" width="440"></a><br><br>How does a four-channel monitor decide whether enough sensors agree to trigger a trip?</td>
 </tr>
+<tr>
+<td width="50%" valign="top"><a href="../64-datacenter-inrush/"><strong>64 · Transformer switching sweep</strong><br><br><img src="../docs/previews/64.jpg" alt="Transformer switching sweep" width="440"></a><br><br>Can a simulated transformer distinguish different switching histories?</td>
+<td width="50%" valign="top"><a href="../181-transfer-events/"><strong>181 · Backup transfer event timeline</strong><br><br><img src="../docs/previews/181.jpg" alt="Backup transfer event timeline" width="440"></a><br><br>How long can a facility ride through a delayed transfer?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../183-fault-impedance/"><strong>183 · Network impedance and fault exposure</strong><br><br><img src="../docs/previews/183.jpg" alt="Network impedance and fault exposure" width="440"></a><br><br>Why does fault location change the current seen by a source?</td>
+<td width="50%" valign="top"><a href="../191-redundancy-tree/"><strong>191 · Common causes in a voting system</strong><br><br><img src="../docs/previews/191.jpg" alt="Common causes in a voting system" width="440"></a><br><br>When does adding a redundant channel stop helping?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../193-pulse-monitor/"><strong>193 · Multi-detector pulse fusion</strong><br><br><img src="../docs/previews/193.jpg" alt="Multi-detector pulse fusion" width="440"></a><br><br>Can several counters distinguish a shared pulse burst from one noisy sensor?</td>
+<td width="50%" valign="top"><a href="../195-solenoid-stroke/"><strong>195 · Solenoid travel and valve flow</strong><br><br><img src="../docs/previews/195.jpg" alt="Solenoid travel and valve flow" width="440"></a><br><br>How does damping alter a valve’s opening transient?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../197-isolation-pulse/"><strong>197 · Transient coupling across an isolation barrier</strong><br><br><img src="../docs/previews/197.jpg" alt="Transient coupling across an isolation barrier" width="440"></a><br><br>How much of a fast edge crosses a nominally isolated interface?</td>
+</tr>
 </table>
 
 [← All projects](../README.md#browse-by-field)

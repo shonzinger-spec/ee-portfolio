@@ -1,0 +1,257 @@
+$ python3 tools/negative_gate.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2, Icarus Verilog 11.0 (iverilog/vvp)
+LFSR BIST 49 - negative gate (each mutant breaks one line of rtl/lfsr.v)
+LFSR BIST 49 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only, not a vetted crypto PRNG)
+Configuration
+  primitive polys: 16: x^16+x^14+x^13+x^11+1; 32: x^32+x^22+x^2+x+1; 64: x^64+x^63+x^61+x^60+1
+  16-bit: full 2^16-1 cycle (period, balance, 8-bit histogram, golden); 32/64: 1e6 cycles (golden, balance)
+  deterministic: fixed seeds, no randomness
+
+[1] Maximal-length period and state coverage (16-bit)
+  G01 16-bit LFSR period = 2^16 - 1 = 65535 (maximal length) PERIOD 65535                                   PASS
+    METRIC period_16 = 65535
+  G02 8-bit histogram over full period: bin counts 255..256 (every nonzero state once) BINMIN 255 BINMAX 256                          PASS
+  S03 zero state never occurs (16-bit full cycle)          ZERO 0                                         PASS
+
+[2] Output-bit statistics and golden words
+  S01a 16-bit output balance over full period: ones = 2^15 = 32768 of 65535 ONES 32768 / 65535                             PASS
+  S01b32 32-bit balance over 1e6 bits within 5 sigma (2500)   ones 500455, dev 455.0                         PASS
+    METRIC ones_32 = 500455
+  S03b32 32-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S01b64 64-bit balance over 1e6 bits within 5 sigma (2500)   ones 499691, dev 309.0                         PASS
+    METRIC ones_64 = 499691
+  S03b64 64-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S02w16 16-bit first-64-bit golden word matches independent Python model sim fffe0036079ed6c9 vs py fffe0036079ed6c9    PASS
+  S02w32 32-bit first-64-bit golden word matches independent Python model sim fffffffedb6db0c2 vs py fffffffedb6db0c2    PASS
+  S02w64 64-bit first-64-bit golden word matches independent Python model sim fffffffffffffffe vs py fffffffffffffffe    PASS
+  S04 different seed -> different sequence (seed 0x1234 vs all-ones) gold 24691ba6dcd0d30f != fffe0036079ed6c9      PASS
+
+[3] Determinism
+  D01 re-run of 32-bit sim bitwise identical               GOLD fffffffedb6db0c2                          PASS
+baseline: all checks pass
+LFSR BIST 49 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only, not a vetted crypto PRNG)
+Configuration
+  primitive polys: 16: x^16+x^14+x^13+x^11+1; 32: x^32+x^22+x^2+x+1; 64: x^64+x^63+x^61+x^60+1
+  16-bit: full 2^16-1 cycle (period, balance, 8-bit histogram, golden); 32/64: 1e6 cycles (golden, balance)
+  deterministic: fixed seeds, no randomness
+
+[1] Maximal-length period and state coverage (16-bit)
+  G01 16-bit LFSR period = 2^16 - 1 = 65535 (maximal length) PERIOD 5115                                    FAIL
+    METRIC period_16 = 5115
+  G02 8-bit histogram over full period: bin counts 255..256 (every nonzero state once) BINMIN 125 BINMAX 436                          FAIL
+  S03 zero state never occurs (16-bit full cycle)          ZERO 0                                         PASS
+
+[2] Output-bit statistics and golden words
+  S01a 16-bit output balance over full period: ones = 2^15 = 32768 of 65535 ONES 32361 / 65535                             FAIL
+  S01b32 32-bit balance over 1e6 bits within 5 sigma (2500)   ones 500455, dev 455.0                         PASS
+    METRIC ones_32 = 500455
+  S03b32 32-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S01b64 64-bit balance over 1e6 bits within 5 sigma (2500)   ones 499691, dev 309.0                         PASS
+    METRIC ones_64 = 499691
+  S03b64 64-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S02w16 16-bit first-64-bit golden word matches independent Python model sim fffe00761f997b69 vs py fffe0036079ed6c9    FAIL
+  S02w32 32-bit first-64-bit golden word matches independent Python model sim fffffffedb6db0c2 vs py fffffffedb6db0c2    PASS
+  S02w64 64-bit first-64-bit golden word matches independent Python model sim fffffffffffffffe vs py fffffffffffffffe    PASS
+  S04 different seed -> different sequence (seed 0x1234 vs all-ones) gold 24688cadf009b20e != fffe00761f997b69      PASS
+
+[3] Determinism
+  D01 re-run of 32-bit sim bitwise identical               GOLD fffffffedb6db0c2                          PASS
+  M1   16-bit tap wrong (s[10]->s[9])           caught      failing: G01, G02, S01a, S02w16
+LFSR BIST 49 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only, not a vetted crypto PRNG)
+Configuration
+  primitive polys: 16: x^16+x^14+x^13+x^11+1; 32: x^32+x^22+x^2+x+1; 64: x^64+x^63+x^61+x^60+1
+  16-bit: full 2^16-1 cycle (period, balance, 8-bit histogram, golden); 32/64: 1e6 cycles (golden, balance)
+  deterministic: fixed seeds, no randomness
+
+[1] Maximal-length period and state coverage (16-bit)
+  G01 16-bit LFSR period = 2^16 - 1 = 65535 (maximal length) PERIOD 65535                                   PASS
+    METRIC period_16 = 65535
+  G02 8-bit histogram over full period: bin counts 255..256 (every nonzero state once) BINMIN 255 BINMAX 256                          PASS
+  S03 zero state never occurs (16-bit full cycle)          ZERO 0                                         PASS
+
+[2] Output-bit statistics and golden words
+  S01a 16-bit output balance over full period: ones = 2^15 = 32768 of 65535 ONES 32768 / 65535                             PASS
+  S01b32 32-bit balance over 1e6 bits within 5 sigma (2500)   ones 1000000, dev 500000.0                     FAIL
+    METRIC ones_32 = 1e+06
+  S03b32 32-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S01b64 64-bit balance over 1e6 bits within 5 sigma (2500)   ones 499691, dev 309.0                         PASS
+    METRIC ones_64 = 499691
+  S03b64 64-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S02w16 16-bit first-64-bit golden word matches independent Python model sim fffe0036079ed6c9 vs py fffe0036079ed6c9    PASS
+  S02w32 32-bit first-64-bit golden word matches independent Python model sim ffffffffffffffff vs py fffffffedb6db0c2    FAIL
+  S02w64 64-bit first-64-bit golden word matches independent Python model sim fffffffffffffffe vs py fffffffffffffffe    PASS
+  S04 different seed -> different sequence (seed 0x1234 vs all-ones) gold 24691ba6dcd0d30f != fffe0036079ed6c9      PASS
+
+[3] Determinism
+  D01 re-run of 32-bit sim bitwise identical               GOLD ffffffffffffffff                          PASS
+  M2   32-bit tap dropped                       caught      failing: S01b32, S02w32
+LFSR BIST 49 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only, not a vetted crypto PRNG)
+Configuration
+  primitive polys: 16: x^16+x^14+x^13+x^11+1; 32: x^32+x^22+x^2+x+1; 64: x^64+x^63+x^61+x^60+1
+  16-bit: full 2^16-1 cycle (period, balance, 8-bit histogram, golden); 32/64: 1e6 cycles (golden, balance)
+  deterministic: fixed seeds, no randomness
+
+[1] Maximal-length period and state coverage (16-bit)
+  G01 16-bit LFSR period = 2^16 - 1 = 65535 (maximal length) PERIOD 65535                                   PASS
+    METRIC period_16 = 65535
+  G02 8-bit histogram over full period: bin counts 255..256 (every nonzero state once) BINMIN 255 BINMAX 256                          PASS
+  S03 zero state never occurs (16-bit full cycle)          ZERO 0                                         PASS
+
+[2] Output-bit statistics and golden words
+  S01a 16-bit output balance over full period: ones = 2^15 = 32768 of 65535 ONES 32768 / 65535                             PASS
+  S01b32 32-bit balance over 1e6 bits within 5 sigma (2500)   ones 500455, dev 455.0                         PASS
+    METRIC ones_32 = 500455
+  S03b32 32-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S01b64 64-bit balance over 1e6 bits within 5 sigma (2500)   ones 1000000, dev 500000.0                     FAIL
+    METRIC ones_64 = 1e+06
+  S03b64 64-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S02w16 16-bit first-64-bit golden word matches independent Python model sim fffe0036079ed6c9 vs py fffe0036079ed6c9    PASS
+  S02w32 32-bit first-64-bit golden word matches independent Python model sim fffffffedb6db0c2 vs py fffffffedb6db0c2    PASS
+  S02w64 64-bit first-64-bit golden word matches independent Python model sim ffffffffffffffff vs py fffffffffffffffe    FAIL
+  S04 different seed -> different sequence (seed 0x1234 vs all-ones) gold 24691ba6dcd0d30f != fffe0036079ed6c9      PASS
+
+[3] Determinism
+  D01 re-run of 32-bit sim bitwise identical               GOLD fffffffedb6db0c2                          PASS
+  M3   64-bit tap dropped (locks at all-ones)   caught      failing: S01b64, S02w64
+LFSR BIST 49 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only, not a vetted crypto PRNG)
+Configuration
+  primitive polys: 16: x^16+x^14+x^13+x^11+1; 32: x^32+x^22+x^2+x+1; 64: x^64+x^63+x^61+x^60+1
+  16-bit: full 2^16-1 cycle (period, balance, 8-bit histogram, golden); 32/64: 1e6 cycles (golden, balance)
+  deterministic: fixed seeds, no randomness
+
+[1] Maximal-length period and state coverage (16-bit)
+  G01 16-bit LFSR period = 2^16 - 1 = 65535 (maximal length) PERIOD 1                                       FAIL
+    METRIC period_16 = 1
+  G02 8-bit histogram over full period: bin counts 255..256 (every nonzero state once) BINMIN 0 BINMAX 65535                          FAIL
+  S03 zero state never occurs (16-bit full cycle)          ZERO 0                                         PASS
+
+[2] Output-bit statistics and golden words
+  S01a 16-bit output balance over full period: ones = 2^15 = 32768 of 65535 ONES 65535 / 65535                             FAIL
+  S01b32 32-bit balance over 1e6 bits within 5 sigma (2500)   ones 500455, dev 455.0                         PASS
+    METRIC ones_32 = 500455
+  S03b32 32-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S01b64 64-bit balance over 1e6 bits within 5 sigma (2500)   ones 499691, dev 309.0                         PASS
+    METRIC ones_64 = 499691
+  S03b64 64-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S02w16 16-bit first-64-bit golden word matches independent Python model sim ffffffffffffffff vs py fffe0036079ed6c9    FAIL
+  S02w32 32-bit first-64-bit golden word matches independent Python model sim fffffffedb6db0c2 vs py fffffffedb6db0c2    PASS
+  S02w64 64-bit first-64-bit golden word matches independent Python model sim fffffffffffffffe vs py fffffffffffffffe    PASS
+  S04 different seed -> different sequence (seed 0x1234 vs all-ones) gold 2468e46f24b1fa39 != ffffffffffffffff      PASS
+
+[3] Determinism
+  D01 re-run of 32-bit sim bitwise identical               GOLD fffffffedb6db0c2                          PASS
+  M4   feedback inverted (16-bit)               caught      failing: G01, G02, S01a, S02w16
+LFSR BIST 49 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only, not a vetted crypto PRNG)
+Configuration
+  primitive polys: 16: x^16+x^14+x^13+x^11+1; 32: x^32+x^22+x^2+x+1; 64: x^64+x^63+x^61+x^60+1
+  16-bit: full 2^16-1 cycle (period, balance, 8-bit histogram, golden); 32/64: 1e6 cycles (golden, balance)
+  deterministic: fixed seeds, no randomness
+
+[1] Maximal-length period and state coverage (16-bit)
+  G01 16-bit LFSR period = 2^16 - 1 = 65535 (maximal length) PERIOD -1                                      FAIL
+    METRIC period_16 = -1
+  G02 8-bit histogram over full period: bin counts 255..256 (every nonzero state once) BINMIN 0 BINMAX 1041                           FAIL
+  S03 zero state never occurs (16-bit full cycle)          ZERO 0                                         PASS
+
+[2] Output-bit statistics and golden words
+  S01a 16-bit output balance over full period: ones = 2^15 = 32768 of 65535 ONES 33285 / 65535                             FAIL
+  S01b32 32-bit balance over 1e6 bits within 5 sigma (2500)   ones 500111, dev 111.0                         PASS
+    METRIC ones_32 = 500111
+  S03b32 32-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S01b64 64-bit balance over 1e6 bits within 5 sigma (2500)   ones 516129, dev 16129.0                       FAIL
+    METRIC ones_64 = 516129
+  S03b64 64-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S02w16 16-bit first-64-bit golden word matches independent Python model sim 41c246cb5de62a7e vs py fffe0036079ed6c9    FAIL
+  S02w32 32-bit first-64-bit golden word matches independent Python model sim 554cceefc3c9cc0e vs py fffffffedb6db0c2    FAIL
+  S02w64 64-bit first-64-bit golden word matches independent Python model sim 670d48bece1a917d vs py fffffffffffffffe    FAIL
+  S04 different seed -> different sequence (seed 0x1234 vs all-ones) gold d96bbcc54fd07091 != 41c246cb5de62a7e      PASS
+
+[3] Determinism
+  D01 re-run of 32-bit sim bitwise identical               GOLD 554cceefc3c9cc0e                          PASS
+  M5   shift direction reversed                 caught      failing: G01, G02, S01a, S01b64, S02w16, S02w32, S02w64
+LFSR BIST 49 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only, not a vetted crypto PRNG)
+Configuration
+  primitive polys: 16: x^16+x^14+x^13+x^11+1; 32: x^32+x^22+x^2+x+1; 64: x^64+x^63+x^61+x^60+1
+  16-bit: full 2^16-1 cycle (period, balance, 8-bit histogram, golden); 32/64: 1e6 cycles (golden, balance)
+  deterministic: fixed seeds, no randomness
+
+[1] Maximal-length period and state coverage (16-bit)
+  G01 16-bit LFSR period = 2^16 - 1 = 65535 (maximal length) PERIOD 65534                                   FAIL
+    METRIC period_16 = 65534
+  G02 8-bit histogram over full period: bin counts 255..256 (every nonzero state once) BINMIN 255 BINMAX 256                          PASS
+  S03 zero state never occurs (16-bit full cycle)          ZERO 0                                         PASS
+
+[2] Output-bit statistics and golden words
+  S01a 16-bit output balance over full period: ones = 2^15 = 32768 of 65535 ONES 32768 / 65535                             PASS
+  S01b32 32-bit balance over 1e6 bits within 5 sigma (2500)   ones 500455, dev 455.0                         PASS
+    METRIC ones_32 = 500455
+  S03b32 32-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S01b64 64-bit balance over 1e6 bits within 5 sigma (2500)   ones 499690, dev 310.0                         PASS
+    METRIC ones_64 = 499690
+  S03b64 64-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S02w16 16-bit first-64-bit golden word matches independent Python model sim fffc006c0f3dad93 vs py fffe0036079ed6c9    FAIL
+  S02w32 32-bit first-64-bit golden word matches independent Python model sim fffffffdb6db6185 vs py fffffffedb6db0c2    FAIL
+  S02w64 64-bit first-64-bit golden word matches independent Python model sim fffffffffffffffc vs py fffffffffffffffe    FAIL
+  S04 different seed -> different sequence (seed 0x1234 vs all-ones) gold 246b1bfcd473a855 != fffc006c0f3dad93      PASS
+
+[3] Determinism
+  D01 re-run of 32-bit sim bitwise identical               GOLD fffffffdb6db6185                          PASS
+  M6   load seed off by one                     caught      failing: G01, S02w16, S02w32, S02w64
+LFSR BIST 49 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only, not a vetted crypto PRNG)
+Configuration
+  primitive polys: 16: x^16+x^14+x^13+x^11+1; 32: x^32+x^22+x^2+x+1; 64: x^64+x^63+x^61+x^60+1
+  16-bit: full 2^16-1 cycle (period, balance, 8-bit histogram, golden); 32/64: 1e6 cycles (golden, balance)
+  deterministic: fixed seeds, no randomness
+
+[1] Maximal-length period and state coverage (16-bit)
+  G01 16-bit LFSR period = 2^16 - 1 = 65535 (maximal length) PERIOD 65535                                   PASS
+    METRIC period_16 = 65535
+  G02 8-bit histogram over full period: bin counts 255..256 (every nonzero state once) BINMIN 255 BINMAX 256                          PASS
+  S03 zero state never occurs (16-bit full cycle)          ZERO 0                                         PASS
+
+[2] Output-bit statistics and golden words
+  S01a 16-bit output balance over full period: ones = 2^15 = 32768 of 65535 ONES 32768 / 65535                             PASS
+  S01b32 32-bit balance over 1e6 bits within 5 sigma (2500)   ones 500440, dev 440.0                         PASS
+    METRIC ones_32 = 500440
+  S03b32 32-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S01b64 64-bit balance over 1e6 bits within 5 sigma (2500)   ones 499657, dev 343.0                         PASS
+    METRIC ones_64 = 499657
+  S03b64 64-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S02w16 16-bit first-64-bit golden word matches independent Python model sim 001b03cf6b64f14e vs py fffe0036079ed6c9    FAIL
+  S02w32 32-bit first-64-bit golden word matches independent Python model sim 6db6d861451f11f1 vs py fffffffedb6db0c2    FAIL
+  S02w64 64-bit first-64-bit golden word matches independent Python model sim 0000000000000009 vs py fffffffffffffffe    FAIL
+  S04 different seed -> different sequence (seed 0x1234 vs all-ones) gold 8dd36e686987b352 != 001b03cf6b64f14e      PASS
+
+[3] Determinism
+  D01 re-run of 32-bit sim bitwise identical               GOLD 6db6d861451f11f1                          PASS
+  M7   output bit = LSB instead of MSB          caught      failing: S02w16, S02w32, S02w64
+LFSR BIST 49 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only, not a vetted crypto PRNG)
+Configuration
+  primitive polys: 16: x^16+x^14+x^13+x^11+1; 32: x^32+x^22+x^2+x+1; 64: x^64+x^63+x^61+x^60+1
+  16-bit: full 2^16-1 cycle (period, balance, 8-bit histogram, golden); 32/64: 1e6 cycles (golden, balance)
+  deterministic: fixed seeds, no randomness
+
+[1] Maximal-length period and state coverage (16-bit)
+  G01 16-bit LFSR period = 2^16 - 1 = 65535 (maximal length) PERIOD 65535                                   PASS
+    METRIC period_16 = 65535
+  G02 8-bit histogram over full period: bin counts 255..256 (every nonzero state once) BINMIN 255 BINMAX 256                          PASS
+  S03 zero state never occurs (16-bit full cycle)          ZERO 0                                         PASS
+
+[2] Output-bit statistics and golden words
+  S01a 16-bit output balance over full period: ones = 2^15 = 32768 of 65535 ONES 32768 / 65535                             PASS
+  S01b32 32-bit balance over 1e6 bits within 5 sigma (2500)   ones 500455, dev 455.0                         PASS
+    METRIC ones_32 = 500455
+  S03b32 32-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S01b64 64-bit balance over 1e6 bits within 5 sigma (2500)   ones 499691, dev 309.0                         PASS
+    METRIC ones_64 = 499691
+  S03b64 64-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S02w16 16-bit first-64-bit golden word matches independent Python model sim fffe0036079ed6c9 vs py fffe0036079ed6c9    PASS
+  S02w32 32-bit first-64-bit golden word matches independent Python model sim fffffffedb6db0c2 vs py fffffffedb6db0c2    PASS
+  S02w64 64-bit first-64-bit golden word matches independent Python model sim fffffffffffffffe vs py fffffffffffffffe    PASS
+  S04 different seed -> different sequence (seed 0x1234 vs all-ones) gold fffe0036079ed6c9 != fffe0036079ed6c9      FAIL
+
+[3] Determinism
+  D01 re-run of 32-bit sim bitwise identical               GOLD fffffffedb6db0c2                          PASS
+  M8   load ignored (seed never applied)        caught      failing: S04
+
+8/8 mutants caught
+exit code 0

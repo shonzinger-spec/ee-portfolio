@@ -178,6 +178,171 @@ function build(id, [x, y, z], cases, key, geo, a, b) {
       .lerp(new T.Color(mint), Math.min(1, 2 * s))
       .lerp(new T.Color(gold), Math.max(0, 2 * s - 1));
   }
+  const row = (n, fn) => Array.from({length:n}, (_,j)=>fn(j));
+  const along = i => 6*(x[i]-x[0])/(x.at(-1)-x[0])-3;
+  if(id==="47") {
+    const cells=row(48,j=>box(.68,.32,.68,blue,(j%8-3.5)*.75,0,(Math.floor(j/8)-2.5)*.75));
+    return i=>cells.forEach((m,j)=>{
+      const on=j%8>=y[i]%8 && j%8<y[i]%8+3 && j>=y[i] && j<=z[i];
+      m.position.y=on?.55:0; m.material.color.setHex(on?gold:blue);
+    });
+  }
+  if(id==="51"){
+    const cells=row(100,j=>{
+      const cell=group(); cell.position.set((j%10-4.5)*.56,0,(Math.floor(j/10)-4.5)*.56);
+      shade(cyl(.25,1.5,blue,0,0,0,cell),y[j]);
+      shade(cyl(.15,.12,ice,0,.8,0,cell),z[j]);return cell;
+    });
+    return i=>cells.forEach((m,j)=>m.position.y=i===j?.65:0);
+  }
+  if(id==="53"||id==="207"){
+    const shaft=group();
+    const angle=[0];
+    for(let i=1;i<x.length;i++)angle.push(angle[i-1]+PI*(y[i]+y[i-1])*(x[i]-x[i-1])/60);
+    cyl(.42,4,ice,0,0,0,shaft);
+    cyl(1,2,ink,0,0,0,shaft);
+    row(12,j=>{
+      const pole=group();pole.rotation.y=j*PI/6;
+      box(.82,1.8,.55,j%2?blue:ice,0,0,2.25,pole);
+      box(.48,1.4,.22,gold,0,0,1.9,pole);
+    });
+    if(id==="53")row(6,j=>{
+      const pole=group(shaft);pole.rotation.y=j*PI/3;
+      box(.95,2.1,.4,j%2?red:mint,0,0,1.13,pole);
+    });
+    else path(y.map((v,j)=>V(v/28,2.1,z[j]/28)),gold);
+    return i=>{
+      if(id==="53")shaft.rotation.y=angle[i];
+      else shaft.position.set(y[i]/28,0,z[i]/28);
+    };
+  }
+  if(["101","103","105","135","139","157","163"].includes(id)){
+    const cursor=ball(.13,gold,0,0,0);
+    const levels=limits(y);
+    const bars=[];
+    box(6.6,.2,3.4,ink,0,-1.1,0);
+    const width=6/(x.length-1);
+    x.forEach((v,j)=>{
+      const px=along(j);
+      if(id==="101"){
+        box(width,.14,3,blue,px,-.92,0);
+        if(z[j]) box(width,1.1,3,gold,px,-.3,0);
+      } else if(id==="105"){
+        const area=Math.abs(v-50)<10?parseFloat(key)/100:Math.abs(v-85)<2?.62:1;
+        shade(box(width,.5,2.4*area,blue,px,-.75,0),y[j]);
+      } else if(id==="135"){
+        box(width,.85,2.9,v>145&&v<215?mint:blue,px,-.58,0);
+        const h=.06+2*norm(y[j],...levels);
+        shade(box(width,h,2.9,blue,px,h/2-.15,0),y[j]);
+      } else if(id==="163"){
+        [y,z].forEach((values,k)=>{
+          for(const offset of [-.26,.26])
+            shade(box(width,.35,.12,ice,px,-.8,(k-.5)*1.6+offset),values[j]);
+        });
+        if(j===50) box(.14,.2,.8,gold,0,-.56,.8);
+      } else {
+        bars[j]=[y,z].map((values,k)=>{
+          const h=.06+2.6*norm(values[j],...scale);
+          return box(width*.9,h,.65,k?mint:blue,px,h/2-1,(k-.5)*1.6);
+        });
+      }
+    });
+    return i=>{
+      cursor.position.set(along(i),bars.length?bars[i][0].scale.y*bars[i][0].geometry.parameters.height-.8:id==="135"?2.1:.58,bars.length?-.8:0);
+      if(id==="157")bars.forEach((pair,j)=>pair.forEach((m,k)=>m.material.color.setHex(i===j?gold:k?mint:blue)));
+    };
+  }
+  if(id==="143"||id==="209"){
+    box(5,.25,3,ink,0,-2.1,0);
+    const foot=ball(.19,gold,0,0,0),hip=ball(.36,mint,0,0,0);
+    const lower=cyl(.105,1,ice,0,0,0),upper=cyl(.13,1,blue,0,0,0);
+    const knee=ball(.19,red,0,0,0);
+    return i=>{
+      const pole=id==="143";
+      foot.position.set(0,-1.8+(pole?0:3*z[i]),0);
+      hip.position.set(pole?4*Math.sin(y[i]):0,-1.8+(pole?4*Math.cos(y[i]):3*y[i]),0);
+      knee.position.lerpVectors(foot.position,hip.position,.5);
+      if(!pole)knee.position.x=Math.sqrt(Math.max(0,2.25-(hip.position.y-foot.position.y)**2/4));
+      rod(lower,foot.position,knee.position);rod(upper,knee.position,hip.position);
+    };
+  }
+  if(["145","205"].includes(id)){
+    const cx=(Math.max(...y)+Math.min(...y))/2,cz=(Math.max(...z)+Math.min(...z))/2;
+    const track=y.map((v,j)=>V((v-cx)*.44,0,(z[j]-cz)*.44));
+    box(6.6,.16,6.6,ink,0,-.12,0);
+    path(track,mint);
+    const car=group();
+    box(.65,.36,.86,ice,0,.27,0,car);
+    box(.6,.18,.2,gold,0,.45,.31,car);
+    cyl(.18,.15,blue,0,.52,-.1,car);
+    for(const side of [-1,1])for(const end of [-1,1])
+      cyl(.17,.11,blue,.34*side,.16,.25*end,car).rotation.z=PI/2;
+    return i=>{car.position.copy(track[i]);const d=track[Math.min(i+1,x.length-1)].clone().sub(track[Math.max(0,i-1)]);car.rotation.y=Math.atan2(d.x,d.z)};
+  }
+  if(id==="151"||id==="155"){
+    box(6.6,.35,4,blue,0,0,0);
+    box(6.6,.06,4,ice,0,-.22,0);
+    if(id==="151"){
+      const pair=[-1,1].map(s=>box(6,.1,1,gold,0,.24,s));
+      return i=>pair.forEach((m,j)=>{m.scale.z=2*x[i];m.position.z=(2*j-1)*(x[i]+parseFloat(key))});
+    }
+    box(1,.55,1.5,ink,-3,.47,0);
+    const cap=group();box(.55,.38,.9,mint,0,.4,0,cap);
+    const vias=key.startsWith("2");
+    const trace=box(1,.085,.25,gold,0,vias?-.34:.24,0);
+    if(vias){cyl(.12,.72,gold,-3,0,0);cyl(.12,.72,gold,0,0,0,cap)}
+    return i=>{cap.position.x=x[i]-3;trace.scale.x=x[i];trace.position.x=x[i]/2-3};
+  }
+  if(["161","167","169"].includes(id)){
+    const trains=[0,1].map(j=>{
+      const car=group();
+      box(1.12,.61,.66,ice,0,0,0,car);
+      const windows=box(1.14,.21,.68,blue,0,.07,0,car);
+      for(const side of [-1,1])cyl(.14,.6,ink,side*.34,-.33,0,car).rotation.x=PI/2;
+      car.position.set(0,-.6,id==="161"?(j-.5)*1.6:0);
+      for(const side of [-1,1])box(7,.1,.09,ice,0,-1.1,car.position.z+side*.24);
+      return {car,windows};
+    });
+    const [first,second]=trains;
+    if(id==="161"){
+      row(30/parseInt(key)+1,j=>box(.19,1.3,.36,gold,-3+j*parseInt(key)/5,-.45,0));
+      return i=>{first.car.position.x=along(i);second.car.position.x=-along(i);shade(first.windows,y[i]);shade(second.windows,z[i])};
+    }
+    if(id==="167"){
+      const bar=box(1,.12,.28,gold,0,.22,0);
+      second.car.position.x=3;
+      return i=>{first.car.position.x=1.82-4.8*y[i]/y[0];bar.scale.x=4.8*z[i]/y[0];bar.position.x=first.car.position.x+.56+bar.scale.x/2};
+    }
+    second.car.visible=false;first.car.scale.x=3;
+    const wire=box(6,.06,.06,gold,0,0,0);
+    const shoe=box(.65,.1,1,ice,0,0,0);
+    const link=cyl(.05,1,mint,0,0,0),top=cyl(.05,1,mint,0,0,0);
+    const span=Math.max(...y,...z)-Math.min(...y,...z);
+    return i=>{
+      wire.position.y=1.6+y[i]/span;shoe.position.y=1.52+z[i]/span;
+      shoe.material.color.setHex(y[i]>z[i]?red:ice);
+      const joint=V(.7,(shoe.position.y-.3)/2,0);
+      rod(link,V(-.4,-.3,0),joint);rod(top,joint,shoe.position);
+    };
+  }
+  if(id==="195"){
+    cyl(1.1,.65,ink,0,-.6,0);
+    row(7,j=>cyl(.85,.16,gold,0,1+j*.19,0));
+    const plunger=cyl(.32,2.9,ice,0,0,0);
+    const flow=cyl(1,1.8,blue,0,-1.82,0);
+    return i=>{plunger.position.y=.62+y[i];flow.scale.set(.05+z[i],1,.05+z[i])};
+  }
+  if(id==="213"){
+    const towers=[-3,3].map(px=>{
+      const tower=group();tower.position.x=px;
+      cyl(.1,3,ice,0,-.5,0,tower);
+      box(1,.25,1,ink,0,-2,0,tower);
+      cyl(.55,.21,mint,0,1,0,tower).rotation.z=PI/2;
+      return tower;
+    });
+    const beam=box(1,.12,.12,gold,0,1,0);
+    return i=>{towers[1].position.x=along(i);beam.scale.x=along(i)+3;beam.position.x=along(i)/2-1.5;beam.material.color.setHex(gold).lerp(new T.Color(ink),norm(z[i],100,300))};
+  }
   if (id === "104") {
     const [nodes, edges] = geo[id];
     const point = (k) =>

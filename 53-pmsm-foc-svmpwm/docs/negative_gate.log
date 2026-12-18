@@ -1,0 +1,16 @@
+$ python3 tools/negative_gate.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+PMSM FOC 53 - negative gate (each mutant breaks one safeguard)
+baseline: all checks pass
+  M1   Park rotation signs flipped              caught      failing: T03, T04, V03, S01, S03, C01, C02, C03, E02
+  M2   Clarke factor halved                     caught      failing: T01, T02, V01, V03, C01
+  M3   SVPWM active-vector times swapped        caught      failing: V01, V03, C01, C02, C03, E02
+  M4   anti-windup removed                      caught      failing: A01
+  M5   voltage circle limit set to 1 V          caught      failing: S01, S02, S03, C01
+  M6   torque missing psi_f                     caught      failing: S01, S02, S03, C01, E01
+  M7   i_d ref = 5 A instead of 0               caught      failing: C02
+  M8   Euler instead of RK4                     caught      failing: I01
+  M9   load torque never applied                caught      failing: C01
+  M10  back-EMF sign flipped                    caught      failing: E02
+
+10/10 mutants caught
+exit code 0

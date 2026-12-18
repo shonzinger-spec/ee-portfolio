@@ -33,6 +33,13 @@ Select a figure to open the project, its method and its results. All examples us
 <td width="50%" valign="top"><a href="../152-pdn-impedance-analyzer/"><strong>152 · Power distribution impedance</strong><br><br><img src="../152-pdn-impedance-analyzer/output/demo/impedance.svg" alt="Power distribution impedance" width="440"></a><br><br>Why can adding more capacitors make a power rail noisier at some frequencies?</td>
 <td width="50%" valign="top"><a href="../158-thermal-via-optimizer/"><strong>158 · PCB thermal vias</strong><br><br><img src="../158-thermal-via-optimizer/output/demo/optimization.svg" alt="PCB thermal vias" width="440"></a><br><br>Where will another copper via do the most to cool a circuit board?</td>
 </tr>
+<tr>
+<td width="50%" valign="top"><a href="../151-differential-pair/"><strong>151 · Differential microstrip geometry</strong><br><br><img src="../docs/previews/151.jpg" alt="Differential microstrip geometry" width="440"></a><br><br>Which width gives a 100 Ω pair at a given gap?</td>
+<td width="50%" valign="top"><a href="../159-sensor-corners/"><strong>159 · Sensor amplifier tolerance budget</strong><br><br><img src="../docs/previews/159.jpg" alt="Sensor amplifier tolerance budget" width="440"></a><br><br>How much headroom survives drift and aging?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../223-filter-yield/"><strong>223 · Sallen–Key production yield</strong><br><br><img src="../docs/previews/223.jpg" alt="Sallen–Key production yield" width="440"></a><br><br>How much does the corner move across a production batch?</td>
+</tr>
 </table>
 
 [← All projects](../README.md#browse-by-field)

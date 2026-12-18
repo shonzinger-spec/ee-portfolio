@@ -1,0 +1,131 @@
+$ python3 tools/negative_gate.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2, Icarus Verilog 11.0 (iverilog/vvp)
+CNN line buffer 47 - negative gate (each mutant breaks one line of rtl/line_buffer.v)
+CNN line buffer 47 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  8x6 image, 8-bit pixels (pixel = index), 3 cascaded 8-deep shift registers, 3x3 window from register tails, no BRAM taps
+  deterministic: fixed test image
+
+[1] Window stream vs Python model
+  G01 valid window count = (W-2)(H-2) = 24                 NVALID 24, sim 24, py 24                       PASS
+    METRIC n_valid = 24
+  S01 streamed pixel count = W*H (each read once)          NFED 48                                        PASS
+  S02 every window word matches the Python golden model exactly 24/24 match                                    PASS
+  S03 first valid window = rows 0-2, cols 0-2 of the image (0,1,2,8,9,10,16,17,18) sim (0, 1, 2, 8, 9, 10, 16, 17, 18)            PASS
+  S04 each interior pixel appears in exactly 9 windows (3x3 reuse, no re-reads) min/max count 9/9                              PASS
+  D01 determinism: re-run identical                        bitwise equal                                  PASS
+baseline: all checks pass
+CNN line buffer 47 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  8x6 image, 8-bit pixels (pixel = index), 3 cascaded 8-deep shift registers, 3x3 window from register tails, no BRAM taps
+  deterministic: fixed test image
+
+[1] Window stream vs Python model
+  G01 valid window count = (W-2)(H-2) = 24                 NVALID 24, sim 24, py 24                       PASS
+    METRIC n_valid = 24
+  S01 streamed pixel count = W*H (each read once)          NFED 48                                        PASS
+  S02 every window word matches the Python golden model exactly 0/24 match                                     FAIL
+  S03 first valid window = rows 0-2, cols 0-2 of the image (0,1,2,8,9,10,16,17,18) sim (0, 1, 2, 8, 9, 10, 15, 16, 17)            FAIL
+  S04 each interior pixel appears in exactly 9 windows (3x3 reuse, no re-reads) min/max count 9/9                              PASS
+  D01 determinism: re-run identical                        bitwise equal                                  PASS
+  M1   window tap off by one (lb0[2..0] -> [3..1]) caught      failing: S02, S03
+CNN line buffer 47 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  8x6 image, 8-bit pixels (pixel = index), 3 cascaded 8-deep shift registers, 3x3 window from register tails, no BRAM taps
+  deterministic: fixed test image
+
+[1] Window stream vs Python model
+  G01 valid window count = (W-2)(H-2) = 24                 NVALID 24, sim 24, py 24                       PASS
+    METRIC n_valid = 24
+  S01 streamed pixel count = W*H (each read once)          NFED 48                                        PASS
+  S02 every window word matches the Python golden model exactly 0/24 match                                     FAIL
+  S03 first valid window = rows 0-2, cols 0-2 of the image (0,1,2,8,9,10,16,17,18) sim (8, 9, 10, 16, 17, 18, 16, 17, 18)         FAIL
+  S04 each interior pixel appears in exactly 9 windows (3x3 reuse, no re-reads) min/max count 9/9                              PASS
+  D01 determinism: re-run identical                        bitwise equal                                  PASS
+  M2   lb1 cascade broken (fed from din)        caught      failing: S02, S03
+CNN line buffer 47 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  8x6 image, 8-bit pixels (pixel = index), 3 cascaded 8-deep shift registers, 3x3 window from register tails, no BRAM taps
+  deterministic: fixed test image
+
+[1] Window stream vs Python model
+  G01 valid window count = (W-2)(H-2) = 24                 NVALID 24, sim 24, py 24                       PASS
+    METRIC n_valid = 24
+  S01 streamed pixel count = W*H (each read once)          NFED 48                                        PASS
+  S02 every window word matches the Python golden model exactly 0/24 match                                     FAIL
+  S03 first valid window = rows 0-2, cols 0-2 of the image (0,1,2,8,9,10,16,17,18) sim (0, 0, 0, 8, 9, 10, 16, 17, 18)            FAIL
+  S04 each interior pixel appears in exactly 9 windows (3x3 reuse, no re-reads) min/max count 9/9                              PASS
+  D01 determinism: re-run identical                        bitwise equal                                  PASS
+  M3   lb2 not cascaded (stuck at 0)            caught      failing: S02, S03
+CNN line buffer 47 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  8x6 image, 8-bit pixels (pixel = index), 3 cascaded 8-deep shift registers, 3x3 window from register tails, no BRAM taps
+  deterministic: fixed test image
+
+[1] Window stream vs Python model
+  G01 valid window count = (W-2)(H-2) = 24                 NVALID 30, sim 30, py 24                       FAIL
+    METRIC n_valid = 30
+  S01 streamed pixel count = W*H (each read once)          NFED 48                                        PASS
+  S02 every window word matches the Python golden model exactly 0/24 match                                     FAIL
+  S03 first valid window = rows 0-2, cols 0-2 of the image (0,1,2,8,9,10,16,17,18) sim (0, 0, 0, 0, 1, 2, 8, 9, 10)               FAIL
+  S04 each interior pixel appears in exactly 9 windows (3x3 reuse, no re-reads) min/max count 9/9                              PASS
+  D01 determinism: re-run identical                        bitwise equal                                  PASS
+  M4   valid row threshold wrong (IMG_W+2)      caught      failing: G01, S02, S03
+CNN line buffer 47 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  8x6 image, 8-bit pixels (pixel = index), 3 cascaded 8-deep shift registers, 3x3 window from register tails, no BRAM taps
+  deterministic: fixed test image
+
+[1] Window stream vs Python model
+  G01 valid window count = (W-2)(H-2) = 24                 NVALID 30, sim 30, py 24                       FAIL
+    METRIC n_valid = 30
+  S01 streamed pixel count = W*H (each read once)          NFED 48                                        PASS
+  S02 every window word matches the Python golden model exactly 6/24 match                                     FAIL
+  S03 first valid window = rows 0-2, cols 0-2 of the image (0,1,2,8,9,10,16,17,18) sim (0, 1, 2, 8, 9, 10, 16, 17, 18)            PASS
+  S04 each interior pixel appears in exactly 9 windows (3x3 reuse, no re-reads) min/max count 9/9                              PASS
+  D01 determinism: re-run identical                        bitwise equal                                  PASS
+  M5   column-valid check dropped               caught      failing: G01, S02
+CNN line buffer 47 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  8x6 image, 8-bit pixels (pixel = index), 3 cascaded 8-deep shift registers, 3x3 window from register tails, no BRAM taps
+  deterministic: fixed test image
+
+[1] Window stream vs Python model
+  G01 valid window count = (W-2)(H-2) = 24                 NVALID 24, sim 24, py 24                       PASS
+    METRIC n_valid = 24
+  S01 streamed pixel count = W*H (each read once)          NFED 48                                        PASS
+  S02 every window word matches the Python golden model exactly 0/24 match                                     FAIL
+  S03 first valid window = rows 0-2, cols 0-2 of the image (0,1,2,8,9,10,16,17,18) sim (0, 0, 0, 0, 0, 0, 0, 0, 0)                FAIL
+  S04 each interior pixel appears in exactly 9 windows (3x3 reuse, no re-reads) min/max count 9/9                              PASS
+  D01 determinism: re-run identical                        bitwise equal                                  PASS
+  M6   input pixel ignored                      caught      failing: S02, S03
+CNN line buffer 47 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  8x6 image, 8-bit pixels (pixel = index), 3 cascaded 8-deep shift registers, 3x3 window from register tails, no BRAM taps
+  deterministic: fixed test image
+
+[1] Window stream vs Python model
+  G01 valid window count = (W-2)(H-2) = 24                 NVALID 24, sim 24, py 24                       PASS
+    METRIC n_valid = 24
+  S01 streamed pixel count = W*H (each read once)          NFED 48                                        PASS
+  S02 every window word matches the Python golden model exactly 0/24 match                                     FAIL
+  S03 first valid window = rows 0-2, cols 0-2 of the image (0,1,2,8,9,10,16,17,18) sim (16, 17, 18, 8, 9, 10, 16, 17, 18)         FAIL
+  S04 each interior pixel appears in exactly 9 windows (3x3 reuse, no re-reads) min/max count 9/9                              PASS
+  D01 determinism: re-run identical                        bitwise equal                                  PASS
+  M7   window rows swapped (lb2 <-> lb0)        caught      failing: S02, S03
+CNN line buffer 47 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  8x6 image, 8-bit pixels (pixel = index), 3 cascaded 8-deep shift registers, 3x3 window from register tails, no BRAM taps
+  deterministic: fixed test image
+
+[1] Window stream vs Python model
+  G01 valid window count = (W-2)(H-2) = 24                 NVALID 0, sim 0, py 24                         FAIL
+    METRIC n_valid = 0
+  S01 streamed pixel count = W*H (each read once)          NFED 48                                        PASS
+  S02 every window word matches the Python golden model exactly 0/24 match                                     FAIL
+  S03 first valid window = rows 0-2, cols 0-2 of the image (0,1,2,8,9,10,16,17,18) sim none                                       FAIL
+  S04 each interior pixel appears in exactly 9 windows (3x3 reuse, no re-reads) min/max count 9/9                              PASS
+  D01 determinism: re-run identical                        bitwise equal                                  PASS
+  M8   column counter stuck at 0                caught      failing: G01, S02, S03
+
+8/8 mutants caught
+exit code 0

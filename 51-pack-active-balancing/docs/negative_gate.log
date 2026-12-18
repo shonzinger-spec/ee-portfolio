@@ -1,0 +1,15 @@
+$ python3 tools/negative_gate.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2
+Pack active balancing 51 - negative gate (each mutant breaks one safeguard)
+baseline: all checks pass
+  M1   donor/receiver swapped                   caught      failing: S01, S02, E01, C01, C02, C03, C04, X01
+  M2   dq sign flipped (lo -> hi)               caught      failing: S01, S02, E01, C01, X01
+  M3   eta = 1.5 (energy created)               caught      failing: E01, C03, C04
+  M4   alpha = 0 (no transfer)                  caught      failing: E01, C01, X01
+  M5   eta applied to donor not receiver        caught      failing: S02, E01, C03
+  M6   passive bleed used as active             caught      failing: S01, S02, E01, C01, C04, X01, X03
+  M7   different seed                           caught      failing: G01
+  M8   passive also charges min cell            caught      failing: X03
+  M9   energy formula missing V^2               caught      failing: E01
+
+9/9 mutants caught
+exit code 0

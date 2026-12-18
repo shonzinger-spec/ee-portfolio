@@ -102,6 +102,54 @@
     "group": "Robotics and feedback control"
   },
   {
+    "id": "143",
+    "folder": "143-sliding-pole",
+    "title": "Sliding-mode pendulum stabilization",
+    "group": "Robotics and feedback control"
+  },
+  {
+    "id": "145",
+    "folder": "145-range-ekf",
+    "title": "Range-aided vehicle odometry",
+    "group": "Robotics and feedback control"
+  },
+  {
+    "id": "147",
+    "folder": "147-plant-identification",
+    "title": "Identifying a resonant plant",
+    "group": "Robotics and feedback control"
+  },
+  {
+    "id": "149",
+    "folder": "149-lqg-process",
+    "title": "Coupled process regulation with LQG",
+    "group": "Robotics and feedback control"
+  },
+  {
+    "id": "205",
+    "folder": "205-warehouse-fusion",
+    "title": "Warehouse robot localization",
+    "group": "Robotics and feedback control"
+  },
+  {
+    "id": "207",
+    "folder": "207-bearing-orbit",
+    "title": "Active bearing rotor orbit",
+    "group": "Robotics and feedback control"
+  },
+  {
+    "id": "209",
+    "folder": "209-jump-contact",
+    "title": "Robotic leg takeoff and landing",
+    "group": "Robotics and feedback control"
+  },
+  {
+    "id": "225",
+    "folder": "225-delayed-mpc",
+    "title": "Predictive control with transport delay",
+    "group": "Robotics and feedback control"
+  },
+  {
     "id": "42",
     "folder": "42-risc8-core",
     "title": "RISC pipeline timing",
@@ -192,6 +240,84 @@
     "group": "Digital logic and semiconductor design"
   },
   {
+    "id": "41",
+    "folder": "41-axi-cdc-fifo",
+    "title": "Dual-clock AXI stream FIFO",
+    "group": "Digital logic and semiconductor design"
+  },
+  {
+    "id": "43",
+    "folder": "43-spi-master",
+    "title": "Programmable SPI master",
+    "group": "Digital logic and semiconductor design"
+  },
+  {
+    "id": "45",
+    "folder": "45-dds-awg",
+    "title": "Direct digital waveform synthesis",
+    "group": "Digital logic and semiconductor design"
+  },
+  {
+    "id": "47",
+    "folder": "47-cnn-line-buffer",
+    "title": "Sliding-window image buffer",
+    "group": "Digital logic and semiconductor design"
+  },
+  {
+    "id": "49",
+    "folder": "49-lfsr-bist",
+    "title": "LFSR hardware self-test",
+    "group": "Digital logic and semiconductor design"
+  },
+  {
+    "id": "103",
+    "folder": "103-junction-transport",
+    "title": "Carrier transport through a PN junction",
+    "group": "Digital logic and semiconductor design"
+  },
+  {
+    "id": "105",
+    "folder": "105-metal-stress",
+    "title": "Interconnect wear at a constriction",
+    "group": "Digital logic and semiconductor design"
+  },
+  {
+    "id": "107",
+    "folder": "107-march-bist",
+    "title": "March C− memory self-test controller",
+    "group": "Digital logic and semiconductor design"
+  },
+  {
+    "id": "109",
+    "folder": "109-pam4-rls",
+    "title": "56 Gb/s PAM4 decision feedback",
+    "group": "Digital logic and semiconductor design"
+  },
+  {
+    "id": "119",
+    "folder": "119-qspi-cache",
+    "title": "Quad-SPI flash cache",
+    "group": "Digital logic and semiconductor design"
+  },
+  {
+    "id": "153",
+    "folder": "153-fabrication-check",
+    "title": "Copper and drill rule checks",
+    "group": "Digital logic and semiconductor design"
+  },
+  {
+    "id": "155",
+    "folder": "155-bypass-routing",
+    "title": "Bypass loop layout audit",
+    "group": "Digital logic and semiconductor design"
+  },
+  {
+    "id": "157",
+    "folder": "157-flyby-skew",
+    "title": "DDR fly-by timing compensation",
+    "group": "Digital logic and semiconductor design"
+  },
+  {
     "id": "11",
     "folder": "11-vibration-classifier",
     "title": "Vibration fault classification",
@@ -237,6 +363,36 @@
     "id": "118",
     "folder": "118-q16-ekf",
     "title": "Fixed-point Kalman filter",
+    "group": "Embedded systems and automation"
+  },
+  {
+    "id": "111",
+    "folder": "111-adc-dma",
+    "title": "ADC capture with double-buffered DMA",
+    "group": "Embedded systems and automation"
+  },
+  {
+    "id": "113",
+    "folder": "113-int8-cnn",
+    "title": "Integer convolution classifier",
+    "group": "Embedded systems and automation"
+  },
+  {
+    "id": "115",
+    "folder": "115-spi-packetizer",
+    "title": "SPI packet framing and stream recovery",
+    "group": "Embedded systems and automation"
+  },
+  {
+    "id": "117",
+    "folder": "117-amp-ipc",
+    "title": "Shared memory between cores",
+    "group": "Embedded systems and automation"
+  },
+  {
+    "id": "219",
+    "folder": "219-qos-router",
+    "title": "Ethernet priority queues",
     "group": "Embedded systems and automation"
   },
   {
@@ -342,6 +498,54 @@
     "group": "Grid studies and renewable energy"
   },
   {
+    "id": "121",
+    "folder": "121-newton-grid",
+    "title": "Newton power flow on 118 buses",
+    "group": "Grid studies and renewable energy"
+  },
+  {
+    "id": "123",
+    "folder": "123-outage-screen",
+    "title": "Single-line outage screening",
+    "group": "Grid studies and renewable energy"
+  },
+  {
+    "id": "125",
+    "folder": "125-drive-harmonics",
+    "title": "Drive harmonics and feeder resonance",
+    "group": "Grid studies and renewable energy"
+  },
+  {
+    "id": "127",
+    "folder": "127-unit-commitment",
+    "title": "Three-day thermal dispatch",
+    "group": "Grid studies and renewable energy"
+  },
+  {
+    "id": "129",
+    "folder": "129-shaft-modes",
+    "title": "Turbine shaft resonance screening",
+    "group": "Grid studies and renewable energy"
+  },
+  {
+    "id": "171",
+    "folder": "171-solar-dq",
+    "title": "Grid-following solar current control",
+    "group": "Grid studies and renewable energy"
+  },
+  {
+    "id": "177",
+    "folder": "177-storage-estimator",
+    "title": "Battery charge and resistance tracking",
+    "group": "Grid studies and renewable energy"
+  },
+  {
+    "id": "179",
+    "folder": "179-fuel-cell-link",
+    "title": "Interleaved fuel-cell boost link",
+    "group": "Grid studies and renewable energy"
+  },
+  {
     "id": "61",
     "folder": "61-ups-n2-markov",
     "title": "UPS redundancy",
@@ -420,6 +624,48 @@
     "group": "Data centers and plant systems"
   },
   {
+    "id": "64",
+    "folder": "64-datacenter-inrush",
+    "title": "Transformer switching sweep",
+    "group": "Data centers and plant systems"
+  },
+  {
+    "id": "181",
+    "folder": "181-transfer-events",
+    "title": "Backup transfer event timeline",
+    "group": "Data centers and plant systems"
+  },
+  {
+    "id": "183",
+    "folder": "183-fault-impedance",
+    "title": "Network impedance and fault exposure",
+    "group": "Data centers and plant systems"
+  },
+  {
+    "id": "191",
+    "folder": "191-redundancy-tree",
+    "title": "Common causes in a voting system",
+    "group": "Data centers and plant systems"
+  },
+  {
+    "id": "193",
+    "folder": "193-pulse-monitor",
+    "title": "Multi-detector pulse fusion",
+    "group": "Data centers and plant systems"
+  },
+  {
+    "id": "195",
+    "folder": "195-solenoid-stroke",
+    "title": "Solenoid travel and valve flow",
+    "group": "Data centers and plant systems"
+  },
+  {
+    "id": "197",
+    "folder": "197-isolation-pulse",
+    "title": "Transient coupling across an isolation barrier",
+    "group": "Data centers and plant systems"
+  },
+  {
     "id": "01",
     "folder": "01-smart-power-node",
     "title": "Shunt power meter",
@@ -495,6 +741,24 @@
     "id": "158",
     "folder": "158-thermal-via-optimizer",
     "title": "PCB thermal vias",
+    "group": "Circuits and power electronics"
+  },
+  {
+    "id": "151",
+    "folder": "151-differential-pair",
+    "title": "Differential microstrip geometry",
+    "group": "Circuits and power electronics"
+  },
+  {
+    "id": "159",
+    "folder": "159-sensor-corners",
+    "title": "Sensor amplifier tolerance budget",
+    "group": "Circuits and power electronics"
+  },
+  {
+    "id": "223",
+    "folder": "223-filter-yield",
+    "title": "Sallen–Key production yield",
     "group": "Circuits and power electronics"
   },
   {
@@ -600,6 +864,36 @@
     "group": "RF, optics and wireless"
   },
   {
+    "id": "101",
+    "folder": "101-optical-resist",
+    "title": "Projection lithography and resist threshold",
+    "group": "RF, optics and wireless"
+  },
+  {
+    "id": "211",
+    "folder": "211-qam-modem",
+    "title": "64-QAM baseband modem",
+    "group": "RF, optics and wireless"
+  },
+  {
+    "id": "213",
+    "folder": "213-rain-link",
+    "title": "E-band backhaul in rain",
+    "group": "RF, optics and wireless"
+  },
+  {
+    "id": "217",
+    "folder": "217-pilot-ofdm",
+    "title": "OFDM pilot interpolation",
+    "group": "RF, optics and wireless"
+  },
+  {
+    "id": "224",
+    "folder": "224-charge-pump-pll",
+    "title": "2.4 GHz synthesizer acquisition",
+    "group": "RF, optics and wireless"
+  },
+  {
     "id": "06",
     "folder": "06-ppg-spo2",
     "title": "Pulse oximetry",
@@ -699,6 +993,30 @@
     "id": "221",
     "folder": "221-fixed-point-equalizer",
     "title": "Fixed-point audio equalizer",
+    "group": "Biomedical signals and audio"
+  },
+  {
+    "id": "133",
+    "folder": "133-biphasic-load",
+    "title": "Adaptive biphasic discharge into a dummy load",
+    "group": "Biomedical signals and audio"
+  },
+  {
+    "id": "135",
+    "folder": "135-rf-phantom",
+    "title": "RF absorption in a layered phantom",
+    "group": "Biomedical signals and audio"
+  },
+  {
+    "id": "137",
+    "folder": "137-fluid-occlusion",
+    "title": "Delayed fluid-loop recovery",
+    "group": "Biomedical signals and audio"
+  },
+  {
+    "id": "139",
+    "folder": "139-conductive-sheet",
+    "title": "Field-dependent conduction in a phantom",
     "group": "Biomedical signals and audio"
   },
   {
@@ -843,6 +1161,48 @@
     "id": "180",
     "folder": "180-obc-pfc-controller",
     "title": "Onboard charger power factor correction",
+    "group": "Electric vehicles and rail"
+  },
+  {
+    "id": "51",
+    "folder": "51-pack-active-balancing",
+    "title": "Active balancing in a 100-cell pack",
+    "group": "Electric vehicles and rail"
+  },
+  {
+    "id": "53",
+    "folder": "53-pmsm-foc-svmpwm",
+    "title": "Permanent magnet motor speed control",
+    "group": "Electric vehicles and rail"
+  },
+  {
+    "id": "161",
+    "folder": "161-traction-feeders",
+    "title": "DC traction along a 30 km corridor",
+    "group": "Electric vehicles and rail"
+  },
+  {
+    "id": "163",
+    "folder": "163-track-circuit",
+    "title": "Audio-frequency rail shunting",
+    "group": "Electric vehicles and rail"
+  },
+  {
+    "id": "165",
+    "folder": "165-npc-drive",
+    "title": "Three-level traction inverter",
+    "group": "Electric vehicles and rail"
+  },
+  {
+    "id": "167",
+    "folder": "167-moving-block",
+    "title": "Moving-block braking distance",
+    "group": "Electric vehicles and rail"
+  },
+  {
+    "id": "169",
+    "folder": "169-pantograph-contact",
+    "title": "Pantograph contact loss",
     "group": "Electric vehicles and rail"
   }
 ]

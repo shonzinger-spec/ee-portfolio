@@ -40,6 +40,17 @@ Select a figure to open the project, its method and its results. All examples us
 <tr>
 <td width="50%" valign="top"><a href="../218-microstrip-networks/"><strong>218 · Coupled lines and Wilkinson splitters</strong><br><br><img src="../218-microstrip-networks/artifacts/network_sweeps.svg" alt="Coupled lines and Wilkinson splitters" width="440"></a><br><br>How can a copper pattern split radio power or sample just part of it?</td>
 </tr>
+<tr>
+<td width="50%" valign="top"><a href="../101-optical-resist/"><strong>101 · Projection lithography and resist threshold</strong><br><br><img src="../docs/previews/101.jpg" alt="Projection lithography and resist threshold" width="440"></a><br><br>Which mask features survive a finite lens aperture?</td>
+<td width="50%" valign="top"><a href="../211-qam-modem/"><strong>211 · 64-QAM baseband modem</strong><br><br><img src="../docs/previews/211.jpg" alt="64-QAM baseband modem" width="440"></a><br><br>How much noise pushes a symbol across a decision boundary?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../213-rain-link/"><strong>213 · E-band backhaul in rain</strong><br><br><img src="../docs/previews/213.jpg" alt="E-band backhaul in rain" width="440"></a><br><br>How much does rain add to a 10 km microwave path?</td>
+<td width="50%" valign="top"><a href="../217-pilot-ofdm/"><strong>217 · OFDM pilot interpolation</strong><br><br><img src="../docs/previews/217.jpg" alt="OFDM pilot interpolation" width="440"></a><br><br>How far apart can pilots sit before the receiver misses a fade?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../224-charge-pump-pll/"><strong>224 · 2.4 GHz synthesizer acquisition</strong><br><br><img src="../docs/previews/224.jpg" alt="2.4 GHz synthesizer acquisition" width="440"></a><br><br>Why does the oscillator overshoot before it locks?</td>
+</tr>
 </table>
 
 [← All projects](../README.md#browse-by-field)

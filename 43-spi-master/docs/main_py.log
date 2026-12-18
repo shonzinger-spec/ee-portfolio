@@ -1,0 +1,23 @@
+$ python3 main.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2, Icarus Verilog 11.0 (iverilog/vvp)
+SPI master 43 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  5 loopback transfers: CPOL/CPHA = 00,01,10,11,00; div = 4,4,4,4,9; per-transfer loopback jitter 1..40 ns; non-palindromic bytes A3 5C 96 3A C7
+  deterministic: fixed jitter sequence
+
+[1] Data integrity under jitter, all 4 CPOL/CPHA modes
+  G01 master rx == tx for all 5 transfers (jittered slave loopback) a3->a3 5c->5c 96->96 3a->3a c7->c7             PASS
+  G03 slave srx == tx for all 5 transfers (mosi stream MSB-first correct) a3 5c 96 3a c7                                 PASS
+  G02 sclk idle level == CPOL after every transfer         0 1 0 1 0                                      PASS
+
+[2] Timing
+  S01 exactly 16 sclk edges (8 clocks) per transfer while ss_n low 16 16 16 16 16                                 PASS
+  S02 transfer length ~ 16*(div+1)+2 clk cycles (prescaler honored) 81/82 81/82 81/82 81/82 161/162                PASS
+  S03 exactly one done pulse per transfer (5 total)        NDONES 5                                       PASS
+    METRIC cycles_div4 = 81
+    METRIC cycles_div9 = 161
+
+[3] Determinism
+  D01 re-run bitwise identical                             equal                                          PASS
+
+7/7 checks passed
+exit code 0

@@ -40,6 +40,22 @@ Select a figure to open the project, its method and its results. All examples us
 <tr>
 <td width="50%" valign="top"><a href="../198-avr-pss-tuning/"><strong>198 · Generator voltage and stability control</strong><br><br><img src="../198-avr-pss-tuning/outputs/avr_pss_tuning.png" alt="Generator voltage and stability control" width="440"></a><br><br>Can a generator stabilizer damp oscillations at several different load levels?</td>
 </tr>
+<tr>
+<td width="50%" valign="top"><a href="../121-newton-grid/"><strong>121 · Newton power flow on 118 buses</strong><br><br><img src="../docs/previews/121.jpg" alt="Newton power flow on 118 buses" width="440"></a><br><br>Which buses lose voltage when demand rises?</td>
+<td width="50%" valign="top"><a href="../123-outage-screen/"><strong>123 · Single-line outage screening</strong><br><br><img src="../docs/previews/123.jpg" alt="Single-line outage screening" width="440"></a><br><br>What happens when one branch disappears from a large grid?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../125-drive-harmonics/"><strong>125 · Drive harmonics and feeder resonance</strong><br><br><img src="../docs/previews/125.jpg" alt="Drive harmonics and feeder resonance" width="440"></a><br><br>Can a capacitor bank amplify distortion from a variable-speed drive?</td>
+<td width="50%" valign="top"><a href="../127-unit-commitment/"><strong>127 · Three-day thermal dispatch</strong><br><br><img src="../docs/previews/127.jpg" alt="Three-day thermal dispatch" width="440"></a><br><br>When is it worth keeping a second generator online?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../129-shaft-modes/"><strong>129 · Turbine shaft resonance screening</strong><br><br><img src="../docs/previews/129.jpg" alt="Turbine shaft resonance screening" width="440"></a><br><br>When does an electrical resonance approach a mechanical mode?</td>
+<td width="50%" valign="top"><a href="../171-solar-dq/"><strong>171 · Grid-following solar current control</strong><br><br><img src="../docs/previews/171.jpg" alt="Grid-following solar current control" width="440"></a><br><br>Can an inverter keep active current steady during a voltage dip?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../177-storage-estimator/"><strong>177 · Battery charge and resistance tracking</strong><br><br><img src="../docs/previews/177.jpg" alt="Battery charge and resistance tracking" width="440"></a><br><br>Can terminal voltage reveal charge while a battery warms up?</td>
+<td width="50%" valign="top"><a href="../179-fuel-cell-link/"><strong>179 · Interleaved fuel-cell boost link</strong><br><br><img src="../docs/previews/179.jpg" alt="Interleaved fuel-cell boost link" width="440"></a><br><br>How does interleaving change ripple at a fuel-cell interface?</td>
+</tr>
 </table>
 
 [← All projects](../README.md#browse-by-field)

@@ -1,0 +1,17 @@
+$ python3 main.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2, Icarus Verilog 11.0 (iverilog/vvp)
+CNN line buffer 47 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  8x6 image, 8-bit pixels (pixel = index), 3 cascaded 8-deep shift registers, 3x3 window from register tails, no BRAM taps
+  deterministic: fixed test image
+
+[1] Window stream vs Python model
+  G01 valid window count = (W-2)(H-2) = 24                 NVALID 24, sim 24, py 24                       PASS
+    METRIC n_valid = 24
+  S01 streamed pixel count = W*H (each read once)          NFED 48                                        PASS
+  S02 every window word matches the Python golden model exactly 24/24 match                                    PASS
+  S03 first valid window = rows 0-2, cols 0-2 of the image (0,1,2,8,9,10,16,17,18) sim (0, 1, 2, 8, 9, 10, 16, 17, 18)            PASS
+  S04 each interior pixel appears in exactly 9 windows (3x3 reuse, no re-reads) min/max count 9/9                              PASS
+  D01 determinism: re-run identical                        bitwise equal                                  PASS
+
+6/6 checks passed
+exit code 0

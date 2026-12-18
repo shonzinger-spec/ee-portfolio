@@ -43,3 +43,11 @@ The descriptions come from each project's plain-language introduction. Run `pyth
 Other scenes use simplified geometry to represent recorded values. Case colors and positions can be scaled for readability. Refer to the caption and numeric trace for the units and meaning. PCB bodies are approximations and omit fine features, planes and vias. Use the KiCad sources for fabrication details.
 
 The local rendering module is Three.js 0.180.0 under the [MIT license](../../docs/three.LICENSE.txt). To rebuild it, install `three@0.180.0` and `esbuild@0.25.10` in a temporary directory, copy `three-entry.js` there and run `npx esbuild three-entry.js --bundle --format=esm --minify --outfile=three.js`. Copy that output and the Three.js license into `docs/`.
+
+### Additional runs
+
+For each numerical study, install its requirements, then run `python3 study.py > run.json` from the project directory, choosing a temporary location you control. Review the metrics before copying the JSON to `docs/data/<id>.json`. The display curves are evenly sampled to at most 900 points. The summary metrics use the full arrays.
+
+For 41, 107, 111, 113, 115, 117, 119, 167 and 219, run `bash run.sh` in each project and copy its trace.json to the corresponding lab data file. For 43 through 53 (odd IDs) and 64, first run the full inrush sweep in project 64, then run `python3 tools/lab/benchmarks.py` from the repository root. It captures the inputs to the original figure routines after their checks.
+
+After updating data, run the render, spatial and verification scripts in that order. The 3D views illustrate the sampled quantities with simplified geometry. They do not represent fabrication drawings.

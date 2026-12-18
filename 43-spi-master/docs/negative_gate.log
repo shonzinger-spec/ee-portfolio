@@ -1,0 +1,185 @@
+$ python3 tools/negative_gate.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2, Icarus Verilog 11.0 (iverilog/vvp)
+SPI master 43 - negative gate (each mutant breaks one line of rtl/spi_master.v)
+SPI master 43 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  5 loopback transfers: CPOL/CPHA = 00,01,10,11,00; div = 4,4,4,4,9; per-transfer loopback jitter 1..40 ns; non-palindromic bytes A3 5C 96 3A C7
+  deterministic: fixed jitter sequence
+
+[1] Data integrity under jitter, all 4 CPOL/CPHA modes
+  G01 master rx == tx for all 5 transfers (jittered slave loopback) a3->a3 5c->5c 96->96 3a->3a c7->c7             PASS
+  G03 slave srx == tx for all 5 transfers (mosi stream MSB-first correct) a3 5c 96 3a c7                                 PASS
+  G02 sclk idle level == CPOL after every transfer         0 1 0 1 0                                      PASS
+
+[2] Timing
+  S01 exactly 16 sclk edges (8 clocks) per transfer while ss_n low 16 16 16 16 16                                 PASS
+  S02 transfer length ~ 16*(div+1)+2 clk cycles (prescaler honored) 81/82 81/82 81/82 81/82 161/162                PASS
+  S03 exactly one done pulse per transfer (5 total)        NDONES 5                                       PASS
+    METRIC cycles_div4 = 81
+    METRIC cycles_div9 = 161
+
+[3] Determinism
+  D01 re-run bitwise identical                             equal                                          PASS
+baseline: all checks pass
+SPI master 43 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  5 loopback transfers: CPOL/CPHA = 00,01,10,11,00; div = 4,4,4,4,9; per-transfer loopback jitter 1..40 ns; non-palindromic bytes A3 5C 96 3A C7
+  deterministic: fixed jitter sequence
+
+[1] Data integrity under jitter, all 4 CPOL/CPHA modes
+  G01 master rx == tx for all 5 transfers (jittered slave loopback) a3->a3 5c->5c 96->4b 3a->1d c7->c7             FAIL
+  G03 slave srx == tx for all 5 transfers (mosi stream MSB-first correct) a3 5c cb 1d c7                                 FAIL
+  G02 sclk idle level == CPOL after every transfer         0 1 0 1 0                                      PASS
+
+[2] Timing
+  S01 exactly 16 sclk edges (8 clocks) per transfer while ss_n low 16 16 16 16 16                                 PASS
+  S02 transfer length ~ 16*(div+1)+2 clk cycles (prescaler honored) 81/82 81/82 81/82 81/82 161/162                PASS
+  S03 exactly one done pulse per transfer (5 total)        NDONES 5                                       PASS
+    METRIC cycles_div4 = 81
+    METRIC cycles_div9 = 161
+
+[3] Determinism
+  D01 re-run bitwise identical                             equal                                          PASS
+  M1   sample-edge polarity inverted                  caught      failing: G01, G03
+SPI master 43 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  5 loopback transfers: CPOL/CPHA = 00,01,10,11,00; div = 4,4,4,4,9; per-transfer loopback jitter 1..40 ns; non-palindromic bytes A3 5C 96 3A C7
+  deterministic: fixed jitter sequence
+
+[1] Data integrity under jitter, all 4 CPOL/CPHA modes
+  G01 master rx == tx for all 5 transfers (jittered slave loopback) a3->a3 5c->5c 96->96 3a->3a c7->c7             PASS
+  G03 slave srx == tx for all 5 transfers (mosi stream MSB-first correct) a3 5c 2c 74 c7                                 FAIL
+  G02 sclk idle level == CPOL after every transfer         0 1 0 1 0                                      PASS
+
+[2] Timing
+  S01 exactly 16 sclk edges (8 clocks) per transfer while ss_n low 16 16 16 16 16                                 PASS
+  S02 transfer length ~ 16*(div+1)+2 clk cycles (prescaler honored) 81/82 81/82 81/82 81/82 161/162                PASS
+  S03 exactly one done pulse per transfer (5 total)        NDONES 5                                       PASS
+    METRIC cycles_div4 = 81
+    METRIC cycles_div9 = 161
+
+[3] Determinism
+  D01 re-run bitwise identical                             equal                                          PASS
+  M2   CPHA=1 launches wrong bit (tsr[6] instead of tsr[7]) caught      failing: G03
+SPI master 43 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  5 loopback transfers: CPOL/CPHA = 00,01,10,11,00; div = 4,4,4,4,9; per-transfer loopback jitter 1..40 ns; non-palindromic bytes A3 5C 96 3A C7
+  deterministic: fixed jitter sequence
+
+[1] Data integrity under jitter, all 4 CPOL/CPHA modes
+  G01 master rx == tx for all 5 transfers (jittered slave loopback) a3->a3 5c->5c 96->96 3a->3a c7->c7             PASS
+  G03 slave srx == tx for all 5 transfers (mosi stream MSB-first correct) d1 2e 96 3a e3                                 FAIL
+  G02 sclk idle level == CPOL after every transfer         0 1 0 1 0                                      PASS
+
+[2] Timing
+  S01 exactly 16 sclk edges (8 clocks) per transfer while ss_n low 16 16 16 16 16                                 PASS
+  S02 transfer length ~ 16*(div+1)+2 clk cycles (prescaler honored) 81/82 81/82 81/82 81/82 161/162                PASS
+  S03 exactly one done pulse per transfer (5 total)        NDONES 5                                       PASS
+    METRIC cycles_div4 = 81
+    METRIC cycles_div9 = 161
+
+[3] Determinism
+  D01 re-run bitwise identical                             equal                                          PASS
+  M3   CPHA=0 shifts wrong bit (tsr[7] instead of tsr[6]) caught      failing: G03
+SPI master 43 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  5 loopback transfers: CPOL/CPHA = 00,01,10,11,00; div = 4,4,4,4,9; per-transfer loopback jitter 1..40 ns; non-palindromic bytes A3 5C 96 3A C7
+  deterministic: fixed jitter sequence
+
+[1] Data integrity under jitter, all 4 CPOL/CPHA modes
+  G01 master rx == tx for all 5 transfers (jittered slave loopback) a3->a3 5c->5c 96->96 3a->3a c7->c7             PASS
+  G03 slave srx == tx for all 5 transfers (mosi stream MSB-first correct) a3 5c 96 3a c7                                 PASS
+  G02 sclk idle level == CPOL after every transfer         1 0 1 0 1                                      FAIL
+
+[2] Timing
+  S01 exactly 16 sclk edges (8 clocks) per transfer while ss_n low 16 16 16 16 16                                 PASS
+  S02 transfer length ~ 16*(div+1)+2 clk cycles (prescaler honored) 81/82 81/82 81/82 81/82 161/162                PASS
+  S03 exactly one done pulse per transfer (5 total)        NDONES 5                                       PASS
+    METRIC cycles_div4 = 81
+    METRIC cycles_div9 = 161
+
+[3] Determinism
+  D01 re-run bitwise identical                             equal                                          PASS
+  M4   idle level at finish wrong (~cpol)             caught      failing: G02
+SPI master 43 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  5 loopback transfers: CPOL/CPHA = 00,01,10,11,00; div = 4,4,4,4,9; per-transfer loopback jitter 1..40 ns; non-palindromic bytes A3 5C 96 3A C7
+  deterministic: fixed jitter sequence
+
+[1] Data integrity under jitter, all 4 CPOL/CPHA modes
+  G01 master rx == tx for all 5 transfers (jittered slave loopback) a3->00 5c->00 96->00 3a->00 c7->00             FAIL
+  G03 slave srx == tx for all 5 transfers (mosi stream MSB-first correct) 00 00 00 00 00                                 FAIL
+  G02 sclk idle level == CPOL after every transfer         0 1 0 1 0                                      PASS
+
+[2] Timing
+  S01 exactly 16 sclk edges (8 clocks) per transfer while ss_n low 0 0 0 0 0                                      FAIL
+  S02 transfer length ~ 16*(div+1)+2 clk cycles (prescaler honored) 81/82 81/82 81/82 81/82 161/162                PASS
+  S03 exactly one done pulse per transfer (5 total)        NDONES 5                                       PASS
+    METRIC cycles_div4 = 81
+    METRIC cycles_div9 = 161
+
+[3] Determinism
+  D01 re-run bitwise identical                             equal                                          PASS
+  M5   ss_n never asserted                            caught      failing: G01, G03, S01
+SPI master 43 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  5 loopback transfers: CPOL/CPHA = 00,01,10,11,00; div = 4,4,4,4,9; per-transfer loopback jitter 1..40 ns; non-palindromic bytes A3 5C 96 3A C7
+  deterministic: fixed jitter sequence
+
+[1] Data integrity under jitter, all 4 CPOL/CPHA modes
+  G01 master rx == tx for all 5 transfers (jittered slave loopback) a3->a3 5c->5c 96->4b 3a->1d c7->c7             FAIL
+  G03 slave srx == tx for all 5 transfers (mosi stream MSB-first correct) a3 5c 4b 9d c7                                 FAIL
+  G02 sclk idle level == CPOL after every transfer         0 1 0 1 0                                      PASS
+
+[2] Timing
+  S01 exactly 16 sclk edges (8 clocks) per transfer while ss_n low 15 15 15 15 15                                 FAIL
+  S02 transfer length ~ 16*(div+1)+2 clk cycles (prescaler honored) 76/82 76/82 76/82 76/82 151/162                FAIL
+  S03 exactly one done pulse per transfer (5 total)        NDONES 5                                       PASS
+    METRIC cycles_div4 = 76
+    METRIC cycles_div9 = 151
+
+[3] Determinism
+  D01 re-run bitwise identical                             equal                                          PASS
+  M6   finish one half-cycle early (hc==14)           caught      failing: G01, G03, S01, S02
+SPI master 43 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  5 loopback transfers: CPOL/CPHA = 00,01,10,11,00; div = 4,4,4,4,9; per-transfer loopback jitter 1..40 ns; non-palindromic bytes A3 5C 96 3A C7
+  deterministic: fixed jitter sequence
+
+[1] Data integrity under jitter, all 4 CPOL/CPHA modes
+  G01 master rx == tx for all 5 transfers (jittered slave loopback) a3->b1 5c->6f 96->8b 3a->1e c7->c3             FAIL
+  G03 slave srx == tx for all 5 transfers (mosi stream MSB-first correct) 53 ac 2b cd e3                                 FAIL
+  G02 sclk idle level == CPOL after every transfer         0 1 0 1 0                                      PASS
+
+[2] Timing
+  S01 exactly 16 sclk edges (8 clocks) per transfer while ss_n low 16 16 16 16 16                                 PASS
+  S02 transfer length ~ 16*(div+1)+2 clk cycles (prescaler honored) 66/82 66/82 66/82 66/82 146/162                FAIL
+  S03 exactly one done pulse per transfer (5 total)        NDONES 5                                       PASS
+    METRIC cycles_div4 = 66
+    METRIC cycles_div9 = 146
+
+[3] Determinism
+  D01 re-run bitwise identical                             equal                                          PASS
+  M7   prescaler reload off by one (div instead of div+1 period) caught      failing: G01, G03, S02
+SPI master 43 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only)
+Configuration
+  5 loopback transfers: CPOL/CPHA = 00,01,10,11,00; div = 4,4,4,4,9; per-transfer loopback jitter 1..40 ns; non-palindromic bytes A3 5C 96 3A C7
+  deterministic: fixed jitter sequence
+
+[1] Data integrity under jitter, all 4 CPOL/CPHA modes
+  G01 master rx == tx for all 5 transfers (jittered slave loopback) a3->00 5c->00 96->00 3a->00 c7->00             FAIL
+  G03 slave srx == tx for all 5 transfers (mosi stream MSB-first correct) a3 5c 96 3a c7                                 PASS
+  G02 sclk idle level == CPOL after every transfer         0 1 0 1 0                                      PASS
+
+[2] Timing
+  S01 exactly 16 sclk edges (8 clocks) per transfer while ss_n low 16 16 16 16 16                                 PASS
+  S02 transfer length ~ 16*(div+1)+2 clk cycles (prescaler honored) 81/82 81/82 81/82 81/82 161/162                PASS
+  S03 exactly one done pulse per transfer (5 total)        NDONES 5                                       PASS
+    METRIC cycles_div4 = 81
+    METRIC cycles_div9 = 161
+
+[3] Determinism
+  D01 re-run bitwise identical                             equal                                          PASS
+  M8   rx never captured in FIN                       caught      failing: G01
+
+8/8 mutants caught
+exit code 0

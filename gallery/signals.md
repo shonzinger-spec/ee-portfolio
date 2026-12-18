@@ -40,6 +40,14 @@ Select a figure to open the project, its method and its results. All examples us
 <tr>
 <td width="50%" valign="top"><a href="../221-fixed-point-equalizer/"><strong>221 · Fixed-point audio equalizer</strong><br><br><img src="../221-fixed-point-equalizer/docs/response.png" alt="Fixed-point audio equalizer" width="440"></a><br><br>Can a small processor adjust bass, mids and treble using only integer math?</td>
 </tr>
+<tr>
+<td width="50%" valign="top"><a href="../133-biphasic-load/"><strong>133 · Adaptive biphasic discharge into a dummy load</strong><br><br><img src="../docs/previews/133.jpg" alt="Adaptive biphasic discharge into a dummy load" width="440"></a><br><br>Can a pulse stop at the same remaining energy as the load changes?</td>
+<td width="50%" valign="top"><a href="../135-rf-phantom/"><strong>135 · RF absorption in a layered phantom</strong><br><br><img src="../docs/previews/135.jpg" alt="RF absorption in a layered phantom" width="440"></a><br><br>How does a lossy inclusion change the path of an RF pulse?</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="../137-fluid-occlusion/"><strong>137 · Delayed fluid-loop recovery</strong><br><br><img src="../docs/previews/137.jpg" alt="Delayed fluid-loop recovery" width="440"></a><br><br>Why does pressure dip when a blocked outlet reopens?</td>
+<td width="50%" valign="top"><a href="../139-conductive-sheet/"><strong>139 · Field-dependent conduction in a phantom</strong><br><br><img src="../docs/previews/139.jpg" alt="Field-dependent conduction in a phantom" width="440"></a><br><br>How does electrode spacing redistribute a field across a conductive sheet?</td>
+</tr>
 </table>
 
 [← All projects](../README.md#browse-by-field)

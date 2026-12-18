@@ -1,0 +1,18 @@
+Prompt 64 local verification (ngspice 47; Python 3)
+====================================================
+
+Commands:
+  python3 -m unittest discover -s tests -v
+  sh tests/negative_gate.sh
+  python3 -m inrush --out output --ngspice ngspice
+
+Results:
+  Unit tests: PASS (4 tests)
+  Saturation-limit negative mutant: PASS (mutant rejected)
+  Full simulator sweep: PASS (36 cases; 36 raw traces and logs)
+  Outputs: output/sweep.csv, output/sag_heatmap.svg
+  Current range: 3,348.111–3,612.755 A peak (approximately 55.4–59.8 pu on the 60.39 A delta-winding rating)
+  Sag range: 16.808–18.215% modeled source-side one-cycle RMS proxy
+
+Important interpretation finding:
+  Values were invariant across residual-state proxy settings and had only two distinct values across 12 closure angles. This is a degenerate physical response, not evidence of a valid transformer sensitivity map. Generic XSPICE mode-2 core parameters and initialization are uncalibrated. Opus must review the model and decide whether the response is a topology/initialization artifact before accepting any physical interpretation. Results are demonstration outputs only.

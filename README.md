@@ -15,11 +15,11 @@ Each project starts with an engineering question and walks through the inputs, t
 | Can one flipped bit change a circuit’s answer? | [Redundant logic](72-fpga-tmr-seu/) | Compare the damaged copy with the majority vote. |
 | How do you spot a missed heartbeat? | [ECG detector](10-ecg-qrs/) | Match each detection to a known beat in a synthetic recording. |
 
-[Browse all 146 projects by field](#browse-by-field)
+[Browse all 206 projects by field](#browse-by-field)
 
 **Interactive 3D models**
 
-Choose a preview to open Signal Lab. Drag to rotate, zoom in or use the arrow keys. Pause the signal and move the time slider to inspect the same instant in 3D. The library marks all 74 spatial views with **3D**. Board layouts stay fixed during playback.
+Choose a preview to open Signal Lab. Drag to rotate, zoom in or use the arrow keys. Pause the signal and move the time slider to inspect the same instant in 3D. The library marks all 96 spatial views with **3D**. Board layouts stay fixed during playback.
 
 <table>
 <tr>
@@ -35,7 +35,7 @@ Choose a preview to open Signal Lab. Drag to rotate, zoom in or use the arrow ke
 ## Signal previews
 
 
-Choose a waveform to open its controls. [Signal Lab](https://shonzinger-spec.github.io/ee-portfolio/) has 141 interactive previews. Steer an antenna beam, change the load on a converter or pause a processor clock. All results come from software models or synthetic data.
+Choose a waveform to open its controls. [Signal Lab](https://shonzinger-spec.github.io/ee-portfolio/) has 201 interactive previews. Steer an antenna beam, change the load on a converter or pause a processor clock. All results come from software models or synthetic data.
 
 <table>
 <tr>
@@ -73,16 +73,16 @@ The galleries show full project figures. Each animated preview links to a live c
 
 | Gallery | Projects | Examples |
 | :--- | ---: | :--- |
-| [Circuits and power electronics](gallery/power.md) | 14 | [Shunt power meter](01-smart-power-node/) · [Motor starter schematic](03-ladder-dxf/) · [Six-step BLDC drive](05-bldc-hil-sim/) |
-| [Biomedical signals and audio](gallery/signals.md) | 17 | [Pulse oximetry](06-ppg-spo2/) · [Oscillometric cuff pressure](08-nibp-oscillometric/) · [EMG muscle fatigue](09-emg-fatigue/) |
-| [Grid studies and renewable energy](gallery/grid.md) | 17 | [Solar curtailment on a 33-bus feeder](27-pypsa/) · [Wind generator vector control](172-dfig-vector-control/) |
-| [Digital logic and semiconductor design](gallery/digital.md) | 15 | [I²C multi-master arbitration](46-i2c-multimaster/) · [SRAM stability](108-sram-snm/) |
-| [Electric vehicles and rail](gallery/transport.md) | 15 | [Regenerative braking](52-ev-regen-estimator/) · [Rail axle counter](170-rail-axle-counter/) |
-| [RF, optics and wireless](gallery/rf.md) | 17 | [Smith chart matching](28-rf-smith-plotter/) · [Phased array beam pattern](82-5g-beamforming-array/) |
-| [Robotics and feedback control](gallery/control.md) | 17 | [SCARA tool path](94-scara-kinematics/) · [Lorenz attractor control](150-lorenz-lyapunov-control/) |
-| [Embedded systems and automation](gallery/embedded.md) | 8 | [CAN arbitration](12-can-simulator/) · [UART frame recovery](13-uart-packetizer/) |
+| [Circuits and power electronics](gallery/power.md) | 17 | [Shunt power meter](01-smart-power-node/) · [Motor starter schematic](03-ladder-dxf/) · [Six-step BLDC drive](05-bldc-hil-sim/) |
+| [Biomedical signals and audio](gallery/signals.md) | 21 | [Pulse oximetry](06-ppg-spo2/) · [Oscillometric cuff pressure](08-nibp-oscillometric/) · [EMG muscle fatigue](09-emg-fatigue/) |
+| [Grid studies and renewable energy](gallery/grid.md) | 25 | [Solar curtailment on a 33-bus feeder](27-pypsa/) · [Wind generator vector control](172-dfig-vector-control/) |
+| [Digital logic and semiconductor design](gallery/digital.md) | 28 | [I²C multi-master arbitration](46-i2c-multimaster/) · [SRAM stability](108-sram-snm/) |
+| [Electric vehicles and rail](gallery/transport.md) | 22 | [Regenerative braking](52-ev-regen-estimator/) · [Rail axle counter](170-rail-axle-counter/) |
+| [RF, optics and wireless](gallery/rf.md) | 22 | [Smith chart matching](28-rf-smith-plotter/) · [Phased array beam pattern](82-5g-beamforming-array/) |
+| [Robotics and feedback control](gallery/control.md) | 25 | [SCARA tool path](94-scara-kinematics/) · [Lorenz attractor control](150-lorenz-lyapunov-control/) |
+| [Embedded systems and automation](gallery/embedded.md) | 13 | [CAN arbitration](12-can-simulator/) · [UART frame recovery](13-uart-packetizer/) |
 | [Spacecraft and avionics](gallery/space.md) | 9 | [CubeSat detumbling](71-cubesat-bdot/) · [Orbital energy balance](76-leo-orbit-power-balance/) |
-| [Data centers and plant systems](gallery/infrastructure.md) | 13 | [Busway temperature](68-busway-thermal-fd/) · [Predictive cooling](182-datacenter-cooling-mpc/) |
+| [Data centers and plant systems](gallery/infrastructure.md) | 20 | [Busway temperature](68-busway-thermal-fd/) · [Predictive cooling](182-datacenter-cooling-mpc/) |
 
 ## Embedded C libraries
 

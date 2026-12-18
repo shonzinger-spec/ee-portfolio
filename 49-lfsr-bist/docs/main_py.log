@@ -1,0 +1,31 @@
+$ python3 main.py   # 2026-12-15, Python 3.13.2, numpy 2.2.6, scipy 1.17.1, matplotlib 3.10.8, pytest 9.0.2, Icarus Verilog 11.0 (iverilog/vvp)
+LFSR BIST 49 - main.py (iverilog flow; synthesizable RTL, Icarus-verified only, not a vetted crypto PRNG)
+Configuration
+  primitive polys: 16: x^16+x^14+x^13+x^11+1; 32: x^32+x^22+x^2+x+1; 64: x^64+x^63+x^61+x^60+1
+  16-bit: full 2^16-1 cycle (period, balance, 8-bit histogram, golden); 32/64: 1e6 cycles (golden, balance)
+  deterministic: fixed seeds, no randomness
+
+[1] Maximal-length period and state coverage (16-bit)
+  G01 16-bit LFSR period = 2^16 - 1 = 65535 (maximal length) PERIOD 65535                                   PASS
+    METRIC period_16 = 65535
+  G02 8-bit histogram over full period: bin counts 255..256 (every nonzero state once) BINMIN 255 BINMAX 256                          PASS
+  S03 zero state never occurs (16-bit full cycle)          ZERO 0                                         PASS
+
+[2] Output-bit statistics and golden words
+  S01a 16-bit output balance over full period: ones = 2^15 = 32768 of 65535 ONES 32768 / 65535                             PASS
+  S01b32 32-bit balance over 1e6 bits within 5 sigma (2500)   ones 500455, dev 455.0                         PASS
+    METRIC ones_32 = 500455
+  S03b32 32-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S01b64 64-bit balance over 1e6 bits within 5 sigma (2500)   ones 499691, dev 309.0                         PASS
+    METRIC ones_64 = 499691
+  S03b64 64-bit: zero state never occurs in 1e6 cycles        ZERO 0                                         PASS
+  S02w16 16-bit first-64-bit golden word matches independent Python model sim fffe0036079ed6c9 vs py fffe0036079ed6c9    PASS
+  S02w32 32-bit first-64-bit golden word matches independent Python model sim fffffffedb6db0c2 vs py fffffffedb6db0c2    PASS
+  S02w64 64-bit first-64-bit golden word matches independent Python model sim fffffffffffffffe vs py fffffffffffffffe    PASS
+  S04 different seed -> different sequence (seed 0x1234 vs all-ones) gold 24691ba6dcd0d30f != fffe0036079ed6c9      PASS
+
+[3] Determinism
+  D01 re-run of 32-bit sim bitwise identical               GOLD fffffffedb6db0c2                          PASS
+
+13/13 checks passed
+exit code 0
