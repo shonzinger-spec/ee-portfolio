@@ -1,11 +1,3 @@
-$ date -u
-2026-12-12T22:02:20Z
-$ clang --version
-Apple clang version 21.0.0 (clang-2100.0.123.102)
-$ make clean test CC=clang
-rm -rf build
-mkdir -p build
-clang -Iinclude -std=c11 -Wall -Wextra -Werror -pedantic -O2 src/memory_pool.c tests/test_pool.c -o build/test_pool
-build/test_pool
-PASS: pool lifecycle, alignment, uniqueness, exhaustion, reuse, invalid frees, metrics
+$ make -s test CC=clang # 2026-12-29 14:57 EST, Python 3.13.18, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, Linux
+PASS: pool lifecycle, uniqueness, exhaustion, reuse, invalid frees, overruns, clearing, threads
 exit code 0

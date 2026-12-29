@@ -36,9 +36,15 @@ void rps_initialize(rps_state_t *state)
 {
     if (state != NULL) {
         (void)memset(state, 0, sizeof(*state));
+        state->scram_latched = true;
+        state->trip_reason_mask = RPS_REASON_STARTUP;
+        state->reset_request_seen = true;
     }
 }
 
+/* Return the channels allowed to vote: every valid, fresh one. Peer agreement only
+ * raises a fault flag and decides whether the group is degraded. It must not remove
+ * votes, or two real alarms that differ widely would cancel each other. */
 static uint8_t filter_channels(
     const uint16_t samples[RPS_CHANNEL_COUNT],
     const uint32_t update_ms[RPS_CHANNEL_COUNT],
@@ -46,7 +52,8 @@ static uint8_t filter_channels(
     uint32_t now_ms,
     uint32_t max_age_ms,
     uint16_t max_spread_raw,
-    uint8_t *fault_mask)
+    uint8_t *fault_mask,
+    uint8_t *plausible_mask)
 {
     uint8_t fresh_mask = 0u;
     uint8_t healthy_mask = 0u;
@@ -63,9 +70,7 @@ static uint8_t filter_channels(
         }
     }
 
-    /* A channel is plausible when it agrees with at least one peer. This
-     * rejects isolated spikes while preserving a 2-vs-2 split so that the
-     * explicit two-out-of-four voter can still count its two trip votes. */
+    /* A channel is plausible when it agrees with at least one fresh peer. */
     for (i = 0u; i < RPS_CHANNEL_COUNT; ++i) {
         const uint8_t bit = channel_bit(i);
         size_t j;
@@ -93,12 +98,13 @@ static uint8_t filter_channels(
         }
     }
     *fault_mask = local_faults;
-    return healthy_mask;
+    *plausible_mask = healthy_mask;
+    return fresh_mask;
 }
 
 static uint8_t count_votes(
     const uint16_t samples[RPS_CHANNEL_COUNT],
-    uint8_t healthy_mask,
+    uint8_t voting_mask,
     uint16_t threshold,
     bool trip_when_high)
 {
@@ -106,7 +112,7 @@ static uint8_t count_votes(
     uint8_t votes = 0u;
     for (i = 0u; i < RPS_CHANNEL_COUNT; ++i) {
         const uint8_t bit = channel_bit(i);
-        if ((healthy_mask & bit) != 0u) {
+        if ((voting_mask & bit) != 0u) {
             const bool vote = trip_when_high
                 ? (samples[i] >= threshold)
                 : (samples[i] <= threshold);
@@ -126,41 +132,53 @@ rps_status_t rps_evaluate(
 {
     uint8_t pressure_healthy;
     uint8_t flow_healthy;
+    uint8_t pressure_voting;
+    uint8_t flow_voting;
     uint8_t reason = 0u;
     uint8_t pressure_count;
     uint8_t flow_count;
     bool trip_condition = false;
+    bool reset_pressed;
 
     if (state == NULL) {
         return RPS_STATUS_BAD_ARGUMENT;
     }
     if (!rps_config_is_valid(config) || (input == NULL)) {
+        if (!state->scram_latched) {
+            state->scram_latched_at_ms = now_ms;
+        }
         state->scram_latched = true;
         state->trip_reason_mask = (uint8_t)(state->trip_reason_mask | RPS_REASON_CONFIG_OR_INPUT);
-        state->scram_latched_at_ms = now_ms;
+        state->reset_request_seen = true;
         return RPS_STATUS_BAD_ARGUMENT;
     }
 
-    pressure_healthy = filter_channels(
+    /* Act on a new press only, so a stuck or held reset cannot clear a later trip. */
+    reset_pressed = input->manual_reset_request && !state->reset_request_seen;
+    state->reset_request_seen = input->manual_reset_request;
+
+    pressure_voting = filter_channels(
         input->pressure_raw,
         input->last_update_ms,
         input->valid_mask,
         now_ms,
         config->max_sample_age_ms,
         config->pressure_max_spread_raw,
-        &state->pressure_fault_mask);
-    flow_healthy = filter_channels(
+        &state->pressure_fault_mask,
+        &pressure_healthy);
+    flow_voting = filter_channels(
         input->flow_raw,
         input->last_update_ms,
         input->valid_mask,
         now_ms,
         config->max_sample_age_ms,
         config->flow_max_spread_raw,
-        &state->flow_fault_mask);
+        &state->flow_fault_mask,
+        &flow_healthy);
     pressure_count = count_votes(
-        input->pressure_raw, pressure_healthy, config->pressure_high_trip_raw, true);
+        input->pressure_raw, pressure_voting, config->pressure_high_trip_raw, true);
     flow_count = count_votes(
-        input->flow_raw, flow_healthy, config->flow_low_trip_raw, false);
+        input->flow_raw, flow_voting, config->flow_low_trip_raw, false);
     state->pressure_votes = pressure_count;
     state->flow_votes = flow_count;
 
@@ -187,7 +205,7 @@ rps_status_t rps_evaluate(
         trip_condition = true;
     }
 
-    if (input->manual_reset_request && (reason == 0u) && !trip_condition) {
+    if (reset_pressed && (reason == 0u) && !trip_condition) {
         state->scram_latched = false;
         state->trip_reason_mask = 0u;
         state->scram_latched_at_ms = 0u;

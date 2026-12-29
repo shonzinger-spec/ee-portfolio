@@ -13,6 +13,7 @@
 #define RPS_REASON_PRESSURE_CHANNEL_FAULT (1u << 4)
 #define RPS_REASON_FLOW_CHANNEL_FAULT     (1u << 5)
 #define RPS_REASON_CONFIG_OR_INPUT    (1u << 6)
+#define RPS_REASON_STARTUP            (1u << 7)
 
 typedef struct {
     uint16_t pressure_raw[RPS_CHANNEL_COUNT];
@@ -38,6 +39,7 @@ typedef struct {
     uint8_t flow_fault_mask;
     uint8_t trip_reason_mask;
     uint32_t scram_latched_at_ms;
+    bool reset_request_seen; /* previous reset input; a reset needs a new press */
 } rps_state_t;
 
 typedef enum {
@@ -46,6 +48,7 @@ typedef enum {
 } rps_status_t;
 
 bool rps_config_is_valid(const rps_config_t *config);
+/* Start in the tripped state. Safe readings and a manual reset are needed to run. */
 void rps_initialize(rps_state_t *state);
 rps_status_t rps_evaluate(
     const rps_config_t *config,

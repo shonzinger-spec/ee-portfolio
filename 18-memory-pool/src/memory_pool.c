@@ -5,8 +5,8 @@
 #include <string.h>
 
 #define POOL_INDEX_NONE UINT32_MAX
-#define POOL_HEAD_GUARD UINT32_C(0xC0DEFACE)
-#define POOL_TAIL_GUARD UINT32_C(0xFACE0C0D)
+#define POOL_GUARD_BYTES alignof(max_align_t)
+#define POOL_GUARD_VALUE 0xA5u
 #define POOL_FREE_STATE UINT32_C(0x46524545)
 #define POOL_USED_STATE UINT32_C(0x55534544)
 
@@ -14,13 +14,21 @@ _Static_assert(POOL_BLOCK_COUNT < UINT32_MAX, "block count must fit index/sentin
 _Static_assert(POOL_BLOCK_BYTES % alignof(max_align_t) == 0,
                "payload size must be a multiple of max_align_t alignment");
 
+/* Both guards touch the payload with no padding between, so a one-byte overwrite on either
+ * side is seen. */
 typedef struct {
-    uint32_t head_guard;
     uint32_t next_free;
     uint32_t state;
-    _Alignas(max_align_t) unsigned char payload[POOL_BLOCK_BYTES];
-    uint32_t tail_guard;
+    _Alignas(max_align_t) unsigned char head_guard[POOL_GUARD_BYTES];
+    unsigned char payload[POOL_BLOCK_BYTES];
+    unsigned char tail_guard[POOL_GUARD_BYTES];
 } pool_block_t;
+
+_Static_assert(offsetof(pool_block_t, payload) == offsetof(pool_block_t, head_guard) + POOL_GUARD_BYTES,
+               "head guard must touch the payload");
+_Static_assert(offsetof(pool_block_t, tail_guard) == offsetof(pool_block_t, payload) + POOL_BLOCK_BYTES,
+               "tail guard must touch the payload");
+_Static_assert(offsetof(pool_block_t, payload) % alignof(max_align_t) == 0, "payload must be aligned");
 
 static pool_block_t g_blocks[POOL_BLOCK_COUNT];
 static uint32_t g_free_head = POOL_INDEX_NONE;
@@ -51,18 +59,22 @@ static void saturating_increment(uint32_t *value)
 
 static bool block_guards_valid(const pool_block_t *block)
 {
-    return block->head_guard == POOL_HEAD_GUARD
-        && block->tail_guard == POOL_TAIL_GUARD;
+    for (size_t i = 0u; i < POOL_GUARD_BYTES; ++i) {
+        if (block->head_guard[i] != POOL_GUARD_VALUE || block->tail_guard[i] != POOL_GUARD_VALUE) {
+            return false;
+        }
+    }
+    return true;
 }
 
 static void initialize_block(uint32_t index, uint32_t next_index)
 {
     pool_block_t *block = &g_blocks[index];
-    block->head_guard = POOL_HEAD_GUARD;
+    memset(block->head_guard, POOL_GUARD_VALUE, sizeof(block->head_guard));
     block->next_free = next_index;
     block->state = POOL_FREE_STATE;
     memset(block->payload, 0, sizeof(block->payload));
-    block->tail_guard = POOL_TAIL_GUARD;
+    memset(block->tail_guard, POOL_GUARD_VALUE, sizeof(block->tail_guard));
 }
 
 pool_result_t pool_init(void)
@@ -107,11 +119,6 @@ void *pool_alloc(void)
 
     uint32_t index = g_free_head;
     pool_block_t *block = &g_blocks[index];
-#ifdef POOL_MUTANT_ALWAYS_FIRST
-    /* Negative-gate mutant: ignores the free-list head and reissues block 0. */
-    index = 0u;
-    block = &g_blocks[index];
-#endif
     if (!block_guards_valid(block) || block->state != POOL_FREE_STATE) {
         saturating_increment(&g_stats.detected_corruptions);
         unlock_pool();
@@ -123,13 +130,11 @@ void *pool_alloc(void)
         unlock_pool();
         return NULL;
     }
-#ifndef POOL_MUTANT_ALWAYS_FIRST
     g_free_head = block->next_free;
-#else
-    g_free_head = block->next_free;
-#endif
     block->next_free = POOL_INDEX_NONE;
     block->state = POOL_USED_STATE;
+    /* Clear anything written through a stale pointer while the block was free. */
+    memset(block->payload, 0, sizeof(block->payload));
     --g_stats.free_blocks;
     ++g_stats.used_blocks;
     if (g_stats.used_blocks > g_stats.high_water_blocks) {
@@ -170,7 +175,10 @@ pool_result_t pool_free(void *pointer)
     if (!block_guards_valid(block)) {
         saturating_increment(&g_stats.detected_corruptions);
         result = POOL_ERR_CORRUPT;
-    } else if (block->state != POOL_USED_STATE) {
+    } else if (block->state != POOL_USED_STATE && block->state != POOL_FREE_STATE) {
+        saturating_increment(&g_stats.detected_corruptions);
+        result = POOL_ERR_CORRUPT;
+    } else if (block->state == POOL_FREE_STATE) {
         saturating_increment(&g_stats.invalid_frees);
         result = POOL_ERR_DOUBLE_FREE;
     } else if (g_free_head != POOL_INDEX_NONE
@@ -178,6 +186,7 @@ pool_result_t pool_free(void *pointer)
         saturating_increment(&g_stats.detected_corruptions);
         result = POOL_ERR_CORRUPT;
     } else {
+        memset(block->payload, 0, sizeof(block->payload));
         block->state = POOL_FREE_STATE;
         block->next_free = g_free_head;
         g_free_head = index;

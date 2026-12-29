@@ -24,7 +24,9 @@ int main(void)
             in.flow_raw[i] = (uint16_t)(600u + 3u * (uint16_t)i);
             in.last_update_ms[i] = t;
         }
-        /* 300-500 ms: channel 0 pressure sensor spike (isolated, should not vote). */
+        /* 100 ms: reset pressed to leave the start-up trip. */
+        if (t >= 100u && t < 110u) { in.manual_reset_request = true; }
+        /* 300-500 ms: channel 0 pressure sensor spike (one vote, flagged faulty). */
         if (t >= 300u && t < 500u) { in.pressure_raw[0] = 1000u; }
         /* 700-900 ms: flow channel 3 drops out (invalid) -> still 3 plausible channels. */
         if (t >= 700u && t < 900u) { in.valid_mask = 0x07u; }

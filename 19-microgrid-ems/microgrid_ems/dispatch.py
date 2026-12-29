@@ -27,6 +27,8 @@ class DispatchConfig:
     unserved_energy_cost_per_kwh: float = 10000.0
 
     def __post_init__(self):
+        if not all(np.isfinite(value) for value in vars(self).values()):
+            raise ValueError("configuration values must be finite")
         if min(self.diesel_max_kw, self.grid_import_max_kw,
                self.battery_energy_kwh, self.battery_power_kw) < 0:
             raise ValueError("equipment ratings cannot be negative")
@@ -190,7 +192,7 @@ def solve_dispatch(inputs=None, config=DispatchConfig()):
     result = milp(objective, integrality=integrality, bounds=Bounds(lower, upper),
                   constraints=LinearConstraint(matrix, np.asarray(row_lower),
                                                np.asarray(row_upper)),
-                  options={"presolve": True})
+                  options={"presolve": True, "mip_rel_gap": 0.0})
     if not result.success or result.x is None:
         raise RuntimeError(f"MILP solve failed (status={result.status}): {result.message}")
     values = result.x
