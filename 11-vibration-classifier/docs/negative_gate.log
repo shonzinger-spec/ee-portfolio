@@ -1,5 +1,12 @@
-$ python3 tools/negative_gate.py # 2026-12-14 21:24 EST, Python 3.13.2, Icarus Verilog version 11.0, ngspice-47
-MUTANT force_normal errors=3/4 CAUGHT
-MUTANT reverse_class errors=4/4 CAUGHT
+$ python3 tools/negative_gate.py # 2026-12-29 14:16 EST, Python 3.13.18, Linux
+BASELINE errors=0/8 PASS
+MUTANT tone_limit_removed errors=3/8 CAUGHT
+MUTANT impact_rule_removed errors=1/8 CAUGHT
+MUTANT impact_rule_always_on errors=6/8 CAUGHT
+MUTANT silent_axis_check_removed errors=1/8 CAUGHT
+MUTANT shaft_speed_ignored errors=1/8 CAUGHT
+MUTANT one_times_tone_ignored errors=2/8 CAUGHT
+MUTANT two_times_tone_ignored errors=1/8 CAUGHT
+MUTANT other_tone_ignored errors=1/8 CAUGHT
 PASS
 exit code 0

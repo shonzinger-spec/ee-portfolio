@@ -1,9 +1,12 @@
-$ python3 validate.py # 2026-12-14 21:24 EST, Python 3.13.2, Icarus Verilog version 11.0, ngspice-47
-ECG QRS held-out validation (synthetic only)
-Configuration: fs=250 Hz, 20 subjects, seeds=5100..5119, 150 ms matching window
-subjects=20
-METRIC sensitivity_mean 0.9951
+$ python3 validate.py # 2026-12-29 14:16 EST, Python 3.13.18, Linux
+ECG QRS validation (synthetic only)
+Configuration: fs=250 Hz, 20 traces, seeds=5100..5119, 150 ms matching window
+Heart rate: 48 to 180 bpm in 20 equal steps
+traces=20
+METRIC sensitivity_mean 0.9937
 METRIC positive_predictive_value_mean 1.0000
 METRIC median_absolute_timing_error_ms 0.00
-FIGURE /Users/shonzinger/Career/ee-portfolio-projects/10-ecg-qrs/docs/img/ecg_detection.png
+METRIC missed_beats_cut_off_by_record_end 4
+METRIC other_missed_beats 0
+FIGURE docs/img/ecg_detection.png
 exit code 0

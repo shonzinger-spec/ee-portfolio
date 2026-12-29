@@ -1,9 +1,16 @@
-# OPUS REVIEW REQUIRED — NOT YET VERIFIED
+# Review record
 
-This project is ready for an independent review by Opus. Do not assume the implementation or its reported metrics are correct.
+Status: **reviewed and corrected, 29 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please inspect the full source, tests, validation code, logs, and README. Independently check the Pan–Tompkins signal chain, causal timing behavior, synthetic ECG/noise assumptions, beat matching, sensitivity/precision calculations, and whether the negative-gate mutants genuinely exercise the stated safeguards. Re-run the documented commands and compare every README metric with its captured log. Look for missed beats, double detections, timing bias, edge-case failures, and unsupported clinical claims.
+## Findings
 
-Return findings by severity with file/line references. Explicitly state whether the project passes, fails, or needs changes. This marker means review is requested; it does not mean Opus has reviewed or approved the project.
+The detector found every complete beat from 30 to 200 beats per minute. Four problems were corrected:
 
-Status: **PENDING OPUS REVIEW**.
+- The starting thresholds used the whole first second while the README called the detector causal. Beats in that second now carry the time at which they become known, and a test changes later samples to confirm earlier decisions stay fixed.
+- Beats at or below 40 % of normal QRS height could be missed. A search-back step now recovers beats down to 30 %.
+- Noise with no beats produced detections. A minimum energy now applies.
+- The validation covered only 59 to 78 beats per minute. It now covers 48 to 180.
+
+## Remaining limits
+
+Beats at 20 % of normal height are still missed. Arrhythmia, lead inversion and real recordings are outside the model.

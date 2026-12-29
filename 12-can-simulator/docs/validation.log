@@ -1,0 +1,12 @@
+$ python3 validate.py # 2026-12-29 14:16 EST, Python 3.13.18, Linux
+CAN event simulation validation (software model; not conformance certification)
+Configuration: 500 kbit/s, 3 periodic ECUs, duration=200 ms
+METRIC frames 50
+METRIC arbitration_losses 40
+METRIC chronology_valid 1
+METRIC lower_id_wins_contention 1
+METRIC all_released_frames_sent 1
+METRIC intermission_respected 1
+METRIC bus_load 0.0277
+PASS
+exit code 0

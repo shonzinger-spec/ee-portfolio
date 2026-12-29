@@ -1,42 +1,42 @@
-"""Held-out synthetic-seed robustness study."""
+"""Synthetic-seed noise study. Seeds 3000-3019 were not used to choose the limits."""
 from pathlib import Path
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from vibration import make_dataset, classify_window
+from vibration.engine import CLASSES
+from vibration.synth import LABELS
+
+SEEDS=range(3000,3020)
+NOISE_LEVELS=(.05,.12,.20,.35,.50,.80)
 
 
 def main():
-    seeds=range(900,920)
-    noise_levels=(.05,.12,.20)
-    matrix=np.zeros((len(noise_levels),4,4),dtype=int)
-    total=0; correct=0
-    for row,noise in enumerate(noise_levels):
-        for seed in seeds:
+    matrix=np.zeros((len(NOISE_LEVELS),len(LABELS),len(CLASSES)),dtype=int)
+    for row,noise in enumerate(NOISE_LEVELS):
+        for seed in SEEDS:
             for expected,signal,fs in make_dataset(seed=seed,noise_std=noise):
-                predicted,_,_=classify_window(signal,fs)
-                matrix[row][("normal","imbalance","outer_race_fault","misalignment").index(expected)][("normal","imbalance","outer_race_fault","misalignment").index(predicted)] += 1
-                correct += predicted==expected; total += 1
-    accuracy=correct/total
+                matrix[row,LABELS.index(expected),CLASSES.index(classify_window(signal,fs)[0])]+=1
     print("Synthetic vibration classifier validation")
-    print("held-out seeds=900..919; noise std acceleration=0.05,0.12,0.20 m/s^2")
-    print(f"METRIC windows_total {total}")
-    print(f"METRIC accuracy {accuracy:.4f}")
-    for i,noise in enumerate(noise_levels):
-        n=int(matrix[i].sum()); ok=int(np.trace(matrix[i]))
-        print(f"METRIC accuracy_noise_{noise:.2f} {ok/n:.4f}")
-    fig,axes=plt.subplots(1,3,figsize=(12,4))
-    for ax,noise,m in zip(axes,noise_levels,matrix):
-        ax.imshow(m,cmap="Blues"); ax.set_title(f"noise std {noise:.2f} m/s²")
-        ax.set_xticks(range(4),["normal","imbalance","race","misalign"],rotation=35,ha="right")
+    print(f"seeds={SEEDS.start}..{SEEDS.stop-1}; 24 Hz shaft; 2 s windows; noise std in m/s^2")
+    print(f"METRIC windows_total {matrix.sum()}")
+    recall=matrix[:,np.arange(4),np.arange(4)]/len(SEEDS)
+    for noise,values in zip(NOISE_LEVELS,recall):
+        print(f"METRIC recall_noise_{noise:.2f} "+" ".join(f"{name}={v:.2f}" for name,v in zip(LABELS,values)))
+    false_alarms=int(matrix[:,0,1:].sum())
+    print(f"METRIC normal_windows_flagged {false_alarms}/{matrix[:,0].sum()}")
+    fig,axes=plt.subplots(2,3,figsize=(12,7.5))
+    for ax,noise,m in zip(axes.flat,NOISE_LEVELS,matrix):
+        ax.imshow(m,cmap="Blues",vmin=0,vmax=len(SEEDS)); ax.set_title(f"noise std {noise:.2f} m/s\u00b2")
+        ax.set_xticks(range(5),["normal","imbalance","race","misalign","unknown"],rotation=35,ha="right")
         ax.set_yticks(range(4),["normal","imbalance","race","misalign"])
         ax.set_xlabel("Predicted"); ax.set_ylabel("True")
-        for y in range(4):
-            for x in range(4): ax.text(x,y,str(m[y,x]),ha="center",va="center")
+        for (y,x),count in np.ndenumerate(m):
+            ax.text(x,y,str(count),ha="center",va="center",color="white" if count>12 else "black")
     fig.tight_layout(); out=Path(__file__).parent/"docs"; out.mkdir(exist_ok=True)
     fig.savefig(out/"confusion_matrices.png",dpi=150); plt.close(fig)
-    return int(accuracy < .9)
+    return int(recall[:3].min()<.95 or false_alarms>2)
 
 
 if __name__=="__main__": raise SystemExit(main())

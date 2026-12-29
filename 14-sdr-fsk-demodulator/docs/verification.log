@@ -1,44 +1,33 @@
-Prompt 9 receiver verification
-Date: 2026-12-14
-Scope: synthetic 2-FSK baseband only; no hardware or over-the-air test.
-
-Tools
-  Python 3.13.2
-  NumPy 2.2.6
-  Matplotlib 3.10.8
-  pytest 9.0.2
-
-Command: PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider
-Working directory: 14-sdr-fsk-demodulator/
-Result: 92 passed in 1.74s (final portfolio copy)
-Exit code: 0
-Coverage includes all 80 integer timing phases, both tone decisions, positive/negative CFO,
-near-Nyquist offset, arbitrary initial phase, a 2 Hz/symbol carrier ramp, empty and 255-byte
-payloads, malformed I/Q, short frames, invalid sync, checksum corruption, and invalid
-configuration/transmit inputs.
-
-Command: MPLCONFIGDIR=.mplconfig python3 main.py
-Working directory: 14-sdr-fsk-demodulator/
-Output: status=ok payload=FSK demo estimated_cfo_hz=854.4 timing_samples=13
-Exit code: 0
-
-Command: MPLCONFIGDIR=.mplconfig python3 validate.py
-Working directory: 14-sdr-fsk-demodulator/
-Output:
-  5 dB: 20/20 packets, median end-of-frame CFO error 24.7 Hz
- 10 dB: 20/20 packets, median end-of-frame CFO error 15.4 Hz
- 15 dB: 20/20 packets, median end-of-frame CFO error 8.0 Hz
- 20 dB: 20/20 packets, median end-of-frame CFO error 4.3 Hz
- 25 dB: 20/20 packets, median end-of-frame CFO error 2.5 Hz
-  Overall: 100/100 packets; median of the five per-SNR median CFO errors 8.0 Hz
-  CFO ramp: packet recovered; end-of-frame CFO error 8.7 Hz for a 2 Hz/symbol ramp
-Exit code: 0
-Artifact: docs/snr_sweep.png
-
-Command: git diff --check
-Working directory: isolated Prompt 9 worktree
-Exit code: 0
-
-Qualification: trials use a seeded, self-generated AWGN-only channel with short payloads and
-selected CFO/timing values. These results are not a real receiver sensitivity, BER/PER, or
-hardware performance guarantee. The 16-bit additive checksum is not a CRC.
+$ python3 validate.py # 2026-12-29 14:16 EST, Python 3.13.18, Linux
+80 packets per point, one for each sample phase; seeds 300..379; Eb/N0 = SNR + 19.0 dB
+CFO=+/-800Hz SNR=-10dB packets_ok=0/80 median_cfo_error_hz=nan
+CFO=+/-800Hz SNR=-8dB packets_ok=0/80 median_cfo_error_hz=nan
+CFO=+/-800Hz SNR=-6dB packets_ok=0/80 median_cfo_error_hz=nan
+CFO=+/-800Hz SNR=-4dB packets_ok=0/80 median_cfo_error_hz=nan
+CFO=+/-800Hz SNR=-2dB packets_ok=3/80 median_cfo_error_hz=335.2
+CFO=+/-800Hz SNR=0dB packets_ok=59/80 median_cfo_error_hz=224.2
+CFO=+/-800Hz SNR=5dB packets_ok=80/80 median_cfo_error_hz=66.4
+CFO=+/-800Hz SNR=10dB packets_ok=80/80 median_cfo_error_hz=20.4
+CFO=+/-800Hz SNR=20dB packets_ok=80/80 median_cfo_error_hz=4.9
+CFO=+/-20000Hz SNR=-10dB packets_ok=0/80 median_cfo_error_hz=nan
+CFO=+/-20000Hz SNR=-8dB packets_ok=0/80 median_cfo_error_hz=nan
+CFO=+/-20000Hz SNR=-6dB packets_ok=0/80 median_cfo_error_hz=nan
+CFO=+/-20000Hz SNR=-4dB packets_ok=0/80 median_cfo_error_hz=nan
+CFO=+/-20000Hz SNR=-2dB packets_ok=1/80 median_cfo_error_hz=17.2
+CFO=+/-20000Hz SNR=0dB packets_ok=56/80 median_cfo_error_hz=227.5
+CFO=+/-20000Hz SNR=5dB packets_ok=80/80 median_cfo_error_hz=73.3
+CFO=+/-20000Hz SNR=10dB packets_ok=80/80 median_cfo_error_hz=21.4
+CFO=+/-20000Hz SNR=20dB packets_ok=80/80 median_cfo_error_hz=4.6
+CFO=+/-40000Hz SNR=-10dB packets_ok=0/80 median_cfo_error_hz=nan
+CFO=+/-40000Hz SNR=-8dB packets_ok=0/80 median_cfo_error_hz=nan
+CFO=+/-40000Hz SNR=-6dB packets_ok=0/80 median_cfo_error_hz=nan
+CFO=+/-40000Hz SNR=-4dB packets_ok=0/80 median_cfo_error_hz=nan
+CFO=+/-40000Hz SNR=-2dB packets_ok=1/80 median_cfo_error_hz=623.8
+CFO=+/-40000Hz SNR=0dB packets_ok=53/80 median_cfo_error_hz=280.9
+CFO=+/-40000Hz SNR=5dB packets_ok=80/80 median_cfo_error_hz=71.9
+CFO=+/-40000Hz SNR=10dB packets_ok=80/80 median_cfo_error_hz=20.5
+CFO=+/-40000Hz SNR=20dB packets_ok=80/80 median_cfo_error_hz=4.6
+CARRIER_RAMP packet_ok=1 end_cfo_error_hz=8.6
+METRIC packet_success_at_5dB_and_above 1.0000
+METRIC wrong_payload_accepted 4
+exit code 0

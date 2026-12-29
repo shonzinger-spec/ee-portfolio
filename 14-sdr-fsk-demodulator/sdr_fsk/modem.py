@@ -8,8 +8,7 @@ import numpy as np
 PREAMBLE = np.array([1, 0] * 8, dtype=np.uint8)
 SYNC = np.array([1, 1, 1, 0, 0, 1, 0, 1], dtype=np.uint8)
 MAX_PAYLOAD_BYTES = 255
-CARRIER_PLL_KP = 0.02
-CARRIER_PLL_KI = 0.15
+FREQUENCY_LOOP_GAIN = 0.15
 
 
 @dataclass(frozen=True)
@@ -93,14 +92,15 @@ def transmit(
 
 
 def _mean_frequency(block: np.ndarray, sample_rate_hz: float) -> float:
-    """Mean differential-phase frequency over nonzero adjacent samples."""
-    if block.size < 2:
+    """Mean frequency from the angle of the summed one-sample products.
+
+    Summing before taking the angle keeps noise from wrapping individual samples across
+    +/-pi, which would bias the estimate toward zero at large carrier offsets.
+    """
+    total = np.sum(block[1:] * np.conj(block[:-1]))
+    if abs(total) <= 1e-12:
         return 0.0
-    differential = block[1:] * np.conj(block[:-1])
-    usable = (np.abs(block[1:]) > 1e-12) & (np.abs(block[:-1]) > 1e-12)
-    if not np.any(usable):
-        return 0.0
-    return float(np.mean(np.angle(differential[usable])) * sample_rate_hz / (2.0 * np.pi))
+    return float(np.angle(total) * sample_rate_hz / (2.0 * np.pi))
 
 
 def _acquire(iq: np.ndarray, config: Config):
@@ -139,7 +139,11 @@ def _acquire(iq: np.ndarray, config: Config):
 
 
 def _track_and_demod(iq: np.ndarray, timing: int, initial_cfo: float, config: Config):
-    """NCO DDC, two-tone matched filters, and a causal decision-directed PLL."""
+    """NCO DDC, noncoherent tone filters, and a causal decision-directed frequency loop.
+
+    The tone decisions use correlation energy only, so carrier phase is neither needed
+    nor tracked.
+    """
     sps = config.samples_per_symbol
     sample_time = np.arange(sps, dtype=float) / config.sample_rate_hz
     plus_tone = np.exp(1j * 2.0 * np.pi * config.deviation_hz * sample_time)
@@ -148,12 +152,11 @@ def _track_and_demod(iq: np.ndarray, timing: int, initial_cfo: float, config: Co
     decisions = np.empty(count, dtype=np.uint8)
     cfo_trace = np.empty(count, dtype=float)
     cfo_est = float(initial_cfo)
-    nco_phase = 0.0
     for k in range(count):
         start = timing + k * sps
         block = iq[start:start + sps]
         local_time = np.arange(sps, dtype=float) / config.sample_rate_hz
-        correction = np.exp(-1j * (nco_phase + 2.0 * np.pi * cfo_est * local_time))
+        correction = np.exp(-1j * 2.0 * np.pi * cfo_est * local_time)
         baseband = block * correction
         plus = np.vdot(plus_tone, baseband)
         minus = np.vdot(minus_tone, baseband)
@@ -163,18 +166,15 @@ def _track_and_demod(iq: np.ndarray, timing: int, initial_cfo: float, config: Co
         measured = _mean_frequency(block, config.sample_rate_hz)
         expected_tone = (2.0 * float(decisions[k]) - 1.0) * config.deviation_hz
         residual = measured - expected_tone - cfo_est
-        phase_error = 2.0 * np.pi * residual * sps / config.sample_rate_hz
-        # Type-II loop: proportional phase correction plus integrated frequency correction.
+        # First-order loop: move a fixed fraction of the residual each symbol.
         max_cfo = config.sample_rate_hz / 2.0 - config.deviation_hz - 1e-9
-        cfo_est = float(np.clip(cfo_est + CARRIER_PLL_KI * residual, -max_cfo, max_cfo))
+        cfo_est = float(np.clip(cfo_est + FREQUENCY_LOOP_GAIN * residual, -max_cfo, max_cfo))
         cfo_trace[k] = cfo_est
-        nco_phase = (nco_phase + 2.0 * np.pi * cfo_est * sps / config.sample_rate_hz +
-                     CARRIER_PLL_KP * phase_error) % (2.0 * np.pi)
     return decisions, cfo_trace
 
 
 def receive(iq, config: Config = Config()):
-    """Acquire a frame and demodulate it with DDC, matched filters, and a PLL.
+    """Acquire a frame and demodulate it with DDC, tone filters, and a frequency loop.
 
     Timing and coarse carrier frequency are acquired from the known alternating
     preamble. The subsequent symbol-by-symbol frequency loop is causal. The

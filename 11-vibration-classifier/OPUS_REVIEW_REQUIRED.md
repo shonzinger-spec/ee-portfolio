@@ -1,5 +1,11 @@
-# OPUS REVIEW REQUIRED — NOT YET VERIFIED
+# Review record
 
-Independently audit all model equations, synthetic signal assumptions, feature calculations, fixed-point scaling, classifier coefficients, class separability, validation and tests. The coefficients are hand-specified synthetic benchmark constants; verify that the project does not imply trained or field-validated predictive maintenance. Re-run all documented checks, challenge seeds/noise levels, inspect false-positive behavior and report findings with file/line references. This file requests review; it is not approval.
+Status: **reviewed and corrected, 29 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Status: **PENDING OPUS REVIEW**.
+## Findings
+
+The original rules looked only at the dominant frequency and kurtosis. A healthy rotor with a tiny shaft-speed tone was called unbalanced, strong imbalance at another speed was called normal, a silent sensor was called normal, and bearing faults were found only near one resonance. The negative gate altered the output label rather than a rule. The rules now use known shaft speed, tone amplitude and an envelope spectrum, with an `unknown` result. Each mutant disables one rule.
+
+## Remaining limits
+
+Bearing faults are missed above a noise standard deviation of about 0.35 m/s². The original rules called about half of them correctly at 0.50 m/s², so the new rules are weaker there. Only one fault is reported per window.
