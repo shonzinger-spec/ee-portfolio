@@ -16,4 +16,4 @@ The reference accumulator is computed independently in Python. Icarus Verilog ru
 
 ## Limits
 
-The input delay registers are not fault-injected; only the replicated accumulator state is. There is no physical FPGA primitive mapping, synthesis, place-and-route, timing closure, configuration-memory scrubbing, voter triplication, clock/reset fault analysis, correlated multi-bit upset model, or aerospace radiation qualification. The probability and fault pattern demonstrate logic behavior only and must not be presented as reliability or mission assurance evidence.
+The input delay registers are not fault-injected; only the replicated accumulator state is. A Yosys iCE40 synthesis check confirms that the replicas are not merged; see the README. There is no place-and-route, timing closure, configuration-memory scrubbing, voter triplication, clock/reset fault analysis, correlated multi-bit upset model, or aerospace radiation qualification. The probability and fault pattern demonstrate logic behavior only and must not be presented as reliability or mission assurance evidence.

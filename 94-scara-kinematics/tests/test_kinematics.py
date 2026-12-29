@@ -79,6 +79,53 @@ def test_path_rejects_unreachable_point_and_bad_durations():
         track_waypoints(robot,[(0.4,0,0.55),(0.3,0.1,0.55)],[0.0],0.1)
 
 
+def test_inverse_matches_independent_geometry():
+    robot=Scara(); rng=np.random.default_rng(94)
+    for t1,t2 in rng.uniform(-3.1,3.1,(500,2)):
+        x=0.35*math.cos(t1)+0.25*math.cos(t1+t2); y=0.35*math.sin(t1)+0.25*math.sin(t1+t2)
+        q=robot.inverse(x,y,0.55,"down" if t2>0 else "up").state
+        assert math.remainder(q.theta1-t1,2*math.pi)==pytest.approx(0,abs=1e-9)
+        assert q.theta2==pytest.approx(t2,abs=1e-9)
+
+
+def between(robot,first,last,**kwargs):
+    ends=[robot.forward(JointState(t1,0.9,0.1)) for t1 in (first,last)]
+    return track_waypoints(robot,[(p.x,p.y,p.z) for p in ends],[1.0],0.01,**kwargs)
+
+
+def test_shoulder_does_not_jump_a_full_turn():
+    with pytest.raises(ValueError,match="pass a joint limit"):
+        between(Scara(),3.0,-3.0)
+    path=between(Scara(theta1_limits_rad=(-2*math.pi,2*math.pi)),3.0,-3.0)
+    assert np.max(np.abs(np.diff(path.joints[:,0])))<0.02
+    assert path.joints[-1,0]==pytest.approx(2*math.pi-3.0,abs=1e-9)
+
+
+def test_equivalent_shoulder_angle_inside_limits_is_used():
+    robot=Scara(theta1_limits_rad=(0,1.5*math.pi))
+    pose=robot.forward(JointState(1.4*math.pi,0.5,0.1))
+    assert robot.inverse(pose.x,pose.y,pose.z).state.theta1==pytest.approx(1.4*math.pi)
+    pose=robot.forward(JointState(1.7*math.pi,0.5,0.1))
+    with pytest.raises(ValueError,match="theta1 joint limits"):
+        robot.inverse(pose.x,pose.y,pose.z)
+
+
+@pytest.mark.parametrize("durations,period",[([0.105,0.105],0.01),([0.25,0.25],0.1),([1.0,1.0],0.01),([0.3,0.6],0.1)])
+def test_every_waypoint_is_sampled(durations,period):
+    points=np.array([(0.3,0.05,0.5),(0.4,0.05,0.5),(0.4,0.15,0.5)])
+    path=track_waypoints(Scara(),points,durations,period)
+    for point in points:
+        assert np.min(np.linalg.norm(path.cartesian-point,axis=1))<1e-12
+    steps=np.diff(path.time_s)
+    assert steps.min()>1e-6 and steps.max()<period+1e-9
+
+
+def test_near_singular_path_is_reported():
+    path=track_waypoints(Scara(),[(0.5999,0,0.5),(0.45,0,0.5)],[1.0],0.001)
+    assert path.singular_samples==0 and path.near_singular_samples>0
+    assert path.max_joint_rates[1]>10
+
+
 def test_cli_writes_tracking_csv_json_and_plots(tmp_path):
     config=tmp_path/"path.json"
     config.write_text(json.dumps({"robot":{},"path":{"waypoints":[[0.4,0,0.55],[0.35,0.1,0.6]],

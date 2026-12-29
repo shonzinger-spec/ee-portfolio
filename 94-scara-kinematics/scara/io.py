@@ -34,6 +34,8 @@ def run(config_path:Path,output:Path,sample_period_s:float)->dict:
              "link1_m":robot.link1_m,"link2_m":robot.link2_m,"base_z_m":robot.base_z_m,
              "elbow_branch":path.elbow,"sample_count":len(path.time_s),
              "duration_s":float(path.time_s[-1]),"singular_samples":path.singular_samples,
+             "near_singular_samples":path.near_singular_samples,
+             "max_joint_rate_rad_or_m_per_s":path.max_joint_rates.tolist(),
              "max_fk_ik_position_error_m":max(errors),
              "max_joint_step_rad_or_m":np.max(np.abs(np.diff(path.joints,axis=0)),axis=0).tolist(),
              "limitations":["position-only tool path; yaw is determined by theta1+theta2",

@@ -34,6 +34,12 @@ def make_stimulus(count: int = 48, seed: int = 72026, inject: bool = True,
     return stimulus
 
 
+def every_single_upset(seed: int = 72026) -> list[Cycle]:
+    """One upset per cycle, covering each of the 48 replica/bit combinations once."""
+    rng = random.Random(seed)
+    return [Cycle(rng.randrange(1 << 16), lane, 1 << bit) for lane in range(3) for bit in range(16)]
+
+
 def expected_trace(stimulus: list[Cycle]) -> list[int]:
     d1 = d2 = d3 = state = 0
     expected = []
@@ -57,6 +63,8 @@ def make_testbench(stimulus: list[Cycle], fault_case: str = "scheduled") -> str:
             lines += [f"upset_{lane}=16'h{c.upset_mask:04x};"]
         elif fault_case == "double" and i == 10:
             lines += ["upset_a=16'h0001; upset_b=16'h0001;"]
+        elif fault_case == "double_different_bits" and i == 10:
+            lines += ["upset_a=16'h0001; upset_b=16'h0100;"]
         else:
             lines += ["upset_a=0; upset_b=0; upset_c=0;"]
         lines += ["@(posedge clk); #1;",

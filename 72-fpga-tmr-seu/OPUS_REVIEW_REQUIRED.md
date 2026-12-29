@@ -1,13 +1,16 @@
-# Opus review required — Prompt 72
+# Review record
 
-Status: **pending independent review; not independently verified**.
+Status: **reviewed and corrected, 29 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please independently verify:
+## Findings
 
-- The Verilog pipeline latency, reset behavior, accumulator arithmetic, XOR upset semantics, majority equation, feedback scrubbing, and behavior when two replicas fault simultaneously.
-- The Python reference model, seeded event generation, generated testbench scheduling, Icarus result parsing, and baseline/single/double-fault tests.
-- Re-run `python3 -m unittest discover -s tests -v`, `sh tests/negative_gate.sh`, and `python3 -m tmr.sim --rtl rtl/tmr_pipeline.v --out output`; compare with `docs/verification.log`.
-- Confirm the high synthetic event probability is explicitly not treated as a radiation rate and that no radiation tolerance, device reliability, aerospace compliance, or flight-readiness claim is made.
-- Confirm un-injected delay registers and lack of synthesis/timing/physical radiation analysis are prominently disclosed.
+Pipeline latency, reset, accumulator arithmetic, the majority equation and single-fault scrubbing are correct. Problems corrected:
 
-Do not mark independently verified until the logic and fault-injection behavior have been checked.
+- **Synthesis removed the redundancy.** The three identical copies were merged into one, leaving 64 of 192 flip-flops. Attributes now keep them apart, and `scripts/check_synthesis.sh` checks it.
+- The negative gate reported success when Icarus Verilog was missing. It now needs a clean baseline and a failed assertion.
+- The scheduled upsets reached 7 of 16 bits, so a voter broken at bit 15 passed. A test now covers all 48 replica and bit combinations.
+- The README did not say that the delay registers are never upset.
+
+## Remaining limits
+
+The synthesis check covers Yosys and iCE40 only. A same-bit fault in two replicas is never cleared. The voter is a single point of failure.

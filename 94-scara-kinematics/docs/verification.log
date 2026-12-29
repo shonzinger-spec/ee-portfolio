@@ -1,13 +1,33 @@
-Prompt 94 verification evidence (2026-12-12)
-
-Environment: Python 3.13, NumPy, Matplotlib, pytest; all link dimensions and paths are synthetic.
-
-1. `MPLCONFIGDIR=/tmp/scara-mpl PYTHONPATH=. pytest -q` — PASS, 9 passed.
-2. `bash tests/negative_gate.sh` — PASS. In an isolated temporary copy, the inverse shoulder-angle branch term was sign-mutated; both FK/IK round-trip and path residual assertions failed as expected. The production source tree was not changed.
-3. `MPLCONFIGDIR=/tmp/scara-mpl PYTHONPATH=. python -m scara --output output` — PASS. Example 3.7 s, three-segment, 371 Cartesian samples; selected elbow-down branch; zero singular samples; maximum FK/IK position residual `1.2412670766236366e-16 m`.
-4. Example maximum adjacent joint-target step per sample was `[0.0044123132 rad, 0.0044727042 rad, 0.0012 m]`. These are position increments, not velocity or dynamic constraints.
-5. JSON parsed, path CSV has 371 data rows and 11 columns, and both Cartesian/joint PNG outputs have valid PNG signatures.
-
-Interpretation: the evidence validates internal position-kinematics consistency for the stated geometry and path. It does not establish dynamic feasibility, path smoothness at corners, collision safety, or hardware tracking. Independent Opus review remains pending.
-
-Portfolio-location rerun (2026-12-12): 9 tests passed; the isolated IK sign mutant was detected by the gate; CLI emitted 371 samples, 11 CSV columns, two valid PNGs, and a maximum FK/IK residual of `1.2412670766236366e-16 m`.
+$ sh -c PYTHONPATH=. python3 -m pytest -q -p no:cacheprovider && bash tests/negative_gate.sh | tail -1 && python3 -m scara --output /tmp/sc94 # 2026-12-29 14:30 EST, Python 3.13.18, Linux
+.................                                                        [100%]
+17 passed in 0.69s
+PASS: inverse-kinematics mutant was detected
+{
+  "model": "3-axis SCARA position kinematics; analytic inverse on a fixed elbow branch",
+  "link1_m": 0.35,
+  "link2_m": 0.25,
+  "base_z_m": 0.45,
+  "elbow_branch": "down",
+  "sample_count": 371,
+  "duration_s": 3.7,
+  "singular_samples": 0,
+  "near_singular_samples": 0,
+  "max_joint_rate_rad_or_m_per_s": [
+    0.4412313206241674,
+    0.4472704198893792,
+    0.12000000000000888
+  ],
+  "max_fk_ik_position_error_m": 1.1631705747361534e-16,
+  "max_joint_step_rad_or_m": [
+    0.00441231320624158,
+    0.004472704198893895,
+    0.0012000000000000899
+  ],
+  "limitations": [
+    "position-only tool path; yaw is determined by theta1+theta2",
+    "piecewise-linear Cartesian interpolation can have velocity discontinuities at waypoints",
+    "no velocity/acceleration limits, dynamics, collision checking, or control-loop model",
+    "simulated kinematics only; no robot hardware validation"
+  ]
+}
+exit code 0

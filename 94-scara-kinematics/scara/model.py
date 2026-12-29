@@ -66,7 +66,10 @@ class Scara:
         return Pose(float(matrix[0,3]),float(matrix[1,3]),float(matrix[2,3]),
                     math.atan2(matrix[1,0],matrix[0,0]))
 
-    def inverse(self, x: float, y: float, z: float, elbow: str="down") -> IKSolution:
+    def inverse(self, x: float, y: float, z: float, elbow: str="down",
+                near_theta1: float=0.0) -> IKSolution:
+        """Closed-form inverse. Of the shoulder angles that differ by whole turns and fit the
+        joint limits, return the one closest to `near_theta1`."""
         self.validate()
         if not all(math.isfinite(v) for v in (x,y,z)):
             raise ValueError("Cartesian target must be finite")
@@ -83,12 +86,20 @@ class Scara:
         theta2=math.atan2(sine,cosine)
         raw_theta1=math.atan2(y,x)-math.atan2(self.link2_m*sine,
                                                    self.link1_m+self.link2_m*cosine)
-        theta1=math.atan2(math.sin(raw_theta1),math.cos(raw_theta1))
+        theta1=self._shoulder_turn(raw_theta1,near_theta1)
         slide=z-self.base_z_m
         state=JointState(theta1,theta2,slide)
         self._check_joint_limits(state)
         singular=abs(sine)<=self.singular_tolerance
         return IKSolution(state,elbow,singular)
+
+    def _shoulder_turn(self,angle:float,near:float)->float:
+        turn=2*math.pi
+        lower,upper=self.theta1_limits_rad
+        first=math.ceil((lower-1e-10-angle)/turn); last=math.floor((upper+1e-10-angle)/turn)
+        if first>last:
+            raise ValueError("IK solution violates theta1 joint limits")
+        return angle+turn*min(max(round((near-angle)/turn),first),last)
 
     def _check_joint_limits(self,state:JointState)->None:
         values=((state.theta1,self.theta1_limits_rad,"theta1"),

@@ -21,6 +21,8 @@ class CellConfig:
     max_temp_c: float = 250.0
 
     def __post_init__(self):
+        if not np.all(np.isfinite(list(vars(self).values()))):
+            raise ValueError("parameters must be finite")
         if any(value <= 0 for value in (
             self.capacity_ah, self.resistance_ohm, self.r_polarization_ohm,
             self.c_polarization_f, self.thermal_capacity_j_k,
@@ -47,6 +49,8 @@ def simulate(time_s, current_a, config=CellConfig(), initial_soc=0.8,
 
     Positive current means discharge; negative current means charge. The input
     arrays define sample times and current held from each sample to the next.
+    Integration stops when the cell reaches the temperature limit, empties on
+    discharge or fills on charge.
     This model is illustrative and does not provide safety certification.
     """
     time = np.asarray(time_s, dtype=float)
@@ -59,6 +63,8 @@ def simulate(time_s, current_a, config=CellConfig(), initial_soc=0.8,
         raise ValueError("initial SOC must lie in [0, 1]")
     if not np.isfinite(initial_temp_c) or initial_temp_c <= -273.15:
         raise ValueError("initial temperature must exceed absolute zero")
+    if initial_temp_c >= config.max_temp_c:
+        raise ValueError("initial temperature must be below the temperature limit")
 
     def rhs(t, state):
         soc, v_rc, temp_c, reacted = state
@@ -83,11 +89,20 @@ def simulate(time_s, current_a, config=CellConfig(), initial_soc=0.8,
     def thermal_limit_event(_t, state):
         return config.max_temp_c - state[2]
 
-    thermal_limit_event.terminal = True
-    thermal_limit_event.direction = -1
+    # The small margin keeps a full or empty cell at rest from counting as a crossing.
+    def empty_event(_t, state):
+        return state[0] + 1e-9
+
+    def full_event(_t, state):
+        return 1.0 + 1e-9 - state[0]
+
+    events = (thermal_limit_event, empty_event, full_event)
+    for event in events:
+        event.terminal = True
+        event.direction = -1
     solution = solve_ivp(
         rhs, (time[0], time[-1]), [initial_soc, 0.0, initial_temp_c, 0.0],
-        t_eval=time, events=thermal_limit_event, rtol=1e-7, atol=1e-9,
+        t_eval=time, events=events, rtol=1e-7, atol=1e-9,
         max_step=max(float(np.min(np.diff(time))), 1e-4), dense_output=True,
     )
     if not solution.success:
@@ -95,17 +110,17 @@ def simulate(time_s, current_a, config=CellConfig(), initial_soc=0.8,
 
     output_time = solution.t
     output_state = solution.y
-    if len(solution.t_events[0]):
+    crossings = [float(times[0]) for times in solution.t_events if len(times)]
+    if crossings:
         # Include the exact threshold crossing, even between profile samples.
-        crossing_time = float(solution.t_events[0][0])
+        crossing_time = min(crossings)
         crossing_state = solution.sol(crossing_time)[:, None]
         if not np.isclose(output_time[-1], crossing_time):
             output_time = np.append(output_time, crossing_time)
             output_state = np.column_stack([output_state, crossing_state])
     soc, polarization, temp_c, reacted = output_state
-    # Voltage uses bounded OCV for numerical continuity; status exposes limits.
-    bounded_soc = np.clip(soc, 0.0, 1.0)
-    voltage = np.array([ocv_v(float(value)) for value in bounded_soc])
+    soc = np.clip(soc, 0.0, 1.0)      # removes the event margin
+    voltage = np.array([ocv_v(float(value)) for value in soc])
     sample_indices = np.clip(np.searchsorted(time, output_time, side="right") - 1,
                              0, len(current) - 1)
     voltage -= current[sample_indices] * config.resistance_ohm + polarization
