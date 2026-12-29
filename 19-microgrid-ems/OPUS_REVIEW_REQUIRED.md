@@ -1,14 +1,15 @@
-# OPUS REVIEW REQUIRED — NOT YET VERIFIED
+# Review record
 
-**Status: PENDING OPUS REVIEW.** The optimizer and generated dispatch have not been independently verified by Opus.
+Status: **reviewed and corrected, 29 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please independently inspect `microgrid_ems/dispatch.py`, `tests/test_dispatch.py`, `run_dispatch.py`, and the generated evidence. Check:
+## Findings
 
-- MILP decision-variable layout, constraint signs, diesel minimum/maximum coupling, startup indicators, battery mode exclusivity, SOC dynamics, efficiencies, and horizon boundary conditions.
-- Objective units and whether grid, fuel, fixed, startup, degradation, and unserved-load costs are counted consistently.
-- Sparse constraint construction, solver success handling, and edge cases including zero battery power and insufficient supply.
-- Test coverage and whether the isolated disabled-battery mutant is rejected for the intended economic behavior.
-- Reproducibility and consistency of the CSV, plot, and logged metrics.
-- Whether assumptions and omitted network/operational constraints are plainly stated.
+The formulation, units, startup logic, battery losses and end condition are correct. A separate dynamic program gave the same cost to within one millionth of a dollar. Problems corrected:
 
-Record findings with file and line references. Do not change this status to verified without completing and documenting independent review.
+- The tests did not notice a missing start cost, hourly cost or battery wear cost. They now compare the cost with the dynamic program, and the gate catches eleven mutants.
+- Non-finite settings were accepted and failed later inside the solver.
+- The solver could stop within 0.01 % of the optimum. It now runs to zero gap. The published dispatch did not change.
+
+## Remaining limits
+
+Profiles and prices are illustrative and known in advance. Other omissions are listed in the README.

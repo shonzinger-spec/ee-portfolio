@@ -1,13 +1,16 @@
-Verification record
-===================
-
-Completed local verification
-----------------------------
-
-- `make clean && make test && make negative-gate && make clean` — passed.
-- Compiler flags: C99, `-Wall -Wextra -Werror -pedantic -O2`.
-- Positive suite: 10 functional cases passed.
-- Negative gate: a mutant changing the pressure threshold from 2 votes to 3 failed the expected 2oo4 test, so the gate passed.
-- Final cleanup removed the generated test executable.
-
-The project is a host-only educational C functional example; no target hardware, WCET, safety qualification, or standards compliance is asserted. Opus review is pending.
+$ sh -c make -s test && make -s negative-gate # 2026-12-29 14:57 EST, Python 3.13.18, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, Linux
+17 RPS 2oo4 tests passed
+CAUGHT pressure needs three votes
+CAUGHT pressure needs one vote
+CAUGHT flow needs three votes
+CAUGHT disagreeing alarms cannot vote
+CAUGHT pressure limit excluded
+CAUGHT flow limit excluded
+CAUGHT spread limit excluded
+CAUGHT age limit excluded
+CAUGHT sample age ignored
+CAUGHT held reset accepted
+CAUGHT reset ignores faulty channels
+CAUGHT starts untripped
+PASS: 12/12 mutants caught
+exit code 0

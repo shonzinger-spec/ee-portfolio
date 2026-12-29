@@ -1,9 +1,4 @@
-$ date -u
-2026-12-12T22:09:16Z
-$ python --version
-Python 3.13.2
-$ scipy 1.17.1
-$ python run_dispatch.py
+$ make -s run # 2026-12-29 14:57 EST, Python 3.13.18, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, Linux
 metric,value,unit
 horizon_hours,24,hours
 diesel_rating,500.0,kW

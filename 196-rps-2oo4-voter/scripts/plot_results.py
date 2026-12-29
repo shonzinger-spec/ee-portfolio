@@ -52,16 +52,17 @@ def main() -> None:
     ax[3].step(t, [r["reset_req"] for r in rows], where="post", color="tab:green",
                label="Manual reset request")
     ax[3].set_ylabel("State (0/1)")
+    ax[3].set_ylim(-0.1, 1.9)
     ax[3].set_xlabel("Time (ms)")
     for a in ax:
         a.grid(alpha=0.3)
         a.legend(loc="upper left", fontsize=8, ncol=2)
-    ax[0].set_title("2oo4 voter C code on a scripted 1 ms scenario: spike, dropout, excursion, reset")
+    ax[0].set_title("2oo4 voter C code on a scripted 1 ms scenario: start-up reset, spike, dropout, excursion, reset")
     fig.tight_layout()
     out = ROOT / "docs" / "img" / "voter_trace.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=150)
-    print(f"Wrote {out}")
+    print(f"Wrote {out.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

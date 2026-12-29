@@ -9,7 +9,7 @@
 #define POOL_BLOCK_COUNT 32u
 #endif
 #ifndef POOL_BLOCK_BYTES
-#define POOL_BLOCK_BYTES 32u
+#define POOL_BLOCK_BYTES 32u /* must be a multiple of the alignment of max_align_t */
 #endif
 
 #if POOL_BLOCK_COUNT == 0
@@ -43,9 +43,9 @@ typedef struct {
 
 /* Initialize the fixed pool. Calling again resets all pool state. */
 pool_result_t pool_init(void);
-/* Allocate one aligned fixed-size block; returns NULL if unavailable/corrupt. */
+/* Allocate one aligned, zeroed fixed-size block; returns NULL if unavailable/corrupt. */
 void *pool_alloc(void);
-/* Free only a pointer returned by pool_alloc; report invalid/double frees. */
+/* Clear and free only a pointer returned by pool_alloc; report invalid/double frees. */
 pool_result_t pool_free(void *pointer);
 /* Validate guards, states, and complete acyclic free-list membership. */
 pool_result_t pool_validate(void);

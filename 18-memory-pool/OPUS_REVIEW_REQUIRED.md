@@ -1,13 +1,17 @@
-# OPUS REVIEW REQUIRED — NOT YET VERIFIED
+# Review record
 
-**Status: PENDING OPUS REVIEW.** This implementation has not been independently verified by Opus.
+Status: **reviewed and corrected, 29 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please review `src/memory_pool.c`, `include/memory_pool.h`, and `tests/test_pool.c` for:
+## Findings
 
-- C object layout, payload alignment, integer conversions, pointer validation, and all boundary conditions.
-- Free-list correctness, O(1) allocation/free path claims, synchronization semantics, and any data races.
-- Guard/state signature coverage, corrupted-link handling, counter saturation/underflow, and reset behavior.
-- Whether the positive tests and isolated mutation gate detect allocator reuse, exhaustion, invalid frees, and structural corruption.
-- Whether the README accurately limits claims about MISRA, safety certification, WCET, and embedded use.
+The free list, pointer checks and lock are correct. Four threads never shared a block, and a thread sanitizer reported nothing. Problems corrected:
 
-Report specific findings with file/line references. Do not change the status to verified without completing and documenting independent review.
+- Padding separated the head guard from the block, so writes of one to four bytes before it went unnoticed. Both guards now touch the block.
+- A damaged state word was reported as a double free.
+- A new owner could read the previous owner's data. Blocks are now cleared.
+- The "always first block" mutant failed by running out of blocks, not by handing one out twice as the README said. The gate now includes a mutant that does, plus eight more.
+- Disabling the guards or the lock passed every test.
+
+## Remaining limits
+
+A corrupted free block stops further allocation. The lock can deadlock if an interrupt handler uses the pool while the main code holds it.

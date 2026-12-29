@@ -1,8 +1,4 @@
-$ date -u
-2026-12-12T22:01:11Z
-$ clang --version
-Apple clang version 21.0.0 (clang-2100.0.123.102)
-$ clang -std=c11 -Wall -Wextra -Werror -pedantic -O1 -g -fsanitize=address,undefined -Iinclude src/memory_pool.c tests/test_pool.c -o /tmp/ee_memory_pool_sanitized
-$ /tmp/ee_memory_pool_sanitized
-PASS: pool lifecycle, alignment, uniqueness, exhaustion, reuse, invalid frees, metrics
+$ sh -c for s in address,undefined thread; do gcc -std=c11 -Wall -Wextra -Werror -pedantic -g -O1 -fsanitize=$s -Iinclude -pthread src/memory_pool.c tests/test_pool.c -o build_$s && setarch -R ./build_$s; rm -f build_$s; done # 2026-12-29 14:57 EST, Python 3.13.18, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, Linux
+PASS: pool lifecycle, uniqueness, exhaustion, reuse, invalid frees, overruns, clearing, threads
+PASS: pool lifecycle, uniqueness, exhaustion, reuse, invalid frees, overruns, clearing, threads
 exit code 0

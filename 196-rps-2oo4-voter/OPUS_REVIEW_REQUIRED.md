@@ -1,14 +1,17 @@
-# Opus review required
+# Review record
 
-**Status: awaiting independent review.** Codex implementation and host checks are complete; this is not an Opus approval or safety qualification.
+Status: **reviewed and corrected, 29 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please review the source and rerun `make test` and `make negative-gate`. In particular, verify:
+## Findings
 
-1. The 2oo4 semantics, including whether each measurement group should trip independently.
-2. Peer-spread filtering behavior for 3–1, 2–2, and fewer-than-two-valid channel cases.
-3. Timestamp age, rollover, invalid-mask, and reset/latch semantics.
-4. Integer widths, overflow behavior, compiler portability, and API assumptions.
-5. That the documented host polling check is not mistaken for a real 15 ms WCET or hardware response guarantee.
-6. That no claim of IEC/IEEE 60880:2026 or MISRA C:2025 compliance is made.
+The timestamp arithmetic, clock rollover, channel masks and integer widths are correct. Problems corrected:
 
-Any changes proposed during review should be recorded separately with their rationale and test evidence. Do not deploy this educational example to control equipment.
+- **Two real alarms could cancel each other.** Channels above the limit but further apart than the allowed spread were discarded as faulty, so readings of 850 and 1000 with a limit of 800 did not trip. Every valid, fresh channel now votes, and disagreement only raises a fault flag.
+- A reset held down cleared a trip as soon as readings recovered. A reset now needs a new press.
+- The voter started in the untripped state. It now starts tripped.
+- A later configuration error overwrote the first trip time.
+- Seven of eight planted faults passed the tests. The tests now cover every combination of seven signal levels, and the gate catches twelve mutants.
+
+## Remaining limits
+
+One bad channel can now supply one of the two votes needed, so spurious trips are more likely than before. Two failed-high channels will trip the system. No timing, hardware or standards claim is made.
