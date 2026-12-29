@@ -21,6 +21,7 @@ bv_status_t bv_verify_blob(const uint8_t *b,size_t n,EVP_PKEY *key,const bv_poli
  canonical_header(b,header);ctx=EVP_MD_CTX_new();if(!ctx)return BV_CRYPTO_ERROR;
  if(EVP_DigestVerifyInit(ctx,&pkctx,EVP_sha256(),NULL,key)!=1||EVP_PKEY_CTX_set_rsa_padding(pkctx,RSA_PKCS1_PSS_PADDING)<=0||EVP_PKEY_CTX_set_rsa_pss_saltlen(pkctx,RSA_PSS_SALTLEN_DIGEST)<=0){status=BV_CRYPTO_ERROR;goto done;}
  if(EVP_DigestVerify(ctx,sig,sig_len,header,sizeof header)!=1){status=BV_BAD_SIGNATURE;goto done;}
- if(verified)*verified=m;status=BV_OK;
+ if(verified)*verified=m;
+ status=BV_OK;
 done:EVP_MD_CTX_free(ctx);OPENSSL_cleanse(digest,sizeof digest);OPENSSL_cleanse(header,sizeof header);return status;}
 const char *bv_status_string(bv_status_t s){switch(s){case BV_OK:return"ok";case BV_BAD_ARGUMENT:return"bad argument";case BV_BAD_FORMAT:return"bad format";case BV_BAD_LENGTH:return"bad length";case BV_BAD_KEY:return"bad key";case BV_BAD_SIGNATURE:return"bad signature";case BV_BAD_DIGEST:return"bad digest";case BV_BAD_VERSION:return"rollback rejected";case BV_BAD_ADDRESS:return"address rejected";default:return"cryptographic error";}}

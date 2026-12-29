@@ -42,6 +42,16 @@ i2c_dev_t i2c_init(const i2c_config_t *config) {
   return 1;
 }
 
+// The chip uses no timers, but the static wrappers in wokwi-api.h refer to these
+// two imports. gcc keeps unused static functions at -O0, so they must link.
+void timer_start_ns_d(const timer_t timer, double nanos, bool repeat) {
+  (void)timer;
+  (void)nanos;
+  (void)repeat;
+}
+
+double get_sim_nanos_d(void) { return 0.0; }
+
 void mock_chip_init(void) { chip_init(); }
 
 bool mock_attr_set(const char *name, uint32_t v) {
