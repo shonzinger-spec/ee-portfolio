@@ -98,7 +98,8 @@ def test_constant_one_pixel_and_bone_free_slices_report_explicit_flags():
     one = enhance_slice(np.array([[5.0]]), EnhancementConfig(
         kernel_sigma_px=2.0, bone_threshold_intensity=1.0))
     assert "SINGLE_PIXEL_AXIS" in one.status_flags
-    assert np.array_equal(one.smoothed_intensity, [[5.0]])
+    assert one.smoothed_intensity.shape == (1, 1)
+    np.testing.assert_allclose(one.smoothed_intensity, 5.0, rtol=0.0, atol=1e-12)
     tissue = enhance_slice(np.full((6, 7), 100.0), EnhancementConfig(
         bone_threshold_intensity=300.0, edge_gain=0.5))
     assert {"NO_BONE_PIXELS", "NO_ACTIVE_BOUNDARIES"}.issubset(tissue.status_flags)

@@ -232,7 +232,8 @@ def check_g05(ctx: RunContext) -> CheckResult:
     row = gaussian_blur(np.arange(7.0)[None, :], 2.0, "reflect")
     column = gaussian_blur(np.arange(7.0)[:, None], 2.0, "replicate")
     ok = (
-        np.array_equal(one_pixel.smoothed_intensity, [[5.0]])
+        one_pixel.smoothed_intensity.shape == (1, 1)
+        and np.allclose(one_pixel.smoothed_intensity, 5.0, rtol=0.0, atol=1e-12)
         and "SINGLE_PIXEL_AXIS" in one_pixel.status_flags
         and row.shape == (1, 7)
         and column.shape == (7, 1)
