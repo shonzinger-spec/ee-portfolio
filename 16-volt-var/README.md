@@ -14,13 +14,20 @@
 
 **Reading the results**
 
-The two curves bound the bus voltages at each hour. Their separation shows how much voltage varies across the feeder at that moment. The plot below pairs those daily extremes with the controller’s response curve.
+The two curves show the voltage at the far end of the feeder, with and without the controller. The solar systems lift it at midday, when the inverters absorb reactive power. Evening load pulls it down, and they supply reactive power. The plot below adds the reactive power behind each correction. At noon the request is larger than the inverter can deliver.
 
 ## Implementation
 
-The Python controller implements a four-point Volt-VAR droop curve with a deadband and enforces the inverter capability circle, (P^2+Q^2\le S^2). The accompanying DSS file describes a small radial feeder with two PV systems and a substation transformer/regulator. `run_opendss.py` applies hourly solar output, solves the feeder, reads bus voltages, and sets PV reactive power from the controller.
+The Python controller implements a four-point Volt-VAR droop curve with a deadband and enforces the inverter capability circle, (P^2+Q^2\le S^2). The DSS file describes a synthetic 12 km radial feeder with two 2.2 MW PV systems and a substation transformer with a voltage regulator. `run_opendss.py` applies hourly load and solar output, then repeats the power flow until each inverter's reactive power agrees with its own voltage to within 0.5 kvar. Real power has priority, so the inverter only offers the capability that solar output leaves unused.
 
-OpenDSSDirect 0.9.4 executed the 24-hour control run successfully. The model produced bus voltages from 0.9785 to 1.0028 pu in this particular feeder/profile setup. These values are simulation outputs only, not a claim of ANSI compliance or real feeder performance. The controller and feeder integration tests pass; see `docs/opendss_run.log` for the command and output.
+| 24-hour bus voltage | Minimum | Maximum |
+|---|---|---|
+| Without Volt-VAR | 0.9380 pu | 1.0601 pu |
+| With Volt-VAR | 0.9621 pu | 1.0420 pu |
+
+The loads, solar sizes and line lengths were chosen so the controller has work to do. They do not represent a real feeder, and the values are not a claim of ANSI compliance. The regulator moves its tap during the run, and its history differs slightly between the two cases. The tests compare the two runs hour by hour, check the settled output against the droop curve and check the inverter rating against the power OpenDSS reports. See [`docs/opendss_run.log`](docs/opendss_run.log) for the full table and [the review record](OPUS_REVIEW_REQUIRED.md) for what was checked.
+
+Run `python3 run_opendss.py` and `python3 -m pytest -q`.
 
 ## Simulation output
 

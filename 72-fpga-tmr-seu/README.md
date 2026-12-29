@@ -36,8 +36,12 @@ sh tests/negative_gate.sh
 python3 -m tmr.sim --rtl rtl/tmr_pipeline.v --out output
 ```
 
+The tests flip every bit of every replica once. The negative gate checks that five broken versions of the design fail them.
+
 The seeded Bernoulli injection run writes a cycle trace and summary. It is a logic-level demonstration; the event probability is chosen for test visibility and is not a radiation cross-section or mission-rate model.
 
 ## Limits
 
-The HDL is not synthesized or placed/routed for an aerospace FPGA. Clock-domain behavior, configuration-memory upsets, multi-bit upsets, common-mode faults, voter hardening, timing, power, radiation flux, and device-specific fault data are outside scope. The demonstration does not establish radiation tolerance or flight readiness.
+The three copies are logically identical, so a synthesis tool may merge them and remove the protection. With Yosys 0.33 targeting iCE40, the design without attributes shrank from 192 flip-flops to 64. The `keep_hierarchy` and `DONT_TOUCH` attributes keep all 192. Other tools need their own check. Run `sh scripts/check_synthesis.sh` to repeat it (needs Yosys).
+
+Faults are injected only into the accumulators, not the input delay registers. The HDL is not placed or routed for an aerospace FPGA. Clock-domain behavior, configuration-memory upsets, multi-bit upsets, common-mode faults, voter hardening, timing, power, radiation flux, and device-specific fault data are outside scope. The demonstration does not establish radiation tolerance or flight readiness.

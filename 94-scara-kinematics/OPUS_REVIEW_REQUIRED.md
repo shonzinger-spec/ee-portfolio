@@ -1,5 +1,16 @@
-# Opus review required — Prompt 94
+# Review record
 
-Please independently review the homogeneous-transform convention, FK equations, inverse cosine-law branches, angle wrapping, reachability and joint-limit checks, singularity handling, and waypoint time interpolation. Re-derive at least one configuration on each elbow branch, test a singular boundary and the inner workspace hole, and check that the output residual is independently consistent.
+Status: **reviewed and corrected, 29 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-The project is position-only kinematics with piecewise-linear Cartesian references. It does not establish dynamic feasibility, collision safety, controller tracking quality, or hardware behavior. Do not mark it verified until the review is recorded.
+## Findings
+
+The transform, both elbow branches, the inner hole and the joint limits are correct. 20,000 random poses matched an independent calculation. Problems corrected:
+
+- The shoulder command jumped almost a full turn when a path crossed 180 degrees. The angle is now continuous, or the path is rejected.
+- A valid shoulder angle outside -180 to 180 degrees was rejected even when the joint limits allowed it.
+- Waypoints between sample periods were skipped, by up to 20 mm in one trial.
+- Paths near full reach raised no warning. Near-singular samples and peak joint rates are now reported.
+
+## Remaining limits
+
+Joint speed is reported but not limited, and velocity still changes abruptly at corners.

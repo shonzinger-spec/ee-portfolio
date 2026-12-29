@@ -39,6 +39,6 @@ MPLCONFIGDIR=/tmp/scara-mpl PYTHONPATH=. pytest -q
 bash tests/negative_gate.sh
 ```
 
-The example geometry uses 0.35 m and 0.25 m links, a 0.45 m base height, and a 0–0.30 m prismatic slide. Edit [examples/path.json](examples/path.json) or pass another input with `--input`. `--sample-period` sets the Cartesian sample interval.
+The example geometry uses 0.35 m and 0.25 m links, a 0.45 m base height, and a 0–0.30 m prismatic slide. Every waypoint is sampled, including those between sample periods. The shoulder angle stays continuous, and a path that would need it to pass a joint limit is rejected. The summary reports peak joint rates and counts samples close to full stretch or fold, where joint speeds rise sharply. Edit [examples/path.json](examples/path.json) or pass another input with `--input`. `--sample-period` sets the Cartesian sample interval.
 
-This is a simulated position-kinematics model. Cartesian segments are linear and can create joint velocity discontinuities at waypoints. It omits dynamic, torque, collision, controller, and hardware behavior. **Opus review is pending.** See [model notes](docs/model.md), [test plan](docs/test-plan.md), [verification evidence](docs/verification.log), and [review checklist](OPUS_REVIEW_REQUIRED.md).
+This is a simulated position-kinematics model. Cartesian segments are linear and can create joint velocity discontinuities at waypoints. It omits dynamic, torque, collision, controller, and hardware behavior. See [model notes](docs/model.md), [test plan](docs/test-plan.md), [verification evidence](docs/verification.log), and [review record](OPUS_REVIEW_REQUIRED.md).

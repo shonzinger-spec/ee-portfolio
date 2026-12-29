@@ -1,0 +1,16 @@
+$ sh -c python3 -m pytest -q -p no:cacheprovider && python3 tools/negative_gate.py # 2026-12-29 14:30 EST, Python 3.13.18, Linux
+...............                                                          [100%]
+15 passed in 0.50s
+BASELINE PASS
+MUTANT discharge_raises_soc CAUGHT
+MUTANT no_ohmic_heat CAUGHT
+MUTANT no_polarization_heat CAUGHT
+MUTANT no_reaction_heat CAUGHT
+MUTANT no_cooling CAUGHT
+MUTANT wrong_kelvin_offset CAUGHT
+MUTANT polarization_sign CAUGHT
+MUTANT slow_polarization CAUGHT
+MUTANT no_temperature_stop CAUGHT
+MUTANT no_empty_stop CAUGHT
+PASS
+exit code 0

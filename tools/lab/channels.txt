@@ -1,4 +1,4 @@
-16v 0,1 h pu Maximum|Minimum
+16v 0,1 h pu With control|Without control
 20 0,1 s W P&O|Incremental
 24 2 ms V Output deviation
 30 1,2 h A Measured|Reference

@@ -1,14 +1,17 @@
-# OPUS REVIEW REQUIRED — NOT YET VERIFIED
+# Review record
 
-**Status: PENDING OPUS REVIEW.** This project has not been independently verified by Opus. Review before treating its equations, outputs, or safety-related behavior as correct.
+Status: **reviewed and corrected, 29 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please independently inspect `battery_model/cell.py`, `tests/test_cell.py`, `run_simulation.py`, and the captured run artifacts. Check:
+## Findings
 
-- Units and sign convention in coulomb counting, polarization voltage, terminal voltage, heat generation, and thermal loss.
-- OCV interpolation and behavior at SOC bounds; status flags when SOC or temperature limits are crossed.
-- Arrhenius reaction-rate units, reacted-fraction bound, reaction heat, and whether the numerical solver adequately resolves rapid thermal feedback.
-- Whether tests actually detect incorrect current signs, missing heat terms, bad limits, and nondeterministic results; add or recommend adversarial checks.
-- Reproducibility of the logged run and consistency of CSV/plot values with the simulator.
-- Whether the assumptions and limitations are clear enough to prevent interpreting this simplified demonstration as a validated battery safety model.
+Units, signs and the solver are correct. A separate fixed-step integration gave the same temperatures for both scenarios. Problems corrected:
 
-Record findings with file and line references. Do not change this status to verified without completing and documenting an independent review.
+- The tests passed with ohmic heat, polarization heat, reaction heat or cooling removed. They now compare each with a hand calculation, and a negative gate breaks ten terms.
+- A start above the thermal limit never triggered the stop and reached 3,435 °C. It is now rejected.
+- Discharge continued below empty. Integration now stops when the cell is empty or full.
+- Non-finite parameters were accepted.
+- The title mentioned degradation, which is not modelled.
+
+## Remaining limits
+
+The default reaction parameters do not run away even from 200 °C. The abuse case uses accelerated values. The reaction heat of 180 kJ is illustrative and high for a cell of this heat capacity.

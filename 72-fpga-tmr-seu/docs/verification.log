@@ -1,19 +1,21 @@
-Prompt 72 local verification (Icarus Verilog 11.0; Python 3)
-============================================================
+$ sh -c python3 -m unittest discover -s tests && sh tests/negative_gate.sh && sh scripts/check_synthesis.sh && python3 -m tmr.sim --out output # 2026-12-29 14:30 EST, Python 3.13.18, Linux
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.087s
 
-Commands:
-  python3 -m unittest discover -s tests -v
-  sh tests/negative_gate.sh
-  python3 -m tmr.sim --rtl rtl/tmr_pipeline.v --out output
-
-Results:
-  Unit tests: PASS (5 tests; each runs Icarus Verilog)
-  Negative first-lane-only voter mutant: PASS (mutant rejected in isolated temporary copy)
-  Seed 72026, per-cycle injection probability 0.12, 48 cycles: 12 single-lane bit-flip events
-  Fault-free reference mismatches: 0
-  TMR voted-output mismatches under scheduled single-lane events: 0
-  Replica-cycle divergences observed before correction: 12
-  Simultaneous two-replica upset: voter protection fails as expected (documented TMR limit)
-  Artifacts: output/trace.csv, output/summary.csv
-
-This verifies behavioral simulation only. No FPGA synthesis, timing, place-and-route, radiation, device, or flight qualification is included.
+OK
+PASS: first-lane voter mutant rejected
+PASS: two-lane voter mutant rejected
+PASS: bit-15 voter mutant rejected
+PASS: no feedback scrubbing mutant rejected
+PASS: short input delay mutant rejected
+flip-flops without attributes: 64
+flip-flops with attributes: 192
+PASS: all three replicas kept
+seed: 72026
+per_cycle_seu_probability: 0.12
+cycles: 48
+single_replica_seu_events: 12
+voted_output_mismatches: 0
+replica_cycle_divergences: 12
+exit code 0

@@ -1,5 +1,8 @@
 `timescale 1ns/1ps
 
+// The three replicas are logically identical, so a synthesizer may merge them and remove
+// the redundancy. These attributes ask Yosys and Vivado to keep them separate.
+(* keep_hierarchy = "yes", DONT_TOUCH = "yes" *)
 module pipeline_core (
     input  wire        clk,
     input  wire        rst,
