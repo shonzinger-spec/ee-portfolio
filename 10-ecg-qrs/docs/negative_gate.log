@@ -1,7 +1,12 @@
-$ python3 tools/negative_gate.py # 2026-12-14 21:24 EST, Python 3.13.2, Icarus Verilog version 11.0, ngspice-47
-ECG negative gate — one safeguard mutation per scenario
-baseline_sensitivity=1.000 detections=59
-MUTANT threshold_too_high sensitivity=0.034 detections=2 CAUGHT
-MUTANT refractory_too_long sensitivity=0.508 detections=30 CAUGHT
+$ python3 tools/negative_gate.py # 2026-12-29 14:16 EST, Python 3.13.18, Linux
+ECG negative gate - one safeguard mutation per scenario
+BASELINE fast sensitivity=1.000 ppv=1.000 extra=0 PASS
+BASELINE weak sensitivity=1.000 ppv=1.000 extra=0 PASS
+BASELINE noise sensitivity=1.000 ppv=1.000 extra=0 PASS
+MUTANT threshold_too_high on fast: sensitivity=0.034 ppv=1.000 extra=0 CAUGHT
+MUTANT refractory_too_long on fast: sensitivity=0.508 ppv=1.000 extra=0 CAUGHT
+MUTANT refractory_removed on fast: sensitivity=1.000 ppv=0.205 extra=229 CAUGHT
+MUTANT search_back_removed on weak: sensitivity=0.783 ppv=1.000 extra=0 CAUGHT
+MUTANT minimum_energy_removed on noise: sensitivity=1.000 ppv=0.000 extra=76 CAUGHT
 PASS
 exit code 0

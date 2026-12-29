@@ -57,7 +57,7 @@ def test_large_carrier_offset_and_arbitrary_initial_phase():
         transmit(make_frame(payload),cfg,carrier_offset_hz=45_600)
 
 
-def test_decision_directed_pll_tracks_slow_carrier_drift():
+def test_decision_directed_loop_tracks_slow_carrier_drift():
     cfg=Config();payload=bytes(range(48));drift=2.0;initial_cfo=600.0
     frame=make_frame(payload)
     rx=receive(transmit(frame,cfg,carrier_offset_hz=initial_cfo,
@@ -96,3 +96,34 @@ def test_malformed_vectors_and_frame_inputs_fail_closed():
     with pytest.raises(ValueError):make_frame(b"x"*256)
     with pytest.raises(ValueError):transmit([0,1,2],cfg)
     with pytest.raises(ValueError):Config(deviation_hz=48_000)
+
+
+@pytest.mark.parametrize("cfo",[-40_000,-20_000,800,20_000,40_000])
+def test_large_offsets_survive_noise(cfo):
+    cfg=Config();payload=b"offset"
+    for seed in range(5):
+        rx=receive(transmit(make_frame(payload),cfg,carrier_offset_hz=cfo,
+                            timing_offset_samples=16*seed,snr_db=5,seed=seed),cfg)
+        assert rx["status"]=="ok" and rx["payload"]==payload
+        assert abs(rx["cfo_hz"]-cfo)<250
+
+
+def test_frequency_loop_is_needed_for_drift(monkeypatch):
+    cfg=Config();payload=bytes(range(120));frame=make_frame(payload)
+    samples=transmit(frame,cfg,carrier_drift_hz_per_symbol=6.0,snr_db=25,seed=4)
+    assert receive(samples,cfg).get("payload")==payload
+    monkeypatch.setattr("sdr_fsk.modem.FREQUENCY_LOOP_GAIN",0.0)
+    assert receive(samples,cfg)["status"]!="ok"
+
+
+def test_transmitter_phase_is_continuous():
+    cfg=Config()
+    phase=np.angle(np.exp(1j*np.diff(np.angle(transmit(make_frame(b"cp"),cfg,snr_db=200)[:-cfg.samples_per_symbol]))))
+    assert np.allclose(np.abs(phase),2*np.pi*cfg.deviation_hz/cfg.sample_rate_hz,atol=1e-6)
+
+
+def test_additive_checksum_misses_swapped_bytes():
+    """Documents the limitation stated in the README."""
+    cfg=Config();bits=make_frame(b"AB");start=len(PREAMBLE)+len(SYNC)+8
+    bits[start:start+16]=np.r_[bits[start+8:start+16],bits[start:start+8]]
+    assert receive(transmit(bits,cfg),cfg)["payload"]==b"BA"

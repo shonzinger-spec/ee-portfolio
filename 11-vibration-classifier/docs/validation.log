@@ -1,9 +1,12 @@
-$ python3 validate.py # 2026-12-14 21:24 EST, Python 3.13.2, Icarus Verilog version 11.0, ngspice-47
+$ python3 validate.py # 2026-12-29 14:16 EST, Python 3.13.18, Linux
 Synthetic vibration classifier validation
-held-out seeds=900..919; noise std acceleration=0.05,0.12,0.20 m/s^2
-METRIC windows_total 240
-METRIC accuracy 1.0000
-METRIC accuracy_noise_0.05 1.0000
-METRIC accuracy_noise_0.12 1.0000
-METRIC accuracy_noise_0.20 1.0000
+seeds=3000..3019; 24 Hz shaft; 2 s windows; noise std in m/s^2
+METRIC windows_total 480
+METRIC recall_noise_0.05 normal=1.00 imbalance=1.00 outer_race_fault=1.00 misalignment=1.00
+METRIC recall_noise_0.12 normal=1.00 imbalance=1.00 outer_race_fault=1.00 misalignment=1.00
+METRIC recall_noise_0.20 normal=1.00 imbalance=1.00 outer_race_fault=1.00 misalignment=1.00
+METRIC recall_noise_0.35 normal=1.00 imbalance=1.00 outer_race_fault=1.00 misalignment=1.00
+METRIC recall_noise_0.50 normal=1.00 imbalance=1.00 outer_race_fault=0.05 misalignment=1.00
+METRIC recall_noise_0.80 normal=1.00 imbalance=1.00 outer_race_fault=0.00 misalignment=1.00
+METRIC normal_windows_flagged 0/120
 exit code 0

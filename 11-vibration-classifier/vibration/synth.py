@@ -5,8 +5,9 @@ LABELS = ("normal", "imbalance", "outer_race_fault", "misalignment")
 
 
 def make_dataset(sample_rate_hz=2048.0, duration_s=2.0, seed=1, noise_std=0.12):
-    if sample_rate_hz < 512 or duration_s <= 0 or noise_std < 0:
-        raise ValueError("sample rate must be >=512 Hz; duration and noise must be nonnegative")
+    # The impact carrier is at 380 Hz, so a lower rate would alias it.
+    if sample_rate_hz < 1024 or duration_s <= 0 or noise_std < 0:
+        raise ValueError("sample rate must be >=1024 Hz; duration and noise must be nonnegative")
     rng = np.random.default_rng(seed)
     n = int(round(sample_rate_hz*duration_s))
     t = np.arange(n)/sample_rate_hz

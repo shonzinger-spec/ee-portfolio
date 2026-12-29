@@ -1,3 +1,15 @@
-# OPUS REVIEW REQUIRED — NOT YET VERIFIED
+# Review record
 
-Audit CPFSK phase continuity, DDC/NCO sign and phase progression, both matched-tone correlators, the decision-directed carrier-loop stability, integer-phase timing acquisition, and CFO estimation from the alternating preamble. Confirm every receiver decision after acquisition uses only current/past samples and identify the offline batch boundary. Challenge SNR/CFO/timing sweeps, aliasing, short/maximum frames, malformed data, sync false positives, and additive-checksum limitations. Re-run tests and validation; cite findings by file and line. Do not characterize the additive checksum as a CRC or claim a hardware BER/PER guarantee. Status: **PENDING OPUS REVIEW**.
+Status: **reviewed and corrected, 29 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
+
+## Findings
+
+Transmitter phase continuity, timing acquisition at all 80 sample phases, frame limits and rejection of malformed input held up. Corrections:
+
+- The phase-locked loop had no effect on any output. It is now a frequency loop, and described as one.
+- Averaging per-sample angles biased the frequency estimate at large offsets in noise. At 5 dB and ±20 kHz most packets failed; summing before taking the angle fixes this.
+- The validation never reached a noise level at which packets fail, and it covered 20 sample phases rather than the stated 80. It now covers both.
+
+## Remaining limits
+
+The frequency estimate limits sensitivity. The additive checksum can accept wrong data, including swapped bytes.
