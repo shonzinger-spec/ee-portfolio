@@ -3,12 +3,14 @@
     "trip_pressure_bar": 180.0,
     "reset_pressure_bar": 160.0,
     "disagreement_limit_bar": 8.0,
-    "disagreement_samples": 3
+    "disagreement_samples": 3,
+    "disagreement_window": 10
   },
   "scenarios": [
     {
       "name": "one_channel_high_trips_1oo2",
-      "pressure_bar": [100, 110, 125, 150, 170, 181, 185, 140, 120]
+      "pressure_bar": [100, 110, 125, 150, 170, 181, 184, 140, 120],
+      "offset_b_bar": [-6, -6, -6, -6, -6, -6, -6, -6, -6]
     },
     {
       "name": "persistent_sensor_drift_trips",
@@ -19,6 +21,16 @@
       "name": "adc_bit_self_test_trips",
       "pressure_bar": [100, 102, 104, 103, 101],
       "stuck_bit": {"channel": "A", "bit": 8, "stuck_value": 0}
+    },
+    {
+      "name": "both_loops_open_trips",
+      "pressure_bar": [100, 100, 100, 100, 100, 100],
+      "both_loops_open_from": 3
+    },
+    {
+      "name": "reset_needs_a_new_press_at_low_pressure",
+      "pressure_bar": [150, 181, 170, 150, 140, 130, 120, 120],
+      "ack_samples": [2, 3, 4, 6]
     }
   ]
 }

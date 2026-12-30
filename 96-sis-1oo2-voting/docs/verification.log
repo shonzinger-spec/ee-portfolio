@@ -1,12 +1,41 @@
-Prompt 96 verification evidence (2026-12-12)
+Verification evidence (30 December 2026, Linux)
 
-Environment: Python 3.13, Matplotlib, pytest; inputs are synthetic and deterministic.
+Python 3.13.18
 
-1. `MPLCONFIGDIR=/tmp/sis-mpl PYTHONPATH=. pytest -q` — PASS, 12 passed.
-2. `bash tests/negative_gate.sh` — PASS. In an isolated temporary copy, the channel-A high-pressure comparator was inverted. The single-channel 1oo2 and scenario tests failed as expected; the gate reported the mutant detected. The working source was unchanged.
-3. `MPLCONFIGDIR=/tmp/sis-mpl PYTHONPATH=. python -m sis --output output` — PASS. Three scenarios generated logs and plots: one-channel high-pressure trip first requested at sample 5; persistent sensor-drift disagreement at sample 5; simulated ADC bit self-test fault at startup sample 0. Each trip output latched.
-4. CSV row counts matched scenario sample counts; summary JSON parsed; all scenario PNGs have valid PNG signatures.
+$ PYTHONPATH=. python3 -B -m pytest -q -p no:cacheprovider
+................................................................         [100%]
+64 passed
+exit code 0
 
-These are software checks of an educational model only. They are not proof testing, diagnostic coverage, functional-safety evidence, an IEC standards assessment, or process/hardware validation. Independent Opus review remains pending.
+$ ./tests/negative_gate.sh
+CAUGHT channel A high ignored
+CAUGHT channel B high ignored
+CAUGHT trip threshold excluded
+CAUGHT starts running
+CAUGHT trip not latched
+CAUGHT held press accepted
+CAUGHT reset without a press
+CAUGHT reset with channel A high
+CAUGHT reset with channel B high
+CAUGHT reset while disagreeing
+CAUGHT reset with a startup fault
+CAUGHT clean self-test blocks reset
+CAUGHT open loop accepted
+CAUGHT shorted loop accepted
+CAUGHT disagreement ignored
+CAUGHT one agreement forgets the rest
+CAUGHT window never expires
+CAUGHT history survives reset
+CAUGHT non-integer counts accepted
+PASS: 19/19 mutants caught
+exit code 0
 
-Portfolio-location rerun (2026-12-12): 12 tests passed; isolated high-pressure comparator mutant detected; CLI output checks passed for three scenarios with first trip requests at samples 5, 5, and 0 respectively. Each scenario CSV has the expected record count and a valid PNG.
+$ PYTHONPATH=. python3 -B -m sis --output /tmp/claude-0/sis | python3 -c "import json,sys; [print(s['scenario'], 'trip at', s['first_trip_sample'], 'reset at', s['reset_samples'], s['trip_reasons']) for s in json.load(sys.stdin)['scenarios']]"
+one_channel_high_trips_1oo2 trip at 5 reset at [] ['CHANNEL_A_HIGH_PRESSURE']
+persistent_sensor_drift_trips trip at 5 reset at [] ['CHANNEL_DISAGREEMENT_PERSISTENT']
+adc_bit_self_test_trips trip at 0 reset at [] ['POWER_UP', 'A:ADC_BIT_8_STUCK_AT_0', 'CHANNEL_DISAGREEMENT_PERSISTENT']
+both_loops_open_trips trip at 3 reset at [] ['A:LOOP_CURRENT_LOW', 'B:LOOP_CURRENT_LOW']
+reset_needs_a_new_press_at_low_pressure trip at 1 reset at [6] []
+exit code 0
+
+These are host checks of an educational model. They are not hardware or safety evidence.

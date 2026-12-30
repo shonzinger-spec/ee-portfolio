@@ -1,12 +1,45 @@
-Verification record
-===================
+Verification evidence (30 December 2026, Linux)
 
-Final local verification
------------------------
+Icarus Verilog version 12.0 (stable) (); Yosys 0.33 (
 
-- `make clean && make test && make clean` — passed; 18 self-checking RTL assertions.
-- Icarus Verilog compiled the DUT with `-g2001 -Wall` (Verilog-2001 elaboration) — passed.
-- Yosys is not installed in the environment, so a synthesis/netlist check was not run.
-- The test covers reset, replicated commands, clean echoes, exact current limit, isolated mismatch, unexpected asserted echo bit, overcurrent, sticky status, channel isolation, combined interrupt, and recovery/reset.
+$ make -B test SIM=/tmp/rod_sim | tail -2
+PASS: 69 rod-control RTL checks
+tb_rod_control_guard.v:257: $finish called at 3156000 (1ps)
+exit code 0
 
-This is a functional RTL example only; synthesis, timing, and target hardware behavior are not established.
+$ iverilog -g2001 -Wall -o /dev/null rod_control_guard.v
+exit code 0
+
+$ ./tests/negative_gate.sh
+CAUGHT echo mismatch ignored -> channel one mismatch latches only its bit at t=86000
+CAUGHT stuck-on echo ignored -> stuck-on echo and overcurrent latch short faults at t=96000
+CAUGHT overcurrent ignored -> stuck-on echo and overcurrent latch short faults at t=96000
+CAUGHT current limit excluded -> current exactly at limit does not fault at t=76000
+CAUGHT default limit cannot trip -> default limit is half scale at t=3156000
+CAUGHT missing echo ignored -> silent channel times out at t=1256000
+CAUGHT timeout one clock late -> silent channel times out at t=1256000
+CAUGHT command change restarts the age -> constant command changes cannot hide missing checks at t=2196000
+CAUGHT echoes judged immediately -> echo lag within settling is healthy at t=276000
+CAUGHT settling one clock short -> echo lag within settling is healthy at t=786000
+CAUGHT echoes never judged after a repeat -> repeated command does not hide a mismatch at t=1026000
+CAUGHT stuck-on before a command ignored -> stuck-on output found before any command at t=2966000
+CAUGHT copy disagreement ignored -> corrupted copy found without an echo at t=3136000
+CAUGHT copy one trusted without a vote -> only the corrupted copy is blamed at t=3056000
+CAUGHT mismatch does not isolate -> mismatching channel is isolated at t=86000
+CAUGHT short does not isolate -> faulted channels are removed from output enable at t=96000
+CAUGHT timeout does not isolate -> silent channel is isolated at t=1256000
+CAUGHT mismatch interrupt missing -> mismatch asserts interrupt at t=86000
+CAUGHT short interrupt missing -> overcurrent alone asserts interrupt at t=3156000
+CAUGHT timeout interrupt missing -> silent channel times out at t=1256000
+CAUGHT second command not loaded -> new command replaces the old one at t=206000
+CAUGHT isolated channel keeps its command -> isolated channel sends no command at t=86000
+PASS: 22/22 mutants caught
+exit code 0
+
+$ ./scripts/check_synthesis.sh 2>/dev/null
+flip-flops without attributes: 101
+flip-flops with attributes: 125
+PASS: all four command copies kept
+exit code 0
+
+These are host checks of an educational model. They are not hardware or safety evidence.

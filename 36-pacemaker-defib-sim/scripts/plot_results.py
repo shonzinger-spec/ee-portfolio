@@ -1,4 +1,4 @@
-"""Plot the ngspice transient written by sim/run_spice.sh (results/protection_waveform.csv).
+"""Plot the ngspice transient written by sim/run_spice.sh (results/protection_*.csv).
 
 Run from the project folder:
     ./sim/run_spice.sh && python3 scripts/plot_results.py   ->  docs/img/defib_protection.png
@@ -11,7 +11,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-data = np.loadtxt(ROOT / "results" / "protection_waveform.csv")
+# The first microsecond is simulated with fine steps to show the gap firing.
+first = np.loadtxt(ROOT / "results" / "protection_first_1us.csv")
+rest = np.loadtxt(ROOT / "results" / "protection_waveform.csv")
+data = np.vstack([first[first[:, 0] >= 1e-9], rest[rest[:, 0] > first[-1, 0]]])
 t = data[:, 0]
 v_surge, v_clamp1, v_amp = data[:, 1], data[:, 3], data[:, 5]
 
