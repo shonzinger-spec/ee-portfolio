@@ -6,13 +6,15 @@ The examples synthesize 500 Hz proximal and distal pulse trains from seeded beat
 
 ## Measurement pipeline
 
-1. A causal seven-sample moving-average FIR reduces independent high-frequency sample noise. The same filter is applied to both channels.
-2. A local-peak detector applies a refractory interval to identify pulse cycles.
-3. Around each detected peak, a baseline-relative 10% rising threshold is estimated; a bounded local upstroke search rejects older pulses and baseline crossings.
-4. The rising threshold crossing of `signal - threshold` is interpolated using a local cubic polynomial on an upsampled grid. At 500 Hz and 16× upsampling, the nominal grid spacing is 125 µs.
-5. Proximal and distal feet are paired in temporal order without using the configured truth delay. Transit intervals are reported individually and as an aggregate; synthetic path length divided by mean transit time is included only as a model output.
+1. A causal 14 ms moving average (seven samples at 500 Hz) reduces independent noise. The same filter is applied to both channels.
+2. Each signal's autocorrelation gives its beat period. If either signal does not repeat (correlation below 0.5), the rates differ by more than 10%, or the rate is above 150 beats per minute, there is no result.
+3. A local-peak detector ignores peaks closer than 0.6 of the beat period.
+4. The foot is where the signal crosses 10% of the way from its local baseline to the peak. The search runs back from the peak for at most 0.12 s, so a noise spike before the pulse is not mistaken for it.
+5. The crossing is interpolated with a local cubic polynomial. At 500 Hz and 16× upsampling, the grid spacing is 125 µs. An upsampling factor of 1 is linear interpolation, reported for comparison.
+6. Each proximal foot is paired with the first distal foot within 0.5 s and 0.9 of a beat (plus 30 ms), without using the configured delay. A delay longer than that cannot be told from one a beat shorter, so the generator refuses it.
+7. Synthetic velocity is path length divided by the mean delay.
 
-The filter and thresholding create morphology-dependent bias. The reported grid spacing is numerical resolution, not measurement accuracy. The noise scenario intentionally shows greater error and missed matches.
+The filter and threshold create a morphology-dependent bias of about 4 ms. The grid spacing is numerical resolution, not measurement accuracy. The noisy scenario shows larger error and missed matches.
 
 ## Excluded clinical interpretation
 

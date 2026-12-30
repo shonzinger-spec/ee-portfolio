@@ -1,8 +1,79 @@
-# Prompt 180 verification log
+# Verification record
 
-- Tool: Icarus Verilog 11.0 (stable).
-- Command: `make test` (`iverilog -g2012 -Wall`, then `vvp`).
-- Result: PASS. Self-checking test covers reset, sample/update handshake, bus PI response, Q1.15 grid-profile multiplication, independent lane PI response, rectified negative-half-cycle symmetry, 180-degree PWM interleave, duty saturation, fault gating, and disable behavior.
-- Mutation check: changed lane B to use the same carrier phase as lane A. The testbench rejected the mutant at the carrier-peak interleave assertion.
-- Yosys is not installed in this environment. Synthesis, timing, and hardware behavior are unverified; only RTL compilation and behavioral simulation are evidenced.
-- This is educational controller logic with illustrative gains, not a charger setting, complete PFC design, safety case, or compliance result.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ make test
+iverilog -g2012 -Wall -s tb_obc_dual_boost_pfc -o /tmp/obc-pfc.vvp obc_dual_boost_pfc.sv tb_obc_dual_boost_pfc.sv
+vvp /tmp/obc-pfc.vvp
+PASS: 425134 checks
+tb_obc_dual_boost_pfc.sv:314: $finish called at 8638260000 (1ps)
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT mirrored lane B carrier -> lanes start half a period apart
+CAUGHT lanes in phase -> lanes start half a period apart
+CAUGHT lane A duty changes mid-pulse -> duty changes only between pulses
+CAUGHT lane B duty changes mid-pulse -> lane B also waits for its next period
+CAUGHT switch may stay on -> lane A duty matches the model
+CAUGHT lane A windup -> lane A duty matches the model
+CAUGHT windup at zero -> current request matches the model
+CAUGHT small errors lost -> current request matches the model
+CAUGHT small current errors lost -> lane B duty matches the model
+CAUGHT rounds down only -> lane A duty matches the model
+CAUGHT voltage integrator off -> current request matches the model
+CAUGHT lane A integrator off -> lane A duty matches the model
+CAUGHT bus error reversed -> current request matches the model
+CAUGHT lane B uses lane A feedforward -> lane B duty matches the model
+CAUGHT lane B gain wrong -> lane B duty matches the model
+CAUGHT negative half-cycle not rectified -> current reference matches the model
+CAUGHT current request unlimited -> current request matches the model
+CAUGHT error wraps -> lane A error matches the model
+CAUGHT fault not latched -> fault stays latched
+CAUGHT present fault cleared -> a present fault cannot be cleared
+CAUGHT fault waits for a clock -> fault stops the outputs
+CAUGHT disable does not stop the lanes -> quiet in reset
+CAUGHT integrators survive disable -> lane A duty matches the model
+CAUGHT no sample time limit -> stale samples stop the lanes
+CAUGHT samples do not reset the time limit -> still running just before the time limit
+PASS: 25/25 mutants caught
+exit 0
+
+$ yosys -V
+Yosys 0.33 (git sha1 2584903a060)
+exit 0
+
+$ yosys -p 'read_verilog -sv obc_dual_boost_pfc.sv; synth -top obc_dual_boost_pfc; check -assert; stat' | tail -n 32
+Checking module obc_dual_boost_pfc...
+Found and reported 0 problems.
+
+4. Printing statistics.
+
+=== obc_dual_boost_pfc ===
+
+   Number of wires:               6819
+   Number of wire bits:           9183
+   Number of public wires:          89
+   Number of public wire bits:    2128
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:               7580
+     $_ANDNOT_                    2806
+     $_AND_                        197
+     $_DFFE_PN0P_                  472
+     $_DFF_PN0_                     18
+     $_DFF_PN1_                      1
+     $_MUX_                        279
+     $_NAND_                       331
+     $_NOR_                        471
+     $_NOT_                        424
+     $_ORNOT_                      276
+     $_OR_                         831
+     $_XNOR_                       489
+     $_XOR_                        985
+
+End of script. Logfile hash: baa64154f5, CPU: user 6.56s system 0.05s, MEM: 89.24 MB peak
+Yosys 0.33 (git sha1 2584903a060)
+Time spent: 31% 48x opt_expr (2 sec), 16% 32x opt_merge (1 sec), ...
+exit 0
+

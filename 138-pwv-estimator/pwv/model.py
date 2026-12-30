@@ -10,6 +10,11 @@ from typing import Any
 import numpy as np
 
 
+HEART_RATE_RANGE_BPM = (30.0, 150.0)
+MAX_TRANSIT_S = 0.5
+MIN_PERIODICITY = 0.5  # normalized autocorrelation one beat apart
+
+
 @dataclass(frozen=True)
 class Config:
     sample_rate_hz: float
@@ -35,10 +40,22 @@ class Config:
         if min(self.waveform_noise_sd, self.baseline_wander_amplitude,
                self.timing_jitter_sd_s) < 0:
             raise ValueError("noise and jitter values must be nonnegative")
-        if self.upsample_factor > 128:
-            raise ValueError("upsample factor is capped at 128")
-        if self.heart_rate_bpm >= 220 or self.heart_rate_bpm < 30:
-            raise ValueError("synthetic heart rate must be in [30, 220) bpm")
+        if self.upsample_factor != int(self.upsample_factor) or self.upsample_factor > 128:
+            raise ValueError("upsample factor must be a whole number up to 128")
+        if self.sample_rate_hz < 200:
+            raise ValueError("sample rate must be at least 200 Hz")
+        if not HEART_RATE_RANGE_BPM[0] <= self.heart_rate_bpm <= HEART_RATE_RANGE_BPM[1]:
+            raise ValueError("synthetic heart rate must be 30 to 150 bpm; faster pulses overlap")
+        if self.duration_s < 4 * 60 / self.heart_rate_bpm:
+            raise ValueError("record must hold at least four beats")
+        # Two repeating signals cannot show whether the delay is d or d plus a whole beat.
+        if self.transit_time_s > max_transit_s(60 / self.heart_rate_bpm):
+            raise ValueError("transit time must be at most 0.5 s and 0.9 of a beat")
+
+
+def max_transit_s(beat_period_s: float) -> float:
+    """Longest delay that can be matched without risking the next beat."""
+    return min(MAX_TRANSIT_S, 0.9 * beat_period_s)
 
 
 @dataclass(frozen=True)
@@ -113,7 +130,32 @@ def upsampled_zero_crossing(signal: np.ndarray, crossing_index: int,
     return float(crossing_index - 1 + (-y0 / (y1-y0)))
 
 
-def detect_peaks(signal: np.ndarray, sample_rate_hz: float) -> np.ndarray:
+def beat_period(signal: np.ndarray, sample_rate_hz: float) -> float | None:
+    """Beat period from the signal's own repetition, or None if it does not repeat."""
+    x = np.asarray(signal, dtype=float)
+    if x.ndim != 1 or len(x) < 3 or not np.isfinite(x).all():
+        raise ValueError("beat period needs a finite vector")
+    x = x - x.mean()
+    n = len(x)
+    spectrum = np.fft.rfft(x, 2 * n)
+    correlation = np.fft.irfft(spectrum * np.conj(spectrum))[:n] / np.arange(n, 0, -1)
+    if correlation[0] <= 0:
+        return None
+    correlation = correlation / correlation[0]
+    # Look a little past both rate limits so an out-of-range rate is recognized.
+    first = max(1, int(sample_rate_hz * 0.25))
+    last = min(n // 2, int(sample_rate_hz * 60 / HEART_RATE_RANGE_BPM[0] * 1.05))
+    part = correlation[first:last]
+    peaks = np.flatnonzero((part[1:-1] >= part[:-2]) & (part[1:-1] > part[2:])) + 1
+    if not len(peaks) or part[peaks].max() < MIN_PERIODICITY:
+        return None
+    # Two or three beats apart also match well: take the shortest strong repetition.
+    lag = first + peaks[part[peaks] >= 0.85 * part[peaks].max()][0]
+    period = float(lag / sample_rate_hz)
+    return period if period >= 0.97 * 60 / HEART_RATE_RANGE_BPM[1] else None
+
+
+def detect_peaks(signal: np.ndarray, sample_rate_hz: float, period_s: float) -> np.ndarray:
     x = np.asarray(signal, dtype=float)
     if x.ndim != 1 or len(x) < 3 or not np.isfinite(x).all():
         raise ValueError("peak detector expects a finite vector")
@@ -122,7 +164,7 @@ def detect_peaks(signal: np.ndarray, sample_rate_hz: float) -> np.ndarray:
     threshold = median + .24 * spread
     candidates = np.flatnonzero((x[1:-1] > x[:-2]) & (x[1:-1] >= x[2:])
                                 & (x[1:-1] > threshold)) + 1
-    refractory = max(1, int(round(sample_rate_hz * .45)))
+    refractory = .6 * period_s * sample_rate_hz
     peaks: list[int] = []
     for idx in candidates:
         if not peaks or idx - peaks[-1] >= refractory:
@@ -132,62 +174,34 @@ def detect_peaks(signal: np.ndarray, sample_rate_hz: float) -> np.ndarray:
     return np.asarray(peaks, dtype=int)
 
 
-def detect_feet(signal: np.ndarray, sample_rate_hz: float,
+def detect_feet(signal: np.ndarray, sample_rate_hz: float, period_s: float,
                 upsample_factor: int = 16) -> tuple[np.ndarray, np.ndarray]:
+    """Foot times in seconds; an upsample factor of 1 is plain linear interpolation."""
     x = np.asarray(signal, dtype=float)
-    peaks = detect_peaks(x, sample_rate_hz)
+    peaks = detect_peaks(x, sample_rate_hz, period_s)
     feet: list[float] = []
     for peak in peaks:
-        before = max(0, int(peak - .45 * sample_rate_hz))
-        baseline_end = max(before + 1, int(peak - .12 * sample_rate_hz))
-        baseline = float(np.quantile(x[before:baseline_end], .15))
-        amplitude = float(x[peak] - baseline)
-        if amplitude <= 0:
-            continue
-        threshold = baseline + .10 * amplitude
-        # Keep the foot search in the local upstroke neighborhood; older beats
-        # and baseline wander must not be accepted as this pulse's onset.
-        search_start = max(2, int(peak - .12 * sample_rate_hz))
-        crossing = None
-        for idx in range(search_start, int(peak) + 1):
-            if x[idx-1] <= threshold < x[idx]:
-                crossing = idx
+        before = max(0, int(peak - .6 * period_s * sample_rate_hz))
+        upstroke = int(peak - .12 * sample_rate_hz)
+        baseline = float(np.quantile(x[before:max(before + 1, upstroke)], .15))
+        threshold = baseline + .10 * float(x[peak] - baseline)
+        # Walk back from the peak. Starting from the baseline instead lets a
+        # noise spike before the pulse pass for its foot.
+        for idx in range(int(peak), max(2, upstroke) - 1, -1):
+            if idx < len(x) - 2 and x[idx-1] <= threshold < x[idx]:
+                feet.append(upsampled_zero_crossing(x, idx, threshold, upsample_factor) / sample_rate_hz)
                 break
-        if crossing is not None:
-            sub = upsampled_zero_crossing(x, crossing, threshold, upsample_factor)
-            feet.append(sub / sample_rate_hz)
     return np.asarray(feet), peaks
 
 
-def pair_pulses(proximal: np.ndarray, distal: np.ndarray,
-                max_transit_s: float = .5) -> np.ndarray:
-    used: set[int] = set()
-    delays: list[float] = []
+def pair_pulses(proximal: np.ndarray, distal: np.ndarray, max_delay_s: float) -> np.ndarray:
+    """Delay from each proximal foot to the first distal foot within the limit."""
+    delays = []
     for p in proximal:
-        candidates = [(float(d-p), j) for j, d in enumerate(distal)
-                      if j not in used and 0 < float(d-p) <= max_transit_s]
-        if candidates:
-            delay, j = min(candidates, key=lambda pair: pair[0])
-            used.add(j)
-            delays.append(delay)
+        later = distal[(distal > p) & (distal <= p + max_delay_s)] if len(distal) else distal
+        if len(later):
+            delays.append(float(later[0] - p))
     return np.asarray(delays)
-
-
-def _linear_foot_times(signal: np.ndarray, sample_rate_hz: float) -> np.ndarray:
-    peaks = detect_peaks(signal, sample_rate_hz)
-    feet = []
-    for peak in peaks:
-        before = max(0, int(peak - .45 * sample_rate_hz))
-        end = max(before + 1, int(peak - .12 * sample_rate_hz))
-        baseline = float(np.quantile(signal[before:end], .15))
-        threshold = baseline + .1 * float(signal[peak]-baseline)
-        start = max(2, int(peak-.12*sample_rate_hz))
-        for idx in range(start, int(peak)+1):
-            if signal[idx-1] <= threshold < signal[idx]:
-                frac = (threshold-signal[idx-1])/(signal[idx]-signal[idx-1])
-                feet.append((idx-1+frac)/sample_rate_hz)
-                break
-    return np.asarray(feet)
 
 
 def causal_moving_average(signal: np.ndarray, taps: int = 7) -> np.ndarray:
@@ -198,19 +212,41 @@ def causal_moving_average(signal: np.ndarray, taps: int = 7) -> np.ndarray:
     return np.convolve(x, np.ones(taps, dtype=float)/taps, mode="full")[:len(x)]
 
 
+def estimate(proximal: np.ndarray, distal: np.ndarray, sample_rate_hz: float,
+             upsample_factor: int = 16) -> dict[str, Any]:
+    """Estimate transit times from two recordings alone; no truth value is passed in."""
+    taps = max(1, int(round(.014 * sample_rate_hz)))
+    a, b = causal_moving_average(proximal, taps), causal_moving_average(distal, taps)
+    periods = beat_period(a, sample_rate_hz), beat_period(b, sample_rate_hz)
+    none = np.array([])
+    result = {"proximal_conditioned": a, "distal_conditioned": b, "beat_period_s": None,
+              "proximal_feet_s": none, "distal_feet_s": none,
+              "proximal_peaks": none, "distal_peaks": none, "transit_times_s": none}
+    # Both sites must repeat, and at the same rate.
+    if None in periods or abs(periods[0] - periods[1]) > .1 * periods[0]:
+        return result
+    period = periods[0]
+    prox_feet, prox_peaks = detect_feet(a, sample_rate_hz, period, upsample_factor)
+    dist_feet, dist_peaks = detect_feet(b, sample_rate_hz, period, upsample_factor)
+    return {**result, "beat_period_s": period, "proximal_feet_s": prox_feet, "distal_feet_s": dist_feet,
+            "proximal_peaks": prox_peaks, "distal_peaks": dist_peaks,
+            "transit_times_s": pair_pulses(prox_feet, dist_feet, max_transit_s(period) + .03)}
+
+
 def analyze(scenario: Scenario) -> dict[str, Any]:
     cfg = scenario.config
     signals = generate_waveforms(cfg)
-    carotid_conditioned = causal_moving_average(signals["carotid"])
-    ppg_conditioned = causal_moving_average(signals["ppg"])
-    prox_feet, prox_peaks = detect_feet(carotid_conditioned, cfg.sample_rate_hz, cfg.upsample_factor)
-    distal_feet, distal_peaks = detect_feet(ppg_conditioned, cfg.sample_rate_hz, cfg.upsample_factor)
-    transit = pair_pulses(prox_feet, distal_feet)
+    found = estimate(signals["carotid"], signals["ppg"], cfg.sample_rate_hz, cfg.upsample_factor)
+    linear = estimate(signals["carotid"], signals["ppg"], cfg.sample_rate_hz, 1)["transit_times_s"]
+    transit = found["transit_times_s"]
+    # The configured delay is used only below, to score the estimate.
     true_transit = cfg.transit_time_s
-    pwv = cfg.path_length_m / transit if len(transit) else np.array([])
-    truth_count = min(len(signals["proximal_truth_s"]), len(signals["distal_truth_s"]))
-    linear_delay = pair_pulses(_linear_foot_times(carotid_conditioned, cfg.sample_rate_hz),
-                               _linear_foot_times(ppg_conditioned, cfg.sample_rate_hz))
+
+    def rmse_ms(delays: np.ndarray) -> float | None:
+        return float(np.sqrt(np.mean((delays-true_transit)**2))*1000) if len(delays) else None
+
+    # A beat counts only if its distal upstroke starts inside the record.
+    truth_count = int(np.sum(signals["distal_truth_s"] + .05 < cfg.duration_s))
     return {
         "scenario": scenario.name,
         "sample_rate_hz": cfg.sample_rate_hz,
@@ -218,25 +254,25 @@ def analyze(scenario: Scenario) -> dict[str, Any]:
         "upsampled_time_resolution_us": 1e6/(cfg.sample_rate_hz*cfg.upsample_factor),
         "synthetic_path_length_m": cfg.path_length_m,
         "truth_transit_time_s": true_transit,
-        "proximal_peak_count": len(prox_peaks),
-        "distal_peak_count": len(distal_peaks),
+        "beat_period_s": found["beat_period_s"],
+        "proximal_peak_count": len(found["proximal_peaks"]),
+        "distal_peak_count": len(found["distal_peaks"]),
         "matched_pulse_count": len(transit),
         "truth_beat_count": truth_count,
         "mean_transit_time_s": float(np.mean(transit)) if len(transit) else None,
         "transit_bias_ms": float((np.mean(transit)-true_transit)*1000) if len(transit) else None,
-        "transit_rmse_ms": float(np.sqrt(np.mean((transit-true_transit)**2))*1000) if len(transit) else None,
-        "mean_synthetic_velocity_m_s": float(np.mean(pwv)) if len(pwv) else None,
-        "linear_sample_transit_rmse_ms": float(np.sqrt(np.mean((linear_delay-true_transit)**2))*1000)
-            if len(linear_delay) else None,
+        "transit_rmse_ms": rmse_ms(transit),
+        "synthetic_velocity_m_s": float(cfg.path_length_m / np.mean(transit)) if len(transit) else None,
+        "linear_sample_transit_rmse_ms": rmse_ms(linear),
         "time_s": signals["time_s"],
         "carotid": signals["carotid"],
         "ppg": signals["ppg"],
-        "carotid_conditioned": carotid_conditioned,
-        "ppg_conditioned": ppg_conditioned,
+        "carotid_conditioned": found["proximal_conditioned"],
+        "ppg_conditioned": found["distal_conditioned"],
         "proximal_truth_s": signals["proximal_truth_s"],
         "distal_truth_s": signals["distal_truth_s"],
-        "proximal_feet_s": prox_feet,
-        "distal_feet_s": distal_feet,
+        "proximal_feet_s": found["proximal_feet_s"],
+        "distal_feet_s": found["distal_feet_s"],
         "transit_times_s": transit,
     }
 

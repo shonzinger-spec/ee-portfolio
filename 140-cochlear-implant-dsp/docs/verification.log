@@ -1,8 +1,63 @@
 # Verification record
 
-- Python 3 unittest: 6/6 tests pass.
-- Adversarial gate: weakest-band selection mutant is rejected by the dominant-tone selection test.
-- CLI example: 149 full frames, 12 analysis bands, maximum 6 selected per frame, 894 abstract event records.
-- Generated summary confirms event timestamps are ordered; both CSV files have the summary-consistent row count and the SVG parses as XML.
-- All signals are deterministic synthetic modulated tones and seeded Gaussian noise. No patient audio, clinical mapping, stimulation current, charge, or hardware is modeled.
-- Start-feature automation preflight was checked: this workspace has no Git repository and the local `gh` authentication token is invalid. The shared tracker records the work; no Git publication or PR was attempted.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m unittest discover -s tests -v
+test_a_tone_lands_in_its_own_band (test_ci_dsp.BandTests.test_a_tone_lands_in_its_own_band) ... ok
+test_band_power_adds_up_to_the_signal_power (test_ci_dsp.BandTests.test_band_power_adds_up_to_the_signal_power) ... ok
+test_equal_tones_give_equal_envelopes_in_narrow_and_wide_bands (test_ci_dsp.BandTests.test_equal_tones_give_equal_envelopes_in_narrow_and_wide_bands) ... ok
+test_sound_outside_the_range_is_ignored (test_ci_dsp.BandTests.test_sound_outside_the_range_is_ignored) ... ok
+test_the_stronger_high_tone_wins (test_ci_dsp.BandTests.test_the_stronger_high_tone_wins) ... ok
+test_window_keeps_a_tone_from_leaking_into_distant_bands (test_ci_dsp.BandTests.test_window_keeps_a_tone_from_leaking_into_distant_bands) ... ok
+test_event_times (test_ci_dsp.EventTests.test_event_times) ... ok
+test_levels_follow_the_logarithmic_curve (test_ci_dsp.EventTests.test_levels_follow_the_logarithmic_curve) ... ok
+test_no_frame_uses_later_sound (test_ci_dsp.EventTests.test_no_frame_uses_later_sound) ... ok
+test_bad_audio_is_refused (test_ci_dsp.InputTests.test_bad_audio_is_refused) ... ok
+test_bad_settings_are_refused (test_ci_dsp.InputTests.test_bad_settings_are_refused) ... ok
+test_channels_that_could_never_respond_are_refused (test_ci_dsp.InputTests.test_channels_that_could_never_respond_are_refused) ... ok
+test_command_line_output (test_ci_dsp.InputTests.test_command_line_output) ... ok
+test_faint_noise_and_silence_select_nothing (test_ci_dsp.SelectionTests.test_faint_noise_and_silence_select_nothing) ... ok
+test_only_bands_with_sound_are_selected (test_ci_dsp.SelectionTests.test_only_bands_with_sound_are_selected) ... ok
+test_the_strongest_bands_are_selected (test_ci_dsp.SelectionTests.test_the_strongest_bands_are_selected) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests
+
+OK
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT weakest bands selected
+CAUGHT band power averaged
+CAUGHT bands reversed
+CAUGHT band edges shifted
+CAUGHT top edge bin lost
+CAUGHT no window
+CAUGHT envelope scale wrong
+CAUGHT noise floor ignored
+CAUGHT silent bands allowed
+CAUGHT level curve replaced
+CAUGHT level not limited
+CAUGHT event before its frame is complete
+CAUGHT events overlap
+CAUGHT event order by strength
+CAUGHT one band too few
+CAUGHT short audio accepted
+CAUGHT loud audio accepted
+PASS: 17/17 mutants caught
+exit 0
+
+$ python3 -m ci_dsp --scenario examples/two_tone.json --output output/two_tone
+{
+  "scenario": "synthetic modulated tones",
+  "sample_rate_hz": 16000,
+  "frame_count": 149,
+  "channels": 12,
+  "selected_per_frame_max": 6,
+  "mean_nonzero_bands_per_frame": 12.0,
+  "abstract_event_count": 659,
+  "event_time_ordered": true,
+  "output_warning": "Synthetic educational channel events only; no electrical stimulation parameters or clinical claims."
+}
+exit 0
+
