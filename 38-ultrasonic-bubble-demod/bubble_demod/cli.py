@@ -27,7 +27,8 @@ def main() -> None:
             writer.writerow([features[k][i] for k in ("time_s", "i", "q", "amplitude", "phase_rad")] +
                             [result["score"][i], bool(result["alarm"][i])])
     plot_result(features, result, config, args.plot)
-    print(json.dumps({"first_alarm_s": result["first_alarm_s"], "alarm_count": int(result["alarm"].sum()),
+    print(json.dumps({"first_alarm_s": result["first_alarm_s"], "alarm_duration_s": result["alarm_s"],
+                      "first_cause": result["first_cause"], "reference_ok": result["reference_ok"],
                       "baseline_amplitude": result["baseline_amplitude"],
                       "amplitude_sigma": result["amplitude_sigma"],
                       "phase_sigma_rad": result["phase_sigma_rad"]}, indent=2))

@@ -38,11 +38,14 @@ class Config:
     torque_ramp_s: float = 0.25
     torque_fall_rate_nm_s: float = 1_500_000.0
     actuator_fall_rate_nm_s: float = 2_000_000.0
+    actuator_rise_rate_nm_s: float = 60_000.0
     recovery_rate_nm_s: float = 5_000.0
+    # After a cut, resume at this fraction of the torque that caused the slip.
+    resume_fraction: float = 0.75
     minimum_torque_fraction: float = 0.025
-    slip_trigger: float = 0.015
-    slip_release: float = 0.008
-    slip_speed_trigger_m_s: float = 0.05
+    slip_trigger: float = 0.04
+    slip_release: float = 0.02
+    slip_speed_trigger_m_s: float = 0.5
     confirm_samples: int = 1
     release_samples: int = 20
     sensor_resolution_m_s: float = 0.002
@@ -60,16 +63,20 @@ class Config:
         positive = (self.dt_s, self.duration_s, self.wheel_radius_m, self.wheel_inertia_kg_m2,
                     self.equivalent_vehicle_mass_kg, self.axle_normal_load_n, self.requested_torque_nm,
                     self.torque_ramp_s, self.torque_fall_rate_nm_s, self.actuator_fall_rate_nm_s,
+                    self.actuator_rise_rate_nm_s, self.slip_trigger, self.slip_speed_trigger_m_s,
                     self.recovery_rate_nm_s, self.sensor_resolution_m_s, self.sensor_filter_tau_s,
                     self.slip_speed_floor_m_s, self.slip_alarm)
         if not all(math.isfinite(v) and v > 0 for v in positive):
             raise ValueError("physical parameters, rates, and thresholds must be finite and positive")
-        if self.slip_trigger <= self.slip_release or self.slip_release < 0:
+        if not 0 <= self.slip_release < self.slip_trigger:
             raise ValueError("slip trigger must exceed the non-negative release threshold")
         if not 0 < self.minimum_torque_fraction <= 1:
             raise ValueError("minimum_torque_fraction must lie in (0, 1]")
-        if self.confirm_samples < 1 or self.release_samples < 1:
-            raise ValueError("confirm and release sample counts must be positive")
+        if not 0 < self.resume_fraction < 1:
+            raise ValueError("resume_fraction must lie in (0, 1)")
+        for count in (self.confirm_samples, self.release_samples):
+            if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+                raise ValueError("confirm and release sample counts must be positive integers")
         steps = self.duration_s / self.dt_s
         if abs(steps - round(steps)) > 1e-9:
             raise ValueError("duration_s must be an integer multiple of dt_s")
@@ -105,13 +112,37 @@ class Run:
 def adhesion_coefficient(slip_ratio: float, surface: Surface) -> float:
     """Stylized single-peak adhesion-creep relation, parameterized per surface."""
     surface.validate()
-    x = max(float(slip_ratio), 0.0) / surface.slip_at_peak
+    return _adhesion(max(float(slip_ratio), 0.0), surface)
+
+
+def _adhesion(slip_ratio: float, surface: Surface) -> float:
+    x = slip_ratio / surface.slip_at_peak
     peak_shape = x * math.exp(max(-50.0, 1.0 - x))
     if x <= 1.0:
         shape = peak_shape
     else:
         shape = surface.sliding_fraction + (1.0 - surface.sliding_fraction) * peak_shape
     return surface.mu_peak * shape
+
+
+def _step_plant(vehicle: float, omega: float, torque: float, surface: Surface, config: Config) -> tuple[float, float]:
+    """Advance wheel and vehicle by one control sample.
+
+    The rail force depends on slip alone and acts in the direction that reduces it, so a wheel
+    whose torque has been cut slows down and grips again. Near zero slip that force is very
+    stiff, so the sample is divided until the slip error shrinks by at most 40% per step.
+    """
+    radius, load = config.wheel_radius_m, config.axle_normal_load_n
+    stiffness = (surface.mu_peak * math.e / surface.slip_at_peak * load / config.slip_speed_floor_m_s
+                 * (radius**2 / config.wheel_inertia_kg_m2 + 1 / config.equivalent_vehicle_mass_kg))
+    parts = max(1, math.ceil(config.dt_s * stiffness / 0.4))
+    h = config.dt_s / parts
+    for _ in range(parts):
+        creep = (radius * omega - vehicle) / max(vehicle, config.slip_speed_floor_m_s)
+        force = math.copysign(_adhesion(abs(creep), surface) * load, creep)
+        vehicle += h * force / config.equivalent_vehicle_mass_kg
+        omega += h * (torque - force * radius) / config.wheel_inertia_kg_m2
+    return vehicle, omega
 
 
 def _quantize(speed: float, resolution: float) -> float:
@@ -122,7 +153,8 @@ def run(config: Config, *, controlled: bool) -> Run:
     config.validate()
     steps = int(round(config.duration_s / config.dt_s))
     time = np.arange(steps + 1, dtype=np.float64) * config.dt_s
-    surfaces = np.empty(steps + 1, dtype="U8")
+    schedule = sorted(config.surfaces, key=lambda surface: surface.start_s)
+    surfaces = np.empty(steps + 1, dtype=object)
     vehicle = np.zeros(steps + 1)
     omega = np.zeros(steps + 1)
     v_sensor = np.zeros(steps + 1)
@@ -139,14 +171,15 @@ def run(config: Config, *, controlled: bool) -> Run:
     motor_torque = 0.0
     high_count = low_count = 0
     limiting = False
+    torque_at_slip = config.requested_torque_nm
     filter_alpha = config.dt_s / (config.sensor_filter_tau_s + config.dt_s)
     surface_idx = 0
 
     for k in range(steps):
         t = time[k]
-        while surface_idx < len(config.surfaces)-1 and t >= config.surfaces[surface_idx].end_s:
+        while surface_idx < len(schedule)-1 and t >= schedule[surface_idx].end_s - 1e-9:
             surface_idx += 1
-        surface = config.surfaces[surface_idx]
+        surface = schedule[surface_idx]
         surfaces[k] = surface.name
         raw_v = _quantize(vehicle[k], config.sensor_resolution_m_s)
         raw_w = _quantize(config.wheel_radius_m * omega[k], config.sensor_resolution_m_s)
@@ -162,19 +195,22 @@ def run(config: Config, *, controlled: bool) -> Run:
             if sensed_slip > config.slip_trigger or sensed_slip_speed > config.slip_speed_trigger_m_s:
                 high_count += 1
                 low_count = 0
-                if high_count >= config.confirm_samples:
+                if high_count >= config.confirm_samples and not limiting:
                     limiting = True
+                    torque_at_slip = motor_torque
             elif sensed_slip < config.slip_release and sensed_slip_speed < config.slip_speed_trigger_m_s * 0.5:
                 low_count += 1
                 high_count = 0
-                if low_count >= config.release_samples:
+                if low_count >= config.release_samples and limiting:
                     limiting = False
+                    # The torque that caused the slip marks the available grip.
+                    cap = max(cap, config.resume_fraction * torque_at_slip)
             else:
                 high_count = max(high_count - 1, 0)
                 low_count = 0
             if limiting:
                 floor = config.requested_torque_nm * config.minimum_torque_fraction
-                cap = max(floor, cap - config.torque_fall_rate_nm_s * config.dt_s)
+                cap = max(floor, min(cap, motor_torque) - config.torque_fall_rate_nm_s * config.dt_s)
             else:
                 cap = min(config.requested_torque_nm, cap + config.recovery_rate_nm_s * config.dt_s)
         else:
@@ -182,13 +218,9 @@ def run(config: Config, *, controlled: bool) -> Run:
         target_torque = min(requested, cap)
         motor_torque += float(np.clip(target_torque - motor_torque,
                                       -config.actuator_fall_rate_nm_s * config.dt_s,
-                                      config.recovery_rate_nm_s * config.dt_s))
+                                      config.actuator_rise_rate_nm_s * config.dt_s))
         mu = adhesion_coefficient(slip_ratio, surface)
-        available_force = mu * config.axle_normal_load_n
-        tractive_force = min(available_force, max(motor_torque, 0.0) / config.wheel_radius_m)
-        vehicle[k+1] = max(0.0, vehicle[k] + config.dt_s * tractive_force / config.equivalent_vehicle_mass_kg)
-        angular_accel = (motor_torque - tractive_force * config.wheel_radius_m) / config.wheel_inertia_kg_m2
-        omega[k+1] = max(0.0, omega[k] + config.dt_s * angular_accel)
+        vehicle[k+1], omega[k+1] = _step_plant(vehicle[k], omega[k], motor_torque, surface, config)
 
         slip[k] = slip_ratio
         slip_meas[k] = sensed_slip
@@ -198,23 +230,36 @@ def run(config: Config, *, controlled: bool) -> Run:
         torque_cap[k] = cap
         v_sensor[k] = filtered_vehicle
         wheel_sensor[k] = filtered_wheel
-    surfaces[-1] = config.surfaces[-1].name
+    surfaces[-1] = schedule[-1].name
+    torque_request[-1], torque_applied[-1], torque_cap[-1] = requested, motor_torque, cap
+    v_sensor[-1], wheel_sensor[-1], slip_meas[-1] = filtered_vehicle, filtered_wheel, sensed_slip
+    mu_hist[-1] = mu
     slip[-1] = max(config.wheel_radius_m*omega[-1] - vehicle[-1], 0.0) / max(vehicle[-1], config.slip_speed_floor_m_s)
     return Run(time, surfaces, vehicle, omega, v_sensor, wheel_sensor, slip, slip_meas, mu_hist,
                torque_request, torque_applied, torque_cap, controlled)
 
 
+def best_speed_gain(surface: Surface, config: Config) -> float:
+    """Speed gained over the interval at peak adhesion, or at full requested torque if that is less."""
+    force = min(surface.mu_peak * config.axle_normal_load_n, config.requested_torque_nm / config.wheel_radius_m)
+    mass = config.equivalent_vehicle_mass_kg + config.wheel_inertia_kg_m2 / config.wheel_radius_m**2 * (
+        force < surface.mu_peak * config.axle_normal_load_n)
+    return force / mass * (surface.end_s - surface.start_s)
+
+
 def _condition_metrics(run_result: Run, config: Config) -> dict[str, dict[str, float]]:
     result = {}
     for surface in config.surfaces:
-        mask = (run_result.time_s >= surface.start_s) & (run_result.time_s < surface.end_s)
+        mask = (run_result.time_s >= surface.start_s - 1e-9) & (run_result.time_s < surface.end_s - 1e-9)
         if not np.any(mask):
             continue
         result[surface.name] = {
             "peak_slip_ratio": float(np.max(run_result.slip_ratio[mask])),
             "time_above_alarm_s": float(np.count_nonzero(run_result.slip_ratio[mask] > config.slip_alarm) * config.dt_s),
             "mean_traction_torque_nm": float(np.mean(run_result.applied_torque_nm[mask])),
-            "vehicle_speed_gain_m_s": float(run_result.vehicle_speed_m_s[np.flatnonzero(mask)[-1]] - run_result.vehicle_speed_m_s[np.flatnonzero(mask)[0]]),
+            "vehicle_speed_gain_m_s": (gain := float(run_result.vehicle_speed_m_s[np.flatnonzero(mask)[-1] + 1]
+                                                     - run_result.vehicle_speed_m_s[np.flatnonzero(mask)[0]])),
+            "share_of_best_speed_gain": gain / best_speed_gain(surface, config),
         }
     return result
 
@@ -235,6 +280,8 @@ def compare(config: Config, fixed: Run, controlled: Run) -> dict:
         "condition_assumptions": [surface.__dict__ for surface in config.surfaces],
         "controller": {"slip_trigger": config.slip_trigger, "slip_release": config.slip_release,
                        "confirm_samples": config.confirm_samples, "release_samples": config.release_samples,
+                       "slip_speed_trigger_m_s": config.slip_speed_trigger_m_s,
+                       "resume_fraction": config.resume_fraction,
                        "minimum_torque_fraction": config.minimum_torque_fraction,
                        "sensor_resolution_m_s": config.sensor_resolution_m_s,
                        "sensor_filter_tau_s": config.sensor_filter_tau_s},

@@ -1,18 +1,41 @@
-$ python3 --version # 2026-12-12
-Python 3.13.2
-$ MPLCONFIGDIR=/private/tmp/bubble-mpl python3 -m pytest -q # 2026-12-12
-...                                                                      [100%]
-3 passed in 0.21s
-$ ./tests/negative_gate.sh # 2026-12-12
-PASS: quiet-record test rejected the inverted alarm-threshold mutant
-$ MPLCONFIGDIR=/private/tmp/bubble-mpl python3 -m bubble_demod --output results/detection.csv --plot results/detection.png # 2026-12-12
-{
-  "first_alarm_s": 0.09,
-  "alarm_count": 10000,
-  "baseline_amplitude": 1.0000895943480375,
-  "amplitude_sigma": 0.009963745158191213,
-  "phase_sigma_rad": 0.010151370329566055
-}
-$ file results/detection.png # 2026-12-12
-results/detection.png: PNG image data, 1600 x 1280, 8-bit/color RGBA, non-interlaced
+Verification evidence (30 December 2026, Linux)
+
+Python 3.13.18, NumPy 2.2.6
+
+$ PYTHONPATH=. python3 -B -m pytest -q -p no:cacheprovider
+...................................                                      [100%]
+35 passed
 exit code 0
+
+$ ./tests/negative_gate.sh
+CAUGHT air at start-up learned as normal
+CAUGHT dead start-up reference trusted
+CAUGHT missing signal ignored
+CAUGHT half-missing blocks accepted
+CAUGHT amplitude change ignored
+CAUGHT phase change ignored
+CAUGHT one block is enough
+CAUGHT alarm never clears
+CAUGHT reference follows a bubble
+CAUGHT reference never follows drift
+CAUGHT phase reference never follows drift
+CAUGHT alarm time back-dated
+CAUGHT no minimum amplitude change
+CAUGHT noise level ignored
+CAUGHT quadrature sign reversed
+PASS: 15/15 mutants caught
+exit code 0
+
+$ python3 -B -m bubble_demod --output results/detection.csv --plot results/detection.png
+{
+  "first_alarm_s": 0.0905,
+  "alarm_duration_s": 0.01,
+  "first_cause": 2,
+  "reference_ok": true,
+  "baseline_amplitude": 1.000046382770352,
+  "amplitude_sigma": 0.0009643561974896119,
+  "phase_sigma_rad": 0.0009165632796337575
+}
+exit code 0
+
+These are software checks of an educational model. They are not hardware or safety evidence.

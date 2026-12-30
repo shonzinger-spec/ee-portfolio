@@ -6,12 +6,18 @@
     "freefall_g": 0.6,
     "freefall_min_s": 0.08,
     "impact_g": 2.5,
-    "jerk_g_s": 20.0,
+    "jerk_g_s": 60.0,
+    "impact_window_s": 1.0,
+    "post_impact_window_s": 20.0,
     "orientation_change_deg": 45.0,
     "immobile_gyro_dps": 20.0,
     "immobile_window_s": 0.4,
     "immobile_hold_s": 1.5,
     "variance_limit_g": 0.04,
+    "still_fraction": 0.9,
+    "upright_deg": 30.0,
+    "upright_hold_s": 3.0,
+    "sensor_loss_s": 0.5,
     "noise_g": 0.015,
     "random_seed": 40
   },
@@ -20,8 +26,8 @@
       "scenario": "fall",
       "expected_fall": true,
       "alarm": true,
-      "alarm_time_s": 4.08,
-      "impact_time_s": 2.18,
+      "alarm_time_s": 3.7,
+      "impact_time_s": 2.2,
       "outcome": "TP"
     },
     {
@@ -29,7 +35,7 @@
       "expected_fall": false,
       "alarm": false,
       "alarm_time_s": null,
-      "impact_time_s": 2.18,
+      "impact_time_s": 2.2,
       "outcome": "TN"
     },
     {
@@ -52,8 +58,8 @@
       "scenario": "device_drop",
       "expected_fall": false,
       "alarm": true,
-      "alarm_time_s": 4.08,
-      "impact_time_s": 2.18,
+      "alarm_time_s": 3.7,
+      "impact_time_s": 2.2,
       "outcome": "FP"
     }
   ],

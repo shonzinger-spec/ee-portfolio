@@ -1,8 +1,10 @@
 # Test plan
 
-- Check the adhesion law peaks at its configured slip and decreases beyond the peak.
-- Reject noncontiguous surface schedules and invalid physical parameters.
-- Confirm quantized feedback values are on the configured sensor resolution.
-- Compare controlled and fixed-torque cases for total and ice-window peak slip; confirm cap activity and finite states.
-- Run the full four-surface deterministic example; inspect CSV, summary and SVG.
-- Run the isolated torque-cap bypass mutant and confirm its target regression fails.
+- Check the adhesion law rises to its configured peak, falls beyond it, and reaches the sliding level.
+- Compare wheel and vehicle motion with an independent fine-step solution, including a wheel regaining grip.
+- Check that motor work equals kinetic energy plus friction loss.
+- Check that results do not depend on the control sample period.
+- Check that the limiter at least doubles the speed gained on wet, leaf and ice surfaces, keeps slip below 0.1, and does not reduce dry traction.
+- Check that torque returns when grip improves, and that no result exceeds the available grip.
+- Check sensor resolution and filtering, surface order, and rejection of invalid configurations.
+- Break thirteen rules one at a time in an isolated copy and require a test to fail each time.
