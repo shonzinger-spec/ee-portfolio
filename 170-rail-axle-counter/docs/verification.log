@@ -1,0 +1,44 @@
+Verification evidence (30 December 2026, Linux)
+
+Icarus Verilog version 12.0 (stable) (); Yosys 0.33 (
+
+$ ./run_tests.sh
+PASS: 109 axle-counter checks
+./tb/tb_axle_counter.sv:209: $finish called at 30396000 (1ps)
+exit code 0
+
+$ ./tests/negative_gate.sh
+CAUGHT input filter bypassed -> one-clock pulse is ignored at t=4506000
+CAUGHT turned-back wheel counted as forward -> section shown clear with an axle inside at t=2037000
+CAUGHT turned-back wheel counted as reverse -> section shown clear with an axle inside at t=3957000
+CAUGHT counted before the sensors clear -> forward entry at t=446000
+CAUGHT single sensor pulse ignored -> one sensor pulsing alone is a fault at t=20256000
+CAUGHT simultaneous sensor change ignored -> both entry sensors changing at once is a fault at t=24456000
+CAUGHT stuck sensor ignored -> one sensor stuck on is a fault at t=20786000
+CAUGHT gap before the count updates -> section shown clear with an axle inside at t=427000
+CAUGHT wheel over a sensor does not lock out -> wheel on the first sensor holds lockout at t=206000
+CAUGHT exit passage does not lock out -> section shown clear with an axle inside at t=927000
+CAUGHT entry passage does not lock out -> wheel on the first sensor holds lockout at t=206000
+CAUGHT lockout ignores the total counts -> section shown clear with an axle inside at t=27907000
+CAUGHT occupied section shown clear -> section shown clear with an axle inside at t=437000
+CAUGHT reset shows clear -> reset alone must not show clear at t=106000
+CAUGHT held button verifies -> section shown clear with an axle inside at t=28737000
+CAUGHT verified while occupied -> cannot verify while an axle is counted inside at t=29716000
+CAUGHT verified with a wheel on a sensor -> cannot verify while a wheel is on a sensor at t=30136000
+CAUGHT exit sensor fault ignored -> one sensor pulsing alone is a fault at t=20256000
+CAUGHT entry sensor fault ignored -> one sensor pulsing alone is a fault at t=22396000
+CAUGHT unhealthy sensor ignored -> sensor reporting unhealthy is a fault at t=20966000
+CAUGHT count cross-check removed -> corrupted occupancy count is a fault at t=27926000
+CAUGHT leaving an empty section ignored -> leaving an empty section is a fault at t=25726000
+CAUGHT capacity ignored -> entry beyond capacity is a fault at t=27456000
+CAUGHT fault clears itself -> fault stays until reset at t=21036000
+CAUGHT totals may not wrap -> long-running traffic at t=9406000
+CAUGHT simultaneous passages fault -> simultaneous entry and exit at t=19646000
+PASS: 26/26 mutants caught
+exit code 0
+
+$ yosys -q -p 'read_verilog rtl/*.v; synth_ice40 -top axle_counter_block; check -assert' && echo synthesizes
+synthesizes
+exit code 0
+
+These are software checks of an educational model. They are not hardware or safety evidence.

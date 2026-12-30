@@ -5,18 +5,19 @@
   "initial_soc": 0.72,
   "final_soc": 1.0,
   "initial_core_temp_c": 25.0,
-  "max_core_temp_c": 42.1826357267681,
-  "final_core_temp_c": 29.929378581687235,
-  "max_cell_terminal_v": 4.143398962016807,
-  "max_pack_terminal_v": 892.3821757956304,
+  "max_core_temp_c": 45.37886364081246,
+  "final_core_temp_c": 30.851288933899536,
+  "max_cell_terminal_v": 4.1434048645683985,
+  "max_pack_terminal_v": 892.3834507467742,
   "peak_charge_current_a": 90.0,
-  "charge_energy_kwh": 21.96001962636063,
+  "charge_energy_kwh": 21.960279332673416,
   "thermal_cutoff": false,
   "communication_fault": false,
   "mode_seconds": {
     "CC": 633,
-    "COMPLETE": 2085,
-    "CV": 883
+    "COMPLETE": 2086,
+    "CV": 323,
+    "THERMAL_LEVEL_1": 559
   },
   "pack_assumptions": {
     "cells_in_series": 216,

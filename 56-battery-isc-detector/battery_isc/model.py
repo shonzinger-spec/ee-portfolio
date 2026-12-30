@@ -33,8 +33,13 @@ class SimulationConfig:
     thermal_resistance_k_per_w: float = 8.0
     ambient_temp_c: float = 25.0
     isc_conductance_alarm_s: float = 1 / 2000.0
-    isc_voltage_consensus_drop_v: float = 0.06
+    isc_voltage_consensus_drop_v: float = 0.02
     consecutive_samples: int = 5
+    # Voltage readings that are missing, implausible or exactly repeated this often are a sensor fault.
+    sensor_fault_samples: int = 10
+    # Judge voltage loss with the capacity estimated this long ago. A new leak also disturbs
+    # the capacity estimate, and the current estimate would partly explain the leak away.
+    capacity_lag_h: float = 4.0
 
     def validate(self) -> None:
         if self.cells < 2 or self.duration_hours <= 0 or self.dt_s <= 0:
@@ -45,8 +50,10 @@ class SimulationConfig:
             raise ValueError("fault resistance must be positive and fault hour nonnegative")
         if not 0 <= self.fault_cell < self.cells:
             raise ValueError("fault_cell is outside the cell array")
-        if self.consecutive_samples < 1:
-            raise ValueError("consecutive_samples must be at least one")
+        if self.consecutive_samples < 1 or self.sensor_fault_samples < 2:
+            raise ValueError("consecutive_samples must be at least one and sensor_fault_samples at least two")
+        if not self.capacity_lag_h > 0:
+            raise ValueError("capacity_lag_h must be positive")
 
 
 def _ocv(soc: float) -> float:
@@ -122,13 +129,18 @@ def _predict(x: np.ndarray, P: np.ndarray, current_a: float, dt_s: float,
 
 def _measurement_update(xp: np.ndarray, Pp: np.ndarray, z: np.ndarray,
                         current_a: float, cfg: SimulationConfig) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Update from the readings that are present. A missing one is passed as NaN."""
+    use = np.isfinite(z)
+    if not use.any():
+        return xp, Pp, np.full(2, np.nan)
     H = np.array([[1.2, 0.0, 0.0, 0.0, -1.0], [0.0, 0.0, 0.0, 1.0, 0.0]])
     h = np.array([_ocv(xp[0]) - current_a * cfg.cell_resistance_ohm - xp[4], xp[3]])
     R = np.diag([cfg.voltage_noise_std_v**2, cfg.temperature_noise_std_c**2])
     innovation = z - h
+    H, R = H[use], R[np.ix_(use, use)]
     S = H @ Pp @ H.T + R
     K = np.linalg.solve(S, H @ Pp).T
-    x = xp + K @ innovation
+    x = xp + K @ innovation[use]
     I_KH = np.eye(5) - K @ H
     P = I_KH @ Pp @ I_KH.T + K @ R @ K.T
     x[0] = np.clip(x[0], 0.0, 1.0)
@@ -137,36 +149,74 @@ def _measurement_update(xp: np.ndarray, Pp: np.ndarray, z: np.ndarray,
     return x, P, innovation
 
 
+def _run_length(condition: np.ndarray) -> np.ndarray:
+    """For each time and cell, how many samples in a row the condition has held."""
+    out = np.zeros(condition.shape, dtype=int)
+    for k in range(len(condition)):
+        out[k] = np.where(condition[k], (out[k - 1] if k else 0) + 1, 0)
+    return out
+
+
+def _peer_median(values: np.ndarray) -> np.ndarray:
+    """Median across cells at each time, ignoring missing cells."""
+    return np.array([np.median(row[np.isfinite(row)]) if np.isfinite(row).any() else np.nan
+                     for row in values])
+
+
 def run_pipeline(data: dict, config: SimulationConfig | None = None) -> dict:
     """Run a per-cell EKF and require a rolling sustained ISC conductance deviation."""
     cfg = config or data.get("config", SimulationConfig())
     time_s, current = np.asarray(data["time_s"]), np.asarray(data["current_a"])
-    voltage, temperature = np.asarray(data["voltage_v"]), np.asarray(data["temperature_c"])
+    voltage, temperature = np.array(data["voltage_v"], dtype=float), np.array(data["temperature_c"], dtype=float)
     if voltage.ndim != 2 or temperature.shape != voltage.shape or voltage.shape[0] != len(time_s):
         raise ValueError("telemetry must be time x cell arrays with matching voltage and temperature shapes")
     steps, cells = voltage.shape
     if cells != cfg.cells or len(current) != steps or np.any(np.diff(time_s) <= 0):
         raise ValueError("telemetry dimensions, cell count, or timestamps are invalid")
-    dt = float(np.median(np.diff(time_s)))
+    if not np.isfinite(current).all() or not np.isfinite(time_s).all():
+        raise ValueError("pack current and time must be present for every sample")
+    dt = np.diff(time_s)
+    # Remove unusable readings. The filter then predicts without them.
+    voltage[~((voltage > 1.0) & (voltage < 5.0))] = np.nan
+    temperature[~((temperature > -50.0) & (temperature < 150.0))] = np.nan
+    repeated = np.vstack([np.zeros(cells, dtype=bool), voltage[1:] == voltage[:-1]])
+    limit = cfg.sensor_fault_samples
+    voltage_fault = (_run_length(~np.isfinite(voltage)) >= limit) | (_run_length(repeated) >= limit)
+    temperature_fault = _run_length(~np.isfinite(temperature)) >= limit
+    voltage[voltage_fault] = np.nan
     state = np.zeros((steps, cells, 5)); cov = np.zeros((cells, 5, 5))
     initial_soc = np.clip((voltage[0] + current[0] * cfg.cell_resistance_ohm - 3.0) / 1.2, 0, 1)
+    if np.isfinite(initial_soc).any():
+        initial_soc = np.where(np.isfinite(initial_soc), initial_soc, _peer_median(initial_soc[None])[0])
+    else:
+        raise ValueError("at least one cell voltage is needed in the first sample")
+    initial_temp = np.where(np.isfinite(temperature[0]), temperature[0], cfg.ambient_temp_c)
     for i in range(cells):
-        state[0, i] = [initial_soc[i], cfg.nominal_capacity_ah, 1 / cfg.healthy_resistance_ohm, temperature[0, i], 0.0]
+        state[0, i] = [initial_soc[i], cfg.nominal_capacity_ah, 1 / cfg.healthy_resistance_ohm, initial_temp[i], 0.0]
         cov[i] = np.diag([0.03**2, 0.35**2, (1 / 5000.0)**2, 0.3**2, 0.01**2])
     innovations = np.zeros((steps, cells, 2))
     for k in range(steps - 1):
         for i in range(cells):
-            xp, Pp = _predict(state[k, i], cov[i], current[k], dt, cfg)
+            # Split a gap in the record into steps the prediction can handle.
+            pieces = int(np.ceil(dt[k] / 60.0 - 1e-9))
+            xp, Pp = state[k, i], cov[i]
+            for _ in range(pieces):
+                xp, Pp = _predict(xp, Pp, current[k], dt[k] / pieces, cfg)
             state[k + 1, i], cov[i], innovations[k + 1, i] = _measurement_update(
                 xp, Pp, np.array([voltage[k + 1, i], temperature[k + 1, i]]), current[k + 1], cfg)
 
     resistance_est = 1.0 / np.maximum(state[:, :, 2], 1e-8)
-    # Combine an EKF conductance outlier with a cell voltage decline relative to
-    # its initial fleet-centered baseline to reject common-mode/model-noise alarms.
-    initial_count = min(5, steps)
-    relative_v = voltage - np.median(voltage, axis=1, keepdims=True)
-    baseline = np.mean(relative_v[:initial_count], axis=0)
-    consensus_drop = baseline[None, :] - relative_v
+    # Combine an EKF conductance outlier with voltage lost beyond what the delivered charge
+    # and the cell's own estimated capacity explain, relative to the other cells. Without
+    # the capacity term, a large cell hides a leak and a small cell exaggerates one.
+    delivered_ah = np.concatenate([[0.0], np.cumsum(current[:-1] * dt) / 3600.0])
+    lagged = np.searchsorted(time_s, time_s - cfg.capacity_lag_h * 3600.0, side="right") - 1
+    earlier_capacity = np.where(lagged[:, None] >= 0, state[np.maximum(lagged, 0), :, 1], cfg.nominal_capacity_ah)
+    rest_v = voltage + current[:, None] * cfg.cell_resistance_ohm + 1.2 * delivered_ah[:, None] / earlier_capacity
+    baseline = np.array([np.mean(column[np.isfinite(column)][:5]) if np.isfinite(column).any() else np.nan
+                         for column in rest_v.T])
+    consensus_drop = baseline[None, :] - rest_v
+    consensus_drop = consensus_drop - _peer_median(consensus_drop)[:, None]
     conductance = state[:, :, 2]
     conductance_outlier = np.zeros_like(conductance, dtype=bool)
     for k in range(steps):
@@ -176,10 +226,12 @@ def run_pipeline(data: dict, config: SimulationConfig | None = None) -> dict:
                 cfg.isc_conductance_alarm_s, 4.0 * peer_median)
     below_alarm = conductance_outlier & (consensus_drop >= cfg.isc_voltage_consensus_drop_v)
     alarms = np.zeros((steps, cells), dtype=bool)
+    usable = np.isfinite(consensus_drop)
     streak = np.zeros(cells, dtype=int)
     for k in range(steps):
-        streak = np.where(below_alarm[k], streak + 1, 0)
-        alarms[k] = streak >= cfg.consecutive_samples
+        # A missing reading neither supports nor clears a developing alarm. Alarms latch.
+        streak = np.where(usable[k], np.where(below_alarm[k], streak + 1, 0), streak)
+        alarms[k] = (streak >= cfg.consecutive_samples) | (alarms[k - 1] if k else False)
     alert_step = np.full(cells, -1, dtype=int)
     for i in range(cells):
         triggered = np.flatnonzero(alarms[:, i])
@@ -193,11 +245,14 @@ def run_pipeline(data: dict, config: SimulationConfig | None = None) -> dict:
             "voltage_consensus_drop_v": consensus_drop,
             "capacity_deviation_pct": capacity_deviation_pct,
             "alarms": alarms, "alert_step": alert_step,
+            "voltage_sensor_fault": voltage_fault, "temperature_sensor_fault": temperature_fault,
             "summary": {"cells": int(cells), "samples": int(steps), "duration_h": float(time_s[-1] / 3600),
                         "alerted_cells": [int(i) for i in np.flatnonzero(alert_step >= 0)],
                         "alert_time_h": {str(i): float(time_s[k] / 3600) for i, k in enumerate(alert_step) if k >= 0},
                         "max_estimated_core_temp_c": float(np.max(state[:, :, 3])),
-                        "max_temperature_in_telemetry_c": float(np.max(temperature)),
+                        "max_temperature_in_telemetry_c": float(np.nanmax(temperature)),
+                        "voltage_sensor_fault_cells": [int(i) for i in np.flatnonzero(voltage_fault.any(axis=0))],
+                        "temperature_sensor_fault_cells": [int(i) for i in np.flatnonzero(temperature_fault.any(axis=0))],
                         "threshold_resistance_ohm": float(1 / cfg.isc_conductance_alarm_s),
                         "threshold_voltage_consensus_drop_v": float(cfg.isc_voltage_consensus_drop_v),
                         "alert_consecutive_samples": int(cfg.consecutive_samples)}}

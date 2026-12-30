@@ -1,22 +1,19 @@
-# Opus review required — Prompt 126
+# Review record
 
-**Status: awaiting independent review. Do not describe this as protection-grade or suitable for real settings.**
+Status: **reviewed and corrected, 30 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please inspect the implementation and evidence independently before this project is accepted. Check:
+## Findings
 
-1. Whether the one-cycle Fourier estimator returns correctly referenced RMS phasors and handles incomplete windows safely.
-2. Whether the mho geometry, nested-zone selection, timer behavior, and sample-index timing are correct.
-3. Whether the synthetic waveform assumptions and all excluded protection functions are clearly explained.
-4. Whether tests genuinely reject incorrect zone geometry/timing, and whether the isolated comparator-bypass negative gate is meaningful.
-5. Whether the CLI output agrees with the tested model and is reproducible.
+The Fourier estimator, RMS scaling, phase reference and mho circle are correct. Problems corrected:
 
-## Evidence to review
+- **Zone 1 tripped at once for faults it should leave to zone 2.** The changing window swept the impedance through zone 1. For a fault at the far end of the line this happened at 36 of 80 fault instants, and at 64 of 80 just beyond zone 1. The saved example used an instant that worked. Trips now wait for a settled phasor.
+- **A fault moving between zones 2 and 3 never tripped.** One shared timer restarted at each change, although the notes described independent timers. Each zone now has its own.
+- Sensor noise on a dead line tripped zone 1. A minimum current is now required.
+- Backward reaches, and a zone 1 slower than zone 3, were accepted.
+- Four of seven planted faults passed the tests. The gate now catches fifteen.
 
-- `docs/verification.log`
-- `output/summary.json`
-- `output/relay_trace.csv`
-- `output/rx_plot.svg`
-- `tests/test_relay.py`
-- `tests/negative_gate.sh`
+The zone 1 example now trips after 16.5 ms instead of 9.2 ms. That is the cost of waiting for a full cycle of fault data.
 
-The project models only balanced phase-A apparent impedance with ideal sinusoidal sources. It is not a relay algorithm validation or real-world protection recommendation. No Opus approval has been recorded yet.
+## Remaining limits
+
+Only balanced faults on phase A are seen. There is no directional memory for a fault at the relay. DC offset, instrument-transformer error, off-nominal frequency and power swings are not modeled. The reaches and delays are not settings advice.

@@ -42,7 +42,7 @@ def main() -> None:
         w.writerow(["time_s", "cell", "pack_current_a", "voltage_v", "temperature_c",
                     "estimated_soc", "estimated_capacity_ah", "estimated_self_discharge_resistance_ohm",
                     "truth_self_discharge_resistance_ohm", "voltage_innovation_v",
-                    "voltage_consensus_drop_v", "capacity_deviation_pct", "isc_alarm"])
+                    "voltage_consensus_drop_v", "capacity_deviation_pct", "isc_alarm", "voltage_sensor_fault"])
         for k, t in enumerate(result["time_s"]):
             for cell in range(cfg.cells):
                 w.writerow([t, cell, data["current_a"][k], data["voltage_v"][k, cell],
@@ -52,7 +52,8 @@ def main() -> None:
                             data["resistance_truth_ohm"][k, cell],
                             result["voltage_innovation_v"][k, cell],
                             result["voltage_consensus_drop_v"][k, cell],
-                            result["capacity_deviation_pct"][k, cell], result["alarms"][k, cell]])
+                            result["capacity_deviation_pct"][k, cell], result["alarms"][k, cell],
+                            result["voltage_sensor_fault"][k, cell]])
     t_h = result["time_s"] / 3600
     fault = cfg.fault_cell
     fig, ax = plt.subplots(3, 1, figsize=(11, 8), sharex=True, constrained_layout=True)
@@ -64,7 +65,7 @@ def main() -> None:
     ax[1].semilogy(t_h, data["resistance_truth_ohm"][:, fault], color="#e76f51", ls="--", label="synthetic truth")
     ax[1].axhline(1 / cfg.isc_conductance_alarm_s, color="#6c757d", ls=":", label="alarm threshold")
     ax[1].set_ylabel("Equivalent resistance (Ω)"); ax[1].legend(); ax[1].grid(alpha=.25)
-    ax[2].plot(t_h, result["voltage_consensus_drop_v"][:, fault], color="#bc6c25", label="voltage drop vs fleet")
+    ax[2].plot(t_h, result["voltage_consensus_drop_v"][:, fault], color="#bc6c25", label="unexplained voltage loss vs fleet")
     ax[2].axhline(cfg.isc_voltage_consensus_drop_v, ls=":", color="#6c757d", label="consensus threshold")
     ax[2].set_ylabel("Structural deviation (V)"); ax[2].set_xlabel("Time (h)"); ax[2].legend(); ax[2].grid(alpha=.25)
     fig.suptitle("Synthetic ISC precursor — EKF structural estimate")

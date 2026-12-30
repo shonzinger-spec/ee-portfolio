@@ -23,6 +23,8 @@ class Zone:
             raise ValueError("zone settings must be finite")
         if abs(self.reach_ohms) <= 0 or self.delay_s < 0:
             raise ValueError("zone reach must be nonzero and delay nonnegative")
+        if self.reach_ohms.real < 0 or self.reach_ohms.imag <= 0:
+            raise ValueError("zone reach must be forward: nonnegative resistance and positive reactance")
 
 
 @dataclass(frozen=True)
@@ -31,6 +33,11 @@ class RelayConfig:
     sample_rate_hz: float
     line_impedance_ohm: complex
     zones: tuple[Zone, ...]
+    # Below this RMS current the ratio V/I is mostly noise, so no zone may operate.
+    min_current_a_rms: float = 50.0
+    # A window whose samples miss its own fitted sinusoid by more than this fraction still
+    # spans a change. Its phasor is not used until the change has left the window.
+    max_window_misfit: float = 0.05
 
     def __post_init__(self) -> None:
         if not np.isfinite([self.frequency_hz, self.sample_rate_hz]).all():
@@ -47,6 +54,13 @@ class RelayConfig:
         reaches = [abs(zone.reach_ohms) for zone in self.zones]
         if not (reaches[0] < reaches[1] < reaches[2]):
             raise ValueError("zone reaches must increase from zone 1 to zone 3")
+        delays = [zone.delay_s for zone in self.zones]
+        if not delays[0] <= delays[1] <= delays[2]:
+            raise ValueError("zone delays must not decrease from zone 1 to zone 3")
+        if not (np.isfinite(self.min_current_a_rms) and self.min_current_a_rms > 0):
+            raise ValueError("minimum current must be positive")
+        if not 0 < self.max_window_misfit < 1:
+            raise ValueError("window misfit limit must be between 0 and 1")
         if not np.isfinite([self.line_impedance_ohm.real, self.line_impedance_ohm.imag]).all():
             raise ValueError("line impedance must be finite")
 
@@ -120,6 +134,17 @@ def sliding_phasors(samples: np.ndarray, config: RelayConfig) -> tuple[np.ndarra
     return out[:, 0] if np.asarray(samples).ndim == 1 else out
 
 
+def window_misfit(samples: np.ndarray, phasors: np.ndarray, config: RelayConfig) -> np.ndarray:
+    """RMS of what the fitted sinusoid does not explain, as a fraction of the window's RMS."""
+    values = np.asarray(samples, dtype=float)
+    n = config.samples_per_cycle
+    out = np.full(len(values), np.nan)
+    mean_square = np.convolve(values**2, np.ones(n) / n, "valid")
+    unexplained = np.maximum(mean_square - np.abs(phasors[n - 1:])**2, 0.0)
+    out[n - 1:] = np.sqrt(unexplained / np.maximum(mean_square, 1e-30))
+    return out
+
+
 def _abc_phases(rms_phasor: complex) -> np.ndarray:
     return np.array([rms_phasor,
                      rms_phasor * np.exp(-2j * np.pi / 3),
@@ -159,31 +184,53 @@ def classify_zone(z: complex, config: RelayConfig) -> int | None:
 
 def simulate(scenario: Scenario) -> dict[str, Any]:
     """Run waveform generation, Fourier estimation, mho zones, and zone timer logic."""
-    t, voltage, current = _waveforms(scenario)
+    return run_relay(scenario, *_waveforms(scenario))
+
+
+def run_relay(scenario: Scenario, t: np.ndarray, voltage: np.ndarray, current: np.ndarray) -> dict[str, Any]:
+    """Apply the relay to sampled phase voltages and currents, shaped (sample, phase)."""
     v_ph = sliding_phasors(voltage, scenario.config)
     i_ph = sliding_phasors(current, scenario.config)
     valid = np.isfinite(v_ph[:, 0].real) & np.isfinite(i_ph[:, 0].real)
     impedance = np.full(len(t), np.nan + 1j * np.nan, dtype=complex)
-    valid &= np.abs(i_ph[:, 0]) > 1e-9
+    valid &= np.abs(i_ph[:, 0]) > 1e-9  # avoid division by zero; supervision is below
     impedance[valid] = v_ph[valid, 0] / i_ph[valid, 0]
 
+    # A phasor is settled when its window fits one sinusoid, or when a full cycle has passed
+    # since the misfit began, so that lasting distortion delays a trip but cannot block it.
+    cfg = scenario.config
+    misfit = np.fmax(window_misfit(voltage[:, 0], v_ph[:, 0], cfg),
+                     window_misfit(current[:, 0], i_ph[:, 0], cfg))
+    settled = np.zeros(len(t), dtype=bool)
+    unsettled_for = 0
+    for idx in range(cfg.samples_per_cycle - 1, len(t)):
+        unsettled_for = unsettled_for + 1 if misfit[idx] > cfg.max_window_misfit else 0
+        settled[idx] = unsettled_for == 0 or unsettled_for > cfg.samples_per_cycle
+
+    # Every zone has its own timer, which runs while the impedance is inside that zone.
+    # An unsettled phasor neither starts nor resets a timer, and cannot cause a trip.
     pickup = np.zeros(len(t), dtype=int)
     trip_zone: int | None = None
     trip_time_s: float | None = None
-    active_zone: int | None = None
-    pickup_since: float | None = None
-    for idx in np.flatnonzero(valid):
-        zone_number = classify_zone(impedance[idx], scenario.config)
-        pickup[idx] = zone_number or 0
-        if zone_number is None:
-            active_zone, pickup_since = None, None
+    pickup_since: dict[int, float | None] = {zone.number: None for zone in cfg.zones}
+    for idx in range(cfg.samples_per_cycle - 1, len(t)):
+        if abs(i_ph[idx, 0]) < cfg.min_current_a_rms:
+            pickup_since = dict.fromkeys(pickup_since)
             continue
-        if zone_number != active_zone:
-            active_zone, pickup_since = zone_number, t[idx]
-        zone = scenario.config.zones[zone_number - 1]
-        assert pickup_since is not None
-        if t[idx] - pickup_since + 1e-12 >= zone.delay_s:
-            trip_zone, trip_time_s = zone_number, float(t[idx])
+        if not settled[idx]:
+            pickup[idx] = pickup[idx - 1]
+            continue
+        pickup[idx] = classify_zone(impedance[idx], cfg) or 0
+        for zone in cfg.zones:
+            if not mho_contains(impedance[idx], zone.reach_ohms):
+                pickup_since[zone.number] = None
+                continue
+            if pickup_since[zone.number] is None:
+                pickup_since[zone.number] = t[idx]
+            if t[idx] - pickup_since[zone.number] + 1e-12 >= zone.delay_s:
+                trip_zone, trip_time_s = zone.number, float(t[idx])
+                break
+        if trip_zone is not None:
             break
 
     return {
@@ -206,6 +253,7 @@ def simulate(scenario: Scenario) -> dict[str, Any]:
         "voltage_phasor_v": v_ph,
         "current_phasor_a": i_ph,
         "impedance_ohm": impedance,
+        "phasor_settled": settled,
         "pickup_zone": pickup,
     }
 
@@ -223,6 +271,7 @@ def load_scenario(path: str | Path) -> Scenario:
         line_impedance_ohm=complex(*cfg_data["line_impedance_ohm"]),
         zones=tuple(Zone(int(z["number"]), complex(*z["reach_ohm"]), float(z["delay_s"]))
                     for z in cfg_data["zones"]),
+        **{key: float(cfg_data[key]) for key in ("min_current_a_rms", "max_window_misfit") if key in cfg_data},
     )
     return Scenario(
         name=str(data["name"]), duration_s=float(data["duration_s"]),
