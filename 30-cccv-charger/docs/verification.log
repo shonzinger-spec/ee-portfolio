@@ -1,21 +1,42 @@
-$ python3 --version # 2026-12-12
-Python 3.13.2
-$ python3 -m pytest -q # 2026-12-12
-...                                                                      [100%]
-3 passed in 0.24s
-$ ./tests/negative_gate.sh # 2026-12-12
-PASS: charge-control limit test rejected the unclamped actuator mutant
-$ MPLCONFIGDIR=/private/tmp/cccv-mpl python3 -m cccv_charger --config data/example_config.json --output results/charge.csv --plot results/charge.png # 2026-12-12
+Verification evidence (30 December 2026, Linux)
+
+Python 3.13.18, NumPy 2.2.6
+
+$ PYTHONPATH=. python3 -B -m pytest -q -p no:cacheprovider
+...................................                                      [100%]
+35 passed
+exit code 0
+
+$ ./tests/negative_gate.sh
+CAUGHT charge never ends
+CAUGHT no hold time before ending
+CAUGHT start-up mistaken for the end
+CAUGHT no overvoltage stop
+CAUGHT voltage loop ignored
+CAUGHT voltage integral removed
+CAUGHT voltage integral winds up
+CAUGHT current command not limited
+CAUGHT command stays on after a stop
+CAUGHT voltage setting above the cell limit
+CAUGHT loop gain not checked
+CAUGHT time step not checked
+CAUGHT charge counted twice
+PASS: 13/13 mutants caught
+exit code 0
+
+$ python3 -B -m cccv_charger --config data/example_config.json --output results/charge.csv --plot results/charge.png
 {
   "sample_count": 14401,
-  "max_cell_voltage_v": 4.2024053786279545,
+  "max_cell_voltage_v": 4.202405391840638,
   "max_charge_current_a": 0.9999999999999999,
-  "final_soc": 0.9999999999998188,
+  "final_soc": 0.9956465812101088,
   "max_current_command_a": 1.0,
-  "final_cell_voltage_v": 4.200000000000005,
-  "final_charge_current_a": 3.697586163724229e-12,
-  "entered_cv": true
+  "final_cell_voltage_v": 4.19477589745213,
+  "final_charge_current_a": 2e-323,
+  "entered_cv": true,
+  "stop_reason": "DONE",
+  "stop_time_s": 6236.8
 }
-$ file results/charge.png # 2026-12-12
-results/charge.png: PNG image data, 1600 x 1280, 8-bit/color RGBA, non-interlaced
 exit code 0
+
+These are software checks of an educational model. They are not hardware or safety evidence.

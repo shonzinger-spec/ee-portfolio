@@ -1,16 +1,36 @@
-Prompt 194 local verification (2026-12-14)
+Verification evidence (30 December 2026, Linux)
 
-Command:
-  python3 -m pytest -q -p no:cacheprovider
-  python3 battery_sizer.py --out /private/tmp/prompt194-demo
+Python 3.13.18, NumPy 2.2.6
 
-Observed default synthetic case:
-  - pytest: 5 passed.
-  - Section-based uncorrected requirement: 137.91 Ah at the 8-hour rating.
-  - Combined aging/temperature/design-margin factor: 1.5125.
-  - Screened C8 requirement: 208.59 Ah; selected candidate: 250 Ah.
-  - End-of-life/temperature effective capacity: 181.82 Ah.
-  - Eight-hour discharge: 142.00 Ah, final SOC 0.219.
-  - Minimum bus voltage: 115.55 V at 8 h versus a 105 V illustrative cutoff; screen passes.
+$ PYTHONPATH=. python3 -B -m pytest -q -p no:cacheprovider
+.............................                                            [100%]
+29 passed
+exit code 0
 
-These are outputs of a Peukert and equivalent-circuit proxy. They do not validate against IEEE 485 or vendor data and do not establish nuclear qualification or safety.
+$ ./tests/negative_gate.sh
+CAUGHT only the last section checked
+CAUGHT margin left out
+CAUGHT aging left out
+CAUGHT initial charge ignored
+CAUGHT short surges nearly free
+CAUGHT rate effect ignored
+CAUGHT candidate rounded down
+CAUGHT voltage check not used for selection
+CAUGHT failed voltage check passes
+CAUGHT empty battery passes
+CAUGHT resistance independent of size
+CAUGHT internal drop left out
+CAUGHT polarization left out
+CAUGHT cable drop left out
+CAUGHT aged capacity ignored
+CAUGHT factors below one accepted
+PASS: 16/16 mutants caught
+exit code 0
+
+$ python3 -B battery_sizer.py --out /tmp/battery_demo
+screened C8 requirement=208.6 Ah; selected candidate=250 Ah (set by capacity)
+minimum modeled bus voltage=115.55 V at 8.000 h; screen=PASS
+Wrote /tmp/battery_demo/transient.csv, /tmp/battery_demo/summary.json, /tmp/battery_demo/bus_voltage.svg
+exit code 0
+
+These are software checks of an educational model. They are not hardware or safety evidence.

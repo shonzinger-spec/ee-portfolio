@@ -47,8 +47,8 @@ def _plot(path: Path, arrays: dict, summary: dict) -> None:
     show_until = min(5.0, arrays["time_s"][-1])
     stop = int(show_until * fs)
     traces = [(arrays["abdominal_mix"][:, 0], "#f97316", "abdominal mixture"),
-              (arrays["maternal_ica_component"], "#a78bfa", "maternal ICA"),
-              (arrays["fetal_clean"], "#34d399", "fetal ICA + NLMS")]
+              (arrays["maternal_ica_component"], "#a78bfa", "maternal estimate"),
+              (arrays["fetal_clean"], "#34d399", "fetal estimate")]
     span = max(max(float(abs(x[:stop]).max()) for x, _, _ in traces), 1e-9)
     stride = max(1, stop // 1800)
 

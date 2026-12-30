@@ -2,7 +2,16 @@
 
 ## Control
 
-The outer voltage PI creates a CV current request bounded from zero to `current_limit_a`. The CC request is the configured maximum current. A cubic smoothstep (`3x² - 2x³`) blends CC to CV across the configured terminal-voltage transition band, so its endpoints have zero slope. On first CV influence, the voltage integrator is initialized to make its PI output track the previous current request. The voltage integrator is conditionally updated only when unsaturated or when its error drives it out of saturation. The inner current PI tracks the blended reference and its integrator uses conditional anti-windup at the charger current limits.
+The voltage PI turns the difference between the voltage setting and the cell terminal into a current request. The smaller of that request and `current_limit_a` becomes the reference for the inner current PI. As the terminal nears the setting, the voltage request falls through the current limit, so control passes over without a step. Each integrator is held while its output is limited, unless the error would bring it back.
+
+The cell answers current through its resistance, so `voltage_kp` times `cell_resistance_ohm` is the loop gain. Above 0.5 the configuration is refused, because the tests show the voltage loop then overshoots and can oscillate. For another cell, scale both voltage gains by one over its resistance; the tests check this from 0.02 to 1 ohm.
+
+| Stop | Condition |
+|---|---|
+| `DONE` | in voltage control and below `cutoff_current_a` for `cutoff_hold_s` |
+| `FAULT_OVERVOLTAGE` | terminal more than `overvoltage_margin_v` above the setting |
+
+Both latch. There is no top-up charge afterwards.
 
 ## Plant
 
@@ -10,8 +19,4 @@ The averaged power stage is a first-order current actuator with a configurable t
 
 ## Boundaries
 
-The model omits cell polarization and diffusion, temperature, aging, cell imbalance, pack wiring, charger switching ripple, converter voltage/current limits beyond the abstract current clamp, sensing delay/noise, thermal management, fault handling, and safety protections. PI gains are sample-time and plant dependent. Output plots and logs demonstrate only this software simulation. They are not evidence that the control is safe for real cells.
-
-## Opus review required
-
-Independently assess the loop ordering, blend continuity, bumpless integrator tracking, both anti-windup conditions, discrete-time stability, current and voltage limits, overshoot metric, and SOC/terminal-voltage plant assumptions. Confirm the current-limit mutant is rejected and that the report does not imply hardware safety.
+The model omits cell polarization and diffusion, temperature, aging, cell imbalance, pack wiring, charger switching ripple, converter voltage/current limits beyond the abstract current clamp, sensing delay/noise, failed sensors, slow pre-charge of a deeply discharged cell, thermal management, and independent safety protection. PI gains are sample-time and plant dependent. Output plots and logs demonstrate only this software simulation. They are not evidence that the control is safe for real cells.

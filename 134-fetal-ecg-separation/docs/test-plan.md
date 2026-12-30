@@ -1,12 +1,14 @@
 # Verification checklist
 
-- FastICA converges on a known mixed pair and yields uncorrelated estimates.
-- Rank-deficient ICA input is rejected rather than silently separated.
-- The maternal-reference correlation labels the maternal source; fetal source selection does not use hidden fetal truth.
-- In high maternal crosstalk, the combined output improves generated fetal QRS F1 over the raw lead.
-- In a lower fetal-amplitude/noisier mixture, separation retains measurable improvement over the raw lead.
-- The LMS uses a bounded normalized step and the output path is deterministic for a fixed random seed.
-- CLI writes valid summary JSON, a CSV with all traces, and a parseable SVG.
-- An isolated mutant that selects the maternal component as fetal fails the QRS quality gate.
+- FastICA recovers two known independent sources, and rank-deficient input is rejected.
+- The filter passes the QRS band without delay and removes wander and high-frequency noise.
+- The LMS filter removes reference leakage, and runs in the pipeline only when leakage is present.
+- Peak detection and rate estimation are correct from 110 to 240 bpm. Each true beat is matched once.
+- The clear scenario gives a correct rate and F1 above 0.95 on 20 random seeds that were not used for tuning.
+- Records without a fetal signal never give a rate, on 40 random records.
+- The noisier setting never gives a wrong rate.
+- A missing maternal reference is reported.
+- Replacing the simulated truth does not change the output or the rate.
+- Break fifteen rules one at a time in an isolated copy and require a test to fail each time.
 
-The test values describe only the exact synthetic fixtures in `examples/`.
+The results describe synthetic records only.

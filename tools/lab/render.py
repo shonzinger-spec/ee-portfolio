@@ -17,9 +17,9 @@ bg = "#0b2134"
 
 def font(size, bold=False):
     for face in (
-        ("Arial Bold.ttf", "DejaVuSans-Bold.ttf")
+        ("Arial Bold.ttf", "LiberationSans-Bold.ttf", "DejaVuSans-Bold.ttf")
         if bold
-        else ("Arial.ttf", "DejaVuSans.ttf")
+        else ("Arial.ttf", "LiberationSans-Regular.ttf", "DejaVuSans.ttf")
     ):
         try:
             return ImageFont.truetype(face, size)
