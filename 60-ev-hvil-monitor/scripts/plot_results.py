@@ -12,7 +12,7 @@ t = [int(r["time_us"]) / 1000 for r in rows]
 state = [int(r["state"]) for r in rows]
 acc = [int(r["accepted_edges"]) for r in rows]
 rej = [int(r["rejected_edges"]) for r in rows]
-last_edge = t[[i for i in range(1, len(acc)) if acc[i] != acc[i - 1]][-1]]
+last_edge = 10.0  # the wire is cut just after this edge (sim/hvil_sim.c)
 broken_t = t[state.index(2)]
 
 fig, ax = plt.subplots(2, 1, figsize=(10, 6), sharex=True, gridspec_kw={"height_ratios": [1, 1.4]})
@@ -22,14 +22,14 @@ ax[0].set_ylabel("monitor state")
 ax[1].step(t, acc, where="post", label="accepted edges")
 ax[1].step(t, rej, where="post", label="rejected edges")
 for a in ax:
-    a.axvline(last_edge - 0.5, color="C3", ls=":", lw=1)   # edge stimulus stops (last edge timestamp = tick start)
+    a.axvline(last_edge, color="C3", ls=":", lw=1)
     a.axvline(broken_t, color="C2", ls="--", lw=1)
-ax[1].annotate("last edge applied\n(%.1f ms)" % (last_edge - 0.5), (last_edge - 0.5, 4), xytext=(4.8, 2),
+ax[1].annotate("wire cut\n(%.1f ms)" % last_edge, (last_edge, 15), xytext=(6.6, 17),
                arrowprops=dict(arrowstyle="->"), fontsize=9)
-ax[1].annotate("state = BROKEN\n(%.1f ms)" % broken_t, (broken_t, 10), xytext=(broken_t + 0.4, 5),
+ax[1].annotate("state = BROKEN\n(%.1f ms)" % broken_t, (broken_t, 12), xytext=(broken_t + 0.8, 9),
                arrowprops=dict(arrowstyle="->"), fontsize=9)
-ax[1].set_ylabel("edge count"); ax[1].set_xlabel("time (ms)"); ax[1].legend(loc="center left")
-fig.suptitle("EV HVIL edge-capture monitor: 1 kHz loop with waveform stopping (500 us ticks)")
+ax[1].set_ylabel("edge count"); ax[1].set_xlabel("time (ms)"); ax[1].legend(loc="upper left")
+fig.suptitle("EV HVIL edge-capture monitor: glitch at 5.1 ms, wire cut at 10 ms, then 500 us noise pulses")
 fig.tight_layout()
 (root / "docs/img").mkdir(parents=True, exist_ok=True)
 fig.savefig(root / "docs/img/hvil_state_trace.png", dpi=150)

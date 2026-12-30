@@ -1,14 +1,19 @@
-# Opus review required
+# Review record
 
-**Status: awaiting independent review.** The RTL and Icarus simulation are educational examples; they are not a safety assessment or approved control design.
+Status: **reviewed and corrected, 30 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please review the raw module and testbench and rerun `make test`. In particular, check:
+## Findings
 
-1. The echo timing contract and whether command changes can race with old echoes.
-2. Sticky mismatch and short fault semantics, per-channel isolation, and interrupt assertion.
-3. Whether classifying an asserted echo bit as a short indication is sufficiently precise for this example.
-4. Reset behavior, parameter widths, indexed part-select portability, and synthesizability assumptions.
-5. Whether the testbench covers simultaneous faults, overcurrent boundary behavior, and healthy-channel continuation.
-6. That no claim of nuclear qualification, transistor-level diagnosis, synthesis/timing closure, real-time response, or safe deployment is made.
+Fault latching, per-channel isolation, indexing and asynchronous reset are correct, and the design synthesizes without latches. Problems corrected:
 
-Any proposed correction should include updated simulation evidence. Do not connect the design to real control equipment.
+- **A normal command change could disable all four channels.** An echo arriving one clock late was compared with the new command. Echoes are now ignored for a settling time.
+- **A channel that never answered was never flagged.** It stayed enabled for as long as it was simulated. Each channel now needs a correct echo within a time limit.
+- **All channels shared one command register.** Corrupting it sent the wrong command everywhere with matching echoes and no fault. Each channel now has its own copy, the copies are voted, and attributes stop the synthesizer from merging them.
+- The default current limit was the largest possible value, so overcurrent could never be detected.
+- An output already on before the first command was ignored.
+- An unknown echo or current value in simulation was treated as healthy.
+- The testbench missed four of the faults planted during the review. The gate now catches twenty-two.
+
+## Remaining limits
+
+The command input, clock, reset and voter are shared. Two copies wrong at once can defeat the vote. Reset release is not synchronized here. Yosys was checked for iCE40 only; other tools and timing were not. No nuclear or safety qualification is claimed.

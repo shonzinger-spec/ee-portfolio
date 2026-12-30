@@ -26,7 +26,7 @@ def main() -> None:
         summary = simulate(ROOT / "examples" / "scenarios.json", Path(tmp))
         thr = summary["thresholds"]
         names = [s["scenario"] for s in summary["scenarios"]]
-        fig, axes = plt.subplots(len(names), 1, figsize=(10, 9), sharex=False)
+        fig, axes = plt.subplots(len(names), 1, figsize=(10, 14), sharex=False)
         for ax, name in zip(axes, names):
             with (Path(tmp) / name / "samples.csv").open() as f:
                 rows = list(csv.DictReader(f))
@@ -51,7 +51,7 @@ def main() -> None:
                 fig.legend(h1 + h2, l1 + l2, fontsize=8, loc="lower center", ncol=6)
         axes[-1].set_xlabel("Sample")
         fig.suptitle("1oo2 voting logic: channel readings and trip output per scenario (synthetic)")
-        fig.tight_layout(rect=(0, 0.04, 1, 1))
+        fig.tight_layout(rect=(0, 0.03, 1, 1))
         out = ROOT / "docs" / "img" / "scenarios.png"
         out.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(out, dpi=150)

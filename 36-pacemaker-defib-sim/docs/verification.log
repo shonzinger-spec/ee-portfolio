@@ -1,30 +1,36 @@
-$ ngspice --version | head -3 # 2026-12-12
-******
-** ngspice-47 : Circuit level simulation program
-** Compiled with KLU Direct Linear Solver
-$ python3 -m pytest -q # 2026-12-12
-.                                                                        [100%]
-1 passed in 0.18s
-$ ./tests/negative_gate.sh # 2026-12-12
-PASS: clamp-removal mutant drives the amplifier node to 707.4 V, above the 6.5 V screening threshold
-$ ./sim/run_spice.sh # 2026-12-12
+Verification evidence (30 December 2026, Linux)
 
-Note: No compatibility mode selected!
+ngspice-42, Python 3.13.18
 
-
-Circuit: * idealized 360 j capacitor discharge into staged protection; not a standard test waveform.
-
-Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
-
-Using SPARSE 1.3 as Direct Linear Solver
-Operating point simulation skipped by 'uic',
-  now using transient initial conditions.
-
-No. of Data Rows : 20011
-max_amp             =  6.07989e+00 at=  2.00000e-08
-min_amp             =  6.07670e+00 at=  2.00000e-02
-peak_surge          =  7.78831e+02 at=  1.00000e-08
-peak_source_current =  6.44231e+01 at=  1.00000e-08
-binary raw file "results/defib_protection.raw"
-Note: Simulation executed from .control section 
+$ python3 sim/cases.py
+case                surge V  at 10 us  clamp V    amp V  isolation resistor J
+as designed           649.9     173.2     6.18    6.077               0.00053
+surge reversed        649.9    -173.2     6.18    6.077               0.00053
+no spark gap         3997.9    3997.9     6.23    6.085               3.17258
+no first clamps       649.9     173.2    12.56    6.184               0.00052
+no second clamps      649.9     173.2     6.18    6.178               0.00053
+no clamps             649.9     173.2   590.83  590.240               0.00001
 exit code 0
+
+$ python3 -B -m pytest -q -p no:cacheprovider
+...........                                                              [100%]
+11 passed
+exit code 0
+
+$ ./tests/negative_gate.sh
+CAUGHT gap never fires -> test_gap_fires_near_650_v_then_collapses[as designed]
+CAUGHT gap clamps instead of collapsing -> test_gap_fires_near_650_v_then_collapses[as designed]
+CAUGHT gap works for one polarity only -> test_gap_fires_near_650_v_then_collapses[surge reversed]
+CAUGHT smaller capacitor -> test_capacitor_delivers_its_360_joules[as designed]
+CAUGHT 40 V surge -> test_capacitor_delivers_its_360_joules[as designed]
+CAUGHT isolation resistor shorted -> test_gap_fires_near_650_v_then_collapses[as designed]
+CAUGHT positive first clamp missing -> test_either_clamp_stage_alone_is_enough_but_none_is_not
+CAUGHT negative first clamp missing -> test_both_polarities_are_protected_equally - asse...
+CAUGHT positive second clamp missing -> test_either_clamp_stage_alone_is_enough_but_none_is_not
+CAUGHT negative second clamp missing -> test_both_polarities_are_protected_equally - asse...
+CAUGHT clamp reversed -> test_either_clamp_stage_alone_is_enough_but_none_is_not
+CAUGHT clamp supply too high -> test_amplifier_stays_within_limit_for_both_polarities[as designed-1]
+PASS: 12/12 mutants caught
+exit code 0
+
+These are host checks of an educational model. They are not hardware or safety evidence.

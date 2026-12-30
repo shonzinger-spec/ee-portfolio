@@ -1,7 +1,20 @@
 # State and timing behavior
 
-The capture handler receives a 32-bit microsecond timestamp and input level for each edge. Unsigned timestamp subtraction handles timer rollover. The monitor checks each capture against the preceding raw capture (not just the preceding accepted one): its interval must lie in the configured half-period window and its level must alternate. Rejected edges reset qualification and do not refresh the separate valid-edge watchdog, so a dense EMI burst cannot have every fifth transition masquerade as a valid pulse.
+The capture handler receives a 32-bit microsecond timestamp and input level for each edge. The interval since the previous edge, good or bad, must lie in the configured half-period window and the level must alternate. Any other edge is rejected and restarts the run of good intervals.
 
-After an anchor edge, three valid alternating transitions qualify the signal as healthy. If elapsed time since the last accepted edge exceeds the configured timeout, a healthy signal moves to `BROKEN`, the debounce streak is cleared, and the anchor is dropped. A reconnection must qualify again before the state returns to healthy. The example uses a 500 us half-period, ±100 us tolerance, and 3000 us timeout; the test checks the first poll after expiry at 3001 us, below 10 ms.
+| State | Meaning | Leaves when |
+|---|---|---|
+| `UNQUALIFIED` | Start-up only | three good intervals in a row (healthy), or the timeout passes (broken) |
+| `HEALTHY` | Signal confirmed | the timeout passes with no new confirmation (broken) |
+| `BROKEN` | Reported | eight good intervals in a row (healthy) |
 
-EMI is represented as short-period alternating transitions in host simulation; this is a timing-filter test, not an electromagnetic compatibility test. Hardware timer setup, interrupt priorities, signal conditioning, fail-safe contactor response, code generation/MCU integration, and safety certification are outside scope.
+The timeout runs from initialization, then from the latest edge that completed three good intervals. One well-timed noise pulse therefore does not count as a working loop. The example uses a 500 us half-period, ±100 us tolerance and a 3000 us timeout. The timeout must be at least four of the longest accepted half periods, so that a start-up or a single glitch can be followed by a full confirmation.
+
+Unsigned subtraction handles timer rollover. If an edge interrupt arrives between reading the clock and calling `hvil_poll`, the poll time is slightly older than the edge; that is recognized and ignored. Polls must be far more frequent than the 71-minute rollover, and an edge interrupt must not run part-way through a poll.
+
+## Limits
+
+- Noise that reproduces the signal itself (three or more intervals within the window at least every 3 ms) cannot be told apart from it. Detecting that needs a coded signal.
+- Sustained noise on a healthy loop is reported as a break.
+- `BROKEN` clears by itself after reconnection. A system that needs a latched fault must latch it outside this module.
+- Noise is represented as extra edges in host simulation; this is a timing-filter test, not an electromagnetic compatibility test. Timer setup, interrupt priorities, signal conditioning, contactor response, MCU integration, and safety certification are outside scope.

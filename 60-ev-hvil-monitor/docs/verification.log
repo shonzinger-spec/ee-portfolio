@@ -1,15 +1,66 @@
-$ make clean && make test # 2026-12-14 21:25 EST; Apple clang 21.0.0, C11 -O2 -Wall -Wextra -Werror -pedantic
-PASS: debounce
+Verification evidence (30 December 2026, Linux)
+
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; Ubuntu clang version 18.1.3 (1ubuntu1)
+
+$ make clean test
+rm -rf build
+mkdir -p build
+cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -Iinclude src/hvil_monitor.c tests/test_hvil.c -o build/test_hvil
+./build/test_hvil
+PASS: qualification
+PASS: interval_limits
+PASS: alternating_level
+PASS: single_glitch
 PASS: break_timeout
-PASS: emi_stall
+PASS: open_at_power_up
+PASS: noise_at_power_up
+PASS: noise_after_break
+  random noise   200 edges/s: 0 of 10000 cut wires not reported at 10 ms
+  random noise  1000 edges/s: 0 of 10000 cut wires not reported at 10 ms
+  random noise  2000 edges/s: 0 of 10000 cut wires not reported at 10 ms
+  random noise  3003 edges/s: 0 of 10000 cut wires not reported at 10 ms
+  random noise  5000 edges/s: 0 of 10000 cut wires not reported at 10 ms
+PASS: random_noise_after_break
 PASS: recovery
+PASS: poll_race
 PASS: timer_wrap
+PASS: configuration
 exit code 0
-$ make sim && awk -F, 'NR>1 && $2!=p {print "t=" $1 " us state=" $2} {p=$2}' output/hvil_sim.csv # 2026-12-14 21:25 EST; host simulation, 500 us loop tick, break_timeout_us=3000 (sim/hvil_sim.c:10); states 0=UNQUALIFIED 1=HEALTHY 2=BROKEN
-t=500 us state=0
-t=2000 us state=1
-t=13500 us state=2
+
+$ make clean test CC=clang | grep -c PASS:
+13
 exit code 0
-$ ./tests/negative_gate.sh # 2026-12-14 21:25 EST; isolated temp copy with edge-period validation disabled
-PASS: disabling edge-period debounce fails the EMI break test
+
+$ make clean test CC=gcc CFLAGS='-std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined' | grep -c PASS:
+13
 exit code 0
+
+$ make sim && awk -F, 'NR>1 && $2!=p {print} {p=$2}' output/hvil_sim.csv
+mkdir -p build
+cc -std=c11 -O2 -Wall -Wextra -Werror -pedantic -Iinclude src/hvil_monitor.c sim/hvil_sim.c -o build/hvil_sim
+./build/hvil_sim > output/hvil_sim.csv
+0,0,0,0
+1500,1,3,0
+13100,2,20,4
+exit code 0
+
+$ ./tests/negative_gate.sh; make -s clean
+CAUGHT short intervals accepted -> interval limits are inclusive (line 55)
+CAUGHT long intervals accepted -> interval limits are inclusive (line 55)
+CAUGHT repeated level accepted -> repeated level rejected (line 63)
+CAUGHT one interval confirms -> two intervals do not qualify (line 41)
+CAUGHT break clears after a short run -> random noise rarely hides a break (line 154)
+CAUGHT any good edge feeds the watchdog -> noise cannot hide a break (line 122)
+CAUGHT bad edge keeps the streak -> noise cannot hide a break (line 122)
+CAUGHT bad edge feeds the watchdog -> noise alone at power-up is reported (line 109)
+CAUGHT break timeout ignored -> break reported just after the timeout (line 91)
+CAUGHT break timeout one late -> break reported just after the timeout (line 91)
+CAUGHT break timeout one early -> still healthy at the timeout (line 89)
+CAUGHT open loop at power-up ignored -> loop open at power-up is reported (line 101)
+CAUGHT poll race trips -> older poll time is not a break (line 178)
+CAUGHT rollover not handled -> break across wraparound (line 189)
+CAUGHT short timeout accepted -> timeout too short to confirm (line 199)
+PASS: 15/15 mutants caught
+exit code 0
+
+These are host checks of an educational model. They are not hardware or safety evidence.

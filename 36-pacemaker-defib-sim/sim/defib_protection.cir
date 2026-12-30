@@ -2,8 +2,14 @@
 CSTORE STORE 0 45u IC=4k
 VMON STORE SRC 0
 RSOURCE SRC SURGE 50
-* Smooth behavioral spark-gap/GDT approximation, symmetric threshold and low on resistance.
-BGDT SURGE 0 I=V(SURGE)/1G+max(V(SURGE)-650,0)/2+min(V(SURGE)+650,0)/2
+* Assumed stray capacitance: gives the surge node a finite 50 ns rise.
+CSTRAY SURGE 0 1n
+* Spark gap/GDT, same for both polarities. It fires at 650 V, then the arc holds 20 V plus
+* 2 ohm times current. It goes out below 21 V, which is an arc current of 0.5 A.
+BMAG MAG 0 V=abs(V(SURGE))
+SGAP SURGE ARC MAG 0 GAP OFF
+BARC ARC 0 I=max(V(ARC)-20,0)/2+min(V(ARC)+20,0)/2
+.model GAP SW(VT=335.5 VH=314.5 RON=10m ROFF=1G)
 * High-voltage isolation and first clamp stage.
 RISO SURGE CLAMP1 100k
 VHI HI 0 5.6
@@ -18,11 +24,28 @@ D4 LO AMP CLAMP
 .model CLAMP D(Is=1e-12 N=1)
 .control
 set noaskquit
+* Fine steps for the first microsecond, to resolve the gap firing.
+tran 0.1n 1u 0 0.1n uic
+meas tran max_surge MAX v(surge) FROM=0 TO=1u
+meas tran min_surge MIN v(surge) FROM=0 TO=1u
+meas tran first_max_amp MAX v(amp) FROM=0 TO=1u
+meas tran first_min_amp MIN v(amp) FROM=0 TO=1u
+meas tran first_max_clamp1 MAX v(clamp1) FROM=0 TO=1u
+meas tran first_min_clamp1 MIN v(clamp1) FROM=0 TO=1u
+wrdata results/protection_first_1us.csv v(surge) v(clamp1) v(amp)
+* The whole discharge, from the same starting point.
 tran 1u 20m uic
+let priso = (v(surge)-v(clamp1))^2/100k
+let psource = v(src)*i(vmon)
 meas tran max_amp MAX v(amp) FROM=0 TO=20m
 meas tran min_amp MIN v(amp) FROM=0 TO=20m
-meas tran peak_surge MAX v(surge) FROM=0 TO=20m
-meas tran peak_source_current MAX i(vmon) FROM=0 TO=20m
+meas tran max_clamp1 MAX v(clamp1) FROM=0 TO=20m
+meas tran min_clamp1 MIN v(clamp1) FROM=0 TO=20m
+meas tran surge_10us FIND v(surge) AT=10u
+meas tran end_store FIND v(store) AT=19.9m
+meas tran max_source_current MAX i(vmon) FROM=0 TO=20m
+meas tran delivered_energy INTEG psource FROM=0 TO=20m
+meas tran riso_energy INTEG priso FROM=0 TO=20m
 write results/defib_protection.raw
 wrdata results/protection_waveform.csv v(surge) v(clamp1) v(amp)
 .endc
