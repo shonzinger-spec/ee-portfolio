@@ -5,8 +5,8 @@
 **How can a relay estimate whether a fault lies within its assigned stretch of line?**
 
 1. The relay model samples voltage and current over a cycle and extracts the magnitude and phase of their fundamental components.
-2. Dividing voltage by current gives apparent impedance. The relay checks where that value falls relative to three configured protection regions.
-3. A nearby fault can enter a fast region while a more distant one starts a longer timer. The timing trace shows which region actually completes its delay.
+2. Dividing voltage by current gives apparent impedance. While the cycle being measured still contains the moment of the fault, that value is not reliable, so the relay waits. The relay checks where that value falls relative to three configured protection regions.
+3. A nearby fault can enter a fast region while a more distant one starts a longer timer. Each region has its own timer, and the timing trace shows which one completes its delay.
 
 **[Explore the simulation in Signal Lab ↗](https://shonzinger-spec.github.io/ee-portfolio/#126)** · [View the source data](output/)
 
@@ -45,9 +45,9 @@ The relay uses a nominal-frequency one-cycle cosine Fourier estimator. For a coh
 
 `X = (sqrt(2)/N) * sum(x[k] * exp(-j*2*pi*k/N))`.
 
-Each forward mho zone is a circle in the R-X plane with its diameter from the origin to the configured reach. The innermost containing zone is selected; its timer runs while that zone remains selected. A trip is asserted after the configured delay. The three phase currents and voltages are balanced; the relay decision uses `Va/Ia`.
+Each forward mho zone is a circle in the R-X plane with its diameter from the origin to the configured reach. Each zone's timer runs while the impedance is inside that zone, so a fault that moves between zones 2 and 3 still reaches the zone 3 delay. A zone can operate only with at least 50 A RMS and with a settled phasor: either the window fits a single sinusoid to within 5%, or a full cycle has passed since it stopped fitting. An ideal zone 1 fault therefore trips within one cycle. The three phase currents and voltages are balanced; the relay decision uses `Va/Ia`.
 
-See [model notes](docs/model.md), [acceptance checks](docs/test-plan.md), and [Opus review handoff](OPUS_REVIEW_REQUIRED.md).
+See [model notes](docs/model.md), [acceptance checks](docs/test-plan.md), and [review record](OPUS_REVIEW_REQUIRED.md).
 
 ## References
 

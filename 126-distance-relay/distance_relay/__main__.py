@@ -24,19 +24,19 @@ def main() -> None:
 
     arrays = {key: result.pop(key) for key in (
         "time_s", "voltage_v", "current_a", "voltage_phasor_v",
-        "current_phasor_a", "impedance_ohm", "pickup_zone")}
+        "current_phasor_a", "impedance_ohm", "phasor_settled", "pickup_zone")}
     summary = {key: value for key, value in result.items()}
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     with (out / "relay_trace.csv").open("w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["time_s", "va_v", "ia_a", "va_phasor_rms", "va_phasor_imag",
-                         "ia_phasor_rms", "ia_phasor_imag", "z_r_ohm", "z_x_ohm", "pickup_zone"])
+                         "ia_phasor_rms", "ia_phasor_imag", "z_r_ohm", "z_x_ohm", "phasor_settled", "pickup_zone"])
         for k, t in enumerate(arrays["time_s"]):
             vp, ip, z = arrays["voltage_phasor_v"][k, 0], arrays["current_phasor_a"][k, 0], arrays["impedance_ohm"][k]
             writer.writerow([f"{t:.9f}", f"{arrays['voltage_v'][k,0]:.6f}",
                 f"{arrays['current_a'][k,0]:.6f}", _number(vp.real), _number(vp.imag),
                 _number(ip.real), _number(ip.imag), _number(z.real), _number(z.imag),
-                int(arrays["pickup_zone"][k])])
+                int(arrays["phasor_settled"][k]), int(arrays["pickup_zone"][k])])
     _write_rx_svg(out / "rx_plot.svg", arrays["impedance_ohm"], arrays["pickup_zone"],
                   summary["zones"], summary["scenario"])
     print(json.dumps(summary, indent=2))
