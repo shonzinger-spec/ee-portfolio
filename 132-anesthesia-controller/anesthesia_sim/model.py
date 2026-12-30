@@ -23,7 +23,7 @@ class Config:
     ki_command_per_bis_s: float
     max_command: float
     command_slew_per_s: float
-    watchdog_s: float
+    watchdog_s: float                 # oldest measurement the supervisor accepts
     monitor_delay_s: float
     monitor_noise_sd: float
     central_clearance_per_s: float
@@ -39,6 +39,11 @@ class Config:
     sensor_dropout_start_s: float | None
     sensor_dropout_end_s: float | None
     rng_seed: int
+    # Supervisor checks on readings that arrive on time but cannot be trusted or are too low.
+    frozen_limit_s: float | None      # longest run of identical noisy readings
+    low_bis_limit: float
+    low_bis_time_s: float
+    sensor_freeze_start_s: float | None = None
 
     def __post_init__(self) -> None:
         values = [self.dt_s, self.duration_s, self.target_bis,
@@ -49,7 +54,7 @@ class Config:
                   self.peripheral_to_central_per_s, self.effect_site_equilibration_per_s,
                   self.normalized_input_gain, self.pd_ec50_au, self.pd_hill,
                   self.pd_max_effect_bis, self.sensitivity_scale,
-                  self.max_integrated_input_au_s]
+                  self.max_integrated_input_au_s, self.low_bis_limit, self.low_bis_time_s]
         if not np.isfinite(values).all():
             raise ValueError("configuration must be finite")
         if min(self.dt_s, self.duration_s, self.max_command, self.command_slew_per_s,
@@ -57,7 +62,7 @@ class Config:
                self.central_to_peripheral_per_s, self.peripheral_to_central_per_s,
                self.effect_site_equilibration_per_s, self.normalized_input_gain,
                self.pd_ec50_au, self.pd_hill, self.sensitivity_scale,
-               self.max_integrated_input_au_s) <= 0:
+               self.max_integrated_input_au_s, self.low_bis_time_s) <= 0:
             raise ValueError("time, plant, output, and safety limits must be positive")
         if self.ki_command_per_bis_s < 0 or self.kp_command_per_bis < 0 or self.monitor_noise_sd < 0:
             raise ValueError("gains and noise must be nonnegative")
@@ -66,6 +71,13 @@ class Config:
         delay_samples = self.monitor_delay_s / self.dt_s
         if self.monitor_delay_s < 0 or not np.isclose(delay_samples, round(delay_samples), atol=1e-9):
             raise ValueError("monitor delay must be nonnegative and sample aligned")
+        if not 0 < self.low_bis_limit < self.target_bis:
+            raise ValueError("low BIS limit must lie between zero and the target")
+        if self.frozen_limit_s is not None and not (
+                np.isfinite(self.frozen_limit_s) and self.frozen_limit_s > 0 and self.monitor_noise_sd > 0):
+            raise ValueError("the frozen-reading check needs a positive limit and a noisy monitor")
+        if self.sensor_freeze_start_s is not None and not 0 <= self.sensor_freeze_start_s <= self.duration_s:
+            raise ValueError("monitor freeze must start within the simulation")
         dropout_values = (self.sensor_dropout_start_s, self.sensor_dropout_end_s)
         if (dropout_values[0] is None) != (dropout_values[1] is None):
             raise ValueError("dropout start and end must both be configured or both be null")
@@ -79,6 +91,11 @@ class Config:
 class Scenario:
     name: str
     config: Config
+
+
+# Noise can carry a genuine reading slightly past the ends of the 0-100 scale. Rejecting
+# those would discard half of the readings near 100, so only values well outside are invalid.
+READING_MARGIN_BIS = 10.0
 
 
 def bis_from_effect_site(ce_au: float, cfg: Config) -> float:
@@ -103,7 +120,10 @@ def simulate(scenario: Scenario) -> dict[str, Any]:
     command = 0.0
     integral = 0.0
     cumulative_input = 0.0
-    last_valid_time = 0.0
+    last_measured_step = 0            # when the newest accepted reading was taken
+    previous_reading: float | None = None
+    unchanged_steps = 0
+    low_steps = 0
     latched = False
     latch_reason: str | None = None
     latch_time: float | None = None
@@ -124,19 +144,33 @@ def simulate(scenario: Scenario) -> dict[str, Any]:
         true_bis[k] = bis_from_effect_site(effect_site, cfg)
         delayed_idx = max(0, k - delay)
         measured = true_bis[delayed_idx] + rng.normal(0.0, cfg.monitor_noise_sd)
+        if (cfg.sensor_freeze_start_s is not None and now >= cfg.sensor_freeze_start_s
+                and previous_reading is not None):
+            measured = previous_reading   # still marked valid and current, but stuck
         dropout = (cfg.sensor_dropout_start_s is not None
                    and cfg.sensor_dropout_start_s <= now < cfg.sensor_dropout_end_s)
-        valid = not dropout and np.isfinite(measured) and 0.0 <= measured <= 100.0
+        valid = not dropout and np.isfinite(measured) and (
+            -READING_MARGIN_BIS <= measured <= 100.0 + READING_MARGIN_BIS)
         monitor_valid[k] = valid
         if valid:
+            unchanged_steps = unchanged_steps + 1 if measured == previous_reading else 0
+            previous_reading = measured
+            measured = float(np.clip(measured, 0.0, 100.0))
             measured_bis[k] = measured
-            last_valid_time = now
+            last_measured_step = delayed_idx
+            low_steps = low_steps + 1 if measured < cfg.low_bis_limit else 0
         else:
             invalid_count += 1
 
-        stale = now - last_valid_time > cfg.watchdog_s
+        # Age counts from the moment of measurement, so transport delay is included.
+        stale = (k - last_measured_step) * cfg.dt_s > cfg.watchdog_s + 1e-9
         if not latched and stale:
             latched, latch_reason, latch_time = True, "BIS monitor stale or invalid", float(now)
+        if (not latched and cfg.frozen_limit_s is not None
+                and unchanged_steps * cfg.dt_s >= cfg.frozen_limit_s - 1e-9):
+            latched, latch_reason, latch_time = True, "BIS reading frozen", float(now)
+        if not latched and low_steps * cfg.dt_s >= cfg.low_bis_time_s - 1e-9:
+            latched, latch_reason, latch_time = True, "BIS below low limit", float(now)
         if not latched and cumulative_input >= cfg.max_integrated_input_au_s:
             latched, latch_reason, latch_time = True, "normalized cumulative-input limit", float(now)
 
@@ -155,6 +189,10 @@ def simulate(scenario: Scenario) -> dict[str, Any]:
             max_step = cfg.command_slew_per_s * cfg.dt_s
             command = float(np.clip(desired, command - max_step, command + max_step))
 
+        # Record the states that produced this row's BIS, then advance them.
+        central_trace[k] = central
+        peripheral_trace[k] = peripheral
+        effect_trace[k] = effect_site
         central_dot = (cfg.normalized_input_gain * command
                        - (cfg.central_clearance_per_s + cfg.central_to_peripheral_per_s) * central
                        + cfg.peripheral_to_central_per_s * peripheral)
@@ -166,9 +204,6 @@ def simulate(scenario: Scenario) -> dict[str, Any]:
         effect_site = max(0.0, effect_site + cfg.dt_s * effect_dot)
         cumulative_input += command * cfg.dt_s
 
-        central_trace[k] = central
-        peripheral_trace[k] = peripheral
-        effect_trace[k] = effect_site
         command_trace[k] = command
         cumulative_trace[k] = cumulative_input
         latched_trace[k] = latched
@@ -181,6 +216,7 @@ def simulate(scenario: Scenario) -> dict[str, Any]:
         "target_bis": cfg.target_bis,
         "sensor_dropout_start_s": cfg.sensor_dropout_start_s,
         "sensor_dropout_end_s": cfg.sensor_dropout_end_s,
+        "sensor_freeze_start_s": cfg.sensor_freeze_start_s,
         "final_true_bis": float(true_bis[-1]),
         "final_central_au": float(central_trace[-1]),
         "final_effect_site_au": float(effect_trace[-1]),

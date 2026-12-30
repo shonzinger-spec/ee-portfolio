@@ -1,8 +1,13 @@
-$ date -u
-2026-12-12T22:18:07Z
-$ python --version
-Python 3.13.2
-$ make negative
-./tests/negative_gate.sh
-PASS: direction test rejected reversed incremental-conductance mutant
+$ make -s negative # 2026-12-29 21:16 EST, Python 3.13.18, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, Linux
+CAUGHT conductance direction reversed
+CAUGHT P&O never reverses
+CAUGHT scan never starts
+CAUGHT scan keeps the last point
+CAUGHT scan returns in one jump
+CAUGHT no bypass diode
+CAUGHT series resistance ignored
+CAUGHT voltage capped at reference
+CAUGHT duty correction reversed
+CAUGHT lossless converter
+PASS: 10/10 mutants caught
 exit code 0

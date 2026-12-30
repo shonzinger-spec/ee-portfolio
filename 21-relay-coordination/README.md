@@ -14,11 +14,11 @@
 
 **Reading the results**
 
-At 6,000 A the example gives about 0.32 s for the primary and 0.62 s for the backup. Their difference is the available time margin. Compare the other two simulated currents to see how that separation changes.
+At 6,000 A the example gives about 0.32 s for the primary and 0.62 s for the backup. Their difference is the available time margin. Compare the other two simulated currents to see how that separation changes. The margin shrinks as current rises. These settings keep the required 0.30 s up to about 6,130 A; at 10,000 A only 0.25 s would remain, so they suit a feeder whose largest fault is 6,000 A.
 
 ## Implementation
 
-A radial factory-feeder example with a downstream primary relay and upstream backup relay. The tool converts primary fault current through each CT ratio, computes pickup multiples (PSM), evaluates inverse-time trip characteristics, searches discrete pickup and time-dial settings, and reports the coordination margin across near, mid-feeder, and remote fault cases. A baseline setting deliberately demonstrates miscoordination detection.
+A radial factory-feeder example with a downstream primary relay and upstream backup relay. The tool converts primary fault current through each CT ratio, computes pickup multiples (PSM), evaluates inverse-time trip characteristics, searches discrete pickup and time-dial settings, requires both relays to see at least 1.5 times pickup at every fault, and reports the coordination margin across near, mid-feeder, and remote fault cases. A baseline setting deliberately demonstrates miscoordination detection.
 
 ## Simulation output
 
@@ -41,4 +41,4 @@ make run
 
 The run writes `docs/coordination_matrix.csv` and `docs/coordination_plot.png`; `docs/run.log` and `docs/negative_gate.log` preserve command output. Settings and currents are illustrative study inputs, not field-calculated short-circuit values or approved relay settings. Do not use them to configure energized equipment.
 
-Independent Opus review is pending; see [OPUS_REVIEW_REQUIRED.md](OPUS_REVIEW_REQUIRED.md).
+See [the review record](OPUS_REVIEW_REQUIRED.md) for what was checked.

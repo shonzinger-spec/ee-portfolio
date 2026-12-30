@@ -1,10 +1,10 @@
-"""Averaged four-switch buck-boost converter with P&O and IncCond MPPT."""
+"""Averaged four-switch buck-boost converter with P&O, IncCond and peak-scan MPPT."""
 from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
 
-from .mppt import incremental_conductance_direction, perturb_observe_direction
+from .mppt import PeakScan, incremental_conductance_direction, perturb_observe_direction
 from .pv import PVConfig, array_current, string_voltage
 
 
@@ -47,9 +47,14 @@ def _lookup_curve(irradiance_key, pv_config):
 
 
 def simulate_controller(algorithm, duration_s=16.0, dt_s=0.002,
-                        pv_config=PVConfig(), converter_config=ConverterConfig()):
-    if algorithm not in ("po", "inccond"):
-        raise ValueError("algorithm must be 'po' or 'inccond'")
+                        pv_config=PVConfig(), converter_config=ConverterConfig(),
+                        profile=shading_profile):
+    """Run one tracker. "scan" is P&O with a voltage sweep after each sudden power change.
+
+    `profile` maps time to the irradiance of each substring and must be piecewise constant.
+    """
+    if algorithm not in ("po", "inccond", "scan"):
+        raise ValueError("algorithm must be 'po', 'inccond' or 'scan'")
     count = int(round(duration_s / dt_s)) + 1
     time = np.linspace(0.0, duration_s, count)
     voltage_pv = np.zeros(count)
@@ -61,14 +66,12 @@ def simulate_controller(algorithm, duration_s=16.0, dt_s=0.002,
     irradiance_trace = np.zeros((count, pv_config.substring_count))
     power = np.zeros(count)
 
-    irradiance_trace[0] = shading_profile(time[0])
+    irradiance_trace[0] = profile(time[0])
     voc_start = string_voltage(0.0, irradiance_trace[0], pv_config)
-    profile_times = [0.0, 4.0, 8.0, 12.0]
-    lookup = {}
-    for profile_time in profile_times:
-        if profile_time <= duration_s:
-            profile_key = tuple(shading_profile(profile_time))
-            lookup[profile_key] = _lookup_curve(profile_key, pv_config)
+    low_reference, high_reference = 0.08 * voc_start, 0.94 * voc_start
+    scan = PeakScan(low_reference, high_reference,
+                    1.25 * pv_config.reference_photocurrent_a) if algorithm == "scan" else None
+    lookup = {tuple(irradiance_trace[0]): _lookup_curve(tuple(irradiance_trace[0]), pv_config)}
     voltage_pv[0] = 0.76 * voc_start
     current_grid = lookup[tuple(irradiance_trace[0])][1]
     voltage_grid = lookup[tuple(irradiance_trace[0])][0]
@@ -91,24 +94,30 @@ def simulate_controller(algorithm, duration_s=16.0, dt_s=0.002,
 
     for index in range(1, count):
         now = time[index]
-        irradiance_trace[index] = shading_profile(now)
+        irradiance_trace[index] = profile(now)
         v_pv = voltage_pv[index - 1]
         i_l = current_inductor[index - 1]
         v_out = voltage_out[index - 1]
         profile_key = tuple(irradiance_trace[index])
+        if profile_key not in lookup:
+            lookup[profile_key] = _lookup_curve(profile_key, pv_config)
         voltage_grid, current_grid = lookup[profile_key]
         i_pv = np.interp(max(v_pv, 0.0), voltage_grid, current_grid,
                          left=current_grid[0], right=0.0)
         measured_power = max(v_pv, 0.0) * i_pv
         if index % sample_stride == 0:
-            if algorithm == "po":
+            swept = scan.update(v_pv, measured_power, previous_power) if scan else None
+            if swept is not None:
+                ref_voltage = swept
+            elif algorithm in ("po", "scan"):
                 direction = perturb_observe_direction(previous_power, measured_power, direction)
             else:
                 direction = incremental_conductance_direction(
                     max(previous_voltage, 1e-6), previous_current,
                     v_pv - previous_voltage, i_pv - previous_current)
-            ref_voltage = np.clip(ref_voltage + direction * converter_config.mppt_voltage_step_v,
-                                  0.08 * voc_start, 0.94 * voc_start)
+            if swept is None:
+                ref_voltage += direction * converter_config.mppt_voltage_step_v
+            ref_voltage = np.clip(ref_voltage, low_reference, high_reference)
             previous_voltage = v_pv
             previous_current = i_pv
             previous_power = measured_power

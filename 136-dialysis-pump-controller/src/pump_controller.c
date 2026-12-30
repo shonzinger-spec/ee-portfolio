@@ -5,7 +5,9 @@ static void enter_safe(PumpController *controller, PumpFault fault)
     if (controller->state != PUMP_STATE_SAFE_SHUTDOWN) {
         controller->state = PUMP_STATE_SAFE_SHUTDOWN;
         controller->outputs.fault = fault;
+        controller->reset_released = false;
     }
+    controller->run_released = false;
     controller->outputs.motor_enable = false;
     controller->outputs.clamp_closed = true;
     controller->outputs.alarm_latched = true;
@@ -105,6 +107,8 @@ bool pump_controller_init(PumpController *controller, const PumpConfig *config,
     controller->last_step_ms = now_ms;
     controller->reset_stable_since_ms = 0u;
     controller->reset_timer_active = false;
+    controller->reset_released = false;
+    controller->run_released = false;
     controller->initialized = false;
 
     if (!config_valid(config)) {
@@ -135,6 +139,7 @@ void pump_controller_step(PumpController *controller, const PumpSensorFrame *fra
 {
     PumpFault fault = PUMP_FAULT_NONE;
     uint32_t elapsed_ms;
+    bool step_missed;
 
     if (controller == 0) {
         return;
@@ -144,8 +149,8 @@ void pump_controller_step(PumpController *controller, const PumpSensorFrame *fra
         return;
     }
     elapsed_ms = now_ms - controller->last_step_ms;
-    if (controller->state == PUMP_STATE_RUN &&
-        elapsed_ms > controller->config.watchdog_trip_ms) {
+    step_missed = elapsed_ms > controller->config.watchdog_trip_ms;
+    if (controller->state == PUMP_STATE_RUN && step_missed) {
         controller->last_step_ms = now_ms;
         enter_safe(controller, PUMP_FAULT_WATCHDOG);
         return;
@@ -153,7 +158,14 @@ void pump_controller_step(PumpController *controller, const PumpSensorFrame *fra
     controller->last_step_ms = now_ms;
 
     if (controller->state == PUMP_STATE_SAFE_SHUTDOWN) {
-        if (frame != 0 && frame->reset_request && !frame->run_request &&
+        if (frame != 0 && !frame->reset_request) {
+            controller->reset_released = true;
+        }
+        if (step_missed) {
+            /* Nothing was observed during the gap, so the stable period starts again. */
+            controller->reset_timer_active = false;
+        }
+        if (controller->reset_released && frame != 0 && frame->reset_request && !frame->run_request &&
             frame_sensors_safe(controller, frame, &fault)) {
             if (!controller->reset_timer_active) {
                 controller->reset_timer_active = true;
@@ -177,7 +189,12 @@ void pump_controller_step(PumpController *controller, const PumpSensorFrame *fra
         enter_safe(controller, fault);
         return;
     }
-    if (frame->run_request) {
+    if (!frame->run_request) {
+        controller->run_released = true;
+    } else if (controller->state == PUMP_STATE_IDLE && step_missed) {
+        controller->run_released = false; /* require a request made while being watched */
+    }
+    if (frame->run_request && controller->run_released) {
         controller->state = PUMP_STATE_RUN;
         controller->outputs.motor_enable = true;
         controller->outputs.clamp_closed = false;

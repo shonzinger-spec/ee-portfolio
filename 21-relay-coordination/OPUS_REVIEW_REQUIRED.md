@@ -1,13 +1,18 @@
-# OPUS REVIEW REQUIRED — NOT YET VERIFIED
+# Review record
 
-**Status: PENDING OPUS REVIEW.** The curve implementation, setting search, and coordination conclusions have not been independently verified by Opus.
+Status: **reviewed and corrected, 29 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please inspect `relay_coord/coordination.py`, `relay_coord/scenarios.py`, `tests/test_coordination.py`, and generated evidence. Specifically verify:
+## Findings
 
-- Curve coefficients/equation against a licensed IEEE C37.112 edition and relay manufacturer documentation; note that C37.91 covers transformer protection guidance rather than inverse curve equations.
-- CT scaling, PSM, load pickup margins, pickup sensitivity, TDS bounds, and the backup coordination interval at each fault location.
-- Whether fault currents and topology represent a physically consistent radial feeder and whether the optimization objective is adequately described.
-- Whether miscoordination flags, no-solution handling, and the isolated margin mutant are meaningful and robust.
-- That README claims and generated matrix/plot/log match the implementation and remain explicitly illustrative.
+The curve constants match the commonly published C37.112 values. The current scaling, pickup margin and optimizer are correct, and a separate search chose the same settings. Problems corrected:
 
-Record findings with file and line references. Do not change this status to verified without completing and documenting independent review.
+- The margin falls below 0.30 s above about 6,130 A, but the chart ran to 10,000 A without saying so. The limit is now calculated, plotted and tested.
+- Faults just above pickup were accepted, giving a 44 s trip with a 340 s backup in one trial. Both relays must now see at least 1.5 times pickup.
+- The optimizer assumed time dials were listed in ascending order.
+- Non-finite inputs were accepted.
+- Five of six planted faults passed the tests. The gate now catches eleven mutants.
+- The C37.112 link had a misleading address.
+
+## Remaining limits
+
+The licensed standard was not consulted. The study covers three fault currents, one curve family and two relays. It omits current-transformer saturation, relay tolerance, breaker time and reset behaviour.
