@@ -1,3 +1,18 @@
-# Opus review required
+# Review record
 
-Status: awaiting independent Opus verification. Review `bubble_demod/dsp.py`, `docs/model.md`, and `docs/verification.log`. Re-run `python3 -m pytest -q`, `./tests/negative_gate.sh`, and the CLI. Check the coherent I/Q math, feature statistics, baseline assumptions, event timing, and false-positive test. The input is synthetic only and must not be presented as a medical-grade air-in-line alarm or evidence of clinical performance.
+Status: **reviewed and corrected, 30 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
+
+## Findings
+
+The I/Q demodulation, sign convention and phase wrapping are correct. Problems corrected:
+
+- **Air in the line at start-up never alarmed.** The detector learned it as normal, and a later bubble was then missed too. The baseline must now match a known fluid level.
+- **A dead or missing signal never alarmed.** NaN readings and a silent sensor from the start both counted as normal.
+- Two microseconds of interference caused an alarm. Decisions now need 0.5 ms.
+- A steady drift of 5% across the record caused alarms. The reference now follows slow drift, with a fixed limit it cannot move.
+- Alarms were dated from the first suspect sample, before the alarm could have sounded.
+- Six of eight planted faults passed the tests. The gate now catches fifteen.
+
+## Remaining limits
+
+Changes below 5% and 0.1 rad are missed. The fluid level must be measured for each installation. Carrier and sample clocks are assumed locked. Air volume, latching and real tubing are not modeled. No medical-device claim is made.

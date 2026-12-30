@@ -1,18 +1,44 @@
-Prompt 162 verification (2026-12-13)
-====================================
+Verification evidence (30 December 2026, Linux)
 
-Environment: Python 3.13.2; NumPy 2.2.6; Matplotlib 3.10.8; pytest 9.0.2.
+Python 3.13.18, NumPy 2.2.6
 
-`MPLCONFIGDIR=/tmp/mpl-wsp python3 -m pytest -q`
-  5 passed.
+$ PYTHONPATH=. python3 -B -m pytest -q -p no:cacheprovider
+...............................                                          [100%]
+31 passed
+exit code 0
 
-`MPLCONFIGDIR=/tmp/mpl-wsp python3 -m wsp --config examples/demo.json --out output/demo`
-  completed; wrote trajectory.csv, summary.json, and slip_response.svg for 8,001 samples at 1 ms.
-  Across the synthetic four-surface run, peak slip fell from 78.9804 (fixed request) to 0.02819
-  (torque cap); time above the configured 0.10 slip alarm fell from 5.987 s to 0.000 s.
-  Final simulated speed: 3.205 m/s fixed versus 3.574 m/s controlled. These are model outputs only.
+$ ./tests/negative_gate.sh
+CAUGHT torque cap ignored
+CAUGHT cut wheel cannot slow down
+CAUGHT rail force ignores direction
+CAUGHT plant step not divided
+CAUGHT wrong wheel inertia
+CAUGHT wrong vehicle mass
+CAUGHT no resume after a cut
+CAUGHT cap never recovers
+CAUGHT limiting never ends
+CAUGHT slip threshold too low
+CAUGHT sensor filter bypassed
+CAUGHT surface order ignored
+CAUGHT no residual sliding grip
+PASS: 13/13 mutants caught
+exit code 0
 
-`tests/negative_gate.sh`
-  PASS: torque-cap bypass mutant rejected by the controlled-versus-fixed regression.
+$ python3 -B -m wsp --config examples/demo.json --out output/demo | grep -E 'share|overall|final'
+      "share_of_best_speed_gain": 0.9372594163591074
+      "share_of_best_speed_gain": 0.2055051911745821
+      "share_of_best_speed_gain": 0.19999999999944615
+      "share_of_best_speed_gain": 0.19999999999944615
+      "share_of_best_speed_gain": 0.9372594163591074
+      "share_of_best_speed_gain": 0.7302052128839222
+      "share_of_best_speed_gain": 0.6804319873115218
+      "share_of_best_speed_gain": 0.6360187935558537
+  "overall_peak_slip_fixed": 44.04961663527421,
+  "overall_peak_slip_controlled": 0.05035397021072357,
+  "overall_time_above_alarm_fixed_s": 5.982,
+  "overall_time_above_alarm_controlled_s": 0.0,
+  "final_vehicle_speed_fixed_m_s": 5.779450395703292,
+  "final_vehicle_speed_controlled_m_s": 8.610953508267807,
+exit code 0
 
-Adhesion curves, wheelset parameters, sensor limits, and controller rates are illustrative and not calibrated.
+These are software checks of an educational model. They are not hardware or safety evidence.

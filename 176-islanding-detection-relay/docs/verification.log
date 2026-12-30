@@ -1,0 +1,61 @@
+Verification evidence (30 December 2026, Linux)
+
+Python 3.13.18, NumPy 2.2.6
+
+$ PYTHONPATH=. python3 -B -m pytest -q -p no:cacheprovider
+........................................................                 [100%]
+56 passed
+exit code 0
+
+$ ./tests/negative_gate.sh
+CAUGHT drift not removed
+CAUGHT coherence not required
+CAUGHT ratio not required
+CAUGHT reactive dither left out
+CAUGHT active persistence ignored
+CAUGHT passive persistence ignored
+CAUGHT frequency limit ignored
+CAUGHT voltage limits ignored
+CAUGHT lost measurement ignored
+CAUGHT missing reading clears a pickup
+CAUGHT trip not latched
+CAUGHT missing readings not removed
+CAUGHT weak dither reported as usable
+PASS: 13/13 mutants caught
+exit code 0
+
+$ python3 -B -m relay --config examples/demo.json --out /tmp/relay_demo | grep -vE 'model|boundary'
+{
+  "duration_s": 4.0,
+  "sample_period_s": 0.01,
+  "passive_frequency_limit_hz": 0.5,
+  "response_ratio_trip_threshold": 0.5,
+  "response_coherence_trip_threshold": 0.6,
+  "results": {
+    "island": {
+      "trip": true,
+      "trip_cause": "active_response",
+      "trip_time_s": 2.32,
+      "separation_time_s": 1.5,
+      "trip_delay_after_separation_s": 0.82,
+      "max_frequency_deviation_hz": 0.05144912183994421,
+      "min_voltage_pu": 0.9971921506891971,
+      "max_voltage_pu": 1.0027913107418593,
+      "max_dither_response_ratio": 1.1124284204623176
+    },
+    "grid_connected": {
+      "trip": false,
+      "trip_cause": "none",
+      "trip_time_s": null,
+      "separation_time_s": null,
+      "trip_delay_after_separation_s": null,
+      "max_frequency_deviation_hz": 0.01472155821247867,
+      "min_voltage_pu": 0.9970004353466799,
+      "max_voltage_pu": 1.002491337493312,
+      "max_dither_response_ratio": 0.0701799063503211
+    }
+  }
+}
+exit code 0
+
+These are software checks of an educational model. They are not hardware or safety evidence.

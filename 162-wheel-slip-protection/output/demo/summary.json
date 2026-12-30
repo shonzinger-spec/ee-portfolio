@@ -3,63 +3,71 @@
   "claim_boundary": "Synthetic traction-only reduced-order model; no braking WSP, train dynamics, calibration, or rail-safety claim.",
   "surface_metrics_fixed_torque": {
     "dry": {
-      "peak_slip_ratio": 0.009235842395241778,
+      "peak_slip_ratio": 0.009764278716416497,
       "time_above_alarm_s": 0.0,
-      "mean_traction_torque_nm": 5002.5,
-      "vehicle_speed_gain_m_s": 2.055448999692366
+      "mean_traction_torque_nm": 11253.0,
+      "vehicle_speed_gain_m_s": 4.627613576298992,
+      "share_of_best_speed_gain": 0.9372594163591074
     },
     "wet": {
-      "peak_slip_ratio": 28.739360678476167,
-      "time_above_alarm_s": 1.986,
-      "mean_traction_torque_nm": 11800.5,
-      "vehicle_speed_gain_m_s": 0.6608754871738447
+      "peak_slip_ratio": 15.038071178099683,
+      "time_above_alarm_s": 1.981,
+      "mean_traction_torque_nm": 12000.0,
+      "vehicle_speed_gain_m_s": 0.6658368194056461,
+      "share_of_best_speed_gain": 0.2055051911745821
     },
     "leaf": {
-      "peak_slip_ratio": 53.929995426637554,
+      "peak_slip_ratio": 29.47297365396455,
       "time_above_alarm_s": 2.0,
       "mean_traction_torque_nm": 12000.0,
-      "vehicle_speed_gain_m_s": 0.32383799999999097
+      "vehicle_speed_gain_m_s": 0.3239999999991028,
+      "share_of_best_speed_gain": 0.19999999999944615
     },
     "ice": {
-      "peak_slip_ratio": 78.96846473394206,
+      "peak_slip_ratio": 44.0425358141239,
       "time_above_alarm_s": 2.0,
       "mean_traction_torque_nm": 12000.0,
-      "vehicle_speed_gain_m_s": 0.16191900000043935
+      "vehicle_speed_gain_m_s": 0.1619999999995514,
+      "share_of_best_speed_gain": 0.19999999999944615
     }
   },
   "surface_metrics_controlled": {
     "dry": {
-      "peak_slip_ratio": 0.009235842395241778,
+      "peak_slip_ratio": 0.009764278716416497,
       "time_above_alarm_s": 0.0,
-      "mean_traction_torque_nm": 5002.5,
-      "vehicle_speed_gain_m_s": 2.055448999692366
+      "mean_traction_torque_nm": 11253.0,
+      "vehicle_speed_gain_m_s": 4.627613576298992,
+      "share_of_best_speed_gain": 0.9372594163591074
     },
     "wet": {
-      "peak_slip_ratio": 0.02818867893345203,
+      "peak_slip_ratio": 0.05035397021072357,
       "time_above_alarm_s": 0.0,
-      "mean_traction_torque_nm": 2611.8425,
-      "vehicle_speed_gain_m_s": 1.073182778280236
+      "mean_traction_torque_nm": 5758.392578125,
+      "vehicle_speed_gain_m_s": 2.365864889743908,
+      "share_of_best_speed_gain": 0.7302052128839222
     },
     "leaf": {
-      "peak_slip_ratio": 0.015021354099927399,
+      "peak_slip_ratio": 0.044974745878758375,
       "time_above_alarm_s": 0.0,
-      "mean_traction_torque_nm": 704.9375,
-      "vehicle_speed_gain_m_s": 0.29103449596778974
+      "mean_traction_torque_nm": 2696.1679359436034,
+      "vehicle_speed_gain_m_s": 1.1022998194446654,
+      "share_of_best_speed_gain": 0.6804319873115218
     },
     "ice": {
-      "peak_slip_ratio": 0.015293786216794674,
+      "peak_slip_ratio": 0.04168943828872587,
       "time_above_alarm_s": 0.0,
-      "mean_traction_torque_nm": 370.43,
-      "vehicle_speed_gain_m_s": 0.1516442437392871
+      "mean_traction_torque_nm": 1237.0250888508451,
+      "vehicle_speed_gain_m_s": 0.5151752227802415,
+      "share_of_best_speed_gain": 0.6360187935558537
     }
   },
-  "overall_peak_slip_fixed": 78.98035171331009,
-  "overall_peak_slip_controlled": 0.02818867893345203,
-  "overall_time_above_alarm_fixed_s": 5.987,
+  "overall_peak_slip_fixed": 44.04961663527421,
+  "overall_peak_slip_controlled": 0.05035397021072357,
+  "overall_time_above_alarm_fixed_s": 5.982,
   "overall_time_above_alarm_controlled_s": 0.0,
-  "final_vehicle_speed_fixed_m_s": 3.204704338849198,
-  "final_vehicle_speed_controlled_m_s": 3.573689562530116,
-  "torque_cap_active_samples": 5998,
+  "final_vehicle_speed_fixed_m_s": 5.779450395703292,
+  "final_vehicle_speed_controlled_m_s": 8.610953508267807,
+  "torque_cap_active_samples": 5992,
   "condition_assumptions": [
     {
       "name": "dry",
@@ -95,10 +103,12 @@
     }
   ],
   "controller": {
-    "slip_trigger": 0.015,
-    "slip_release": 0.008,
+    "slip_trigger": 0.04,
+    "slip_release": 0.02,
     "confirm_samples": 1,
     "release_samples": 20,
+    "slip_speed_trigger_m_s": 0.5,
+    "resume_fraction": 0.75,
     "minimum_torque_fraction": 0.025,
     "sensor_resolution_m_s": 0.002,
     "sensor_filter_tau_s": 0.001

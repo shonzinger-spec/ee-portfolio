@@ -22,13 +22,25 @@ class DetectorConfig:
     ambient_offset: float = 0.05
     baseline_s: float = 0.04
     z_threshold: float = 6.0
-    min_consecutive: int = 2
+    # Decisions use I/Q averaged over this block, and need this many blocks in a row.
+    decision_block_s: float = 0.0001
+    min_consecutive: int = 5
+    # Smallest changes treated as real, however quiet the baseline is.
+    min_amplitude_drop: float = 0.05   # fraction of the reference
+    min_phase_change_rad: float = 0.10
+    # Amplitude measured with the line known to be full of fluid. Without it, air or a dead
+    # sensor at start-up would be learned as normal.
+    fluid_amplitude: float = 1.0
+    fluid_amplitude_tolerance: float = 0.30
+    # The reference follows slow drift with this time constant while nothing is suspected.
+    reference_tau_s: float = 0.05
     random_seed: int = 24038
 
     def validate(self) -> None:
         if not all(math.isfinite(v) and v > 0 for v in (self.carrier_hz, self.sample_rate_hz,
                 self.duration_s, self.bubble_duration_s, self.noise_std, self.baseline_s,
-                self.z_threshold)):
+                self.z_threshold, self.decision_block_s, self.min_amplitude_drop, self.min_phase_change_rad,
+                self.fluid_amplitude, self.fluid_amplitude_tolerance, self.reference_tau_s)):
             raise ValueError("frequencies, durations, noise and threshold must be positive and finite")
         samples_per_cycle = self.sample_rate_hz / self.carrier_hz
         if not math.isclose(samples_per_cycle, round(samples_per_cycle), rel_tol=0, abs_tol=1e-9):
@@ -37,8 +49,12 @@ class DetectorConfig:
             raise ValueError("at least four samples per cycle and a post-baseline interval are required")
         if not 0 < self.bubble_amplitude_ratio <= 1 or not 0 < self.baseline_s < self.duration_s:
             raise ValueError("bubble amplitude ratio and baseline interval are out of range")
-        if self.min_consecutive < 1:
-            raise ValueError("min_consecutive must be at least one")
+        if isinstance(self.min_consecutive, bool) or not isinstance(self.min_consecutive, int) or self.min_consecutive < 1:
+            raise ValueError("min_consecutive must be an integer of at least one")
+        if not self.min_amplitude_drop < self.fluid_amplitude_tolerance < 1:
+            raise ValueError("amplitude limits require minimum drop < fluid tolerance < 1")
+        if self.decision_block_s * 10 > self.baseline_s or self.decision_block_s * self.carrier_hz < 1:
+            raise ValueError("a decision block must hold a carrier cycle and the baseline ten blocks")
         if self.bubble_start_s is not None and (self.bubble_start_s < self.baseline_s or
                 self.bubble_start_s + self.bubble_duration_s > self.duration_s):
             raise ValueError("bubble interval must be after baseline and inside the record")
@@ -80,35 +96,84 @@ def iq_demodulate(signal: np.ndarray, config: DetectorConfig = DetectorConfig())
     return {"time_s": time, "i": i, "q": q, "amplitude": envelope, "phase_rad": phase}
 
 
-def _robust_sigma(values: np.ndarray, floor: float) -> float:
-    median = float(np.median(values))
-    mad = float(np.median(np.abs(values - median)))
-    return max(1.4826 * mad, floor)
+def _robust_sigma(values: np.ndarray) -> float:
+    return 1.4826 * float(np.median(np.abs(values - np.median(values))))
+
+
+def _wrap(angle):
+    return np.angle(np.exp(1j * np.asarray(angle)))
 
 
 def detect(features: dict[str, np.ndarray], config: DetectorConfig = DetectorConfig()) -> dict[str, Any]:
-    baseline = features["time_s"] < config.baseline_s
-    if np.count_nonzero(baseline) < 10:
-        raise ValueError("baseline interval must contain at least ten demodulated samples")
-    base_amp = float(np.median(features["amplitude"][baseline]))
-    base_phase = float(np.angle(np.mean(np.exp(1j * features["phase_rad"][baseline]))))
-    amp_sigma = _robust_sigma(features["amplitude"][baseline], 0.002)
-    phase_delta = np.angle(np.exp(1j * (features["phase_rad"] - base_phase)))
-    phase_sigma = _robust_sigma(np.angle(np.exp(1j * (features["phase_rad"][baseline] - base_phase))), 0.01)
-    amp_score = (base_amp - features["amplitude"]) / amp_sigma
-    phase_score = np.abs(phase_delta) / phase_sigma
-    score = np.maximum(amp_score, phase_score)
-    raw_alarm = (score >= config.z_threshold) & ~baseline
-    confirmed = np.zeros(raw_alarm.shape, dtype=bool)
-    run = 0
-    for idx, active in enumerate(raw_alarm):
-        run = run + 1 if active else 0
-        if run >= config.min_consecutive:
-            confirmed[idx - config.min_consecutive + 1:idx + 1] = True
-    alarm_indices = np.flatnonzero(confirmed)
-    return {"baseline_amplitude": base_amp, "baseline_phase_rad": base_phase,
-            "amplitude_sigma": amp_sigma, "phase_sigma_rad": phase_sigma,
-            "amplitude_z": amp_score, "phase_z": phase_score, "score": score,
-            "alarm": confirmed, "first_alarm_s": float(features["time_s"][alarm_indices[0]]) if alarm_indices.size else None,
-            "config": asdict(config)}
+    """Compare block-averaged amplitude and phase with a fluid reference.
 
+    `alarm` is on while air is suspected or the signal is unusable. It changes only when the
+    deciding block has been received, so reported times are the times an alarm would sound.
+    `cause` is 0 none, 1 change from the reference, 2 amplitude outside the fluid range,
+    3 readings missing.
+    """
+    config.validate()
+    cycles = max(1, int(round(config.decision_block_s * config.carrier_hz)))
+    count = len(features["i"]) // cycles
+    base_blocks = int(round(config.baseline_s * config.carrier_hz / cycles))
+    if count <= base_blocks or base_blocks < 10:
+        raise ValueError("record must hold at least ten baseline blocks and one more")
+    iq = np.asarray(features["i"]) + 1j * np.asarray(features["q"])
+    blocks = iq[:count * cycles].reshape(count, cycles)
+    usable = np.isfinite(blocks)
+    present = usable.mean(axis=1) >= 0.5
+    mean = np.where(usable, blocks, 0).sum(axis=1) / np.maximum(usable.sum(axis=1), 1)
+    amplitude, phase = np.abs(mean), np.angle(mean)
+
+    base = present[:base_blocks]
+    low = config.fluid_amplitude * (1 - config.fluid_amplitude_tolerance)
+    high = config.fluid_amplitude * (1 + config.fluid_amplitude_tolerance)
+    if np.count_nonzero(base) >= 0.5 * base_blocks:
+        ref_amp = float(np.median(amplitude[:base_blocks][base]))
+        ref_phase = float(np.angle(np.mean(np.exp(1j * phase[:base_blocks][base]))))
+        amp_sigma = _robust_sigma(amplitude[:base_blocks][base])
+        phase_sigma = _robust_sigma(_wrap(phase[:base_blocks][base] - ref_phase))
+        reference_ok = low <= ref_amp <= high
+    else:
+        ref_amp, ref_phase, amp_sigma, phase_sigma = config.fluid_amplitude, 0.0, 0.0, 0.0
+        reference_ok = False
+    if not reference_ok:
+        # Fall back to the measured fluid level. Phase has no absolute reference.
+        ref_amp, amp_sigma = config.fluid_amplitude, 0.0
+    start_amp, start_phase = ref_amp, ref_phase
+    amp_limit = max(config.z_threshold * amp_sigma, config.min_amplitude_drop * ref_amp)
+    phase_limit = max(config.z_threshold * phase_sigma, config.min_phase_change_rad)
+
+    follow = 1 - math.exp(-cycles / config.carrier_hz / config.reference_tau_s)
+    score = np.zeros(count)
+    cause = np.zeros(count, dtype=np.int8)
+    alarm = np.zeros(count, dtype=bool)
+    run = quiet = 0
+    for k in range(count):
+        if not present[k]:
+            cause[k] = 3
+        else:
+            amp_part = (ref_amp - amplitude[k]) / amp_limit
+            phase_part = abs(float(_wrap(phase[k] - ref_phase))) / phase_limit if reference_ok else 0.0
+            score[k] = max(amp_part, phase_part)
+            if not low <= amplitude[k] <= high:
+                cause[k] = 2
+            elif score[k] >= 1 and k >= base_blocks:
+                cause[k] = 1
+            elif score[k] < 0.5 and k >= base_blocks:
+                ref_amp += follow * (amplitude[k] - ref_amp)
+                ref_phase += follow * float(_wrap(phase[k] - ref_phase))
+        run, quiet = (run + 1, 0) if cause[k] else (0, quiet + 1)
+        alarm[k] = run >= config.min_consecutive or (k > 0 and alarm[k - 1] and quiet < config.min_consecutive)
+
+    def spread(values):
+        # A block's result is known only once the block has ended.
+        shifted = np.concatenate([values[:1] * 0, values])
+        return np.repeat(shifted, cycles)[:len(iq)] if len(iq) <= (count + 1) * cycles else None
+    alarm_blocks = np.flatnonzero(alarm)
+    first = float((alarm_blocks[0] + 1) * cycles / config.carrier_hz) if alarm_blocks.size else None
+    return {"baseline_amplitude": start_amp, "baseline_phase_rad": start_phase, "reference_ok": reference_ok,
+            "amplitude_sigma": amp_sigma, "phase_sigma_rad": phase_sigma,
+            "score": spread(score), "alarm": spread(alarm), "cause": spread(cause), "first_alarm_s": first,
+            "first_cause": int(cause[alarm_blocks[0]]) if alarm_blocks.size else 0,
+            "alarm_s": float(alarm.sum() * cycles / config.carrier_hz), "config": asdict(config)}
