@@ -1,16 +1,24 @@
-$ date -u
-2026-12-12T22:16:20Z
-$ python --version
-Python 3.13.2
-$ MPLCONFIGDIR=/tmp/pv-mppt-mpl python run_comparison.py
-Matplotlib is building the font cache; this may take a moment.
+$ make -s run # 2026-12-29 21:17 EST, Python 3.13.18, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, Linux
 metric,value,unit
 duration_s,16.000,s
+available_mean_power_w,161.2021,W
 po_mean_power_w,140.3538,W
 inccond_mean_power_w,140.4062,W
-po_final_power_w,129.4886,W
-inccond_final_power_w,129.4886,W
-final_irradiance_mpp_w,130.3929,W
-po_final_output_v,43.2988,V
-inccond_final_output_v,43.2988,V
+scan_mean_power_w,153.3801,W
+pattern_1_highest_peak_w,239.2218,W
+pattern_1_po_last_second_percent_of_peak,99.8,%
+pattern_1_inccond_last_second_percent_of_peak,99.8,%
+pattern_1_scan_last_second_percent_of_peak,99.8,%
+pattern_2_highest_peak_w,157.1745,W
+pattern_2_po_last_second_percent_of_peak,80.6,%
+pattern_2_inccond_last_second_percent_of_peak,80.6,%
+pattern_2_scan_last_second_percent_of_peak,99.7,%
+pattern_3_highest_peak_w,118.0273,W
+pattern_3_po_last_second_percent_of_peak,56.6,%
+pattern_3_inccond_last_second_percent_of_peak,56.7,%
+pattern_3_scan_last_second_percent_of_peak,99.6,%
+pattern_4_highest_peak_w,130.4001,W
+pattern_4_po_last_second_percent_of_peak,99.7,%
+pattern_4_inccond_last_second_percent_of_peak,99.7,%
+pattern_4_scan_last_second_percent_of_peak,97.7,%
 exit code 0

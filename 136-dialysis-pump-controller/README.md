@@ -20,7 +20,7 @@ Follow the two pressure channels and compare them with the state and output trac
 
 ## Implementation
 
-A hardware-independent C11 control template for a simulated peristaltic pump. It uses explicit `IDLE`, `RUN`, and latched `SAFE_SHUTDOWN` states; checks two bubble sensors, two pressure transducers, a leak input, sensor freshness, external watchdog health, and pressure-channel agreement; and forces motor-off/clamp-closed outputs on a fault.
+A hardware-independent C11 control template for a simulated peristaltic pump. It uses explicit `IDLE`, `RUN`, and latched `SAFE_SHUTDOWN` states; checks two bubble sensors, two pressure transducers, a leak input, sensor freshness, external watchdog health, and pressure-channel agreement; and forces motor-off/clamp-closed outputs on a fault. Starting and resetting each need a new request, so an input that is stuck on cannot do either.
 
 > **Not medical firmware.** This host model has no real pump driver, clamp actuator, clinical pressure thresholds, hardware watchdog, validated timing path, IEC 62304 lifecycle evidence, or MISRA compliance assessment. Never connect it to a patient or medical equipment.
 
@@ -39,4 +39,4 @@ make sanitize
 
 The default compiler flags enable C11, strict warnings, and `-Werror`. `make sanitize` uses AddressSanitizer and UndefinedBehaviorSanitizer when the compiler supports them. All pressure values are abstract 12-bit ADC counts, not clinical units or validated alarm limits.
 
-See [state and risk notes](docs/model.md), [verification evidence](docs/verification.log), [hazard analysis](docs/risk_analysis.md), and [Opus review checklist](OPUS_REVIEW_REQUIRED.md).
+See [state and risk notes](docs/model.md), [verification evidence](docs/verification.log), [hazard analysis](docs/risk_analysis.md), and [review record](OPUS_REVIEW_REQUIRED.md).

@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from relay_coord.coordination import (RelaySettings, coordination_matrix,
+                                      highest_coordinated_current_a,
                                       operate_time_s, optimize_settings,
                                       pickup_multiple)
 from relay_coord.scenarios import BACKUP_RELAY, FAULTS, PRIMARY_RELAY
@@ -48,6 +49,10 @@ backup_time = np.array([operate_time_s(i, BACKUP_RELAY, backup_settings)
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
 axes[0].loglog(fault_current, primary_time, label="feeder main")
 axes[0].loglog(fault_current, backup_time, label="upstream backup")
+limit = highest_coordinated_current_a(PRIMARY_RELAY, BACKUP_RELAY, primary_settings, backup_settings,
+                                      FAULTS[0].symmetrical_current_primary_a, margin_required)
+axes[0].axvspan(limit, fault_current[-1], color="tab:red", alpha=0.12,
+                label=f"margin below {margin_required:.2f} s")
 axes[0].set_xlabel("Symmetrical fault current (A)"); axes[0].set_ylabel("Operate time (s)")
 axes[0].grid(True, which="both", alpha=.3); axes[0].legend()
 labels = [case.name for case in FAULTS]
@@ -63,6 +68,7 @@ fig.tight_layout()
 fig.savefig(DOCS / "coordination_plot.png", dpi=160)
 
 print("metric,value,unit")
+print(f"margin_holds_up_to,{limit:.0f},A_primary")
 print(f"fault_scenarios,{len(FAULTS)},count")
 print(f"required_margin,{margin_required:.3f},s")
 print(f"primary_pickup,{primary_settings.pickup_secondary_a:.2f},A_secondary")

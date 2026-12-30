@@ -43,7 +43,8 @@ def substring_voltage(current_a, irradiance_w_m2, config=PVConfig()):
     iph = config.reference_photocurrent_a * irradiance_w_m2 / config.reference_irradiance_w_m2
     i0 = config.saturation_current_a
     low = -config.bypass_drop_v
-    high = config.open_circuit_voltage_v
+    # Open-circuit voltage rises with irradiance; twice the reference value always bounds it.
+    high = 2.0 * config.open_circuit_voltage_v
 
     def residual(voltage):
         junction_v = voltage + current_a * config.series_resistance_ohm
@@ -53,7 +54,7 @@ def substring_voltage(current_a, irradiance_w_m2, config=PVConfig()):
     if residual(low) < 0.0:
         return -config.bypass_drop_v
     if residual(high) > 0.0:
-        return high
+        raise ValueError("irradiance is outside the range of the voltage solver")
     for _ in range(32):
         middle = 0.5 * (low + high)
         if residual(middle) > 0.0:
@@ -100,3 +101,10 @@ def power_curve(irradiance_by_substring, voltage_grid_v, config=PVConfig()):
     voltage = np.asarray(voltage_grid_v, dtype=float)
     current = np.array([array_current(v, irradiance_by_substring, config) for v in voltage])
     return current, voltage * current
+
+
+def highest_peak_power(irradiance_by_substring, config=PVConfig(), points=1500):
+    """Highest point of the whole power curve, found by sweeping string current."""
+    limit = config.reference_photocurrent_a * float(np.max(irradiance_by_substring)) / config.reference_irradiance_w_m2
+    return max(current * string_voltage(current, irradiance_by_substring, config)
+               for current in np.linspace(0.0, limit, points))

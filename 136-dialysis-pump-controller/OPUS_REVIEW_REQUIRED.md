@@ -1,14 +1,16 @@
-# Opus review required — Prompt 136
+# Review record
 
-**High-risk firmware example; not medical firmware.** Do not infer a real 50 ms shutdown guarantee, MISRA-C compliance, or clinical pressure limits from host tests.
+Status: **reviewed and corrected, 29 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please review:
+## Findings
 
-1. Safe initialization, fault latching, reset preconditions, unsigned timer arithmetic, and state transitions.
-2. Whether every invalid/stale/bubble/leak/pressure/watchdog path forces motor-off and clamp-closed outputs in the same step.
-3. Whether `sensor_age_ms` and missed-task timeouts are unambiguous and protect against integer wraparound.
-4. Whether the claims distinguish function-level simulation from MCU worst-case execution/actuator response.
-5. Whether the C style is accurately described as MISRA-inspired rather than compliant.
-6. Whether the motor-enable bypass mutant and strict compiler/sanitizer evidence are meaningful.
+Initialization, first-fault latching, tick arithmetic and same-step shutdown are correct. Problems corrected:
 
-Evidence: `docs/verification.log`, `docs/risk_analysis.md`, `tests/test_pump_controller.c`, and `tests/negative_gate.sh`. No Opus sign-off is recorded.
+- **Reset could skip its 500 ms wait.** Two healthy frames 10 s apart were enough. A missed step now restarts the period.
+- A reset input held since before a fault cleared it. A new press is now needed.
+- A run switch already on at power-up started the pump. A new request is now needed.
+- Eight of ten planted faults passed the tests, including ignored high pressure and an ignored watchdog. The gate now catches twenty mutants.
+
+## Remaining limits
+
+Sensor age is reported by the caller, so a sensor repeating an old value is not detected. There is no actuator feedback. No timing, MISRA or medical claim is made.

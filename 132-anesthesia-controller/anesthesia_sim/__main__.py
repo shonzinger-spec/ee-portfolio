@@ -67,6 +67,9 @@ def _write_plot(path: Path, arrays: dict, summary: dict) -> None:
         x = left + (width-left-right) * dropout_start / t[-1]
         end_x = left + (width-left-right) * summary["sensor_dropout_end_s"] / t[-1]
         svg.append(f'<rect x="{x:.1f}" y="{top}" width="{end_x-x:.1f}" height="{height-top-bottom}" fill="#ef4444" opacity="0.16"/>')
+    if summary["sensor_freeze_start_s"] is not None:
+        x = left + (width-left-right) * summary["sensor_freeze_start_s"] / t[-1]
+        svg.append(f'<rect x="{x:.1f}" y="{top}" width="{width-right-x:.1f}" height="{height-top-bottom}" fill="#f59e0b" opacity="0.12"/>')
     svg.extend([f'<text x="{left}" y="{height-19}" fill="#d1d5db" font-family="sans-serif">Time (s)</text>',
         f'<text x="12" y="{height/2}" fill="#60a5fa" font-family="sans-serif" transform="rotate(-90 12,{height/2})">Synthetic BIS</text>',
         f'<text x="{width-205}" y="{top+18}" fill="#34d399" font-family="sans-serif">normalized command</text>',

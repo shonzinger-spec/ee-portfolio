@@ -14,11 +14,11 @@
 
 **Reading the results**
 
-Compare the nominal run with monitor dropout. The preview shows the simulator’s internal index, which can keep changing while the controller lacks a valid reading. The full log also records monitor validity and the supervisor’s response. All quantities are synthetic.
+Compare the nominal run with monitor dropout. The preview shows the simulator’s internal index, which can keep changing while the controller lacks a valid reading. In the freeze case the monitor repeats one value while claiming to be valid, and the supervisor stops the command 0.4 s later. The full log also records monitor validity and the supervisor’s response. All quantities are synthetic.
 
 ## Implementation
 
-An **educational, dimensionless** simulation of a separated controller, synthetic PK/PD plant, delayed BIS-like monitor, and fail-safe supervisor. The goal is to demonstrate software hazard controls under nominal, patient-parameter variation, and stale/invalid-monitor scenarios.
+An **educational, dimensionless** simulation of a separated controller, synthetic PK/PD plant, delayed BIS-like monitor, and fail-safe supervisor. The goal is to demonstrate software hazard controls under nominal, patient-parameter variation, dropped-monitor and frozen-monitor scenarios.
 
 > **This is not clinical software.** It contains no real propofol concentration, dose, or infusion-rate units, uses no patient-derived model, is not validated for anesthesia, and must never be used to set or control a real infusion. BIS-like output is a synthetic observation and is not a complete measure of a patient's state.
 
@@ -38,7 +38,7 @@ python -m anesthesia_sim --scenario examples/nominal.json --output output/nomina
 python -m unittest discover -s tests -v
 ```
 
-The CLI writes JSON, CSV, and an SVG trace. The monitor dropout case demonstrates watchdog-triggered zero command and a latched alarm. Read [model and risk controls](docs/model.md), [risk analysis](docs/risk_analysis.md), [verification](docs/verification.log), and [Opus review requirements](OPUS_REVIEW_REQUIRED.md).
+The CLI writes JSON, CSV, and an SVG trace. The monitor dropout and freeze cases demonstrate a latched zero command. A zero command is not a safe state for a real patient, who could wake; the risk analysis lists this as unmitigated. Read [model and risk controls](docs/model.md), [risk analysis](docs/risk_analysis.md), [verification](docs/verification.log), and the [review record](OPUS_REVIEW_REQUIRED.md).
 
 ## Safety framing
 

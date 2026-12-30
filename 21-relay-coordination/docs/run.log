@@ -1,10 +1,6 @@
-$ date -u
-2026-12-12T22:23:20Z
-$ python --version
-Python 3.13.2
-$ python run_coordination.py
-Matplotlib is building the font cache; this may take a moment.
+$ make -s run # 2026-12-29 21:16 EST, Python 3.13.18, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, Linux
 metric,value,unit
+margin_holds_up_to,6134,A_primary
 fault_scenarios,3,count
 required_margin,0.300,s
 primary_pickup,6.50,A_secondary

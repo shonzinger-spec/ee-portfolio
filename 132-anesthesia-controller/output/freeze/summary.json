@@ -1,0 +1,20 @@
+{
+  "scenario": "synthetic BIS monitor freezes at one value",
+  "target_bis": 65.0,
+  "sensor_dropout_start_s": null,
+  "sensor_dropout_end_s": null,
+  "sensor_freeze_start_s": 4.0,
+  "final_true_bis": 99.64469149861189,
+  "final_central_au": 0.050730198816566194,
+  "final_effect_site_au": 0.07142640466993525,
+  "mean_true_bis_last_2s": 99.59822073809376,
+  "minimum_true_bis": 84.34309248338383,
+  "maximum_command_normalized": 0.6891787042278027,
+  "maximum_command_slew_per_s": 34.458935211390134,
+  "maximum_cumulative_input_au_s": 1.823028172090009,
+  "latched": true,
+  "latch_reason": "BIS reading frozen",
+  "latch_time_s": 4.38,
+  "invalid_monitor_samples": 0,
+  "mean_measured_bis": 96.54376999474539
+}

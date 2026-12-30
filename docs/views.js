@@ -28,7 +28,7 @@ export const views = {
   141: "Height represents synthetic CT values across eight sampled rows of one slice. Gold marks the selected row.",
   160: "The two markers compare incident and reflected waveforms on a schematic line.",
 
-  20: "The left and right panels change color with simulated power from each tracking algorithm.",
+  20: "The left panel follows ordinary P&O and the right panel follows P&O with a peak scan.",
   26: "The winding colors compare copper and core loss across candidate designs. The core shape stays fixed.",
   38: "The two markers represent the in-phase and quadrature signals received across a tube.",
   52: "Indicators compare braking power and the part recovered by the drivetrain.",

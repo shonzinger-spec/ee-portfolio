@@ -68,6 +68,8 @@ typedef struct {
     uint32_t last_step_ms;
     uint32_t reset_stable_since_ms;
     bool reset_timer_active;
+    bool reset_released; /* reset seen off since the fault, so a new press can count */
+    bool run_released;   /* run seen off while idle, so a new request can start the pump */
     bool initialized;
 } PumpController;
 

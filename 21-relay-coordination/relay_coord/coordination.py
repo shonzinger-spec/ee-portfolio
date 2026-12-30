@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from enum import Enum
 from itertools import product
+import math
 
 import numpy as np
 
@@ -24,6 +25,10 @@ class Relay:
     pickup_margin_factor: float = 1.25
 
     def __post_init__(self):
+        if not all(math.isfinite(v) for v in (self.ct_primary_a, self.ct_secondary_a, self.load_current_primary_a,
+                                              self.pickup_margin_factor, *self.pickup_candidates_secondary_a,
+                                              *self.tds_candidates)):
+            raise ValueError("relay data must be finite")
         if min(self.ct_primary_a, self.ct_secondary_a, self.load_current_primary_a,
                self.pickup_margin_factor) <= 0:
             raise ValueError("relay ratings and pickup margin must be positive")
@@ -46,7 +51,7 @@ class FaultCase:
     symmetrical_current_primary_a: float
 
     def __post_init__(self):
-        if self.symmetrical_current_primary_a <= 0:
+        if not math.isfinite(self.symmetrical_current_primary_a) or self.symmetrical_current_primary_a <= 0:
             raise ValueError("symmetrical fault current must be positive")
 
 
@@ -101,20 +106,47 @@ def coordination_matrix(faults, primary, backup, primary_settings,
     return rows
 
 
+def highest_coordinated_current_a(primary, backup, primary_settings, backup_settings,
+                                  start_a, minimum_margin_s=0.30, limit_a=100_000.0):
+    """Largest fault current, from `start_a` up, that still leaves the required margin.
+
+    Both curves flatten as current rises, so the margin shrinks and the settings only hold up
+    to this value. The search walks up in 1 % steps and refines the first failure.
+    """
+    def holds(current):
+        return (operate_time_s(current, backup, backup_settings)
+                - operate_time_s(current, primary, primary_settings)) >= minimum_margin_s
+    if not holds(start_a):
+        raise ValueError("settings do not coordinate at the starting current")
+    low = start_a
+    while holds(low * 1.01):
+        low *= 1.01
+        if low >= limit_a:
+            return limit_a
+    high = low * 1.01
+    for _ in range(40):
+        middle = 0.5 * (low + high)
+        low, high = (middle, high) if holds(middle) else (low, middle)
+    return low
+
+
 def _load_safe_candidates(relay):
     return [value for value in relay.pickup_candidates_secondary_a
             if value + 1e-12 >= relay.minimum_load_safe_pickup_secondary_a]
 
 
-def optimize_settings(faults, primary, backup, minimum_margin_s=0.30):
+def optimize_settings(faults, primary, backup, minimum_margin_s=0.30, minimum_multiple=1.5):
     """Exhaustively minimize primary clearing time over discrete pickup/TDS grids.
 
-    Feasible settings must keep both relays sensitive to every supplied fault,
+    Feasible settings must give both relays at least `minimum_multiple` times pickup at every
+    supplied fault, because trip times grow without limit just above pickup. They must also
     keep pickup above maximum load with the configured margin, and preserve the
     requested main/backup separation at all fault-current points.
     """
     if minimum_margin_s <= 0:
         raise ValueError("coordination margin must be positive")
+    if minimum_multiple <= 1:
+        raise ValueError("minimum pickup multiple must exceed one")
     if not faults:
         raise ValueError("at least one fault case is required")
     primary_pickups = _load_safe_candidates(primary)
@@ -137,7 +169,7 @@ def optimize_settings(faults, primary, backup, minimum_margin_s=0.30):
                                 backup_settings_candidates[0])
                 for f in faults),
         ):
-            if psm_minimum <= 1.0:
+            if psm_minimum < minimum_multiple:
                 break
         else:
             primary_times = np.array([
@@ -146,7 +178,7 @@ def optimize_settings(faults, primary, backup, minimum_margin_s=0.30):
             backup_times = np.array([
                 [operate_time_s(f.symmetrical_current_primary_a, backup, setting)
                  for f in faults] for setting in backup_settings_candidates])
-            # For each primary TDS, choose the least backup TDS meeting margin
+            # For each primary TDS, choose the fastest backup meeting the margin
             # at every fault; then score the primary clearing speed first.
             for p_index, p_setting in enumerate(primary_settings_candidates):
                 feasible_backup = np.flatnonzero(np.all(
@@ -154,7 +186,7 @@ def optimize_settings(faults, primary, backup, minimum_margin_s=0.30):
                     axis=1))
                 if feasible_backup.size == 0:
                     continue
-                b_index = int(feasible_backup[0])
+                b_index = int(feasible_backup[np.argmin(backup_times[feasible_backup].mean(axis=1))])
                 p_average = float(np.mean(primary_times[p_index]))
                 b_average = float(np.mean(backup_times[b_index]))
                 objective = p_average + 1e-3 * b_average
