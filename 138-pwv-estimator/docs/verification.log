@@ -1,9 +1,94 @@
 # Verification record
 
-- Python: `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` — 5/5 tests pass.
-- Adversarial check: `PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh` — pass; bypassing both causal moving-average conditioning steps causes the noisy-case match gate to fail (19 matched vs required 20).
-- CLI artifacts regenerated with the documented low-noise and noisy JSON scenarios.
-- Artifact check: both CSV traces contain 10,000 data rows, both SVGs have complete SVG roots, and summaries report 24/24 and 22/24 matched beats respectively.
-- Low-noise generated case: transit bias +3.649 ms; transit RMSE 3.836 ms.
-- Noisier generated case: transit bias +0.471 ms; transit RMSE 10.260 ms.
-- These are deterministic synthetic simulation checks only. They are not patient validation, diagnostic accuracy, clinical evidence, or a medical-device safety assessment.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m unittest discover -s tests -v
+test_crossing_rejects_bad_requests (test_pwv.InterpolationTests.test_crossing_rejects_bad_requests) ... ok
+test_cubic_is_closer_than_linear_on_a_curve (test_pwv.InterpolationTests.test_cubic_is_closer_than_linear_on_a_curve) ... ok
+test_straight_line_crossing (test_pwv.InterpolationTests.test_straight_line_crossing) ... ok
+test_command_line_output (test_pwv.PipelineTests.test_command_line_output) ... ok
+test_cubic_and_linear_differ_by_far_less_than_the_error (test_pwv.PipelineTests.test_cubic_and_linear_differ_by_far_less_than_the_error) ... ok
+test_every_supported_heart_rate (test_pwv.PipelineTests.test_every_supported_heart_rate) ... ok
+test_filter_length_follows_the_sample_rate (test_pwv.PipelineTests.test_filter_length_follows_the_sample_rate) ... ok
+test_low_noise (test_pwv.PipelineTests.test_low_noise) ... ok
+test_no_result_without_matching_pulses (test_pwv.PipelineTests.test_no_result_without_matching_pulses) ... ok
+test_noisy_over_many_records (test_pwv.PipelineTests.test_noisy_over_many_records) ... ok
+test_settings_outside_the_method_are_refused (test_pwv.PipelineTests.test_settings_outside_the_method_are_refused) ... ok
+test_short_and_long_delays (test_pwv.PipelineTests.test_short_and_long_delays) ... ok
+test_velocity_is_path_over_mean_delay (test_pwv.PipelineTests.test_velocity_is_path_over_mean_delay) ... ok
+test_beat_period (test_pwv.StageTests.test_beat_period) ... ok
+test_foot_is_the_ten_percent_point (test_pwv.StageTests.test_foot_is_the_ten_percent_point) ... ok
+test_moving_average_is_causal (test_pwv.StageTests.test_moving_average_is_causal) ... ok
+test_pairing (test_pwv.StageTests.test_pairing) ... ok
+test_spike_before_the_pulse_is_not_its_foot (test_pwv.StageTests.test_spike_before_the_pulse_is_not_its_foot) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests
+
+OK
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT foot searched forward
+CAUGHT foot threshold moved
+CAUGHT no smoothing
+CAUGHT filter length fixed in samples
+CAUGHT smoothing uses later samples
+CAUGHT fixed peak spacing
+CAUGHT noise accepted as pulses
+CAUGHT double period accepted
+CAUGHT too-fast rate accepted
+CAUGHT sites with different rates accepted
+CAUGHT pairing limit removed
+CAUGHT last distal beat taken
+CAUGHT velocity averaged beat by beat
+CAUGHT bias sign reversed
+CAUGHT cubic term removed
+CAUGHT fast heart rates accepted
+CAUGHT ambiguous delay accepted
+CAUGHT nonfinite settings accepted
+PASS: 18/18 mutants caught
+exit 0
+
+$ python3 -m pwv --scenario examples/low_noise.json --output output/low_noise
+{
+  "scenario": "synthetic synchronized pulse waveforms \u2014 low noise",
+  "sample_rate_hz": 500.0,
+  "upsample_factor": 16,
+  "upsampled_time_resolution_us": 125.0,
+  "synthetic_path_length_m": 0.55,
+  "truth_transit_time_s": 0.18,
+  "beat_period_s": 0.834,
+  "proximal_peak_count": 24,
+  "distal_peak_count": 24,
+  "matched_pulse_count": 24,
+  "truth_beat_count": 24,
+  "mean_transit_time_s": 0.1837807508967911,
+  "transit_bias_ms": 3.7807508967911128,
+  "transit_rmse_ms": 3.9644672635189533,
+  "synthetic_velocity_m_s": 2.9926964457168475,
+  "linear_sample_transit_rmse_ms": 3.979939685713271
+}
+exit 0
+
+$ python3 -m pwv --scenario examples/noisy_synchronized.json --output output/noisy
+{
+  "scenario": "synthetic synchronized pulse waveforms \u2014 noisy",
+  "sample_rate_hz": 500.0,
+  "upsample_factor": 16,
+  "upsampled_time_resolution_us": 125.0,
+  "synthetic_path_length_m": 0.55,
+  "truth_transit_time_s": 0.18,
+  "beat_period_s": 0.834,
+  "proximal_peak_count": 24,
+  "distal_peak_count": 24,
+  "matched_pulse_count": 22,
+  "truth_beat_count": 24,
+  "mean_transit_time_s": 0.18485186595197875,
+  "transit_bias_ms": 4.851865951978756,
+  "transit_rmse_ms": 5.373657893099684,
+  "synthetic_velocity_m_s": 2.975355413198157,
+  "linear_sample_transit_rmse_ms": 5.311438298821664
+}
+exit 0
+

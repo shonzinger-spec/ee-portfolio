@@ -1,17 +1,68 @@
-Prompt 70 local verification (Python 3)
-=======================================
+# Verification record
 
-Commands:
-  python3 -m unittest discover -s tests -v
-  sh tests/negative_gate.sh
-  python3 -m groundgrid --out output
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-Results:
-  Unit tests: PASS (5 tests)
-  Published 50 kg tolerance example (soil 60 Ω·m, surface 3000 Ω·m, 76 mm layer, 0.5 s): Cs 0.6355, touch 634 V, step 2042 V (rounded standard example)
-  Negative tolerance-factor mutant: PASS (mutant rejected in isolated temporary copy)
-  Default screening profile: 1271 surface points on a 1 m grid
-  Default assumed GPR: 44.226 kV; estimated touch maximum: 17.868 kV; estimated step maximum: 3.840 kV
-  Outputs: output/surface_profile.csv, output/summary.csv, output/grounding_map.svg
+$ python3 -m unittest discover -s tests -v
+test_exported_files_match_the_model (test_model.GroundGridTests.test_exported_files_match_the_model) ... ok
+test_far_potential_is_that_of_one_point (test_model.GroundGridTests.test_far_potential_is_that_of_one_point) ... ok
+test_ieee80_50kg_published_tolerance_example (test_model.GroundGridTests.test_ieee80_50kg_published_tolerance_example) ... ok
+test_invalid_settings_rejected (test_model.GroundGridTests.test_invalid_settings_rejected) ... ok
+test_layer_average_by_hand (test_model.GroundGridTests.test_layer_average_by_hand) ... ok
+test_map_spacing_does_not_hide_the_step_voltage (test_model.GroundGridTests.test_map_spacing_does_not_hide_the_step_voltage) ... ok
+test_points_limited_to_gpr_are_counted (test_model.GroundGridTests.test_points_limited_to_gpr_are_counted) ... ok
+test_resistance_and_grid_current_by_hand (test_model.GroundGridTests.test_resistance_and_grid_current_by_hand) ... ok
+test_rods_are_on_the_perimeter_and_reach_down (test_model.GroundGridTests.test_rods_are_on_the_perimeter_and_reach_down) ... ok
+test_surface_factor_uses_the_soil_under_the_surface_layer (test_model.GroundGridTests.test_surface_factor_uses_the_soil_under_the_surface_layer) ... ok
+test_surface_potential_matches_a_line_source (test_model.GroundGridTests.test_surface_potential_matches_a_line_source) ... ok
+test_symmetric_grid_gives_a_symmetric_map (test_model.GroundGridTests.test_symmetric_grid_gives_a_symmetric_map) ... ok
+test_tolerable_voltage_follows_weight_and_duration (test_model.GroundGridTests.test_tolerable_voltage_follows_weight_and_duration) ... ok
+test_touch_and_step_definitions (test_model.GroundGridTests.test_touch_and_step_definitions) ... ok
+test_worst_locations_are_outside_the_grid (test_model.GroundGridTests.test_worst_locations_are_outside_the_grid) ... ok
 
-These are outputs of the simplified, non-compliant screening method described in docs/model.md. They are not valid to approve or reject a real grounding design.
+----------------------------------------------------------------------
+Ran 15 tests
+
+OK
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT fault duration ignored
+CAUGHT 70 kg constant wrong
+CAUGHT averaged soil under the surface layer
+CAUGHT potential doubled
+CAUGHT depth ignored
+CAUGHT layers not averaged
+CAUGHT decrement factor ignored
+CAUGHT rods left out of the buried length
+CAUGHT rods along one edge
+CAUGHT rods at grid depth
+CAUGHT step only along the axes
+CAUGHT step voltage missing
+CAUGHT touch only inside the grid
+CAUGHT touch off the corners missed
+CAUGHT map stops short of the far edge
+CAUGHT clipped points not counted
+CAUGHT infinite settings accepted
+CAUGHT any fault duration accepted
+PASS: 18/18 mutants caught
+exit 0
+
+$ python3 -m groundgrid --out output
+effective_soil_resistivity_ohm_m: 208.333
+grid_resistance_estimate_ohm: 2.94841
+grid_current_a: 15000
+ground_potential_rise_v: 44226.2
+surface_layer_factor_cs: 0.640496
+tolerable_touch_50_or_70kg_v: 636.875
+tolerable_step_50_or_70kg_v: 2055.35
+estimated_max_touch_v: 19898.8
+estimated_max_step_v: 3378.94
+touch_limit_ratio: 31.2445
+step_limit_ratio: 1.64397
+touch_worst_x_m: 40.7071
+touch_worst_y_m: -0.707107
+step_worst_x_m: 5
+step_worst_y_m: 30
+map_points_limited_to_gpr: 55
+exit 0
+

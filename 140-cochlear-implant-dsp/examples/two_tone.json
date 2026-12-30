@@ -8,9 +8,9 @@
     "selected_channels": 6,
     "min_frequency_hz": 250.0,
     "max_frequency_hz": 7500.0,
-    "level_reference": 0.08,
+    "level_reference": 0.25,
     "compression_k": 40.0,
-    "noise_floor": 1e-7,
+    "noise_floor": 0.005,
     "event_slot_s": 0.00005
   },
   "audio": {

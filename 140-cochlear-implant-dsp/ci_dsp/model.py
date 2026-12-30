@@ -19,12 +19,15 @@ class Config:
     selected_channels: int = 6
     min_frequency_hz: float = 250.0
     max_frequency_hz: float = 7_500.0
-    level_reference: float = 0.08
+    level_reference: float = 0.25  # band RMS that maps to level 1
     compression_k: float = 40.0
-    noise_floor: float = 1e-7
+    noise_floor: float = 0.005  # band RMS below which a band counts as silent
     event_slot_s: float = 50e-6
 
     def __post_init__(self) -> None:
+        counts = (self.sample_rate_hz, self.frame_length, self.hop_length, self.channels, self.selected_channels)
+        if any(isinstance(v, bool) or not isinstance(v, int) for v in counts):
+            raise ValueError("sample rate, lengths, and channel counts must be whole numbers")
         vals = (self.min_frequency_hz, self.max_frequency_hz, self.level_reference,
                 self.compression_k, self.noise_floor, self.event_slot_s)
         if not np.isfinite(vals).all():
@@ -41,6 +44,9 @@ class Config:
             raise ValueError("level reference and compression must be positive; floor nonnegative")
         if self.event_slot_s <= 0 or self.selected_channels * self.event_slot_s >= self.hop_length / self.sample_rate_hz:
             raise ValueError("selected abstract events must fit within one frame hop")
+        silent = [i for i, bins in enumerate(_band_bins(self)) if not bins.any()]
+        if silent:
+            raise ValueError(f"no FFT bin falls in band {silent}: use fewer channels or a longer frame")
 
 
 @dataclass(frozen=True)
@@ -76,6 +82,15 @@ def _edges(cfg: Config) -> np.ndarray:
     return edges
 
 
+def _band_bins(cfg: Config) -> list[np.ndarray]:
+    """FFT bins belonging to each band; every bin in range belongs to exactly one."""
+    freqs = np.fft.rfftfreq(cfg.frame_length, 1 / cfg.sample_rate_hz)
+    edges = _edges(cfg)
+    bands = [(freqs >= low) & (freqs < high) for low, high in zip(edges[:-1], edges[1:])]
+    bands[-1] |= freqs == edges[-1]
+    return bands
+
+
 def process_audio(signal: np.ndarray, cfg: Config = Config()) -> dict[str, Any]:
     """Analyze full causal frames and emit abstract channel events only."""
     x = np.asarray(signal, dtype=float)
@@ -84,7 +99,9 @@ def process_audio(signal: np.ndarray, cfg: Config = Config()) -> dict[str, Any]:
     if np.max(np.abs(x)) > 1.0:
         raise ValueError("normalized synthetic audio must have peak magnitude <= 1")
     window = np.hanning(cfg.frame_length)
-    freqs = np.fft.rfftfreq(cfg.frame_length, 1 / cfg.sample_rate_hz)
+    # One-sided scaling: a band's envelope is the RMS value of the sound inside it.
+    scale = 2 / (cfg.frame_length * float(np.sum(window ** 2)))
+    bands = _band_bins(cfg)
     edges = _edges(cfg)
     frame_starts = np.arange(0, len(x) - cfg.frame_length + 1, cfg.hop_length)
     envelopes = np.zeros((len(frame_starts), cfg.channels), dtype=float)
@@ -94,13 +111,9 @@ def process_audio(signal: np.ndarray, cfg: Config = Config()) -> dict[str, Any]:
 
     for frame_i, start in enumerate(frame_starts):
         frame = x[start:start + cfg.frame_length]
-        spectrum = np.abs(np.fft.rfft(frame * window)) / max(float(window.sum()), 1e-12)
-        for channel in range(cfg.channels):
-            bins = (freqs >= edges[channel]) & (freqs < edges[channel + 1])
-            if channel == cfg.channels - 1:
-                bins |= freqs == edges[-1]
-            if np.any(bins):
-                envelopes[frame_i, channel] = float(np.sqrt(np.mean(spectrum[bins] ** 2)))
+        power = scale * np.abs(np.fft.rfft(frame * window)) ** 2
+        # Add the power across the band. Averaging it would understate the wide, high bands.
+        envelopes[frame_i] = [np.sqrt(power[bins].sum()) for bins in bands]
 
         eligible = np.flatnonzero(envelopes[frame_i] > cfg.noise_floor)
         ranked = sorted(eligible.tolist(), key=lambda i: (-envelopes[frame_i, i], i))

@@ -6,9 +6,9 @@ The simulator follows a common research-level signal-processing decomposition: s
 
 1. Generate one deterministic 16 kHz mono signal from modulated tones plus seeded Gaussian noise. It contains no speech or recorded biological data.
 2. Analyze overlapping 256-sample Hann-windowed frames every 128 samples. The frame-end timestamp denotes when a complete frame is available.
-3. Divide the configured 250–7500 Hz range into 12 logarithmically spaced bands. Compute the RMS of one-sided FFT magnitudes in each band as a simple envelope proxy.
-4. Select up to six eligible bands by descending envelope with channel index as a deterministic tie-break. Output order is ascending channel index for stable scheduling.
-5. Map each selected envelope through a bounded logarithmic curve into an abstract [0, 1] level. This level has no current or charge units and no patient fitting.
+3. Divide the configured 250–7500 Hz range into 12 logarithmically spaced bands. Every band must contain at least one FFT bin. Add the one-sided power of the bins in each band; the square root is the RMS value of the sound in that band, whatever the band's width.
+4. Ignore bands below 0.005 RMS. Select up to six of the rest by descending envelope with channel index as a deterministic tie-break. Output order is ascending channel index for stable scheduling.
+5. Map each selected envelope through a bounded logarithmic curve into an abstract [0, 1] level, reaching 1 at 0.25 RMS. This level has no current or charge units and no patient fitting.
 6. Emit non-overlapping abstract event records separated by a configurable slot interval. These are data records for inspection only; they do not encode implant pulses.
 
 ## Deliberate omissions
