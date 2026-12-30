@@ -1,19 +1,24 @@
 {
   "scenario": "synthetic lower fetal amplitude and higher mixture noise",
+  "status": "NO_RELIABLE_FETAL_BEAT",
+  "fetal_rate_bpm": null,
+  "fetal_beat_regularity": 0.19779688542135268,
+  "minimum_beat_regularity": 0.25,
+  "lms_applied": false,
   "sample_rate_hz": 500.0,
   "duration_s": 20.0,
   "abdominal_channel_count": 4,
   "ica_converged": true,
-  "ica_iterations": 4,
-  "ica_convergence_delta": 1.1719162307244346e-09,
+  "ica_iterations": 5,
+  "ica_convergence_delta": 4.898634831107529e-10,
   "maternal_component_index": 1,
   "maternal_reference_component_correlations": [
-    0.01369515716761223,
-    -0.9056958019855275
+    0.0036897262403944946,
+    0.983955511729211
   ],
-  "fetal_source_truth_correlation": 0.1872787282271745,
-  "maternal_reference_correlation_before_lms": 0.01369515716761223,
-  "maternal_reference_correlation_after_lms": 0.007550003201920588,
+  "fetal_source_truth_correlation": 0.365855862075728,
+  "maternal_reference_correlation_before_lms": 0.0036897262403944946,
+  "maternal_reference_correlation_after_lms": 0.0036897262403944946,
   "raw_lead_qrs_metrics": {
     "true_positive": 6,
     "false_positive": 20,
@@ -23,12 +28,12 @@
     "f1": 0.16216216216216217
   },
   "separated_qrs_metrics": {
-    "true_positive": 15,
-    "false_positive": 18,
-    "false_negative": 33,
-    "precision": 0.45454545454545453,
-    "recall": 0.3125,
-    "f1": 0.3703703703703703
+    "true_positive": 20,
+    "false_positive": 6,
+    "false_negative": 28,
+    "precision": 0.7692307692307693,
+    "recall": 0.4166666666666667,
+    "f1": 0.5405405405405406
   },
   "fetal_beats_truth_count": 48
 }

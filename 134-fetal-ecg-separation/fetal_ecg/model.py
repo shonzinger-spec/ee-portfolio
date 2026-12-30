@@ -89,6 +89,58 @@ def generate_signals(cfg: Config) -> dict[str, np.ndarray]:
             "abdominal_mix": mix, "maternal_reference": maternal_reference}
 
 
+def bandpass(signals: np.ndarray, sample_rate_hz: float, low_hz: float = 8.0, high_hz: float = 30.0) -> np.ndarray:
+    """Zero-phase 0.3 s windowed-sinc filter that keeps QRS energy and removes wander and noise."""
+    x = np.asarray(signals, dtype=float)
+    half = int(round(0.15 * sample_rate_hz))
+    if x.shape[0] <= 2 * half or not 0 < low_hz < high_hz < sample_rate_hz / 2:
+        raise ValueError("band-pass needs a longer record or a valid pass band")
+    k = np.arange(-half, half + 1)
+
+    def lowpass(cutoff: float) -> np.ndarray:
+        h = np.sinc(2 * cutoff / sample_rate_hz * k) * np.hamming(len(k))
+        return h / h.sum()
+    taps = lowpass(high_hz) - lowpass(low_hz)
+    columns = x[:, None] if x.ndim == 1 else x
+    out = np.column_stack([np.convolve(np.pad(c, half, mode="reflect"), taps, "valid") for c in columns.T])
+    return out[:, 0] if x.ndim == 1 else out
+
+
+def beat_regularity(signal: np.ndarray, sample_rate_hz: float) -> tuple[float, float]:
+    """Strongest repetition of QRS-like energy between 100 and 250 bpm: (score, rate in bpm).
+
+    The score is the autocorrelation of a clipped energy envelope: near one for a steady
+    beat and near zero for noise. It uses no knowledge of the true beats.
+    """
+    x = np.asarray(signal, dtype=float)
+    if np.std(x) == 0:
+        return 0.0, 0.0
+    window = np.hanning(max(3, int(round(0.05 * sample_rate_hz))))
+    energy = np.convolve(np.minimum(np.abs(x) / np.std(x), 4.0) ** 2, window, "same")
+    energy -= energy.mean()
+    n = len(energy)
+    spectrum = np.fft.rfft(energy, 2 * n)
+    acf = np.fft.irfft(np.abs(spectrum) ** 2)[:n] / np.arange(n, 0, -1)
+    first, last = int(60 / 250 * sample_rate_hz), int(np.ceil(60 / 100 * sample_rate_hz))
+    if acf[0] <= 0 or last >= n:
+        return 0.0, 0.0
+    # A steady beat also repeats at two and three periods. Take the shortest strong repetition,
+    # or a fast rate would be reported as half its value.
+    search = np.arange(first, last + 1)
+    peaks = search[(acf[search] >= acf[search - 1]) & (acf[search] >= acf[search + 1])]
+    if not len(peaks) or np.max(acf[peaks]) <= 0:
+        return 0.0, 0.0
+    lag = int(peaks[acf[peaks] >= 0.7 * np.max(acf[peaks])][0])
+    return float(acf[lag] / acf[0]), 60 * sample_rate_hz / lag
+
+
+# Set from records with no fetal signal, which score at most 0.13; see tests.
+MIN_REGULARITY = 0.25
+MIN_REFERENCE_CORRELATION = 0.5
+# The adaptive filter adds a little noise, so it runs only if maternal signal is left over.
+LMS_USEFUL_CORRELATION = 0.05
+
+
 def _symmetric_decorrelation(weights: np.ndarray) -> np.ndarray:
     eigvals, eigvecs = np.linalg.eigh(weights @ weights.T)
     if np.min(eigvals) <= 1e-12:
@@ -159,7 +211,7 @@ def _corr(a: np.ndarray, b: np.ndarray) -> float:
     return float(np.corrcoef(a, b)[0, 1])
 
 
-def detect_qrs(signal: np.ndarray, sample_rate_hz: float, *, refractory_s: float = .30) -> np.ndarray:
+def detect_qrs(signal: np.ndarray, sample_rate_hz: float, *, refractory_s: float = .24) -> np.ndarray:
     """Offline peak finder using robust amplitude threshold and refractory interval."""
     x = np.abs(np.asarray(signal, dtype=float))
     if x.ndim != 1 or len(x) < 3 or not np.isfinite(x).all():
@@ -200,15 +252,19 @@ def run_pipeline(scenario: Scenario) -> dict[str, Any]:
     cfg = scenario.config
     signals = generate_signals(cfg)
     abdominal = signals["abdominal_mix"]
-    ica_sources, ica_info = fastica(abdominal, seed=cfg.rng_seed)
-    ref = signals["maternal_reference"]
+    filtered = bandpass(abdominal, cfg.sample_rate_hz)
+    ica_sources, ica_info = fastica(filtered, seed=cfg.rng_seed)
+    ref = bandpass(signals["maternal_reference"], cfg.sample_rate_hz)
     ref_corr = [_corr(ica_sources[:, k], ref) for k in range(ica_sources.shape[1])]
     maternal_index = int(np.argmax(np.abs(ref_corr)))
     fetal_index = 1 - maternal_index
     maternal_component = ica_sources[:, maternal_index]
     fetal_component = ica_sources[:, fetal_index]
-    fetal_refined, lms_estimate = nlms_cancel(fetal_component, ref,
-                                              cfg.lms_taps, cfg.lms_mu)
+    lms_applied = abs(ref_corr[fetal_index]) > LMS_USEFUL_CORRELATION
+    if lms_applied:
+        fetal_refined, lms_estimate = nlms_cancel(fetal_component, ref, cfg.lms_taps, cfg.lms_mu)
+    else:
+        fetal_refined, lms_estimate = fetal_component.copy(), np.zeros_like(fetal_component)
     # ICA sign is arbitrary; orient toward positive-skew R-wave morphology without truth labels.
     fetal_truth = signals["fetal_truth"]
     centered = fetal_refined - np.mean(fetal_refined)
@@ -217,7 +273,17 @@ def run_pipeline(scenario: Scenario) -> dict[str, Any]:
         fetal_refined = -fetal_refined
         fetal_component = -fetal_component
         lms_estimate = -lms_estimate
-    single_mix = abdominal[:, 0]
+    regularity, rate_bpm = beat_regularity(fetal_refined, cfg.sample_rate_hz)
+    reference_ok = abs(ref_corr[maternal_index]) >= MIN_REFERENCE_CORRELATION
+    if not reference_ok:
+        status = "NO_MATERNAL_REFERENCE"
+    elif not ica_info["converged"]:
+        status = "SEPARATION_FAILED"
+    elif regularity < MIN_REGULARITY:
+        status = "NO_RELIABLE_FETAL_BEAT"
+    else:
+        status = "OK"
+    single_mix = filtered[:, 0]
     raw_reference_scaled = single_mix / max(np.std(single_mix), 1e-12)
     clean_scaled = fetal_refined / max(np.std(fetal_refined), 1e-12)
     raw_peaks = signals["time_s"][detect_qrs(raw_reference_scaled, cfg.sample_rate_hz)]
@@ -229,6 +295,11 @@ def run_pipeline(scenario: Scenario) -> dict[str, Any]:
     maternal_corr_after = abs(_corr(fetal_refined, ref))
     return {
         "scenario": scenario.name,
+        "status": status,
+        "fetal_rate_bpm": rate_bpm if status == "OK" else None,
+        "fetal_beat_regularity": regularity,
+        "minimum_beat_regularity": MIN_REGULARITY,
+        "lms_applied": lms_applied,
         "sample_rate_hz": cfg.sample_rate_hz,
         "duration_s": cfg.duration_s,
         "abdominal_channel_count": cfg.abdominal_channels,

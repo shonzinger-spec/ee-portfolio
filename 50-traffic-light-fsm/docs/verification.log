@@ -1,8 +1,41 @@
-$ iverilog -V | head -1 # 2026-12-12
-Icarus Verilog version 11.0 (stable) ()
-$ ./scripts/run_tests.sh # 2026-12-12
-PASS: normal cycle, emergency preemption, yellow/all-red buffers, priority and interlock
-$ ./tests/negative_gate.sh # 2026-12-12
-PASS: intersection test rejected the conflicting-green mutant
-Synthesis: not run; yosys is not installed in this environment.
+Verification evidence (30 December 2026, Linux)
+
+Icarus Verilog version 12.0 (stable) (); Yosys 0.33 (
+
+$ ./scripts/run_tests.sh
+PASS: 275073 traffic-light checks
+./tb/tb_traffic_light_fsm.v:186: $finish called at 768846000 (1ps)
 exit code 0
+
+$ ./tests/negative_gate.sh
+CAUGHT conflicting green -> one approach is always red at t=97000
+CAUGHT reset starts green -> all red during reset at t=28000
+CAUGHT no clearance after reset -> junction clears after reset before the first green at t=58000
+CAUGHT NS yellow cut short -> NS yellow length at t=147000
+CAUGHT EW yellow cut short -> EW yellow length at t=317000
+CAUGHT all red cut short -> junction clears after reset before the first green at t=88000
+CAUGHT NS yellow skipped -> NS lamp order at t=137000
+CAUGHT emergency ignores minimum NS green -> NS minimum green at t=10027000
+CAUGHT emergency ignores minimum EW green -> EW minimum green at t=12577000
+CAUGHT short NS emergency ignores minimum green -> NS minimum green at t=9027000
+CAUGHT NS green never ends -> every approach is served in bounded time at t=1557000
+CAUGHT EW green never ends -> every approach is served in bounded time at t=1677000
+CAUGHT EW emergency wins a tie -> NS has priority at a tie at t=928000
+CAUGHT NS request does not extend its green -> NS request extends its green at t=1378000
+CAUGHT stuck NS request holds forever -> every approach is served in bounded time at t=2767000
+CAUGHT stuck EW request holds forever -> every approach is served in bounded time at t=3487000
+CAUGHT stuck flag never clears -> releasing the input clears the stuck flag at t=2398000
+CAUGHT lamp mismatch still lit -> upset register shows all red at once at t=4649000
+CAUGHT lamp fault not latched -> lamp fault holds all red until reset at t=5058000
+CAUGHT phase upset not noticed -> lamp fault holds all red until reset at t=5578000
+CAUGHT 16-bit timer -> a green longer than 16 bits ends at t=111485000
+CAUGHT zero-length yellow freezes -> zero-length settings still cycle at t=768846000
+CAUGHT same axis twice -> every approach is served in bounded time at t=1557000
+PASS: 23/23 mutants caught
+exit code 0
+
+$ yosys -q -p 'read_verilog rtl/*.v; synth_ice40 -top traffic_light_fsm; check -assert' && echo synthesizes
+synthesizes
+exit code 0
+
+These are software checks of an educational model. They are not hardware or safety evidence.

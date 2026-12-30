@@ -35,7 +35,11 @@ class BatteryConfig:
     temperature_factor: float = 1.10
     design_margin_factor: float = 1.10
     peukert_exponent: float = 1.20
-    min_capacity_rate_s: float = 60.0
+    # Highest current per rated (8 h) ampere-hour, for any duration down to an instant.
+    # Peukert's law alone would allow about 21 A/Ah for one minute.
+    max_rate_a_per_ah: float = 1.2
+    # Resistances of a cell of the reference capacity. A larger cell has proportionally less.
+    resistance_reference_ah: float = 250.0
     cell_resistance_ohm: float = 0.0004
     cell_polarization_resistance_ohm: float = 0.0002
     cold_resistance_factor: float = 1.30
@@ -65,17 +69,22 @@ def validate(config: BatteryConfig, steps: tuple[LoadStep, ...]) -> None:
     scalars = (
         "bus_nominal_v", "cell_full_voltage_v", "cell_min_voltage_v", "discharge_duration_h",
         "aging_factor", "temperature_factor", "design_margin_factor", "peukert_exponent",
-        "min_capacity_rate_s", "cell_resistance_ohm", "cell_polarization_resistance_ohm",
+        "max_rate_a_per_ah", "resistance_reference_ah", "cell_resistance_ohm", "cell_polarization_resistance_ohm",
         "cold_resistance_factor", "cable_resistance_ohm", "polarization_tau_s", "bus_capacitance_f",
         "simulation_step_s", "initial_soc",
     )
     if any(not math.isfinite(getattr(config, key)) for key in scalars):
         raise ValueError("all battery model parameters must be finite")
+    if isinstance(config.cell_count, bool) or not isinstance(config.cell_count, int):
+        raise ValueError("cell_count must be an integer")
     if config.bus_nominal_v <= 0 or config.cell_count < 1:
         raise ValueError("bus voltage and cell count must be positive")
+    for name in ("aging_factor", "temperature_factor", "design_margin_factor", "peukert_exponent", "cold_resistance_factor"):
+        if getattr(config, name) < 1:
+            raise ValueError(f"{name} must be at least one; it may not reduce the requirement")
     if not 0 < config.cell_min_voltage_v < config.cell_full_voltage_v:
         raise ValueError("cell voltage limits are invalid")
-    for name in ("aging_factor", "temperature_factor", "design_margin_factor", "peukert_exponent", "min_capacity_rate_s", "polarization_tau_s", "bus_capacitance_f", "simulation_step_s", "cold_resistance_factor"):
+    for name in ("max_rate_a_per_ah", "resistance_reference_ah", "polarization_tau_s", "bus_capacitance_f", "simulation_step_s"):
         if getattr(config, name) <= 0:
             raise ValueError(f"{name} must be positive")
     if config.discharge_duration_h <= 0:
@@ -110,11 +119,14 @@ def validate(config: BatteryConfig, steps: tuple[LoadStep, ...]) -> None:
 
 
 def rate_capacity_factor_h(time_s: float, config: BatteryConfig) -> float:
-    """Return a synthetic 8-hour-rated capacity factor K(t), in hours."""
+    """Rated (8 h) ampere-hours needed per ampere held for this time, in hours.
+
+    Peukert's law, but never less than the highest current the cell can deliver requires.
+    """
     if time_s <= 0:
         return 0.0
-    t_h = max(time_s, config.min_capacity_rate_s) / 3600.0
-    return 8.0 * (t_h / 8.0) ** (1.0 / config.peukert_exponent)
+    peukert_h = 8.0 * (time_s / 3600.0 / 8.0) ** (1.0 / config.peukert_exponent)
+    return max(peukert_h, 1.0 / config.max_rate_a_per_ah)
 
 
 def size_battery(config: BatteryConfig, steps: tuple[LoadStep, ...]) -> dict[str, Any]:
@@ -138,7 +150,7 @@ def size_battery(config: BatteryConfig, steps: tuple[LoadStep, ...]) -> dict[str
         required = max(0.0, sum(item["capacity_contribution_ah"] for item in contributions))
         section_results.append({"section_end_s": end_s, "uncorrected_capacity_ah": required, "contributions": contributions})
     limiting = max(section_results, key=lambda item: item["uncorrected_capacity_ah"])
-    correction = config.aging_factor * config.temperature_factor * config.design_margin_factor
+    correction = config.aging_factor * config.temperature_factor * config.design_margin_factor / config.initial_soc
     required_rated = limiting["uncorrected_capacity_ah"] * correction
     selected = next((capacity for capacity in config.candidate_capacity_ah if capacity >= required_rated), None)
     if selected is None:
@@ -150,10 +162,11 @@ def size_battery(config: BatteryConfig, steps: tuple[LoadStep, ...]) -> dict[str
             "aging": config.aging_factor,
             "temperature": config.temperature_factor,
             "design_margin": config.design_margin_factor,
+            "initial_charge": 1.0 / config.initial_soc,
             "combined": correction,
         },
         "required_rated_capacity_ah": required_rated,
-        "selected_candidate_capacity_ah": selected,
+        "capacity_based_candidate_ah": selected,
         "limiting_section_end_s": limiting["section_end_s"],
         "section_results": section_results,
     }
@@ -170,8 +183,10 @@ def simulate_bus(config: BatteryConfig, steps: tuple[LoadStep, ...], selected_ca
     effective_capacity_ah = selected_capacity_ah / (config.aging_factor * config.temperature_factor)
     soc = config.initial_soc
     polarization_v = 0.0
-    cell_r_total = config.cell_count * config.cell_resistance_ohm * config.aging_factor * config.cold_resistance_factor
-    polarization_r = config.cell_count * config.cell_polarization_resistance_ohm * config.aging_factor * config.cold_resistance_factor
+    string_factor = (config.cell_count * config.aging_factor * config.cold_resistance_factor
+                     * config.resistance_reference_ah / selected_capacity_ah)
+    cell_r_total = config.cell_resistance_ohm * string_factor
+    polarization_r = config.cell_polarization_resistance_ohm * string_factor
     bus_tau_s = max(config.cable_resistance_ohm * config.bus_capacitance_f, dt)
     bus_v = config.cell_count * config.cell_full_voltage_v
     rows = []
@@ -208,7 +223,7 @@ def simulate_bus(config: BatteryConfig, steps: tuple[LoadStep, ...], selected_ca
         "minimum_bus_voltage_time_s": min_bus["time_s"],
         "minimum_system_voltage_v": config.cell_count * config.cell_min_voltage_v,
         "nominal_system_voltage_v": config.bus_nominal_v,
-        "voltage_screen_pass": min_bus["bus_voltage_v"] >= config.cell_count * config.cell_min_voltage_v,
+        "voltage_screen_pass": bool(min_bus["bus_voltage_v"] >= config.cell_count * config.cell_min_voltage_v and soc > 0),
         "peak_load_current_a": max(row["load_current_a"] for row in rows),
         "peak_transient_bus_sag_v": max(config.cell_count * config.cell_full_voltage_v - row["bus_voltage_v"] for row in rows),
         "simulated_sample_count": len(rows),
@@ -226,7 +241,23 @@ def run_case(config: BatteryConfig | None = None, steps: tuple[LoadStep, ...] | 
     cfg = config or BatteryConfig()
     duty = steps or default_duty()
     sizing = size_battery(cfg, duty)
-    rows, transient = simulate_bus(cfg, duty, sizing["selected_candidate_capacity_ah"])
+    # The capacity calculation says nothing about voltage. Take the smallest candidate that
+    # has the capacity and also keeps the bus above the minimum.
+    checks = []
+    for capacity in (c for c in cfg.candidate_capacity_ah if c >= sizing["capacity_based_candidate_ah"]):
+        rows, transient = simulate_bus(cfg, duty, capacity)
+        checks.append({"capacity_ah": capacity, "minimum_bus_voltage_v": transient["minimum_bus_voltage_v"],
+                       "voltage_screen_pass": transient["voltage_screen_pass"]})
+        if transient["voltage_screen_pass"]:
+            break
+    else:
+        raise ValueError(
+            f"no listed candidate keeps the bus above {cfg.cell_count * cfg.cell_min_voltage_v:.1f} V; "
+            f"the largest, {capacity:g} Ah, reaches {transient['minimum_bus_voltage_v']:.1f} V "
+            f"(the cable alone drops {transient['peak_load_current_a'] * cfg.cable_resistance_ohm:.1f} V at peak load)")
+    sizing["voltage_checks"] = checks
+    sizing["selected_candidate_capacity_ah"] = capacity
+    sizing["selection_set_by"] = "capacity" if len(checks) == 1 else "voltage"
     return rows, {"parameters": asdict(cfg), "load_steps": [asdict(step) for step in duty], "sizing": sizing, "transient": transient}
 
 
@@ -261,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(str(exc))
     sizing = summary["sizing"]
     transient = summary["transient"]
-    print(f"screened C8 requirement={sizing['required_rated_capacity_ah']:.1f} Ah; selected candidate={sizing['selected_candidate_capacity_ah']:.0f} Ah")
+    print(f"screened C8 requirement={sizing['required_rated_capacity_ah']:.1f} Ah; selected candidate={sizing['selected_candidate_capacity_ah']:.0f} Ah (set by {sizing['selection_set_by']})")
     print(f"minimum modeled bus voltage={transient['minimum_bus_voltage_v']:.2f} V at {transient['minimum_bus_voltage_time_s']/3600:.3f} h; screen={'PASS' if transient['voltage_screen_pass'] else 'FAIL'}")
     print(f"Wrote {args.out / 'transient.csv'}, {args.out / 'summary.json'}, {args.out / 'bus_voltage.svg'}")
     return 0

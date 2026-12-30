@@ -1,34 +1,39 @@
 {
   "scenario": "synthetic abdominal ECG with high maternal crosstalk",
+  "status": "OK",
+  "fetal_rate_bpm": 140.18691588785046,
+  "fetal_beat_regularity": 0.9016247719512853,
+  "minimum_beat_regularity": 0.25,
+  "lms_applied": false,
   "sample_rate_hz": 500.0,
   "duration_s": 20.0,
   "abdominal_channel_count": 4,
   "ica_converged": true,
-  "ica_iterations": 5,
-  "ica_convergence_delta": 1.2358213341556734e-09,
+  "ica_iterations": 7,
+  "ica_convergence_delta": 1.0022572327628154e-08,
   "maternal_component_index": 1,
   "maternal_reference_component_correlations": [
-    0.0009455933643733881,
-    0.9655872096395509
+    -0.0023547684292396045,
+    0.9944718698183235
   ],
-  "fetal_source_truth_correlation": 0.5509062260386426,
-  "maternal_reference_correlation_before_lms": 0.0009455933643733881,
-  "maternal_reference_correlation_after_lms": 0.03150945162208517,
+  "fetal_source_truth_correlation": 0.6905031941381481,
+  "maternal_reference_correlation_before_lms": 0.0023547684292396045,
+  "maternal_reference_correlation_after_lms": 0.0023547684292396045,
   "raw_lead_qrs_metrics": {
-    "true_positive": 6,
+    "true_positive": 10,
     "false_positive": 19,
-    "false_negative": 41,
-    "precision": 0.24,
-    "recall": 0.1276595744680851,
-    "f1": 0.16666666666666666
+    "false_negative": 37,
+    "precision": 0.3448275862068966,
+    "recall": 0.2127659574468085,
+    "f1": 0.2631578947368421
   },
   "separated_qrs_metrics": {
-    "true_positive": 38,
-    "false_positive": 4,
-    "false_negative": 9,
-    "precision": 0.9047619047619048,
-    "recall": 0.8085106382978723,
-    "f1": 0.853932584269663
+    "true_positive": 47,
+    "false_positive": 0,
+    "false_negative": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
   },
   "fetal_beats_truth_count": 47
 }

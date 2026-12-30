@@ -22,8 +22,13 @@ def plot_charge(result: dict[str, Any], output: str | Path) -> None:
     axi.plot(time_h, [r["charge_current_a"] for r in rows], color="#039855", label="measured current")
     axi.plot(time_h, [r["current_reference_a"] for r in rows], color="#f79009", ls="--", label="current reference")
     axi.set_ylabel("Current (A)"); axi.legend(loc="upper right"); axi.grid(alpha=0.2)
-    axs.plot(time_h, [r["cv_blend"] for r in rows], color="#7f56d9")
-    axs.set_ylabel("CV blend"); axs.set_xlabel("Time (hours)"); axs.set_ylim(-0.05, 1.05); axs.grid(alpha=0.2)
+    axs.plot(time_h, [r["soc"] for r in rows], color="#7f56d9")
+    axs.set_ylabel("State of charge"); axs.set_xlabel("Time (hours)"); axs.set_ylim(0, 1.05); axs.grid(alpha=0.2)
+    changes = [(a["mode"], b["mode"], float(b["time_s"]) / 3600) for a, b in zip(rows, rows[1:]) if a["mode"] != b["mode"]]
+    for _, name, at in changes:
+        for ax in (axv, axi, axs):
+            ax.axvline(at, color="#667085", ls=":", lw=1)
+        axs.annotate(name, (at, 0.08), xytext=(4, 0), textcoords="offset points", fontsize=9)
     fig.suptitle("Simulated CC-CV charge control (idealized cell)"); fig.tight_layout()
     Path(output).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, dpi=160); plt.close(fig)

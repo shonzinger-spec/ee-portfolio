@@ -1,11 +1,13 @@
 # FSM and safety boundaries
 
-The controller has one explicit phase register and separate synchronous two-bit lamp-state registers for the North-South and East-West approaches. The phase decoder assigns exactly one axis green at a time; `ALL_RED` assigns both red. All state and lamp registers update on the rising clock edge under synchronous reset.
+The controller has one phase register and separate two-bit lamp registers for the North-South and East-West approaches. All update on the rising clock edge under synchronous reset. The emergency inputs pass through two-stage synchronizers.
 
-Normal progression is NS green → NS yellow → all red → EW green → EW yellow → all red → NS green. An opposing emergency request moves the active green to its yellow phase, completes the all-red interval, then selects the requested axis. An emergency request for the currently green axis holds that green until release. When both requests are present at a selection point, NS has deterministic priority; the opposite request is served after the current emergency green releases and clears yellow/all-red.
+Reset goes to `START`: both approaches red for `START_RED_TICKS`, because the lamps may have been in any state. Normal progression is then NS green → NS yellow → all red → EW green → EW yellow → all red → NS green.
 
-Timer parameters are clock-cycle counts. The testbench shortens them for simulation; actual values depend on the clock, intersection geometry, local requirements, and qualified traffic engineering. This block has no pedestrian phases, sensors, conflict monitoring, watchdog, fault detection, flashing mode, deployment IO, or certified safety architecture. Simulation does not establish roadway safety.
+An opposing emergency request ends a green once `MIN_GREEN_TICKS` have been shown, then passes through yellow and all red. A request for the green axis holds it until release. NS wins when both are waiting at a selection point; an emergency green that is already showing is completed first. A request held for `EMERGENCY_MAX_TICKS` raises `stuck_ns` or `stuck_ew` and is ignored until it goes low, so it cannot block the other road.
 
-## Opus review required
+The lamp registers must always match the phase. Any difference, or an unknown phase, turns both approaches red in the same clock, latches `lamp_fault` and holds red until reset. This detects one upset register. It does not check the lamps themselves.
 
-Review every transition, request timing during yellow/all-red, simultaneous-request priority, distinct lamp registers, and green/yellow interlock. Confirm the mutant that forces a conflicting green is caught. Do not treat this educational block as field-ready.
+Timers are 32 bits by default, so at 50 MHz they reach 85 seconds. Set `TIMER_WIDTH` for longer times or faster clocks. Lengths below one tick are treated as one.
+
+Timer parameters are clock-cycle counts. The testbench shortens them for simulation; actual values depend on the clock, intersection geometry, local requirements, and qualified traffic engineering. This block has no pedestrian phases, sensors, monitoring of real lamp currents, watchdog, flashing mode, deployment IO, or certified safety architecture. Simulation does not establish roadway safety.
