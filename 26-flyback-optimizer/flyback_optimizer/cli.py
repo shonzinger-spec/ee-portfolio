@@ -15,7 +15,7 @@ def main() -> None:
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     spec = DesignSpec.from_json(args.spec)
-    result = optimize(spec, read_csv(args.core_data), read_csv(args.material_data))
+    result = optimize(spec, read_csv(args.core_data), read_csv(args.material_data), args.core_data.parent)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
     print(f"{result['status']}: {result['feasible_count']} feasible of {result['candidate_count']} candidates")

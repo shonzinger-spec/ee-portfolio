@@ -1,0 +1,53 @@
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider tests
+............................                                             [100%]
+28 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT current never fed back
+CAUGHT first crossing reported instead of the worst
+CAUGHT sampling once per cycle ignored
+CAUGHT added ramp left out of the gain
+CAUGHT ramp slopes swapped
+CAUGHT added ramp never applied
+CAUGHT inductor resistance ignored
+CAUGHT capacitor resistance ignored
+CAUGHT load step has the wrong sign
+CAUGHT integral reversed
+CAUGHT compensator pole ignored
+CAUGHT phase margin from the wrong side
+CAUGHT gain margin sign reversed
+CAUGHT averaged step without current feedback
+CAUGHT simulated controller ignores the load step
+CAUGHT switch never turns off early
+CAUGHT duty ignores the inductor
+CAUGHT missing setting accepted
+CAUGHT impossible duty accepted
+PASS: 19/19 mutants caught
+exit 0
+
+$ python3 run_analysis.py
+metric,value,unit
+input_voltage,48.00,V
+output_voltage,30.00,V
+duty_ratio,0.6354,ratio
+switching_frequency,50000,Hz
+inductor_rise_slope,35000,A_per_s
+inductor_fall_slope,61000,A_per_s
+minimum_slope_compensation,13000,A_per_s
+selected_slope_compensation,39000,A_per_s
+cycle_error_ratio,-0.297,ratio
+half_frequency_q,1.18,ratio
+gain_crossings,1,count
+gain_crossover,2202,Hz
+phase_margin,80.5,degrees
+gain_margin,19.9,dB
+load_step,1.0,A
+largest_dip_averaged_model,127.5,mV
+largest_dip_switching_simulation,121.1,mV
+exit 0
+

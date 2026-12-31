@@ -1,6 +1,5 @@
-from .model import (BuckConfig, closed_loop_response, frequency_response,
-                    loop_stability, linearize, simulate_reference_step,
-                    slope_compensation)
+from .model import (BuckConfig, averaged_load_step, frequency_response, linearize,
+                    loop_stability, slope_compensation, switching_simulation)
 
-__all__ = ["BuckConfig", "linearize", "frequency_response", "closed_loop_response",
-           "loop_stability", "slope_compensation", "simulate_reference_step"]
+__all__ = ["BuckConfig", "linearize", "frequency_response", "loop_stability",
+           "slope_compensation", "averaged_load_step", "switching_simulation"]

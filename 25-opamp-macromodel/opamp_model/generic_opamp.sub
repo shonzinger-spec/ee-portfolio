@@ -1,30 +1,41 @@
 * Parameterized generic precision op-amp, macro-model only.
 * This is a behavioral model, not a model of any specific commercial part.
-.subckt GENERIC_OPAMP INP INM VP VN OUT params: PI=3.141592653589793 A0=100k FP1=10 FP2=1Meg FCMRR=100k CMRR=100k VOS=50u IBIAS=10p EN=5n TNOISE=300 RPOLE=1Meg ROUT=50 IMAX=25m VHEAD=1.5
-* Input voltage noise: series resistor chosen for sqrt(4*k*T*R)=EN V/sqrt(Hz).
-RNOISEP INP NIP {EN*EN/(4*1.380649e-23*TNOISE)}
-RNOISEN INM NIM {EN*EN/(4*1.380649e-23*TNOISE)}
+.subckt GENERIC_OPAMP INP INM VP VN OUT params: PI=3.141592653589793 A0=100k FP1=10 FP2=1Meg FCMRR=1k CMRR=100k VOS=50u IBIAS=10p EN=5n TNOISE=300.15 RPOLE=1Meg ROUT=50 IMAX=25m VHEAD=1.5 SR=1Meg IQ=1m
+* Input voltage noise: the two resistors together give 4*k*T*R = EN^2.
+* TNOISE must equal the simulation temperature in kelvin (27 C by default).
+RNOISEP INP NIP {EN*EN/(8*1.380649e-23*TNOISE)}
+RNOISEN INM NIM {EN*EN/(8*1.380649e-23*TNOISE)}
 CINP NIP 0 3p
 CINN NIM 0 3p
 * Input bias currents flow into the macro-model; VOS is a differential offset.
 BIBP INP 0 I={IBIAS}
 BIBN INM 0 I={IBIAS}
+* Finite CMRR. The common-mode error rises above FCMRR, as in real parts, and
+* levels off once rejection has fallen to 10 (20 dB). Resistors below that only
+* shape the response are marked noisy=0 so they add no noise.
 BVCM CM 0 V=(V(NIP)+V(NIM))/2
-* Finite CMRR with a first-order common-mode pole.
-RCMRR CM CMF {RPOLE}
-CCMRR CMF 0 {1/(2*PI*FCMRR*RPOLE)}
-BERR NERR 0 V=V(NIP)-V(NIM)+VOS+V(CMF)/CMRR
-* Open-loop gain A0 with two buffered dominant/non-dominant RC poles.
-EGAIN N1 0 NERR 0 {A0}
-RPOLE1 N1 N1F {RPOLE}
+CCMRR CM CMH {10/(2*PI*FCMRR*CMRR*RPOLE)}
+RCMRR CMH 0 {RPOLE} noisy=0
+BERR NERR 0 V=V(NIP)-V(NIM)+VOS+V(CM)/CMRR+V(CMH)/10
+* First pole: a transconductance into R and C. Its current limit sets the slew
+* rate SR (V/s), and BHOLD stops it at the output limits so it recovers quickly.
+BGM 0 N1F I={SR/(2*PI*FP1*RPOLE)}*tanh(V(NERR)*{(A0*2*PI*FP1)/(SR)})
+RPOLE1 N1F 0 {RPOLE} noisy=0
 CPOLE1 N1F 0 {1/(2*PI*FP1*RPOLE)}
+BHOLD N1F 0 I=max(V(N1F)-(V(VP)-VHEAD),0)-max(V(VN)+VHEAD-V(N1F),0)
 EBUF1 N2 0 N1F 0 1
-RPOLE2 N2 N2F {RPOLE}
+* Second pole.
+RPOLE2 N2 N2F {RPOLE} noisy=0
 CPOLE2 N2F 0 {1/(2*PI*FP2*RPOLE)}
 EBUF2 N3 0 N2F 0 1
 * Output swing limits include headroom to each supply; output current is clamped.
 BCLAMP NDRV 0 V=min(max(V(N3),V(VN)+VHEAD),V(VP)-VHEAD)
-BOUT OUT 0 I=-min(max((V(NDRV)-V(OUT))/ROUT,-IMAX),IMAX)
+BDRV NI 0 V={IMAX}*tanh((V(NDRV)-V(OUT))*{1/(ROUT*IMAX)})
+* Sourced current comes from VP and sunk current goes to VN. The square root
+* hands over smoothly near zero, where 5 uA flows through both.
+BSRC VP OUT I=(sqrt(V(NI)*V(NI)+1e-10)+V(NI))/2
+BSNK OUT VN I=(sqrt(V(NI)*V(NI)+1e-10)-V(NI))/2
+IQUIET VP VN {IQ}
 DHI OUT VP DCLAMP
 DLO VN OUT DCLAMP
 .model DCLAMP D(Is=1e-15 N=1)

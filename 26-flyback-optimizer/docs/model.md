@@ -2,20 +2,29 @@
 
 ## Inputs
 
-`cores.csv` contains core identifiers, effective area `Ae`, winding window `Aw`, mean turn length `MLT`, magnetic path length `le`, permitted gap, and a wire-table path. `materials.csv` contains material `Bsat` and Steinmetz coefficients `k`, `alpha`, and `beta`, plus density and thermal conductivity. All dimensions in the CSV headers are explicit. Transcribed values should retain source, datasheet revision, test frequency, flux convention, and temperature in an accompanying provenance note. Bundled rows are fictional examples and must never be cited as vendor data.
+`cores.csv` holds the effective area `Ae`, winding window area and width, mean turn length, magnetic path length, largest gap, turn and layer limits, thermal resistance, and a wire table (its path is relative to `cores.csv`). `materials.csv` holds `Bsat`, relative permeability, Steinmetz coefficients (W/m³, Hz, T) and density. The wire table holds bare and insulated diameters. Bundled rows are fictional and must never be cited as vendor data. For real values, record the source, revision, test frequency, flux convention and temperature.
 
-The design JSON specifies switching frequency, target primary inductance, peak current, input voltage, duty cycle, output power, flux limit, temperature, fill limit, and search bound. Presently voltage and duty are retained in the input for context; this screening model uses the supplied inductance and peak current directly and does not solve a converter operating point. It only considers round copper wires listed in the wire table.
+The design JSON gives the switching frequency, primary inductance, current limit, lowest input voltage, duty at full power, output power, flux and temperature limits, ambient temperature, and copper fill limit.
+
+## Operating point
+
+The turns ratio is assumed to be chosen for the stated duty `D`. Input power is output power plus the winding and core losses, found by repetition.
+
+- Ripple: `dI = Vin D / (L f)`. Mean current during the on-time: `Pin / (Vin D)`.
+- If that mean is at least `dI / 2`, the current never reaches zero and the peak is the mean plus `dI / 2`.
+- Otherwise each pulse stores the energy it delivers: `L Ipk² f / 2 = Pin`, and the on-time shortens.
+
+The peak must stay below the current limit.
 
 ## Equations
 
-Peak flux in a gap-dominated inductor is estimated as `Bpk = Lp * Ipk / (N * Ae)`. The saturation constraint uses the lower of the user limit and material `Bsat`. Gap is estimated from `L = N² * mu0 * Ae / g`, assuming the gap dominates reluctance. Winding fill is `N * Awire / Aw`; candidate rejection also limits the layer count.
-
-Copper resistance uses the wire's bare circular area and temperature-adjusted bulk copper resistivity. Skin depth is `sqrt(rho / (pi * f * mu0))`. AC resistance uses a conservative heuristic multiplier that increases with wire diameter / skin depth and with squared layer count; it is not a Dowell solution and does not calculate detailed proximity fields. RMS current is approximated as `Ipk / sqrt(3)`. Core loss is the generalized Steinmetz estimate `Pv = k * f^alpha * Bpk^beta`; total core loss is `Pv * Ae * le`. Candidate efficiency is `Pout / (Pout + Pcore + Pcopper)`. The temperature screen combines a characteristic core conduction path with an assumed 30 W/m²K surface convection coefficient and a 25 C ambient; candidates above the requested maximum temperature are rejected. This thermal estimate is only a screening approximation and is not validated against a finished part.
+- **Saturation:** `L Ilimit / (N Ae)` must stay below both flux limits. The current limit is used because an overload reaches it.
+- **Core loss:** `k f^alpha B^beta` times core volume, where `B = L dI / (2 N Ae)` is half the flux swing.
+- **Air gap:** from the reluctance `le / (mu Ae) + g / (mu0 (a + g)²)`, where `a = sqrt(Ae)` is the side of a square leg and `a + g` allows for field spreading. Gaps wider than the leg have no solution.
+- **Copper loss:** the steady part of each current uses the DC resistance, and the changing part uses Dowell's resistance for the actual number of layers. Copper is taken at the temperature limit.
+- **Winding fit:** both windings share the window. The secondary is assumed to have the same copper area and layers as the primary, so its current is referred to the primary.
+- **Temperature:** ambient plus total loss times the core's thermal resistance.
 
 ## Limits
 
-This is a deterministic candidate-ranking tool, not a magnetic FEA solver. It does not solve Jiles-Atherton hysteresis loops, fringing-field loss, winding proximity fields, interleaving, leakage inductance, secondary winding design, insulation, bobbin margins, parasitic capacitance, core-loss waveform correction, or detailed thermal gradients. Steinmetz coefficients are only meaningful in the units and waveform/frequency/temperature range used to fit the source data. Manufacturer datasheets may provide loss curves rather than coefficients; fitting those curves is an explicit future input-preparation step, and raw PDF ingestion is not implemented. No optimized candidate should be built without checking the selected core and wire against primary datasheets and validating the converter experimentally.
-
-## Opus review required
-
-Independently verify the dimensional equations, flux convention for flyback operation, Steinmetz units, fill-factor interpretation, wire-layer handling, skin/proximity approximation, and thermal ranking. Challenge the candidate feasibility filters and confirm the negative gate catches a removed saturation check. Assess whether the README and result fields prevent illustrative data from being mistaken for a production recommendation.
+This is a candidate-ranking tool, not a field solver. It leaves out leakage inductance, interleaving, heating near the gap, insulation and margins, capacitance, core loss for non-sinusoidal waves, AC resistance at multiples of the switching frequency, and losses outside the transformer. Check any candidate against real datasheets and measurements before building it.
