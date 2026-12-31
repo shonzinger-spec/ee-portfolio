@@ -153,7 +153,7 @@ def test_core_saturation_limit_applies_below_the_requested_one():
 
 def test_layers_must_fit_the_window_height():
     # With the copper fill limit out of the way, only the stacked height of both windings can stop them.
-    candidates = search(window_fill_limit=.9, primary_inductance_h=1.5e-4, current_limit_a=3.0)["candidates"]
+    candidates = search(window_fill_limit=.9, primary_inductance_h=1.5e-4, current_limit_a=3.0, output_power_w=5.0)["candidates"]
     assert candidates
     for c in candidates:
         core = next(x for x in CORES if x["core_id"] == c["core_id"])

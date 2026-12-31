@@ -25,11 +25,13 @@ CAUGHT gap limit ignored
 CAUGHT saturation limit ignored
 CAUGHT core's own saturation ignored
 CAUGHT temperature limit ignored
-FAIL: mutant not caught by a test: window height ignored
-......................................                                   [100%]
-38 passed
-
-exit 1
+CAUGHT window height ignored
+CAUGHT layer limit ignored
+CAUGHT cold copper resistance
+CAUGHT designs not ranked
+CAUGHT missing setting accepted
+PASS: 22/22 mutants caught
+exit 0
 
 $ python3 -m flyback_optimizer --core-data data/cores.csv --material-data data/materials.csv --spec data/example_design.json --output results/design.json
 feasible: 109 feasible of 1800 candidates
