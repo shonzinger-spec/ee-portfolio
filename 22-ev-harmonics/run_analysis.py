@@ -8,7 +8,8 @@ import numpy as np
 
 from power_quality import (FleetConfig, PCCConfig, apply_filter, build_fleet_waveform,
                            distortion_metrics, evaluate_current_limits,
-                           harmonic_spectrum, ieee519_limits, size_shunt_filter)
+                           harmonic_spectrum, ieee519_limits, size_shunt_filter,
+                           source_current_share, worst_case_rms)
 
 ROOT = Path(__file__).resolve().parent
 DOCS = ROOT / "docs"
@@ -27,12 +28,15 @@ baseline = evaluate_current_limits(spectrum, fleet.maximum_demand_current_a, lim
 filter_design = size_shunt_filter(spectrum, fleet.voltage_ll_v, fleet.fundamental_hz,
                                   pcc.short_circuit_current_a,
                                   source_resistance_ratio=pcc.source_resistance_ratio)
-filtered_spectrum = apply_filter(spectrum, filter_design, fleet.voltage_ll_v,
-                                 fleet.fundamental_hz, pcc.short_circuit_current_a,
+filtered_spectrum = apply_filter(spectrum, filter_design, pcc.short_circuit_current_a,
                                  source_resistance_ratio=pcc.source_resistance_ratio)
 filtered = evaluate_current_limits(filtered_spectrum, fleet.maximum_demand_current_a, limits)
 metrics = distortion_metrics(spectrum, fleet.maximum_demand_current_a)
 filtered_metrics = distortion_metrics(filtered_spectrum, fleet.maximum_demand_current_a)
+worst_tdd = 100 * worst_case_rms(spectrum, filter_design, pcc.short_circuit_current_a,
+                                 pcc.source_resistance_ratio) / fleet.maximum_demand_current_a
+sweep = np.linspace(2, 10, 8001)
+share = source_current_share(sweep, filter_design, pcc.short_circuit_current_a, pcc.source_resistance_ratio)
 
 rows = []
 for order in range(1, 51):
@@ -74,11 +78,15 @@ print(f"thdi_baseline,{metrics['thd_percent']:.4f},percent")
 print(f"tdd_baseline,{baseline['tdd_percent']:.4f},percent")
 print(f"tdd_limit_screen,{baseline['tdd_limit_percent']:.2f},percent")
 print(f"tdd_filtered,{filtered['tdd_percent']:.4f},percent")
-print(f"filter_tuned_order,{filter_design['tuned_order']:.2f},harmonic")
-print(f"filter_kvar,{filter_design['kvar']:.1f},kvar_three_phase")
-print(f"filter_capacitance,{filter_design['capacitance_f_per_phase']:.8f},F_per_phase")
-print(f"filter_inductance,{filter_design['inductance_h_per_phase']:.8f},H_per_phase")
-print(f"filter_series_resistance,{filter_design['series_resistance_ohm_per_phase']:.6f},ohm_per_phase")
+print(f"tdd_filtered_worst_case,{worst_tdd:.4f},percent")
+print(f"filter_supplied_reactive_power,{filter_design.supplied_kvar:.1f},kvar_three_phase")
+print(f"resonance_order,{sweep[share.argmax()]:.3f},harmonic")
+print(f"resonance_amplification,{share.max():.2f},ratio")
+print(f"filter_tuned_order,{filter_design.tuned_order:.2f},harmonic")
+print(f"filter_kvar,{filter_design.kvar:.1f},kvar_three_phase")
+print(f"filter_capacitance,{filter_design.capacitance_f:.8f},F_per_phase")
+print(f"filter_inductance,{filter_design.inductance_h:.8f},H_per_phase")
+print(f"filter_series_resistance,{filter_design.resistance_ohm:.6f},ohm_per_phase")
 print(f"individual_harmonics_pass_baseline,{baseline['all_individual_pass']},boolean")
 print(f"tdd_pass_baseline,{baseline['tdd_pass']},boolean")
 print(f"tdd_pass_filtered,{filtered['tdd_pass']},boolean")

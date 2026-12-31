@@ -1,29 +1,64 @@
-$ python3 --version # 2026-12-12
-Python 3.13.2
-$ python3 -m pytest -q # 2026-12-12
-.....                                                                    [100%]
-5 passed in 0.02s
-$ ./tests/negative_gate.sh # 2026-12-12
-PASS: omitted saturation gate admits 0.101 T above the 10 uT limit
-$ python3 -m flyback_optimizer --core-data data/cores.csv --material-data data/materials.csv --spec data/example_design.json --output results/design.json # 2026-12-12
-feasible: 12 feasible of 1800 candidates
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+......................................                                   [100%]
+38 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT power not checked against the current limit
+CAUGHT low-power mode missing
+CAUGHT losses not added to the input power
+CAUGHT core loss uses the peak flux
+CAUGHT core loss uses the full swing
+CAUGHT secondary loss left out
+CAUGHT steady current charged with AC resistance
+CAUGHT one layer assumed
+CAUGHT layer effect missing
+CAUGHT wire spacing ignored
+CAUGHT secondary takes no window space
+CAUGHT field spreading ignored
+CAUGHT core path left out of the gap
+CAUGHT gap limit ignored
+CAUGHT saturation limit ignored
+CAUGHT core's own saturation ignored
+CAUGHT temperature limit ignored
+FAIL: mutant not caught by a test: window height ignored
+......................................                                   [100%]
+38 passed
+
+exit 1
+
+$ python3 -m flyback_optimizer --core-data data/cores.csv --material-data data/materials.csv --spec data/example_design.json --output results/design.json
+feasible: 109 feasible of 1800 candidates
 {
   "core_id": "ILLUSTRATIVE_E30",
   "material_id": "ILLUSTRATIVE_FERRITE",
-  "wire_id": "AWG24",
-  "turns": 99,
+  "wire_id": "AWG20",
+  "turns": 16,
   "layers": 1,
-  "window_fill_fraction": 0.23886248739560012,
-  "gap_mm": 2.4632599678266853,
-  "flux_density_t": 0.10101010101010102,
+  "window_fill_fraction": 0.1949543780318597,
+  "gap_mm": 0.5179371635276458,
+  "duty": 0.4,
+  "peak_current_a": 3.33020911373718,
+  "ripple_current_a": 2.4000000000000004,
+  "flux_density_at_limit_t": 0.16666666666666669,
+  "flux_swing_amplitude_t": 0.05000000000000001,
   "skin_depth_mm": 0.23958109063312918,
-  "ac_resistance_factor": 1.353153639910088,
-  "copper_loss_w": 0.986788718887093,
-  "core_loss_w": 0.7262793083225544,
-  "total_loss_w": 1.7130680272096472,
-  "estimated_temperature_rise_c": 68.3595924833777,
-  "estimated_core_temperature_c": 93.3595924833777,
-  "estimated_efficiency_fraction": 0.9211042849834522,
+  "ac_resistance_factor": 2.6941819343560875,
+  "copper_loss_w": 0.3333057904687623,
+  "core_loss_w": 0.11670170162421845,
+  "total_loss_w": 0.45000749209298074,
+  "estimated_temperature_rise_c": 12.60020977860346,
+  "estimated_temperature_c": 37.60020977860346,
+  "magnetics_efficiency_fraction": 0.9779947517248111,
   "core_mass_kg": 0.01584
 }
-exit code 0
+exit 0
+
+$ python3 scripts/plot_results.py
+wrote 26-flyback-optimizer/docs/img/flyback_candidates.png
+exit 0
+

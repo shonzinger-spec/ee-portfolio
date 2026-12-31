@@ -1,9 +1,11 @@
 # Acceptance checks
 
-- Slope compensation is calculated in current and comparator-voltage units and meets the subharmonic threshold above half duty.
-- Below half duty, the modeled minimum slope compensation is zero.
-- State-space matrices have consistent dimensions and stable passive power-stage poles.
-- Open/closed loop responses are finite, crossover is below switching frequency, and selected phase margin clears the project gate.
-- Small reference step settles to its target without numerical instability.
-- Reversed slope-compensation criterion is rejected by the isolated mutant.
-- Documented run creates the loop plot and logs; independent Opus review remains pending.
+- Operating point, slopes, added ramp and modulator gain match hand calculations.
+- The power stage matches the circuit's impedances at several frequencies.
+- The closed loop matches the switching simulation in size and phase from 500 Hz to 12 kHz.
+- Margins use the worst of all crossings, including a case with three.
+- The switching simulation stays steady below the calculated gain margin and loses control above it.
+- Without the added ramp, the current alternates from cycle to cycle.
+- The load step agrees between the two models.
+- Bad and missing settings are refused.
+- Nineteen planted faults are each caught by a test.

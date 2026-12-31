@@ -1,13 +1,22 @@
-# OPUS REVIEW REQUIRED — NOT YET VERIFIED
+# Review record
 
-**Status: PENDING OPUS REVIEW.** The state-space derivation, current-mode modulator model, and stability margins have not been independently verified by Opus.
+Status: **reviewed and corrected, 31 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please review `buck_control/model.py`, `tests/test_model.py`, `run_analysis.py`, and the generated plot/log. Check:
+## Findings
 
-- Capacitor ESR algebra, inductor DCR state equations, operating-point assumptions, and duty-to-output transfer function.
-- Peak current-mode ramp slopes, slope-compensation threshold for duty above one-half, current-sense scaling, and modulator gain units.
-- PI controller units, open/closed-loop definitions, crossover interpolation, phase unwrap, phase/gain margin selection, and reference-step integration.
-- Whether the chosen gains and reported margins are robust to parameter variation and numerical resolution.
-- Whether model omissions are sufficient to prevent interpreting the averaged analysis as a hardware stability guarantee.
+The averaged power stage and the rule for the smallest added ramp are correct. Problems corrected:
 
-Record findings with file/line references. Do not change this status to verified without completing and documenting independent review.
+- **The current was never fed back.** The model computed a current-mode gain but left out the current itself, so it described voltage control with a resonance. The current loop is now closed, including its once-per-cycle sampling.
+- **The stability figure was wrong.** The old loop crossed unity gain three times, and the program reported the margin at the first one, 151°. The margin at the last was 36°. It now reports the worst crossing.
+- **Nothing independent checked the model.** A second simulation now switches the converter cycle by cycle. The two agree on the loop, on the load step, and on the gain at which control is lost.
+- **There was no load step,** although the README described one. The figure and the site now show the output after a 1 A load increase.
+- **The added ramp was too small.** It is now 3 times the minimum instead of 1.5, so that a current error dies out quickly.
+- The duty could be set to a value that did not match the voltages. It is now calculated, including the inductor's resistance.
+- Missing settings were accepted.
+- Five of ten planted faults passed the tests. The gate now catches nineteen.
+
+The controller settings had to be chosen again, because the old ones suited the wrong model.
+
+## Remaining limits
+
+The controller is an ideal circuit without delay or output limits. There is no current limit, start-up, switching loss, dead time or component tolerance. The averaged model gives a dip of 127 mV and the switching simulation 121 mV. The model is for one operating point; a different load or input voltage changes the margins. It says nothing about light load, where the current could reverse. No hardware was measured.
