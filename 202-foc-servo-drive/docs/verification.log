@@ -1,14 +1,52 @@
-Verification record
-===================
+# Verification record
 
-Final local verification
------------------------
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-- `MPLCONFIGDIR=/private/tmp/mpl-foc python3 -m pytest -q` — 7 passed.
-- `MPLCONFIGDIR=/private/tmp/mpl-foc python3 foc_servo.py --output-dir outputs` — completed successfully.
-- Four 0.60 s, 10 kHz scenarios simulated: 0.0008 and 0.0030 kg·m² payloads with cogging feed-forward on/off.
-- Hold RMS error changed from 1.3693 to 0.0369 µm for light payload (97.3% model reduction), and 1.3742 to 0.1094 µm for heavy payload (92.0% model reduction).
-- Current/voltage bounds and finite-state checks pass; no scenario saturated the nominal voltage limit.
-- CLI generated JSON, CSV traces, and PNG plot under `outputs/`.
+$ python3 -m pytest -q -p no:cacheprovider
+.........................                                                [100%]
+25 passed
+exit 0
 
-These are outputs of synthetic assumptions only. The micrometre value converts angular error through an assumed screw pitch; it is not measured machine precision. Opus review is pending.
+$ bash tests/negative_gate.sh
+CAUGHT no correction for a steady load
+CAUGHT integral winds up at the limit
+CAUGHT table copied from the true disturbance
+CAUGHT table size error ignored
+CAUGHT no look-ahead
+CAUGHT table subtracted instead of added
+CAUGHT trace one step late
+CAUGHT reluctance torque reversed
+CAUGHT d-axis coupling reversed
+CAUGHT no acceleration feed-forward
+CAUGHT no friction feed-forward
+CAUGHT weak damping
+CAUGHT d-axis current not controlled
+CAUGHT velocity profile wrong
+CAUGHT acceleration profile wrong
+CAUGHT friction missing from the motor
+CAUGHT payload ignored by the motor
+CAUGHT error reported at twice its size
+CAUGHT voltage limit ignored
+CAUGHT limiting miscounted
+CAUGHT current limit ignored
+CAUGHT invalid numbers accepted
+PASS: 22/22 mutants caught
+exit 0
+
+$ python3 foc_servo.py --output-dir outputs
+light payload, no cogging feed-forward: moving RMS=1.045 µm, hold RMS=0.051 µm, peak |iq|=0.439 A, voltage sat=0.000%
+light payload, cogging feed-forward: moving RMS=0.719 µm, hold RMS=0.054 µm, peak |iq|=0.320 A, voltage sat=0.000%
+heavy payload, no cogging feed-forward: moving RMS=1.198 µm, hold RMS=0.116 µm, peak |iq|=0.641 A, voltage sat=0.000%
+heavy payload, cogging feed-forward: moving RMS=0.850 µm, hold RMS=0.054 µm, peak |iq|=0.662 A, voltage sat=0.000%
+J=0.0008 kg·m²: cogging map reduces moving RMS by 31.2%
+J=0.0030 kg·m²: cogging map reduces moving RMS by 29.0%
+table off by 0 deg, 0%: moving RMS=0.067 µm (+94% reduction)
+table off by 1 deg, 5%: moving RMS=0.719 µm (+31% reduction)
+table off by 2 deg, 5%: moving RMS=1.282 µm (-23% reduction)
+table off by 3 deg, 5%: moving RMS=1.609 µm (-54% reduction)
+table off by 5 deg, 5%: moving RMS=1.796 µm (-72% reduction)
+steady 0.2 N·m load: hold RMS=0.054 µm
+Validation: {"all_states_finite": true, "applied_voltages_within_limit": true, "compensation_reduces_moving_error_in_all_inertias": true, "currents_within_limit": true}
+Artifacts: outputs/foc_servo_report.json, outputs/foc_servo_traces.csv, outputs/foc_servo_results.png
+exit 0
+

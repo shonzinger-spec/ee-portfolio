@@ -1,16 +1,51 @@
-$ python3 --version && MPLCONFIGDIR=/private/tmp/mpl-evregen python3 -c 'import numpy, matplotlib, pytest; print(numpy.__version__, matplotlib.__version__, pytest.__version__)' # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8, pytest 9.0.2
-exit code 0
-$ MPLCONFIGDIR=/private/tmp/mpl-evregen python3 -m pytest -q # 2026-12-12; Python 3.13.2, NumPy 2.2.6, pytest 9.0.2
-....                                                                     [100%]
-4 passed in 0.08s
-exit code 0
-$ MPLCONFIGDIR=/private/tmp/mpl-evregen python3 -m evregen --cycle data/ftp75.txt --out output # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8
-duration_s=1874; distance_km=17.769437664; gross_braking_energy_kwh=1.2296801063; regen_mechanical_energy_kwh=1.2296801063; recovered_battery_energy_kwh=0.9138011292; friction_brake_energy_kwh=0; recovery_ratio_pct=74.31210154; final_soc=0.5121840151; peak_regen_dc_kw=29.54566263
-All outputs are simulated under the illustrative values in summary.json, not measured vehicle performance. The trace is prescribed and not closed-loop cycle tracking.
-exit code 0
-$ ./tests/negative_gate.sh # 2026-12-12; Python 3.13.2; isolated temp copy with battery-cap mutation
-PASS: charge-limit mutant violates the 1 kW battery limit
-exit code 0
-$ full-cycle energy and torque balance assertions # 2026-12-12; Python 3.13.2, NumPy 2.2.6
-PASS: regen mechanical + friction = requested wheel braking energy; DC regen <= mechanical regen; regen + friction wheel torque = requested wheel brake torque; motor regen torque <= configured 260 Nm cap.
-exit code 0
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+...........................                                              [100%]
+27 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT regeneration down to a standstill
+CAUGHT driving energy left out
+CAUGHT accessories left out
+CAUGHT requested torque reported at the battery limit
+CAUGHT battery limit ignored
+CAUGHT motor torque limit ignored
+CAUGHT motor power limit ignored
+CAUGHT no taper near full charge
+CAUGHT drag and rolling push the car
+CAUGHT drag ten times too large
+CAUGHT wrong speed conversion
+CAUGHT gear ratio ignored
+CAUGHT rotating mass ignored
+CAUGHT driveline loss ignored
+CAUGHT efficiency map ignored
+CAUGHT traction loss ignored
+CAUGHT recovery ratio uses the wrong energy
+CAUGHT empty battery ignored
+CAUGHT invalid numbers accepted
+PASS: 19/19 mutants caught
+exit 0
+
+$ python3 -m evregen --cycle data/ftp75.txt --out output
+{
+  "duration_s": 1874.0,
+  "distance_km": 17.769437664,
+  "gross_braking_energy_kwh": 1.2296801062882734,
+  "regen_mechanical_energy_kwh": 1.1945125880860357,
+  "recovered_battery_energy_kwh": 0.8517762826795909,
+  "friction_brake_energy_kwh": 0.035167518202237874,
+  "recovery_ratio_pct": 69.26811927133099,
+  "battery_energy_drawn_kwh": 3.1846596571604597,
+  "net_battery_energy_kwh": 2.332883374480869,
+  "energy_saved_by_regen_pct": 26.746226422168476,
+  "net_consumption_wh_per_km": 131.28628033104135,
+  "initial_soc": 0.5,
+  "final_soc": 0.4688948883402513,
+  "peak_regen_dc_kw": 28.537346635760954
+}
+exit 0
+

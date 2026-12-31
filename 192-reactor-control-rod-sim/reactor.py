@@ -38,6 +38,7 @@ class ReactorConfig:
     rod_rate_limit_pu_s: float = 0.10
     rod_step_pu: float = 0.002
     control_period_s: float = 0.05
+    rest_band_pu: float = 0.004  # the rod rests while flux is this close to target
     load_rejection_time_s: float = 3.0
     target_power_after_rejection_pu: float = 0.80
     duration_s: float = 30.0
@@ -59,7 +60,7 @@ def validate(config: ReactorConfig) -> None:
         "coolant_gain_k_per_pu", "fuel_coolant_coupling", "fuel_feedback_per_k",
         "coolant_feedback_per_k", "rod_worth_reactivity_per_pu", "rod_min_pu", "rod_max_pu",
         "rod_rate_limit_pu_s", "rod_step_pu", "control_period_s", "load_rejection_time_s",
-        "target_power_after_rejection_pu", "duration_s",
+        "target_power_after_rejection_pu", "duration_s", "rest_band_pu",
     )
     if any(not np.isfinite(x) for x in (*config.beta_groups, *config.lambda_groups_s)) or any(
         not np.isfinite(getattr(config, name)) for name in scalars
@@ -84,6 +85,8 @@ def validate(config: ReactorConfig) -> None:
         raise ValueError("fuel_coolant_coupling must be finite and nonnegative")
     if config.fuel_feedback_per_k < 0 or config.coolant_feedback_per_k < 0:
         raise ValueError("temperature feedback coefficients must be nonnegative magnitudes")
+    if config.rest_band_pu < 0:
+        raise ValueError("rest band must be nonnegative")
     if not config.rod_min_pu < 0 < config.rod_max_pu:
         raise ValueError("rod travel must straddle the nominal position")
     if config.rod_rate_limit_pu_s * config.control_period_s < config.rod_step_pu:
@@ -227,21 +230,28 @@ def simulate(config: ReactorConfig | None = None, controller_enabled: bool = Tru
     integral_error = 0.0
     rows: list[dict[str, float]] = []
     dt = config.control_period_s
+    event_index = int(np.ceil(config.load_rejection_time_s / dt - 1e-9))
     for k in range(config.window_count + 1):
         time_s = k * dt
-        target = 1.0 if time_s < config.load_rejection_time_s else config.target_power_after_rejection_pu
+        target = 1.0 if k < event_index else config.target_power_after_rejection_pu
+        # Each row is the state at its own time, before the rod moves again.
+        rows.append(_record(time_s, target, state, rod, config))
         if k == config.window_count:
-            rows.append(_record(time_s, target, state, rod, config))
             break
         if controller_enabled:
-            actual_x = normalized_state(state, rod, config)
-            desired_x = target_state(target, rod, config)
-            error_state = actual_x - desired_x
-            control_vector = np.concatenate((error_state, [integral_error]))
-            velocity = -float((gain @ control_vector).item())
-            rod, fractional_steps = _move_stepper(rod, fractional_steps, velocity, config)
-            integral_error += (target - float(state[0])) * dt
-            integral_error = float(np.clip(integral_error, -2.0, 2.0))
+            error = target - float(state[0])
+            if abs(error) <= config.rest_band_pu:
+                fractional_steps = 0.0
+            else:
+                error_state = normalized_state(state, rod, config) - target_state(target, rod, config)
+                velocity = -float((gain @ np.concatenate((error_state, [integral_error]))).item())
+                # Anti-windup: stop integrating while the drive is at full speed or
+                # at the end of its travel and the error asks for still more.
+                at_limit = abs(velocity) >= config.rod_rate_limit_pu_s or (
+                    rod <= config.rod_min_pu if velocity < 0 else rod >= config.rod_max_pu)
+                if not (at_limit and error * velocity > 0):
+                    integral_error += error * dt
+                rod, fractional_steps = _move_stepper(rod, fractional_steps, velocity, config)
         result = solve_ivp(
             lambda t, y: kinetics_rhs(t, y, config, rod),
             (time_s, time_s + dt),
@@ -256,7 +266,6 @@ def simulate(config: ReactorConfig | None = None, controller_enabled: bool = Tru
         state = result.y[:, -1]
         if state[0] <= 0 or state[0] > 20:
             raise RuntimeError(f"normalized neutron flux left the supported model range at t={time_s+dt:.6f}s")
-        rows.append(_record(time_s + dt, target, state, rod, config))
     summary = summarize(rows, config, controller_enabled)
     return rows, summary
 
@@ -279,7 +288,7 @@ def _record(time_s: float, target: float, state: np.ndarray, rod: float, config:
 
 
 def summarize(rows: list[dict[str, float]], config: ReactorConfig, controller_enabled: bool) -> dict[str, Any]:
-    event_idx = int(np.searchsorted([r["time_s"] for r in rows], config.load_rejection_time_s))
+    event_idx = next(i for i, r in enumerate(rows) if r["target_power_pu"] != 1.0)
     post = rows[event_idx:]
     error = [abs(r["neutron_flux_pu"] - r["target_power_pu"]) for r in post]
     settling_idx = next((i for i in range(len(error)) if all(e <= 0.02 for e in error[i:])), None)
@@ -290,11 +299,14 @@ def summarize(rows: list[dict[str, float]], config: ReactorConfig, controller_en
         "peak_flux_after_event_pu": max(r["neutron_flux_pu"] for r in post),
         "minimum_flux_after_event_pu": min(r["neutron_flux_pu"] for r in post),
         "max_abs_tracking_error_after_event_pu": max(error),
-        "settling_time_after_event_s": None if settling_idx is None else rows[event_idx + settling_idx]["time_s"] - config.load_rejection_time_s,
+        "settling_time_after_event_s": None if settling_idx is None else settling_idx * config.control_period_s,
         "peak_abs_reactivity": max(abs(r["reactivity"]) for r in rows),
         "peak_abs_fuel_delta_k": max(abs(r["fuel_temperature_delta_k"]) for r in rows),
         "peak_abs_coolant_delta_k": max(abs(r["coolant_temperature_delta_k"]) for r in rows),
         "max_abs_rod_position_pu": max(abs(r["rod_position_pu"]) for r in rows),
+        "rod_steps_in_last_10_s": int(sum(
+            a["rod_position_pu"] != b["rod_position_pu"]
+            for a, b in zip(rows, rows[1:]) if b["time_s"] > config.duration_s - 10.0)),
         "sample_count": len(rows),
         "limitations": [
             "normalized educational point-kinetics model, not a reactor-specific simulator",

@@ -1,0 +1,51 @@
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+.................                                                        [100%]
+17 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT largest pulse instead of the first
+CAUGHT noise reported as a fault
+CAUGHT direct short overstated
+CAUGHT current not shared between directions
+CAUGHT answer off the line accepted
+CAUGHT direction reversed
+CAUGHT clock correction reversed
+CAUGHT speed error not reported
+CAUGHT no interpolation between samples
+CAUGHT negative pulses missed
+CAUGHT offset not removed
+CAUGHT attenuation ten times too strong
+CAUGHT terminal reflection ignored in the current
+CAUGHT voltage sign of the reflection
+CAUGHT echo from the fault missing
+CAUGHT echo from the other end misplaced
+CAUGHT short record accepted
+CAUGHT invalid numbers accepted
+PASS: 18/18 mutants caught
+exit 0
+
+$ python3 run_locator.py
+metric,value,unit
+line_length,200.0,km
+line_wave_velocity,200000000.0,m_per_s
+characteristic_impedance,400.00,ohm
+sample_rate,5000000.0,samples_per_s
+fault_resistance,12000.0,ohm
+true_fault_distance,137.4200,km
+estimated_fault_distance,137.4487,km
+location_error,28.67,m
+error_per_percent_wave_speed_error,374,m
+terminal_a_arrival,687.218,microseconds
+terminal_b_arrival,312.731,microseconds
+arrival_quality_a,16.198,ratio
+arrival_quality_b,17.777,ratio
+median_error_500_records,14.8,m
+95th_percentile_error_500_records,42.4,m
+largest_error_500_records,60.5,m
+exit 0
+

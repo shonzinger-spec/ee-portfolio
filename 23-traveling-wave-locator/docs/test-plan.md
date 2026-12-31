@@ -1,8 +1,11 @@
 # Acceptance checks
 
-- Line wave speed and characteristic impedance derive from per-kilometer L/C converted to SI units.
-- Two-ended location estimates at near, middle, and far points remain within the modeled 100 m tolerance under seeded noise.
-- A known endpoint clock skew biases the result and a supplied correction improves it.
-- Matched-filter arrival timing resolves a clean synthetic pulse to sub-sample precision.
-- Out-of-line fault locations are rejected; reversed TDOA sign is detected by the negative gate.
-- Documented run creates CSV/plot/log artifacts; Opus review status remains pending.
+- Wave speed, impedance, attenuation and launched current match hand calculation.
+- Echoes arrive after the path lengths say and with the expected size and sign.
+- 200 records at five positions: typical error below 30 m, none above 100 m.
+- Noise, silence and very weak faults are reported as not located.
+- A larger later pulse of either sign does not change the answer.
+- Clock and wave-speed errors move the answer by the calculated amount.
+- Arrival timing on a clean pulse is within 5 ns.
+- Short records, positions off the line and invalid settings are refused.
+- `tests/negative_gate.sh` breaks eighteen rules one at a time; a test must fail for each.

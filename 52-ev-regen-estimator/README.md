@@ -16,13 +16,13 @@ Indicators compare braking power and the part recovered by the drivetrain.
 
 **Reading the results**
 
-Find a braking event and compare the two mechanical power traces. Their separation shows the share left to friction. To evaluate recovered battery energy, use the electrical power column and integrate it over the drive cycle.
+Find a braking event and compare the two mechanical power traces. They overlap for most of a stop and separate below 12 km/h, where the friction brakes take over. To evaluate recovered battery energy, use the electrical power column and integrate it over the drive cycle.
 
 ## Implementation
 
 Prompt 52: a time-domain longitudinal vehicle model that replays the EPA FTP-75 one-hertz speed trace and estimates the energy a regenerative braking controller can return to a battery.
 
-The model includes vehicle inertia, aerodynamic drag, rolling resistance, speed/torque-dependent motor-inverter efficiency, motor torque limits, a battery charge-power limit with high-SOC taper, and regen-first friction brake blending. The bundled drive-cycle file is the published EPA Federal Test Procedure trace. Vehicle and efficiency-map values are configurable demonstration assumptions; they are not measured vehicle data.
+The model includes vehicle inertia, aerodynamic drag, rolling resistance, speed/torque-dependent motor-inverter efficiency, motor torque and power limits, a battery charge-power limit with high-SOC taper, and regen-first friction brake blending that fades out below 12 km/h. Driving and accessory energy drain the battery. The bundled drive-cycle file is the published EPA Federal Test Procedure trace. Vehicle and efficiency-map values are configurable demonstration assumptions; they are not measured vehicle data.
 
 ## Simulation output
 
@@ -37,8 +37,16 @@ python3 -m pytest
 ./tests/negative_gate.sh
 ```
 
-The run writes `summary.json`, a per-second `trace.csv`, and `regen_profile.png` under the output directory. Values are simulation results, not a range, certification, or production-vehicle claim. Read [model notes](docs/model.md) and [Opus review checklist](OPUS_REVIEW_REQUIRED.md).
+The run writes `summary.json`, a per-second `trace.csv`, and `regen_profile.png` under the output directory. Values are simulation results, not a range, certification, or production-vehicle claim. Read [model notes](docs/model.md) and [review record](OPUS_REVIEW_REQUIRED.md).
 
 ## Example result
 
-Regenerated energy, friction-brake energy, and recovery ratio are generated in `docs/verification.log` from the exact command above. They depend on the illustrative vehicle and drive maps and must not be interpreted as observed vehicle performance.
+| FTP-75, 17.8 km | Energy |
+|---|---|
+| Braking energy at the wheels | 1.23 kWh |
+| Returned to the battery | 0.85 kWh (69%) |
+| Friction brakes | 0.035 kWh |
+| Drawn from the battery for driving and accessories | 3.18 kWh |
+| Net consumption | 131 Wh/km |
+
+Regeneration returns 27% of the energy drawn. These results depend on the illustrative vehicle and maps and must not be interpreted as observed vehicle performance.

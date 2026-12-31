@@ -12,16 +12,17 @@
     "max_voltage_v": 27.71281292110204,
     "viscous_damping_nm_per_rad_s": 0.003,
     "position_kp_nm_per_rad": 8.0,
-    "position_kd_nm_s_per_rad": 0.08,
+    "position_kd_nm_s_per_rad": 0.25,
+    "position_ki_nm_per_rad_s": 200.0,
     "current_bandwidth_rad_s": 500.0,
     "current_anti_windup_gain": 1000.0,
     "sample_period_s": 0.0001,
     "position_loop_divider": 10,
     "screw_pitch_m_per_rev": 0.005,
     "move_start_s": 0.05,
-    "move_end_s": 0.25,
-    "simulation_end_s": 0.6,
-    "target_position_rad": 0.4,
+    "move_end_s": 1.05,
+    "simulation_end_s": 1.4,
+    "target_position_rad": 6.283185307179586,
     "cogging_orders": [
       24,
       48
@@ -34,7 +35,9 @@
       0.2,
       -0.4
     ],
-    "lookup_bins": 256
+    "lookup_bins": 256,
+    "table_angle_error_deg": 1.0,
+    "table_gain_error": 0.05
   },
   "motor_torque_constant_nm_per_a": 0.24,
   "scenarios": [
@@ -42,13 +45,16 @@
       "scenario": "light payload, no cogging feed-forward",
       "inertia_kg_m2": 0.0008,
       "compensation_enabled": false,
-      "hold_position_error_rms_um": 1.369346415611321,
-      "hold_position_error_peak_um": 1.37565060323684,
-      "move_final_error_um": -1.3691161525428595,
-      "peak_abs_iq_a": 0.4270492684404375,
+      "load_torque_nm": 0.0,
+      "moving_position_error_rms_um": 1.0445912439138376,
+      "moving_position_error_peak_um": 3.6914162861305044,
+      "hold_position_error_rms_um": 0.05131276244114763,
+      "hold_position_error_peak_um": 0.10784225825266454,
+      "move_final_error_um": 0.001124571659712578,
+      "peak_abs_iq_a": 0.4386648864163963,
       "peak_abs_id_a": 0.0,
-      "max_voltage_magnitude_v": 0.6607604415706536,
-      "max_voltage_request_magnitude_v": 0.6607604415706536,
+      "max_voltage_magnitude_v": 2.0251580298054748,
+      "max_voltage_request_magnitude_v": 2.0251580298054748,
       "voltage_saturation_fraction": 0.0,
       "all_states_finite": true
     },
@@ -56,13 +62,16 @@
       "scenario": "light payload, cogging feed-forward",
       "inertia_kg_m2": 0.0008,
       "compensation_enabled": true,
-      "hold_position_error_rms_um": 0.036923508976801835,
-      "hold_position_error_peak_um": 0.04310953988095642,
-      "move_final_error_um": -0.03686257537007806,
-      "peak_abs_iq_a": 0.4148091412226144,
+      "load_torque_nm": 0.0,
+      "moving_position_error_rms_um": 0.7188079448830713,
+      "moving_position_error_peak_um": 2.3000522526609557,
+      "hold_position_error_rms_um": 0.054045625343252454,
+      "hold_position_error_peak_um": 0.17163315693861894,
+      "move_final_error_um": 0.0026568184656517667,
+      "peak_abs_iq_a": 0.31985448973303254,
       "peak_abs_id_a": 0.0,
-      "max_voltage_magnitude_v": 0.5892479372474645,
-      "max_voltage_request_magnitude_v": 0.5892479372474645,
+      "max_voltage_magnitude_v": 2.0096583072053336,
+      "max_voltage_request_magnitude_v": 2.0096583072053336,
       "voltage_saturation_fraction": 0.0,
       "all_states_finite": true
     },
@@ -70,13 +79,16 @@
       "scenario": "heavy payload, no cogging feed-forward",
       "inertia_kg_m2": 0.003,
       "compensation_enabled": false,
-      "hold_position_error_rms_um": 1.3741995344524078,
-      "hold_position_error_peak_um": 1.9778729121409855,
-      "move_final_error_um": -1.2886904551629121,
-      "peak_abs_iq_a": 0.8736180742075856,
+      "load_torque_nm": 0.0,
+      "moving_position_error_rms_um": 1.1977373720440174,
+      "moving_position_error_peak_um": 4.654487372175967,
+      "hold_position_error_rms_um": 0.11612022520904142,
+      "hold_position_error_peak_um": 0.37022820135059986,
+      "move_final_error_um": -0.0008818909554193506,
+      "peak_abs_iq_a": 0.6413631415945076,
       "peak_abs_id_a": 0.0,
-      "max_voltage_magnitude_v": 0.7910523464510373,
-      "max_voltage_request_magnitude_v": 0.7910523464510373,
+      "max_voltage_magnitude_v": 1.9712934672693747,
+      "max_voltage_request_magnitude_v": 1.9712934672693747,
       "voltage_saturation_fraction": 0.0,
       "all_states_finite": true
     },
@@ -84,13 +96,16 @@
       "scenario": "heavy payload, cogging feed-forward",
       "inertia_kg_m2": 0.003,
       "compensation_enabled": true,
-      "hold_position_error_rms_um": 0.10937894774667224,
-      "hold_position_error_peak_um": 0.23853205482503603,
-      "move_final_error_um": -0.03429018296451895,
-      "peak_abs_iq_a": 0.9559910294526005,
+      "load_torque_nm": 0.0,
+      "moving_position_error_rms_um": 0.8501130463856863,
+      "moving_position_error_peak_um": 2.581396776638238,
+      "hold_position_error_rms_um": 0.05361111737433726,
+      "hold_position_error_peak_um": 0.1973791266337675,
+      "move_final_error_um": -0.003906298510687785,
+      "peak_abs_iq_a": 0.6621463599901182,
       "peak_abs_id_a": 0.0,
-      "max_voltage_magnitude_v": 0.7743426107213233,
-      "max_voltage_request_magnitude_v": 0.7743426107213233,
+      "max_voltage_magnitude_v": 2.041851321572847,
+      "max_voltage_request_magnitude_v": 2.041851321572847,
       "voltage_saturation_fraction": 0.0,
       "all_states_finite": true
     }
@@ -98,21 +113,70 @@
   "cogging_compensation_comparison": [
     {
       "inertia_kg_m2": 0.0008,
-      "uncompensated_hold_rms_um": 1.369346415611321,
-      "compensated_hold_rms_um": 0.036923508976801835,
-      "rms_reduction_fraction": 0.9730356697502889
+      "uncompensated_moving_rms_um": 1.0445912439138376,
+      "compensated_moving_rms_um": 0.7188079448830713,
+      "rms_reduction_fraction": 0.311876344865895
     },
     {
       "inertia_kg_m2": 0.003,
-      "uncompensated_hold_rms_um": 1.3741995344524078,
-      "compensated_hold_rms_um": 0.10937894774667224,
-      "rms_reduction_fraction": 0.9204053377952441
+      "uncompensated_moving_rms_um": 1.1977373720440174,
+      "compensated_moving_rms_um": 0.8501130463856863,
+      "rms_reduction_fraction": 0.29023418135904655
     }
   ],
+  "table_error_sensitivity_light_payload": [
+    {
+      "table_angle_error_deg": 0.0,
+      "table_gain_error": 0.0,
+      "moving_rms_um": 0.06728874512888817,
+      "rms_reduction_fraction": 0.9355836596171598
+    },
+    {
+      "table_angle_error_deg": 1.0,
+      "table_gain_error": 0.05,
+      "moving_rms_um": 0.7188079448830713,
+      "rms_reduction_fraction": 0.311876344865895
+    },
+    {
+      "table_angle_error_deg": 2.0,
+      "table_gain_error": 0.05,
+      "moving_rms_um": 1.2824905561586304,
+      "rms_reduction_fraction": -0.2277439272355377
+    },
+    {
+      "table_angle_error_deg": 3.0,
+      "table_gain_error": 0.05,
+      "moving_rms_um": 1.6086653575133902,
+      "rms_reduction_fraction": -0.5399950620743283
+    },
+    {
+      "table_angle_error_deg": 5.0,
+      "table_gain_error": 0.05,
+      "moving_rms_um": 1.7963556009193131,
+      "rms_reduction_fraction": -0.7196732323629205
+    }
+  ],
+  "steady_load_check": {
+    "scenario": "steady 0.2 N\u00b7m load",
+    "inertia_kg_m2": 0.0008,
+    "compensation_enabled": true,
+    "load_torque_nm": 0.2,
+    "moving_position_error_rms_um": 1.7759885603440888,
+    "moving_position_error_peak_um": 10.68463701454546,
+    "hold_position_error_rms_um": 0.05404555818698689,
+    "hold_position_error_peak_um": 0.17163305344548999,
+    "move_final_error_um": 0.0026568174422199487,
+    "peak_abs_iq_a": 1.1548722274012226,
+    "peak_abs_id_a": 0.0,
+    "max_voltage_magnitude_v": 2.3436946580135354,
+    "max_voltage_request_magnitude_v": 2.3436946580135354,
+    "voltage_saturation_fraction": 0.0,
+    "all_states_finite": true
+  },
   "validation": {
     "all_states_finite": true,
     "currents_within_limit": true,
     "applied_voltages_within_limit": true,
-    "compensation_reduces_hold_error_in_all_inertias": true
+    "compensation_reduces_moving_error_in_all_inertias": true
   }
 }

@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import matplotlib
@@ -28,22 +28,34 @@ class DriveConfig:
     max_voltage_v: float = 48.0 / np.sqrt(3.0)
     viscous_damping_nm_per_rad_s: float = 0.003
     position_kp_nm_per_rad: float = 8.0
-    position_kd_nm_s_per_rad: float = 0.08
+    position_kd_nm_s_per_rad: float = 0.25
+    position_ki_nm_per_rad_s: float = 200.0
     current_bandwidth_rad_s: float = 500.0
     current_anti_windup_gain: float = 1000.0
     sample_period_s: float = 1.0e-4
     position_loop_divider: int = 10
     screw_pitch_m_per_rev: float = 0.005
     move_start_s: float = 0.05
-    move_end_s: float = 0.25
-    simulation_end_s: float = 0.60
-    target_position_rad: float = 0.40
+    move_end_s: float = 1.05
+    simulation_end_s: float = 1.40
+    target_position_rad: float = 2.0 * np.pi  # one full turn
     cogging_orders: tuple[int, ...] = (24, 48)
     cogging_amplitudes_nm: tuple[float, ...] = (0.035, 0.012)
     cogging_phases_rad: tuple[float, ...] = (0.2, -0.4)
     lookup_bins: int = 256
+    # The stored table is never a perfect copy of the real disturbance.
+    table_angle_error_deg: float = 1.0
+    table_gain_error: float = 0.05
 
     def validate(self) -> None:
+        for name, value in vars(self).items():
+            if not np.all(np.isfinite(value)):
+                raise ValueError(f"{name} must be finite")
+        if min(self.position_kp_nm_per_rad, self.position_kd_nm_s_per_rad, self.position_ki_nm_per_rad_s,
+               self.viscous_damping_nm_per_rad_s, self.current_anti_windup_gain) < 0.0:
+            raise ValueError("gains and damping must be nonnegative")
+        if self.current_bandwidth_rad_s * self.sample_period_s > 0.5:
+            raise ValueError("current bandwidth is too high for the sample period")
         if self.pole_pairs <= 0 or self.sample_period_s <= 0.0:
             raise ValueError("pole pairs and sample period must be positive")
         if self.phase_resistance_ohm <= 0.0 or self.inductance_d_h <= 0.0 or self.inductance_q_h <= 0.0:
@@ -68,6 +80,7 @@ class Scenario:
     inertia_kg_m2: float
     compensation_enabled: bool
     label: str
+    load_torque_nm: float = 0.0
 
 
 def cogging_torque(theta_rad: float | np.ndarray, config: DriveConfig) -> float | np.ndarray:
@@ -84,9 +97,10 @@ def cogging_torque(theta_rad: float | np.ndarray, config: DriveConfig) -> float 
 
 
 def make_cogging_lookup(config: DriveConfig) -> np.ndarray:
-    """Build one 2π-periodic table; feed-forward uses its positive torque sign."""
+    """Build one 2π-periodic table, with the configured angle and size errors."""
     angles = 2.0 * np.pi * np.arange(config.lookup_bins) / config.lookup_bins
-    return np.asarray(cogging_torque(angles, config), dtype=float)
+    angles = angles + np.radians(config.table_angle_error_deg)
+    return (1.0 + config.table_gain_error) * np.asarray(cogging_torque(angles, config), dtype=float)
 
 
 def lookup_periodic(table: np.ndarray, theta_rad: float) -> float:
@@ -149,14 +163,17 @@ def simulate(
 ) -> tuple[dict[str, float | str | bool], dict[str, np.ndarray]]:
     """Run discrete FOC control and forward-Euler PMSM/mechanical dynamics."""
     config.validate()
-    if scenario.inertia_kg_m2 <= 0.0:
+    if not np.isfinite(scenario.load_torque_nm):
+        raise ValueError("load torque must be finite")
+    if not 0.0 < scenario.inertia_kg_m2 < np.inf:
         raise ValueError("payload inertia must be positive")
     dt = config.sample_period_s
     sample_count = int(round(config.simulation_end_s / dt)) + 1
     times = np.arange(sample_count, dtype=float) * dt
     table = make_cogging_lookup(config)
     kt_nm_per_a = 1.5 * config.pole_pairs * config.flux_linkage_wb
-    kp_current = config.current_bandwidth_rad_s * config.inductance_d_h
+    kp_d = config.current_bandwidth_rad_s * config.inductance_d_h
+    kp_q = config.current_bandwidth_rad_s * config.inductance_q_h
     ki_current = config.current_bandwidth_rad_s * config.phase_resistance_ohm
     id_a = 0.0
     iq_a = 0.0
@@ -164,9 +181,11 @@ def simulate(
     theta_rad = 0.0
     id_integrator_v = 0.0
     iq_integrator_v = 0.0
-    torque_reference_nm = 0.0
-    iq_reference_a = 0.0
+    feedback_torque = 0.0
+    position_integral_nm = 0.0
+    outer_dt = dt * config.position_loop_divider
     saturation_samples = 0
+    voltage_limited = False
     data = {name: np.zeros(sample_count) for name in (
         "time_s", "position_command_rad", "position_rad", "velocity_rad_s",
         "id_a", "iq_a", "iq_reference_a", "torque_electromagnetic_nm",
@@ -178,30 +197,38 @@ def simulate(
     for index, time_s in enumerate(times):
         command_position, command_velocity, command_acceleration = trajectory(time_s, config)
         if index % config.position_loop_divider == 0:
+            position_error = command_position - theta_rad
             feedback_torque = (
                 scenario.inertia_kg_m2 * command_acceleration
-                + config.position_kp_nm_per_rad * (command_position - theta_rad)
+                + config.viscous_damping_nm_per_rad_s * command_velocity
+                + config.position_kp_nm_per_rad * position_error
                 + config.position_kd_nm_s_per_rad * (command_velocity - omega_rad_s)
+                + position_integral_nm
             )
-            cogging_ff = (
-                lookup_periodic(table, theta_rad) if scenario.compensation_enabled else 0.0
-            )
-            torque_reference_nm = feedback_torque + cogging_ff
-            iq_reference_a = float(np.clip(
-                torque_reference_nm / kt_nm_per_a,
-                -config.max_current_a,
-                config.max_current_a,
-            ))
+            # Removes the error left by a steady load. It holds while the current or
+            # voltage limit is reached and the error asks for still more.
+            limited = voltage_limited or abs(feedback_torque) >= config.max_current_a * kt_nm_per_a
+            if not (limited and position_error * feedback_torque > 0.0):
+                position_integral_nm += config.position_ki_nm_per_rad_s * position_error * outer_dt
+        # Look ahead by the current loop's delay, so the torque arrives on time.
+        cogging_ff = (
+            lookup_periodic(table, theta_rad + omega_rad_s / config.current_bandwidth_rad_s)
+            if scenario.compensation_enabled else 0.0
+        )
+        iq_reference_a = float(np.clip(
+            (feedback_torque + cogging_ff) / kt_nm_per_a, -config.max_current_a, config.max_current_a,
+        ))
 
         electrical_speed_rad_s = config.pole_pairs * omega_rad_s
         # Id*=0, q-axis current follows the position-derived torque request.
         id_error = -id_a
         iq_error = iq_reference_a - iq_a
-        vd_raw = kp_current * id_error + id_integrator_v - electrical_speed_rad_s * config.inductance_q_h * iq_a
-        vq_raw = (kp_current * iq_error + iq_integrator_v
+        vd_raw = kp_d * id_error + id_integrator_v - electrical_speed_rad_s * config.inductance_q_h * iq_a
+        vq_raw = (kp_q * iq_error + iq_integrator_v
                   + electrical_speed_rad_s * (config.inductance_d_h * id_a + config.flux_linkage_wb))
         voltage_magnitude = float(np.hypot(vd_raw, vq_raw))
-        if voltage_magnitude > config.max_voltage_v:
+        voltage_limited = voltage_magnitude > config.max_voltage_v
+        if voltage_limited:
             scale = config.max_voltage_v / voltage_magnitude
             vd = vd_raw * scale
             vq = vq_raw * scale
@@ -221,18 +248,11 @@ def simulate(
         torque_e = electromagnetic_torque_nm(id_a, iq_a, config)
         cogging_load = float(cogging_torque(theta_rad, config))
         domega_dt = (
-            torque_e - cogging_load
+            torque_e - cogging_load - scenario.load_torque_nm
             - config.viscous_damping_nm_per_rad_s * omega_rad_s
         ) / scenario.inertia_kg_m2
 
-        # Semi-implicit Euler: update currents and speed before position.
-        id_a += dt * did_dt
-        iq_a += dt * diq_dt
-        omega_rad_s += dt * domega_dt
-        theta_rad += dt * omega_rad_s
-
-        torque_e = electromagnetic_torque_nm(id_a, iq_a, config)
-        data["time_s"][index] = time_s
+        # Record this instant before stepping, so command and position share one time.
         data["position_command_rad"][index] = command_position
         data["position_rad"][index] = theta_rad
         data["velocity_rad_s"][index] = omega_rad_s
@@ -241,9 +261,7 @@ def simulate(
         data["iq_reference_a"][index] = iq_reference_a
         data["torque_electromagnetic_nm"][index] = torque_e
         data["cogging_torque_nm"][index] = cogging_load
-        data["cogging_feedforward_nm"][index] = (
-            lookup_periodic(table, theta_rad) if scenario.compensation_enabled else 0.0
-        )
+        data["cogging_feedforward_nm"][index] = cogging_ff
         data["voltage_magnitude_v"][index] = float(np.hypot(vd, vq))
         data["voltage_request_magnitude_v"][index] = voltage_magnitude
         data["position_error_um"][index] = (
@@ -251,14 +269,24 @@ def simulate(
             / (2.0 * np.pi) * 1.0e6
         )
 
+        # Semi-implicit Euler: update currents and speed before position.
+        id_a += dt * did_dt
+        iq_a += dt * diq_dt
+        omega_rad_s += dt * domega_dt
+        theta_rad += dt * omega_rad_s
+
     hold_mask = times >= (config.move_end_s + 0.10)
     error_um = data["position_error_um"][hold_mask]
     if error_um.size == 0:
         raise ValueError("simulation window is too short for hold metrics")
+    moving = data["position_error_um"][(times >= config.move_start_s) & (times <= config.move_end_s)]
     summary: dict[str, float | str | bool] = {
         "scenario": scenario.label,
         "inertia_kg_m2": scenario.inertia_kg_m2,
         "compensation_enabled": scenario.compensation_enabled,
+        "load_torque_nm": scenario.load_torque_nm,
+        "moving_position_error_rms_um": float(np.sqrt(np.mean(moving**2))),
+        "moving_position_error_peak_um": float(np.max(np.abs(moving))),
         "hold_position_error_rms_um": float(np.sqrt(np.mean(error_um**2))),
         "hold_position_error_peak_um": float(np.max(np.abs(error_um))),
         "move_final_error_um": float(data["position_error_um"][-1]),
@@ -297,11 +325,24 @@ def run_study(output_dir: Path) -> dict[str, object]:
                   and row["compensation_enabled"])
         improvements.append({
             "inertia_kg_m2": inertia,
-            "uncompensated_hold_rms_um": off["hold_position_error_rms_um"],
-            "compensated_hold_rms_um": on["hold_position_error_rms_um"],
-            "rms_reduction_fraction": 1.0 - float(on["hold_position_error_rms_um"])
-            / max(float(off["hold_position_error_rms_um"]), 1e-12),
+            "uncompensated_moving_rms_um": off["moving_position_error_rms_um"],
+            "compensated_moving_rms_um": on["moving_position_error_rms_um"],
+            "rms_reduction_fraction": 1.0 - float(on["moving_position_error_rms_um"])
+            / max(float(off["moving_position_error_rms_um"]), 1e-12),
         })
+
+    # How good must the table be, and does a steady load leave an error?
+    sensitivity = []
+    for angle_error, gain_error in ((0.0, 0.0), (1.0, 0.05), (2.0, 0.05), (3.0, 0.05), (5.0, 0.05)):
+        table_config = replace(config, table_angle_error_deg=angle_error, table_gain_error=gain_error)
+        row, _ = simulate(table_config, Scenario(0.0008, True, "table error"))
+        sensitivity.append({
+            "table_angle_error_deg": angle_error, "table_gain_error": gain_error,
+            "moving_rms_um": row["moving_position_error_rms_um"],
+            "rms_reduction_fraction": 1.0 - float(row["moving_position_error_rms_um"])
+            / float(improvements[0]["uncompensated_moving_rms_um"]),
+        })
+    loaded, _ = simulate(config, Scenario(0.0008, True, "steady 0.2 N·m load", load_torque_nm=0.2))
 
     figure, axes = plt.subplots(2, 1, figsize=(10, 8), constrained_layout=True)
     colors = ("tab:blue", "tab:orange", "tab:green", "tab:red")
@@ -309,16 +350,16 @@ def run_study(output_dir: Path) -> dict[str, object]:
         axes[0].plot(trace["time_s"], trace["position_error_um"], label=label, color=color)
     axes[0].axvline(config.move_end_s, color="black", linewidth=0.8, linestyle="--")
     axes[0].set(xlabel="Time (s)", ylabel="Position tracking error (µm)",
-                title="Synthetic servo position tracking (screw-pitch conversion)")
+                title="One full turn: synthetic servo position tracking (screw-pitch conversion)")
     axes[0].grid(True, alpha=0.3)
     axes[0].legend(fontsize=8)
     for improvement, color in zip(improvements, ("tab:purple", "tab:brown")):
         axes[1].bar(
             [f"J={improvement['inertia_kg_m2']:.4f}\nwithout", f"J={improvement['inertia_kg_m2']:.4f}\nwith"],
-            [improvement["uncompensated_hold_rms_um"], improvement["compensated_hold_rms_um"]],
+            [improvement["uncompensated_moving_rms_um"], improvement["compensated_moving_rms_um"]],
             color=color,
         )
-    axes[1].set(ylabel="Hold RMS position error (µm)",
+    axes[1].set(ylabel="RMS position error while moving (µm)",
                 title="Cogging feed-forward comparison by payload inertia")
     axes[1].grid(True, axis="y", alpha=0.3)
     figure.savefig(output_dir / "foc_servo_results.png", dpi=160)
@@ -348,6 +389,8 @@ def run_study(output_dir: Path) -> dict[str, object]:
         "motor_torque_constant_nm_per_a": 1.5 * config.pole_pairs * config.flux_linkage_wb,
         "scenarios": summaries,
         "cogging_compensation_comparison": improvements,
+        "table_error_sensitivity_light_payload": sensitivity,
+        "steady_load_check": loaded,
         "validation": {
             "all_states_finite": all(bool(row["all_states_finite"]) for row in summaries),
             "currents_within_limit": all(
@@ -359,7 +402,7 @@ def run_study(output_dir: Path) -> dict[str, object]:
                 float(row["max_voltage_magnitude_v"]) <= config.max_voltage_v + 1e-9
                 for row in summaries
             ),
-            "compensation_reduces_hold_error_in_all_inertias": all(
+            "compensation_reduces_moving_error_in_all_inertias": all(
                 row["rms_reduction_fraction"] > 0.0 for row in improvements
             ),
         },
@@ -377,13 +420,18 @@ def main() -> int:
     report = run_study(arguments.output_dir)
     for row in report["scenarios"]:
         print(
-            f"{row['scenario']}: hold RMS={row['hold_position_error_rms_um']:.4f} µm, "
+            f"{row['scenario']}: moving RMS={row['moving_position_error_rms_um']:.3f} µm, "
+            f"hold RMS={row['hold_position_error_rms_um']:.3f} µm, "
             f"peak |iq|={row['peak_abs_iq_a']:.3f} A, voltage sat="
             f"{row['voltage_saturation_fraction']:.3%}"
         )
     for row in report["cogging_compensation_comparison"]:
-        print(f"J={row['inertia_kg_m2']:.4f} kg·m²: cogging map reduces hold RMS "
+        print(f"J={row['inertia_kg_m2']:.4f} kg·m²: cogging map reduces moving RMS "
               f"by {row['rms_reduction_fraction']:.1%}")
+    for row in report["table_error_sensitivity_light_payload"]:
+        print(f"table off by {row['table_angle_error_deg']:.0f} deg, {row['table_gain_error']:.0%}: "
+              f"moving RMS={row['moving_rms_um']:.3f} µm ({row['rms_reduction_fraction']:+.0%} reduction)")
+    print(f"steady 0.2 N·m load: hold RMS={report['steady_load_check']['hold_position_error_rms_um']:.3f} µm")
     print("Validation:", json.dumps(report["validation"], sort_keys=True))
     print(f"Artifacts: {arguments.output_dir / 'foc_servo_report.json'}, "
           f"{arguments.output_dir / 'foc_servo_traces.csv'}, "
