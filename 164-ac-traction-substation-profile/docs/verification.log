@@ -1,0 +1,170 @@
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+............................                                             [100%]
+28 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT phase pairs swapped
+CAUGHT unbalance not from the negative sequence
+CAUGHT trains do not share the transformer
+CAUGHT trains do not share the line
+CAUGHT opposite sides share the line
+CAUGHT shared line runs to the farther train
+CAUGHT reactive power dropped
+CAUGHT regeneration gives reactive power back
+CAUGHT current not conjugated
+CAUGHT parked train keeps drawing power
+CAUGHT line losses left out
+CAUGHT weak grid does not lower the train supply
+CAUGHT nearest substation not used
+CAUGHT grid current reversed
+CAUGHT substations on one phase pair overwrite each other
+CAUGHT low train voltage not flagged
+CAUGHT high train voltage not flagged
+CAUGHT next segment starts late
+CAUGHT gap in the timetable accepted
+PASS: 19/19 mutants caught
+exit 0
+
+$ python3 -m traction --config examples/demo.json --out /tmp/traction-demo
+{
+  "model": "quasi_static_single_phase_traction_loads_on_three_phase_source_equivalent",
+  "claim_boundary": "Illustrative 50 Hz phasor screening model; not a full railway load-flow, protection, harmonic, or design approval study.",
+  "corridor": {
+    "length_km": 30.0,
+    "substations_km": [
+      0.0,
+      15.0,
+      30.0
+    ],
+    "phase_pairs": [
+      "AB",
+      "BC",
+      "CA"
+    ],
+    "nominal_catenary_kv": 25.0,
+    "grid_line_kv": 110.0
+  },
+  "time": {
+    "duration_s": 900.0,
+    "step_s": 5.0,
+    "samples": 181
+  },
+  "trains": [
+    {
+      "name": "freight_A",
+      "initial_position_km": 1.0,
+      "speed_m_s": 20.0,
+      "start_s": 0.0,
+      "power_segments": [
+        {
+          "start_s": 0,
+          "end_s": 180,
+          "power_mw": 8
+        },
+        {
+          "start_s": 180,
+          "end_s": 300,
+          "power_mw": 0
+        },
+        {
+          "start_s": 300,
+          "end_s": 520,
+          "power_mw": -4
+        },
+        {
+          "start_s": 520,
+          "end_s": 900,
+          "power_mw": 7
+        }
+      ]
+    },
+    {
+      "name": "freight_B",
+      "initial_position_km": 10.0,
+      "speed_m_s": 18.0,
+      "start_s": 120.0,
+      "power_segments": [
+        {
+          "start_s": 0,
+          "end_s": 160,
+          "power_mw": 7
+        },
+        {
+          "start_s": 160,
+          "end_s": 300,
+          "power_mw": 0
+        },
+        {
+          "start_s": 300,
+          "end_s": 500,
+          "power_mw": -3
+        },
+        {
+          "start_s": 500,
+          "end_s": 780,
+          "power_mw": 6
+        }
+      ]
+    },
+    {
+      "name": "freight_C",
+      "initial_position_km": 20.0,
+      "speed_m_s": 12.0,
+      "start_s": 240.0,
+      "power_segments": [
+        {
+          "start_s": 0,
+          "end_s": 180,
+          "power_mw": 9
+        },
+        {
+          "start_s": 180,
+          "end_s": 300,
+          "power_mw": 0
+        },
+        {
+          "start_s": 300,
+          "end_s": 500,
+          "power_mw": -4
+        },
+        {
+          "start_s": 500,
+          "end_s": 660,
+          "power_mw": 7
+        }
+      ]
+    }
+  ],
+  "power_factor": 0.95,
+  "maximum_voltage_unbalance_factor_pct": 0.11848431834643426,
+  "mean_voltage_unbalance_factor_pct": 0.06909306838489798,
+  "minimum_pantograph_voltage_kv": 24.40200802885359,
+  "maximum_pantograph_voltage_kv": 25.016199309124666,
+  "train_voltage_limits_kv": [
+    19.0,
+    27.5
+  ],
+  "samples_outside_voltage_limits": 0,
+  "trains_leaving_the_line": [],
+  "maximum_sag_pct": 2.39196788458564,
+  "minimum_sag_pct_regen_rise": -0.06479723649866355,
+  "grid_impedance_ohm_per_phase": [
+    0.08,
+    0.8
+  ],
+  "catenary_loop_impedance_ohm_per_km": [
+    0.09,
+    0.24
+  ]
+}
+exit 0
+
+$ python3 scripts/plot_results.py
+164-ac-traction-substation-profile/docs/img/traction_profile.png
+exit 0
+

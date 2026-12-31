@@ -1,56 +1,72 @@
-Prompt 8 verification record — 2026-12-14
-Python: Python 3.13.2
-NumPy/Matplotlib/pytest: 2.2.6 3.10.8 9.0.2
+# Verification record
 
-Command: make clean validate robustness
-rm -rf .pytest_cache imu_ekf/__pycache__ tests/__pycache__
-rm -f docs/attitude_trace.csv docs/validation.json docs/attitude_estimate.png docs/measurement_weight.png docs/robustness.csv
-python3 -m pytest
-============================= test session starts ==============================
-platform darwin -- Python 3.13.2, pytest-9.0.2, pluggy-1.6.0
-rootdir: /Users/shonzinger/.codex/worktrees/module8-8/ee-portfolio-projects/222-imu-roll-pitch-ekf
-configfile: pytest.ini
-testpaths: tests
-plugins: asyncio-1.4.0, anyio-4.13.0
-asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 17 items
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-tests/test_ekf.py .................                                      [100%]
+$ python3 -m pytest -q -p no:cacheprovider
+........................................................................ [100%]
+72 passed
+exit 0
 
-============================== 17 passed in 1.87s ==============================
-python3 -m imu_ekf
+$ bash tests/negative_gate.sh
+CAUGHT up vector turned the wrong way
+CAUGHT estimated bias not removed
+CAUGHT bias error does not grow the tilt error
+CAUGHT bias error sign reversed
+CAUGHT error not carried round with the turn
+CAUGHT rotation average cut short
+CAUGHT gyro noise left out
+CAUGHT bias drift left out
+CAUGHT starts from level
+CAUGHT starts from any reading
+CAUGHT size of gravity ignored
+CAUGHT size penalty not capped
+CAUGHT steady push trusted
+CAUGHT vibration counted as a push
+CAUGHT filter's own uncertainty not allowed for
+CAUGHT small differences count as pushes
+CAUGHT tilt correction reversed
+CAUGHT bias never learned
+CAUGHT covariance not reduced by a reading
+CAUGHT heading error kept
+CAUGHT bad reading accepted
+CAUGHT bad time step accepted
+PASS: 22/22 mutants caught
+exit 0
+
+$ python3 -m imu_ekf
 synthetic_six_axis_imu_validation
 duration_s=60.000000
 sample_rate_hz=100.000000
 samples=6000.000000
-ekf_tilt_rmse_deg=0.073731
+ekf_tilt_rmse_deg=0.073712
 accelerometer_only_tilt_rmse_deg=2.778037
-gyro_only_tilt_rmse_deg=6.630204
+gyro_only_tilt_rmse_deg=7.311200
 gyro_bias_x_error_rad_s=0.000285
 gyro_bias_y_error_rad_s=-0.000081
-gyro_bias_z_error_rad_s=0.000149
+gyro_bias_z_error_rad_s=0.000150
 mean_accel_variance_scale=1.420439
 max_accel_variance_scale=3.542546
-python3 tools/robustness_sweep.py
-cases=9 output=/Users/shonzinger/.codex/worktrees/module8-8/ee-portfolio-projects/222-imu-roll-pitch-ekf/docs/robustness.csv
-sample_rate_hz=50.0000 seed=1 ekf_tilt_rmse_deg=0.1305 accelerometer_only_tilt_rmse_deg=2.7663 gyro_only_tilt_rmse_deg=8.3824
-sample_rate_hz=50.0000 seed=42 ekf_tilt_rmse_deg=0.1225 accelerometer_only_tilt_rmse_deg=2.7648 gyro_only_tilt_rmse_deg=8.5450
-sample_rate_hz=50.0000 seed=888 ekf_tilt_rmse_deg=0.1147 accelerometer_only_tilt_rmse_deg=2.7532 gyro_only_tilt_rmse_deg=8.3957
-sample_rate_hz=100.0000 seed=1 ekf_tilt_rmse_deg=0.0776 accelerometer_only_tilt_rmse_deg=2.7577 gyro_only_tilt_rmse_deg=8.3538
-sample_rate_hz=100.0000 seed=42 ekf_tilt_rmse_deg=0.0806 accelerometer_only_tilt_rmse_deg=2.7622 gyro_only_tilt_rmse_deg=8.3983
-sample_rate_hz=100.0000 seed=888 ekf_tilt_rmse_deg=0.0836 accelerometer_only_tilt_rmse_deg=2.7734 gyro_only_tilt_rmse_deg=8.4471
-sample_rate_hz=200.0000 seed=1 ekf_tilt_rmse_deg=0.0608 accelerometer_only_tilt_rmse_deg=2.7696 gyro_only_tilt_rmse_deg=8.4621
-sample_rate_hz=200.0000 seed=42 ekf_tilt_rmse_deg=0.0650 accelerometer_only_tilt_rmse_deg=2.7665 gyro_only_tilt_rmse_deg=8.3986
-sample_rate_hz=200.0000 seed=888 ekf_tilt_rmse_deg=0.0612 accelerometer_only_tilt_rmse_deg=2.7650 gyro_only_tilt_rmse_deg=8.3499
-exit code 0
+exit 0
 
-Command: python3 -m compileall -q imu_ekf tools tests
-exit code 0
+$ python3 tools/robustness_sweep.py
+cases=9 output=222-imu-roll-pitch-ekf/docs/robustness.csv
+sample_rate_hz=50.0000 seed=1 ekf_tilt_rmse_deg=0.1305 accelerometer_only_tilt_rmse_deg=2.7663 gyro_only_tilt_rmse_deg=8.2355
+sample_rate_hz=50.0000 seed=42 ekf_tilt_rmse_deg=0.1225 accelerometer_only_tilt_rmse_deg=2.7648 gyro_only_tilt_rmse_deg=8.2555
+sample_rate_hz=50.0000 seed=888 ekf_tilt_rmse_deg=0.1148 accelerometer_only_tilt_rmse_deg=2.7532 gyro_only_tilt_rmse_deg=8.4526
+sample_rate_hz=100.0000 seed=1 ekf_tilt_rmse_deg=0.0777 accelerometer_only_tilt_rmse_deg=2.7577 gyro_only_tilt_rmse_deg=8.4814
+sample_rate_hz=100.0000 seed=42 ekf_tilt_rmse_deg=0.0807 accelerometer_only_tilt_rmse_deg=2.7622 gyro_only_tilt_rmse_deg=8.3911
+sample_rate_hz=100.0000 seed=888 ekf_tilt_rmse_deg=0.0836 accelerometer_only_tilt_rmse_deg=2.7734 gyro_only_tilt_rmse_deg=8.5863
+sample_rate_hz=200.0000 seed=1 ekf_tilt_rmse_deg=0.0609 accelerometer_only_tilt_rmse_deg=2.7696 gyro_only_tilt_rmse_deg=8.6101
+sample_rate_hz=200.0000 seed=42 ekf_tilt_rmse_deg=0.0650 accelerometer_only_tilt_rmse_deg=2.7665 gyro_only_tilt_rmse_deg=8.5049
+sample_rate_hz=200.0000 seed=888 ekf_tilt_rmse_deg=0.0612 accelerometer_only_tilt_rmse_deg=2.7650 gyro_only_tilt_rmse_deg=8.4929
+maneuver=steady 0.3 g sideways for 5 s worst_error_deg=0.89 largest_claimed_std_deg=0.35 error_in_last_5_s_deg=0.3
+maneuver=steady 0.3 g sideways for 15 s worst_error_deg=2.09 largest_claimed_std_deg=0.9 error_in_last_5_s_deg=0.29
+maneuver=steady 0.3 g sideways for 30 s worst_error_deg=19.44 largest_claimed_std_deg=1.9 error_in_last_5_s_deg=0.23
+maneuver=steady 1 g forward for 5 s worst_error_deg=0.6 largest_claimed_std_deg=0.36 error_in_last_5_s_deg=0.3
+maneuver=steady 0.05 g sideways for 5 s worst_error_deg=2.61 largest_claimed_std_deg=0.23 error_in_last_5_s_deg=0.31
+maneuver=free fall for 3 s worst_error_deg=0.67 largest_claimed_std_deg=0.27 error_in_last_5_s_deg=0.3
+maneuver=full loop in pitch worst_error_deg=0.55 largest_claimed_std_deg=0.21 error_in_last_5_s_deg=0.3
+maneuver=full roll worst_error_deg=0.48 largest_claimed_std_deg=0.26 error_in_last_5_s_deg=0.3
+maneuver=starts upside down worst_error_deg=0.44 largest_claimed_std_deg=0.16 error_in_last_5_s_deg=0.28
+exit 0
 
-Source whitespace scan
-files_checked=7 trailing_whitespace=0
-exit code 0
-
-Fresh-context review: no remaining material issue after two review-driven fixes. The 88-degree/0.1 s trajectory now uses 20 substeps; independent 10 microsecond RK4 comparison measured wrapped roll error 6.92e-5 rad and pitch error -7.51e-5 rad. Independent finite differences matched composed state and held-sample gyro-input Jacobians to relative errors 3.64e-9 and 3.36e-8. Exact-bound prediction preserved pitch covariance; guard-crossing gyro predictions and accelerometer updates rejected without state/covariance mutation. The reviewer confirmed shared sampled gyro noise and independent per-substep bias random-walk covariance are composed as documented. Opus review remains pending; no real-sensor, aircraft, flight-control, timing, or hardware validation was performed.
-
-Portfolio-copy confirmation (2026-12-14): repeated `make clean validate robustness` in the portfolio folder; 17/17 tests passed and all 9 robustness cases passed. `python3 -m compileall -q imu_ekf tools tests` passed. Generated Python cache directories removed after verification.

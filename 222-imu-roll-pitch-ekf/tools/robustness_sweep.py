@@ -1,4 +1,4 @@
-"""Run the seeded EKF check over multiple rates/seeds and write a CSV summary."""
+"""Run the seeded EKF check over several rates, seeds and maneuvers and write CSV summaries."""
 
 import csv
 from pathlib import Path
@@ -8,7 +8,7 @@ project_root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(project_root))
 
 from imu_ekf import EKFConfig
-from imu_ekf.simulation import SimulationConfig, run_validation
+from imu_ekf.simulation import MANEUVERS, SimulationConfig, run_maneuver, run_validation
 
 
 def main() -> int:
@@ -39,6 +39,23 @@ def main() -> int:
                        else f"{key}={row[key]}" for key in (
                            "sample_rate_hz", "seed", "ekf_tilt_rmse_deg",
                            "accelerometer_only_tilt_rmse_deg", "gyro_only_tilt_rmse_deg")))
+
+    maneuvers = []
+    for name, settings in MANEUVERS.items():
+        runs = [run_maneuver(seed=seed, **settings) for seed in seeds]
+        maneuvers.append({
+            "maneuver": name,
+            # The first second is left out: the filter is still finding level.
+            "worst_error_deg": round(max(float(run["tilt_error_deg"][100:].max()) for run in runs), 2),
+            "largest_claimed_std_deg": round(max(float(run["claimed_std_deg"][100:].max()) for run in runs), 2),
+            "error_in_last_5_s_deg": round(max(float(run["tilt_error_deg"][-500:].max()) for run in runs), 2),
+        })
+    with destination.with_name("maneuvers.csv").open("w", newline="", encoding="utf-8") as output:
+        writer = csv.DictWriter(output, fieldnames=list(maneuvers[0]))
+        writer.writeheader()
+        writer.writerows(maneuvers)
+    for row in maneuvers:
+        print(" ".join(f"{key}={value}" for key, value in row.items()))
     return 0
 
 

@@ -16,11 +16,31 @@ The boards tilt by the true and estimated roll angles. Compare their edges durin
 
 **Reading the results**
 
-Compare estimated roll with the known simulated angle, then inspect the pitch and measurement-weight plots. The robustness table repeats the experiment with different sample rates and noise realizations. Gravity provides a reference for tilt but cannot establish heading by itself.
+Compare estimated roll with the known simulated angle, then inspect the pitch and measurement-weight plots. The robustness table repeats the experiment with different sample rates and noise realizations, and the maneuver table shows harder cases, including one where the filter fails. Gravity provides a reference for tilt but cannot establish heading by itself.
 
 ## Implementation
 
-This project simulates a flight-controller six-axis MEMS IMU and estimates gravity-referenced roll and pitch with an Extended Kalman Filter. It estimates three body-axis gyro biases, propagates nonlinear Euler-angle dynamics, integrates each sensor interval with midpoint substeps no longer than 5 ms, composes analytic discrete-step Jacobians, and inflates accelerometer measurement covariance when acceleration magnitude departs from gravity. A step that would cross the Euler pitch guard is rejected transactionally.
+This project simulates a flight-controller six-axis MEMS IMU and estimates gravity-referenced roll and pitch with an Extended Kalman Filter. It stores which way is up as a direction rather than as two angles, so loops, rolls and upside-down starts work. It also estimates three gyro biases. It trusts the accelerometer less when the measured acceleration has the wrong size, or when it differs from expected gravity for longer than vibration would.
+
+| Smooth 60-second example | RMS tilt error |
+|---|---|
+| Filter | 0.074° |
+| Accelerometer only | 2.8° |
+| Gyro only | 7.3° |
+
+| Harder cases, worst of three runs | Largest error | Largest claimed uncertainty |
+|---|---|---|
+| Full loop | 0.55° | 0.21° |
+| Full roll | 0.48° | 0.26° |
+| Starts upside down | 0.44° | 0.16° |
+| Free fall, 3 s | 0.67° | 0.27° |
+| 1 g forward, 5 s | 0.60° | 0.36° |
+| 0.3 g sideways, 5 s | 0.89° | 0.35° |
+| 0.3 g sideways, 15 s | 2.1° | 0.90° |
+| 0.05 g sideways, 5 s | 2.6° | 0.23° |
+| **0.3 g sideways, 30 s** | **19°** | **1.9°** |
+
+The first second of each run is left out. The last row is a real limit: a push that lasts long enough cannot be told from a tilt.
 
 ## Simulation output
 
@@ -39,12 +59,12 @@ make validate
 
 ## Model and scope
 
-The estimated state is `[roll, pitch, gyro_bias_x, gyro_bias_y, gyro_bias_z]`. It intentionally has no yaw state: absolute yaw is unobservable from a six-axis accelerometer/gyroscope alone without an external heading reference. Roll and pitch are referenced to gravity. See [`docs/spec.md`](docs/spec.md) for the nonlinear transition, measurement model, Jacobians, covariance update, and simulation assumptions. The yaw observability limit is explained in [`docs/references.md`](docs/references.md).
+The estimated state is the up direction and three gyro biases. Roll and pitch are computed from it for display. It intentionally has no yaw state: absolute yaw is unobservable from a six-axis accelerometer/gyroscope alone without an external heading reference. Roll and pitch are referenced to gravity. See [`docs/spec.md`](docs/spec.md) for the nonlinear transition, measurement model, Jacobians, covariance update, and simulation assumptions. The yaw observability limit is explained in [`docs/references.md`](docs/references.md).
 
-The accelerometer trust scale uses the difference between measured acceleration magnitude and `g`. It helps reject the included vibration scenario but cannot detect direction-preserving linear acceleration that leaves the norm near `g`; the tests pin this limitation. It does not make arbitrary translational acceleration observable or guarantee flight-control performance. All signals are synthetic; there is no real sensor capture, target hardware timing, aircraft validation, or safety qualification.
+Lowering trust during a push limits the error but does not remove it, and the claimed uncertainty is too small while the push lasts. All signals are synthetic; there is no real sensor capture, target hardware timing, aircraft validation, or safety qualification.
 
 ## Verification
 
-The tests compare analytic state and gravity Jacobians against finite differences, check static tilt and gyro-bias convergence, verify covariance symmetry/positive semidefiniteness, exercise invalid measurements, and compare a seeded noisy/vibrating trajectory against accelerometer-only and gyro-only baselines. `make robustness` runs the 25-second scenario at 50, 100, and 200 Hz for three seeds and writes `docs/robustness.csv`. Exact command evidence and default run metrics are in [`docs/verification.log`](docs/verification.log).
+The tests compare the filter's slopes with finite differences, its uncertainty with hand formulas, and its turns with the exact rotation. They check still, moving, upside-down, looping, falling and pushed cases, and pin the long-push limit. `make robustness` runs the 25-second scenario at 50, 100, and 200 Hz for three seeds and writes `docs/robustness.csv` and `docs/maneuvers.csv`. `bash tests/negative_gate.sh` breaks twenty-two rules one at a time and requires a test to fail for each.
 
-Independent verification remains required; see [`OPUS_REVIEW_REQUIRED.md`](OPUS_REVIEW_REQUIRED.md).
+See the [review record](OPUS_REVIEW_REQUIRED.md) and [verification log](docs/verification.log).

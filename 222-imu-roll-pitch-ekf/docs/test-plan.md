@@ -1,13 +1,13 @@
-# Prompt 8 acceptance checklist
+# Acceptance checks
 
-- [x] Run a nonlinear 5-state roll/pitch and 3-axis gyro-bias EKF driven by six-axis samples.
-- [x] Evaluate analytic continuous and composed discrete Jacobians dynamically; compare against finite differences, including a near-singularity 88° case.
-- [x] Propagate process covariance and apply accelerometer correction with a linear solve and Joseph-form covariance update.
-- [x] Validate static tilt and x/y gyro-bias convergence, moving-case x/y/z bias errors, and covariance symmetry/PSD.
-- [x] Exercise zero/malformed sensor data, invalid time steps/settings, variance-scale cap, exact pitch-bound covariance retention, and transactional crossing rejection for gyro and accelerometer updates.
-- [x] Pin the known norm-preserving acceleration limitation so the magnitude gate is not overstated.
-- [x] Compare default seeded 60 s replay against accel-only and gyro-only baselines; compare the near-singularity 0.1 s state step against 10 µs RK4.
-- [x] Repeat 25 s vibration/bias cases over three seeds and 50/100/200 Hz; all EKF cases must beat both baselines.
-- [x] Generate trace CSV, metrics JSON, attitude comparison plot, measurement-weight plot, and robustness CSV.
-- [x] Document synthetic-only evidence, yaw unobservability, and aircraft/hardware limitations.
-- [x] Prepare an explicit Opus checklist; independent Opus review remains pending.
+- [x] Turns match the exact rotation at any step length.
+- [x] The error transition and measurement slope match finite differences.
+- [x] Uncertainty growth and one correction match hand formulas; covariance stays symmetric and nonnegative.
+- [x] A still device finds its tilt and level gyro biases in ordinary, vertical and upside-down attitudes.
+- [x] A loop, a roll, free fall and 5 to 15 second pushes stay within stated limits, and the error clears afterwards.
+- [x] The 30-second push is pinned as a known failure.
+- [x] Without pushes or vibration, the claimed uncertainty agrees with the actual error.
+- [x] The smooth 60 s case beats accelerometer-only and gyro-only estimates, also at 50, 100 and 200 Hz with three seeds.
+- [x] Bad readings, time steps and settings are refused without changing the filter.
+- [x] Twenty-two planted faults are each caught by a test.
+- [ ] Real sensor data.

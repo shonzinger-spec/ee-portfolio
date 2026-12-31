@@ -1,6 +1,57 @@
-# Verification record — Prompt 124
+# Verification record
 
-- Four tests pass: active droop power sharing/frequency equilibrium, reactive droop sharing and voltage response, balanced-base steadiness and load-step recovery, invalid/unbalanced configuration rejection.
-- Negative gate: PASS; bypassing P-f droop causes the active load-sharing test to fail.
-- Synthetic two-VSG scenario (8 s, 801 samples): frequency nadir 59.8444 Hz; final frequency 59.9060 Hz; minimum voltage 0.98614 pu; final voltage 0.99143 pu. Active swing residual at final sample 0.01215 MW; voltage equation residual -1.55e-7 pu. CSV/JSON/PNG outputs generated.
-- Aggregate reduced-order simulator only; no EMT/hardware benchmark or operational stability claim. Opus review pending.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+...........................                                              [100%]
+27 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT frequency droop removed
+CAUGHT voltage droop removed
+CAUGHT voltage droop reversed
+CAUGHT damping removed
+CAUGHT inertia ignored
+CAUGHT active-power limit removed
+CAUGHT reactive-power limit removed
+CAUGHT no trips at all
+CAUGHT no underfrequency trip
+CAUGHT no overfrequency trip
+CAUGHT no undervoltage trip
+CAUGHT no overvoltage trip
+CAUGHT keeps running after a trip
+CAUGHT limit not reported
+CAUGHT reactive load step ignored
+CAUGHT load change saved one row late
+CAUGHT missing system setting accepted
+CAUGHT missing generator setting accepted
+CAUGHT missing load step accepted
+CAUGHT unbalanced start accepted
+PASS: 20/20 mutants caught
+exit 0
+
+$ python3 -m droop --input examples/islanded.json --output output
+{
+  "samples": 801,
+  "trip_time_s": null,
+  "trip_reason": null,
+  "generators_at_limit": [],
+  "frequency_nadir_hz": 59.84443458274421,
+  "frequency_final_hz": 59.90600469442565,
+  "voltage_min_pu": 0.9861382145873268,
+  "voltage_final_pu": 0.99142882909715,
+  "generator_p_final_mw": {
+    "VSG_A": 6.88367730605362,
+    "VSG_B": 5.940477414487635
+  },
+  "generator_q_final_mvar": {
+    "VSG_A": 1.9285585081039731,
+    "VSG_B": 1.7143089250233734
+  },
+  "active_swing_residual_mw": 0.012145331689961125,
+  "voltage_droop_residual_pu": -1.5476587655882668e-07,
+  "assumption": "reduced-order synthetic droop model"
+}
+exit 0
+

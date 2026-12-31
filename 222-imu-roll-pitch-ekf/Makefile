@@ -15,4 +15,4 @@ robustness:
 
 clean:
 	rm -rf .pytest_cache imu_ekf/__pycache__ tests/__pycache__
-	rm -f docs/attitude_trace.csv docs/validation.json docs/attitude_estimate.png docs/measurement_weight.png docs/robustness.csv
+	rm -f docs/attitude_trace.csv docs/validation.json docs/attitude_estimate.png docs/measurement_weight.png docs/robustness.csv docs/maneuvers.csv

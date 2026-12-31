@@ -1,5 +1,8 @@
 {
   "samples": 801,
+  "trip_time_s": null,
+  "trip_reason": null,
+  "generators_at_limit": [],
   "frequency_nadir_hz": 59.84443458274421,
   "frequency_final_hz": 59.90600469442565,
   "voltage_min_pu": 0.9861382145873268,

@@ -4,6 +4,7 @@
 - [x] Aggregate islanded frequency inertia/damping and terminal-voltage dynamics.
 - [x] Piecewise multi-MW/Mvar load changes and continuous time integration.
 - [x] Tests for proportional active sharing, reactive sharing, load recovery, and invalid configuration.
-- [x] Isolated P-f droop-bypass mutant is detected.
-- [ ] Independent Opus review of sign conventions, reduced-order dynamics, sharing, and stability interpretation.
+- [x] Frequency and voltage trips, and generators named when held at a limit.
+- [x] Twenty planted faults are each caught by a test.
+- [x] Review of sign conventions, reduced-order dynamics, and sharing (see the review record).
 - [ ] Compare with a validated EMT/VSG model before design or grid-code claims.
