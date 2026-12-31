@@ -20,6 +20,7 @@ def main()->None:
     args=parser.parse_args()
     name,cfg,segments=load_scenario(args.scenario)
     result=simulate(cfg,segments)
+    linear=simulate(cfg,segments,law="linear")
     out=Path(args.output);out.mkdir(parents=True,exist_ok=True)
     with (out/"axis_trace.csv").open("w",newline="") as f:
         w=csv.writer(f);w.writerow(["time_s","position_reference_m","position_m","velocity_m_s",
@@ -29,8 +30,9 @@ def main()->None:
             w.writerow([*row[:6],int(row[6]),int(row[7])])
     summary={"scenario":name,"units":"synthetic SI-like units; not tied to hardware",
              **result["summary"],
+             "clipped_linear_law_moves":linear["summary"]["moves"],
              "ideal_closed_loop_A_squared_zero":bool(_nilpotent(cfg)),
-             "claim_boundary":"Two-sample deadbeat property applies to the ideal unsaturated linear model; DAC quantization and saturation change the finite-step response."}
+             "claim_boundary":"The two-update response holds only for moves small enough to stay within the acceleration limit. Longer moves take longer, and DAC steps leave a small residual."}
     (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
     _write_svg(out/"overview.svg",result["trace"],name)
     ET.parse(out/"overview.svg")
@@ -45,7 +47,7 @@ def _nilpotent(cfg)->bool:
 
 
 def _write_svg(path:Path,trace,name:str)->None:
-    width,height,left,right,top,bottom=960,520,75,25,50,45
+    width,height,left,right,top,bottom=960,530,75,25,65,45
     t=trace[:,0];tmax=max(float(t[-1]),1e-9)
     top_panel=(top,top+185);bottom_panel=(top+255,height-bottom)
     def poly(values,color,panel,ylo,yhi):
@@ -64,9 +66,9 @@ def _write_svg(path:Path,trace,name:str)->None:
          f'<text x="{left}" y="28" fill="#f9fafb" font-family="sans-serif" font-size="18">{name}</text>',
          f'<text x="{left}" y="{top_panel[0]-8}" fill="#cbd5e1" font-family="sans-serif">Position and reference (m)</text>',
          poly(trace[:,1],"#fbbf24",top_panel,ylo,yhi),poly(trace[:,2],"#34d399",top_panel,ylo,yhi),
-         f'<text x="{left}" y="{top_panel[0]+16}" fill="#fbbf24" font-family="sans-serif">reference</text>',
-         f'<text x="{left+100}" y="{top_panel[0]+16}" fill="#34d399" font-family="sans-serif">position</text>',
-         f'<text x="{left}" y="{bottom_panel[0]-8}" fill="#cbd5e1" font-family="sans-serif">Applied acceleration (m/s²) and DAC saturation</text>',
+         f'<text x="{left+350}" y="{top_panel[0]+90}" fill="#fbbf24" font-family="sans-serif">reference</text>',
+         f'<text x="{left+450}" y="{top_panel[0]+90}" fill="#34d399" font-family="sans-serif">position</text>',
+         f'<text x="{left}" y="{bottom_panel[0]-8}" fill="#cbd5e1" font-family="sans-serif">Applied acceleration (m/s²); red = two-update request exceeds the limit</text>',
          poly(trace[:,5],"#60a5fa",bottom_panel,ulo,uhi)]
     saturated=np.flatnonzero(trace[:,7])
     for idx in saturated[::max(1,len(saturated)//100)]:

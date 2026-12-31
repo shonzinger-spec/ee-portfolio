@@ -1,20 +1,61 @@
-Prompt 66 local verification (Python 3)
-======================================
+# Verification record
 
-Commands:
-  python3 -m unittest discover -s tests -v
-  sh tests/negative_gate.sh
-  python3 -m microgrid --out output --duration 12 --dt 0.001
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-Results:
-  Unit tests: PASS (6 tests)
-  Negative sync-interlock mutant: PASS (mutant rejected in isolated temporary copy)
-  12-second, 1 ms fixed-step simulation: PASS
-  Summary: output/summary.csv; trace: output/transient.csv; figure: output/bus_frequency.svg
-  Nominal modeled minimum/maximum bus frequency: 59.9815 / 60.0000 Hz
-  Minimum modeled flywheel speed: 4702.17 rpm
-  Modeled flywheel energy used: 9.13897 MJ
-  First/both generator breaker closure: 4.001 / 5.001 s
-  Flywheel output exceeds 1.5 MW by 10 ms and reaches the 2 MW critical load by 20 ms; the modeled initial power deficit is 1.824 MW at t=0 and is below 0.05 MW after 50 ms.
+$ python3 -m unittest discover -s tests -v
+test_breaker_waits_for_phase_and_frequency (test_model.FlywheelMicrogridTests.test_breaker_waits_for_phase_and_frequency) ... ok
+test_default_sequence (test_model.FlywheelMicrogridTests.test_default_sequence) ... ok
+test_energy_by_hand (test_model.FlywheelMicrogridTests.test_energy_by_hand) ... ok
+test_engines_connect_from_any_starting_angle (test_model.FlywheelMicrogridTests.test_engines_connect_from_any_starting_angle) ... ok
+test_exported_files (test_model.FlywheelMicrogridTests.test_exported_files) ... ok
+test_first_moments (test_model.FlywheelMicrogridTests.test_first_moments) ... ok
+test_flywheel_is_recharged_from_spare_engine_power (test_model.FlywheelMicrogridTests.test_flywheel_is_recharged_from_spare_engine_power) ... ok
+test_frequency_follows_the_swing_equation (test_model.FlywheelMicrogridTests.test_frequency_follows_the_swing_equation) ... ok
+test_invalid_settings_rejected (test_model.FlywheelMicrogridTests.test_invalid_settings_rejected) ... ok
+test_no_engine_means_a_trip_not_an_endless_run (test_model.FlywheelMicrogridTests.test_no_engine_means_a_trip_not_an_endless_run) ... ok
+test_overload_trips (test_model.FlywheelMicrogridTests.test_overload_trips) ... ok
+test_result_does_not_depend_on_the_time_step (test_model.FlywheelMicrogridTests.test_result_does_not_depend_on_the_time_step) ... ok
+test_rotor_energy_accounts_for_power_and_loss (test_model.FlywheelMicrogridTests.test_rotor_energy_accounts_for_power_and_loss) ... ok
 
-These values are from the reduced-order synthetic model and are not measured plant behavior. The start sequence uses assumed generator and flywheel parameters. The simulator is not an EMT, generator-control, protection, UPS, or compliance model.
+----------------------------------------------------------------------
+Ran 13 tests
+
+OK
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT phase error read one step late
+CAUGHT trim turns the wrong way
+CAUGHT phase not checked before closing
+CAUGHT frequency not checked before closing
+CAUGHT closes during run-up
+CAUGHT no protection trip
+CAUGHT flywheel power after its energy is gone
+CAUGHT converter loss ignored
+CAUGHT recharging is lossless
+CAUGHT never recharges
+CAUGHT engine overloaded
+CAUGHT converter limit ignored
+CAUGHT no frequency support
+CAUGHT inertia halved
+CAUGHT load damping ignored
+CAUGHT power rises faster than its limit
+CAUGHT rotor energy doubled
+CAUGHT invalid numbers accepted
+PASS: 18/18 mutants caught
+exit 0
+
+$ python3 -m microgrid --out output --duration 40 --dt 0.001
+min_bus_frequency_hz: 59.9343
+max_bus_frequency_hz: 60.0373
+final_bus_frequency_hz: 60
+bus_trip_time_s: nan
+min_flywheel_rpm: 4695.9
+final_flywheel_rpm: 6000
+flywheel_energy_used_mj: 9.17776
+max_uncovered_load_mw: 2
+generators_synchronized: 2
+first_generator_sync_s: 4.001
+second_generator_sync_s: 5.001
+exit 0
+

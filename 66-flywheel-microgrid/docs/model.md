@@ -2,26 +2,20 @@
 
 ## Event sequence
 
-At `t = 0`, the modeled utility source is lost and the full critical load remains on the islanded bus. The flywheel converter ramps to load-following power, limited by inverter rating and rotor speed. Two diesel generator sets receive start commands at configured offsets, pass through crank and linear speed run-up, and stay open until a synchronizer verifies phase, frequency, and voltage. After closure, a ramp-limited dispatch controller assigns the load to generators in priority order; the flywheel covers the remaining demand.
+At `t = 0` the utility source is lost and the full 2 MW load remains on the islanded bus. The flywheel converter ramps up to carry it. Two engine-generators receive start commands at 0.5 and 1.5 s, crank for 1.5 s and run up for 2 s. Each stays open until its phase is within 10 degrees and its frequency within 0.1 Hz of the bus. After closure the first engine picks up the load over 0.75 s, and the second covers anything beyond the first one's rating. Spare engine power recharges the flywheel.
 
 ## Dynamics
 
-Flywheel rotor energy and speed:
+Flywheel energy and speed: `E = 1/2 J ω²`. Giving power, `dE/dt = -P/η`; recharging, `dE/dt = -P η` with `P` negative. The rotor stops at its minimum speed. The converter follows its target with a 25 ms lag, a 100 MW/s limit and a 2.5 MW rating. Its target is the load not carried by engines plus 2 MW for each hertz the frequency is below nominal.
 
-`E = 1/2 J ω²`, `dE/dt = -P_elec / η`, and `rpm = ω · 60/(2π)`.
+Bus frequency: `df/dt = f0/(2 H Sbase) · (Pgen + Pflywheel - Pload - D (f - f0))`. Power is in MW, `H` in seconds, `Sbase` in MW and `D` in MW/Hz (load falling with frequency). If the frequency moves 3 Hz from nominal, protection trips: the load is lost and the run records it.
 
-The rotor is bounded at its minimum speed. The converter output is bounded by its nameplate power and uses a finite response time and slew rate.
-
-Reduced bus-frequency swing equation:
-
-`df/dt = f0/(2 H Sbase) · (Pgen + Pflywheel - Pload) - D · (f - f0)`.
-
-Power is in MW; `H` is in seconds; `Sbase` is in MW; `D` is an assumed frequency-response coefficient. Generator rotor electrical phase is integrated from its instantaneous frequency. A breaker may close only when phase error, frequency error, and voltage magnitude are within configured thresholds.
+Synchronizing: once at rated speed, the governor follows the bus frequency plus a trim of up to 0.5 Hz that turns the phase error toward zero. The error and the trim are evaluated at the same instant, so the result does not depend on the time step.
 
 ## Default parameter set
 
-The source code `Config` is authoritative: 2 MW critical load, 5 MW bus base, 4 s bus inertia, 120 kg·m² flywheel inertia, 6000 rpm initial and 3600 rpm minimum, 2.5 MW converter, 94% conversion efficiency, two 2.5 MW generator sets, start offsets 0.5/1.5 s, 1.5 s crank, 2 s run-up, and a 0.75 s power ramp. Generator phase error is initialized relative to the live bus at rated speed to isolate the synchronizer behavior; this simplifies the physical engine-start rotor trajectory and should be reviewed.
+The source code `Config` is authoritative. The phase error on reaching rated speed is an input; the tests cover the full circle.
 
 ## Limitations
 
-This model is not an EMT solver and does not represent machine subtransient reactance, voltage magnitude control, diesel combustion, flywheel bearing/windage losses, DC-link dynamics, UPS transfer, or facility protection. Generator run-up and phase trim are simplified control assumptions. Synthetic phase offsets only exercise the interlock. The transient is useful for checking equation signs, energy limits, event ordering, and high-level control response, not for sizing or operating a real installation.
+This is not an EMT solver. It does not represent machine reactance, power swings, voltage control, diesel combustion, bearing losses, DC-link dynamics, UPS transfer, or facility protection. It is useful for checking equation signs, energy limits and event ordering, not for sizing or operating a real installation.

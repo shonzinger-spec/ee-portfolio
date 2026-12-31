@@ -22,7 +22,7 @@ specs = """
 74 mission_trace 0,4,5 days fraction True degradation|Estimate
 76 power_trace 0,4,5 h W Solar|Load
 78 mission_curve 0,5,6 years K Hot side|Cold side
-80 trace 0,1,2 s V Secondary|Output
+80 trace 0,1,2 s V Secondary peak|Output
 82 principal_plane 0,2 Angle(°) dB Array factor
 88 adaptation_history 0,1 Iteration dB Training ACLR
 106 leakage_sweep 0,5 Length(nm) A Total leakage

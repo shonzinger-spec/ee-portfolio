@@ -1,16 +1,56 @@
 {
   "scenario": "synthetic quantized motion axis",
   "units": "synthetic SI-like units; not tied to hardware",
-  "sample_count": 300,
-  "position_rmse_m": 0.004304333946909402,
-  "peak_abs_position_error_m": 0.01960029311187103,
-  "final_abs_position_error_m": 9.77039569709584e-08,
-  "final_abs_velocity_m_s": 1.3877787807814457e-17,
-  "saturated_sample_count": 96,
-  "saturation_fraction": 0.32,
-  "samples_within_position_and_velocity_tolerance": 196,
+  "sample_count": 301,
+  "position_rmse_m": 0.003400677351914097,
+  "peak_abs_position_error_m": 0.01980029311187103,
+  "final_abs_position_error_m": 9.770395700825496e-08,
+  "final_abs_velocity_m_s": 1.9081958235744878e-17,
+  "saturated_sample_count": 22,
+  "saturation_fraction": 0.07308970099667775,
+  "samples_within_position_and_velocity_tolerance": 269,
   "dac_limit_counts": 2047,
   "minimum_steps_ideal_unsaturated": 2,
+  "moves": [
+    {
+      "start_s": 0.0,
+      "distance_m": 0.00019980459208500246,
+      "overshoot_m": 0.0,
+      "updates_to_settle": 2
+    },
+    {
+      "start_s": 0.04,
+      "distance_m": 0.01980029311187103,
+      "overshoot_m": 7.230092818763523e-06,
+      "updates_to_settle": 16
+    },
+    {
+      "start_s": 1.5,
+      "distance_m": -0.015000000000000003,
+      "overshoot_m": 1.954079140204911e-05,
+      "updates_to_settle": 14
+    }
+  ],
+  "clipped_linear_law_moves": [
+    {
+      "start_s": 0.0,
+      "distance_m": 0.00019980459208500246,
+      "overshoot_m": 0.0,
+      "updates_to_settle": 2
+    },
+    {
+      "start_s": 0.04,
+      "distance_m": 0.01980029311187103,
+      "overshoot_m": 0.012599706888128986,
+      "updates_to_settle": 51
+    },
+    {
+      "start_s": 1.5,
+      "distance_m": -0.015000000000000038,
+      "overshoot_m": 0.010599999999999962,
+      "updates_to_settle": 54
+    }
+  ],
   "ideal_closed_loop_A_squared_zero": true,
-  "claim_boundary": "Two-sample deadbeat property applies to the ideal unsaturated linear model; DAC quantization and saturation change the finite-step response."
+  "claim_boundary": "The two-update response holds only for moves small enough to stay within the acceleration limit. Longer moves take longer, and DAC steps leave a small residual."
 }

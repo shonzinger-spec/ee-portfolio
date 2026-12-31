@@ -1,9 +1,16 @@
 # Model and assumptions
 
-The primary state is the voltage increment on each of `N` multiplier capacitors. A sinusoidal fundamental-equivalent secondary drive runs at the switching frequency. During each half-cycle, alternating stage groups are enabled once the previous stage has reached a readiness threshold. An enabled stage approaches a target of `2 Vsecondary_peak - 2 Vdiode` through an explicit RC increment; each stage also loses charge according to the output load and its position in the stack. The output is the sum of stage states.
+The circuit is a half-wave Cockcroft-Walton multiplier with `N` stages. An "AC" column of `N` capacitors rides on the transformer secondary; a "DC" column of `N` capacitors stands on ground, and its top is the output. Two diodes per stage pass charge between the columns. Each diode conducts when its forward voltage exceeds 0.65 V, with 1 Ω in series. The current through any capacitor is the sum of all currents entering or leaving its column above it, so charge is conserved exactly.
 
-The bus source is a Thevenin resistance. At each time step, modeled input current is derived from output power and the assumed conversion efficiency; bus sag then scales the secondary fundamental and therefore the charge target. This update is an engineering demonstration, not a converged electrical-network solution.
+The secondary is a sine wave with amplitude proportional to the instantaneous bus voltage. Its power, divided by an assumed 82% efficiency, is drawn from a 2 mF bus capacitor fed from 28 V through 0.15 Ω.
 
-Default values (28 V bus, transformer-equivalent gain 1.9×0.98, 25 kHz, ten stages, 100 µF per stage, 0.65 V diode drop, 50 mA load, 82% conversion efficiency) are illustrative. Diodes are ideal switches with a constant drop; no reverse recovery, capacitor ESR/ESL, winding resistance/inductance, leakage, control loop, plasma dynamics, or grid capacitance is modeled. The output is not regulated to an exact setpoint; it approaches the stage target under the configured loading.
+The equations are integrated with explicit steps, 200 per switching period. The fastest charging path speeds up with the square of the stage count, so unsuitable combinations of capacitance, resistance and step are refused.
 
-Sampling is every 40 integration steps (half a switching period) by default. The reported peak-to-peak ripple therefore describes this sampled reduced-order output trace and must not be interpreted as a switching-ripple prediction for hardware.
+The published results for ideal diodes and a stiff source are:
+
+- load drop `I/(f C) · (2N³/3 + N²/2 - N/6)`
+- ripple `I/(f C) · N(N+1)/2`
+
+They are used only for comparison; the simulation does not contain them.
+
+Default values (28 V bus, transformer gain 2.0 × 0.98, 25 kHz, ten stages, 20 µF per capacitor, 50 mA load) are illustrative. Reverse recovery, capacitor ESR and leakage, winding inductance, resonance, plasma behavior, and regulation are not modeled.

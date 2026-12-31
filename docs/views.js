@@ -38,7 +38,7 @@ export const views = {
   68: "The bars show the hottest and coldest recorded nodes separately. Their positions are schematic.",
   78: "Color compares the hot and cold sides of the thermoelectric generator on one scale.",
   79: "Module indicators compare the active and body-diode currents across timer ticks.",
-  80: "The indicators compare secondary and output voltages on one scale.",
+  80: "The indicators compare the secondary's peak voltage and the output voltage on one scale.",
   87: "Rotate the coaxial cable cutaway. Markers compare the input and the pulse after ten metres.",
   89: "Both markers show the signal quality at the selected span count. The cable represents the link.",
   106: "Gate width along the fin follows the selected channel length. Color tracks leakage within the temperature case.",
