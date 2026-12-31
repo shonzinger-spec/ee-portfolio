@@ -1,14 +1,57 @@
-Prompt 80 — verification record
+# Verification record
 
-Environment: Python 3.13.2; pytest 9.0.2.
-Command: python3 -m pytest -q
-Result: 8 passed.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-Command: python3 tools/negative_gate.py
-Method: copied only the model and test files to a temporary directory; changed the CW per-stage target from 2*Vsecondary_peak - 2*Vdiode to 2*Vsecondary_peak - 4*Vdiode; ran the default output acceptance test.
-Result: mutant rejected. The changed target reduced the settled mean output to 995.8181 V, outside the baseline acceptance interval 1004–1013 V. The gate script returned PASS because the mutant was killed; the pytest failure shown inside its output is expected.
+$ python3 -m pytest -q -p no:cacheprovider
+.........................                                                [100%]
+25 passed
+exit 0
 
-Command: python3 -m ion --output output
-Result: completed; 2,001 CSV samples, JSON summary, and SVG generated. Default illustrative run: 1,008.6619 V mean output over the final five switching periods; 1,008.6391–1,008.6891 V sampled range (0.0500 V peak-to-peak); 2.1965 A modeled input current; 27.6705 V modeled input bus. Ideal no-load stage sum: 1,029.72 V. These numbers describe the reduced-order simulation and its chosen assumptions only.
+$ python3 tools/negative_gate.py
+CAUGHT frequency does not matter
+CAUGHT one diode drop missing
+CAUGHT diodes conduct both ways
+CAUGHT AC column charge not shared
+CAUGHT DC column charge not shared
+CAUGHT load draws no charge
+CAUGHT charging energy is free
+CAUGHT converter loss ignored
+CAUGHT bus does not sag
+CAUGHT path loss not counted
+CAUGHT ripple hidden
+CAUGHT average taken over the whole run
+CAUGHT unsettled run called settled
+CAUGHT secondary sampled at its zero crossings
+CAUGHT surge not reported
+CAUGHT stage count wrong in the ideal sum
+CAUGHT textbook drop formula wrong
+CAUGHT unstable time step accepted
+CAUGHT invalid numbers accepted
+PASS: 19/19 mutants caught
+exit 0
 
-Artifact checks: output/trace.csv is CSV text; output/summary.json parses as JSON; output/waveforms.svg is SVG. No hardware, thruster, insulation, safety, or flight behavior was tested.
+$ python3 -m ion --output output
+{
+  "switching_frequency_hz": 25000.0,
+  "stages": 10,
+  "secondary_peak_no_sag_v": 54.879999999999995,
+  "ideal_no_load_voltage_v": 1084.6,
+  "settled": true,
+  "mean_output_v": 1001.7662706394933,
+  "ripple_v_pp": 5.514199175114072,
+  "textbook_load_drop_v": 71.5,
+  "textbook_ripple_v_pp": 5.5,
+  "voltage_error_from_1000v": 1.7662706394933139,
+  "time_to_95_percent_s": 0.01804,
+  "peak_input_current_a": 18.835900125689665,
+  "final_input_current_a": 2.318734579289026,
+  "final_input_bus_v": 27.654034044505003,
+  "energy_from_supply_j": 5.168737320667254,
+  "energy_to_load_j": 1.7367296268189676,
+  "energy_stored_j": 1.912939189979305,
+  "energy_lost_j": 1.5685259753788379,
+  "energy_imbalance_percent": -0.9568579024532762,
+  "sample_count": 1000
+}
+exit 0
+

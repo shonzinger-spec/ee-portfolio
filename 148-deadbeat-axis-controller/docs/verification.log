@@ -1,11 +1,105 @@
 # Verification record
 
-Environment: Python 3.13.2, NumPy 2.2.6. The axis and DAC values are synthetic SI-like units.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` — 5/5 pass; exit code 0.
-- `$ PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh` — pass; removing acceleration and DAC-code clamps violates the signed DAC-limit test; exit code 0.
-- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m deadbeat --scenario examples/axis.json --output output/demo` — exit code 0; 300 samples, ideal closed-loop matrix satisfies Acl²=0, 96 samples saturate during the larger move.
-- The DAC-aligned unsaturated small move reaches its target in exactly two updates within floating-point tolerance.
-- Scenario final absolute position error is 9.77e-8 m and final velocity is below 1e-15 m/s; all integer DAC codes stay within ±2047.
-- Trace CSV has 300 rows; JSON row counts and SVG XML parse checks pass.
-- The two-step property is limited to the ideal unsaturated model; no hardware or safety claim is made.
+$ python3 -m unittest discover -s tests -v
+test_any_starting_state_settles (test_deadbeat.LargeMoveTests.test_any_starting_state_settles) ... ok
+test_clipping_the_linear_law_overshoots (test_deadbeat.LargeMoveTests.test_clipping_the_linear_law_overshoots) ... ok
+test_limits_and_dac_steps (test_deadbeat.LargeMoveTests.test_limits_and_dac_steps) ... ok
+test_moves_finish_near_the_fastest_possible_time (test_deadbeat.LargeMoveTests.test_moves_finish_near_the_fastest_possible_time) ... ok
+test_bad_requests_are_refused (test_deadbeat.SimulationTests.test_bad_requests_are_refused) ... ok
+test_command_line_output (test_deadbeat.SimulationTests.test_command_line_output) ... ok
+test_each_row_is_the_state_at_its_own_time (test_deadbeat.SimulationTests.test_each_row_is_the_state_at_its_own_time) ... ok
+test_reference_changes_on_time (test_deadbeat.SimulationTests.test_reference_changes_on_time) ... ok
+test_summary_definitions (test_deadbeat.SimulationTests.test_summary_definitions) ... ok
+test_axis_matches_constant_acceleration (test_deadbeat.SmallMoveTests.test_axis_matches_constant_acceleration) ... ok
+test_close_in_the_limited_law_is_the_deadbeat_law (test_deadbeat.SmallMoveTests.test_close_in_the_limited_law_is_the_deadbeat_law) ... ok
+test_closed_loop_state_matrix_is_nilpotent_in_two_steps (test_deadbeat.SmallMoveTests.test_closed_loop_state_matrix_is_nilpotent_in_two_steps) ... ok
+test_dac_aligned_step_reaches_target_in_two_updates (test_deadbeat.SmallMoveTests.test_dac_aligned_step_reaches_target_in_two_updates) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests
+
+OK
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT brakes too late
+CAUGHT brakes too early
+CAUGHT half-step correction missing
+CAUGHT only the linear law
+CAUGHT position gain wrong
+CAUGHT velocity gain wrong
+CAUGHT axis moves with the unlimited request
+CAUGHT limit exceeded
+CAUGHT DAC rounds down
+CAUGHT saturation misreported
+CAUGHT rows one step late
+CAUGHT reference one step late
+CAUGHT overshoot not reported
+CAUGHT unfinished move reported as settled
+CAUGHT mean reported as RMS
+CAUGHT segment at the end accepted
+CAUGHT invalid state accepted
+PASS: 17/17 mutants caught
+exit 0
+
+$ python3 -m deadbeat --scenario examples/axis.json --output output/demo
+{
+  "scenario": "synthetic quantized motion axis",
+  "units": "synthetic SI-like units; not tied to hardware",
+  "sample_count": 301,
+  "position_rmse_m": 0.003400677351914097,
+  "peak_abs_position_error_m": 0.01980029311187103,
+  "final_abs_position_error_m": 9.770395700825496e-08,
+  "final_abs_velocity_m_s": 1.9081958235744878e-17,
+  "saturated_sample_count": 22,
+  "saturation_fraction": 0.07308970099667775,
+  "samples_within_position_and_velocity_tolerance": 269,
+  "dac_limit_counts": 2047,
+  "minimum_steps_ideal_unsaturated": 2,
+  "moves": [
+    {
+      "start_s": 0.0,
+      "distance_m": 0.00019980459208500246,
+      "overshoot_m": 0.0,
+      "updates_to_settle": 2
+    },
+    {
+      "start_s": 0.04,
+      "distance_m": 0.01980029311187103,
+      "overshoot_m": 7.230092818763523e-06,
+      "updates_to_settle": 16
+    },
+    {
+      "start_s": 1.5,
+      "distance_m": -0.015000000000000003,
+      "overshoot_m": 1.954079140204911e-05,
+      "updates_to_settle": 14
+    }
+  ],
+  "clipped_linear_law_moves": [
+    {
+      "start_s": 0.0,
+      "distance_m": 0.00019980459208500246,
+      "overshoot_m": 0.0,
+      "updates_to_settle": 2
+    },
+    {
+      "start_s": 0.04,
+      "distance_m": 0.01980029311187103,
+      "overshoot_m": 0.012599706888128986,
+      "updates_to_settle": 51
+    },
+    {
+      "start_s": 1.5,
+      "distance_m": -0.015000000000000038,
+      "overshoot_m": 0.010599999999999962,
+      "updates_to_settle": 54
+    }
+  ],
+  "ideal_closed_loop_A_squared_zero": true,
+  "claim_boundary": "The two-update response holds only for moves small enough to stay within the acceleration limit. Longer moves take longer, and DAC steps leave a small residual."
+}
+exit 0
+

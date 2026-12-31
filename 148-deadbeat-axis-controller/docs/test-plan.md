@@ -1,10 +1,12 @@
 # Verification plan
 
-- Prove numerically that the ideal closed-loop transition matrix is nilpotent after two updates.
-- Choose a small reference requiring DAC-aligned unsaturated acceleration and verify position and velocity reach the target in two updates.
-- Check positive/negative acceleration saturation maps to exact signed DAC endpoints and stays within limits.
-- Run a larger saturated trajectory and check finite states and bounded integer output codes.
-- Mutate away both acceleration and DAC clamps and require the hard-limit test to fail.
-- Parse the trace CSV, JSON summary, and SVG output.
+- Show that the ideal closed-loop matrix is nilpotent and that a small DAC-aligned move finishes in two updates.
+- Require the limited law to equal the two-update law wherever that stays within the limit.
+- Compare moves from 1 mm to 3 m with the shortest possible time, 2·sqrt(distance/acceleration), and limit overshoot to 30 µm.
+- Settle from sixty random positions and speeds within five updates of the shortest time.
+- Check DAC rounding and limits in both directions.
+- Check that each row holds the state at its own time and that references change on time.
+- Compare the summary with its definitions. Refuse invalid settings, segments and states.
+- `tests/negative_gate.sh` breaks seventeen rules one at a time; a test must fail for each.
 
-These checks validate a discrete mathematical simulator only. They do not validate a servo drive, industrial motion controller, safety function, or machine-tool behavior.
+These checks validate a mathematical simulator only, not a servo drive or a machine.
