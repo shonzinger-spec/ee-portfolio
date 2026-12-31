@@ -1,9 +1,11 @@
-# Prompt 192 acceptance and review checklist
+# Acceptance checks
 
-- Six delayed-neutron fractions sum to beta; the nominal critical state and precursor derivatives balance.
-- Feedback signs and units, target equilibrium, and normalized state-space scaling are documented.
-- LQI gain is finite; stepper position honors quantization, rate, and travel constraints.
-- Stiff integration stays finite for the load-rejection target step and produces repeatable results.
-- Controlled flux settles into the configured tolerance; the rod-held comparison retains target error.
-- CSV, JSON, and SVG outputs are emitted and include limitations.
-- Opus independently checks the equations/data, equilibrium, feedback, LQI design, solver behavior, actuator proxy, metrics, and non-operational scope.
+- The nominal state is critical and growth rates match the inhour equation for positive and negative reactivity.
+- Temperature and feedback terms match hand calculation; the target state is an equilibrium.
+- The controller's linear design model matches numerical derivatives of the nonlinear plant.
+- The stepper keeps fractions and obeys its rate and travel limits.
+- Steps to 0.95, 0.8, 0.6, 0.4 and 0.1 settle without falling more than 0.021 below the target.
+- The rod rests at steady power.
+- Rows run from zero to the end once, and the summary follows its definitions.
+- CSV, JSON, and SVG outputs match the simulation. Invalid settings are refused.
+- `tests/negative_gate.sh` breaks seventeen rules one at a time; a test must fail for each.

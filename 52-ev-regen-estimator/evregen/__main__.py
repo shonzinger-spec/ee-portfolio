@@ -25,10 +25,10 @@ def main() -> None:
     columns = ["time_s", "speed_mps", "acceleration_mps2", "wheel_power_w", "braking_mechanical_w",
                "regen_mechanical_w", "regen_dc_w", "friction_brake_w", "wheel_brake_torque_nm",
                "regen_wheel_torque_nm", "friction_brake_torque_nm", "regen_torque_nm",
-               "battery_charge_limit_w", "regen_efficiency", "soc"]
+               "battery_charge_limit_w", "regen_efficiency", "soc", "battery_drawn_w"]
     with open(args.out / "trace.csv", "w", newline="") as f:
         writer = csv.writer(f); writer.writerow(columns)
-        writer.writerows(zip(*(result[c] for c in columns)))
+        writer.writerows([f"{x:.9g}" for x in row] for row in zip(*(result[c] for c in columns)))
     fig, ax = plt.subplots(2, 1, figsize=(12, 7), sharex=True, constrained_layout=True)
     ax[0].plot(result["time_s"], result["speed_mps"] * 3.6, color="#22577a", lw=1)
     ax[0].set_ylabel("Speed (km/h)"); ax[0].grid(alpha=.25)
