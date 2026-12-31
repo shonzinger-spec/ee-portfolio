@@ -18,13 +18,18 @@ Locate the frequency minimum after the load change and follow the recovery. The 
 
 ## Implementation
 
-A reduced-order Python time-domain simulator for parallel virtual synchronous generators. It models P-f active-power droop, Q-V reactive-power droop, generator power-response lags, aggregate frequency inertia/damping, common-bus voltage response, and piecewise load steps.
+A reduced-order Python time-domain simulator for parallel virtual synchronous generators. It models P-f active-power droop, Q-V reactive-power droop, generator power-response lags, aggregate frequency inertia/damping, common-bus voltage response, and piecewise load steps. The bus disconnects if frequency leaves 57 to 63 Hz or voltage leaves 0.80 to 1.20 of rated; change these with a `protection` block in the input file. The summary gives the trip time and reason, and names any generator held at its limit.
 
-Run the module with: MPLCONFIGDIR=/tmp/droop-mpl PYTHONPATH=. python -m droop --input examples/islanded.json --output output
-Run tests with: MPLCONFIGDIR=/tmp/droop-mpl PYTHONPATH=. pytest -q
-Run the negative gate with: bash tests/negative_gate.sh
+```sh
+python3 -m pip install -r requirements.txt
+python3 -m droop --input examples/islanded.json --output output
+python3 -m pytest -q
+bash tests/negative_gate.sh
+```
 
-The sample has two synthetic generators and multi-megawatt/Mvar steps. It writes timeseries CSV, summary JSON, and separate frequency, voltage, active-power, and reactive-power traces. This is not electromagnetic-transient simulation or a validated microgrid design. Opus review is required before considering it verified.
+In the example, frequency dips to 59.84 Hz and settles at 59.91 Hz. The negative gate breaks twenty rules one at a time and requires a test to fail for each.
+
+The sample has two synthetic generators and multi-megawatt/Mvar steps. It writes timeseries CSV, summary JSON, and separate frequency, voltage, active-power, and reactive-power traces. This is not electromagnetic-transient simulation or a validated microgrid design. See the [review record](OPUS_REVIEW_REQUIRED.md) and [verification log](docs/verification.log).
 
 ## Simulation output
 

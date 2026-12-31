@@ -13,7 +13,7 @@ from cooling_mpc import compare_controllers  # noqa: E402
 
 
 def main() -> None:
-    mpc, base, ms, bs = compare_controllers(hours=24.0, seed=7)
+    mpc, base, ms, bs, _ = compare_controllers(hours=24.0, seed=7)
     col = lambda rows, k: [r[k] for r in rows]  # noqa: E731
     t = col(mpc, "time_h")
 

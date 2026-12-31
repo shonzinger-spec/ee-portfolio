@@ -1,13 +1,18 @@
-# OPUS REVIEW REQUIRED — Prompt 8
+# Review record
 
-Status: **PENDING independent review.** This checklist is a request, not an approval.
+Status: **reviewed and corrected, 31 December 2026.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please inspect `imu_ekf/filter.py`, `imu_ekf/simulation.py`, `imu_ekf/config.py`, the tests, and `docs/spec.md`.
+## Findings
 
-1. Re-derive the body-rate Euler kinematics, continuous Jacobian, gravity-vector measurement, and measurement Jacobian, including signs and axis conventions.
-2. Verify midpoint state propagation and its analytic discrete Jacobian, including transactional rejection at the pitch guard, near the allowed `dt` and pitch limits.
-3. Audit process noise units, all three gyro-bias errors in the moving case, gyro-bias random walk, adaptive accelerometer variance scaling, Kalman gain solve, Joseph covariance update, and covariance symmetry/PSD behavior.
-4. Challenge roll/pitch behavior near the Euler singularity and clarify the limits of gyro-z bias observability without yaw reference.
-5. Re-run `make clean validate robustness`; independently test several sample rates, random seeds, static/dynamic trajectories, sensor saturation, and severe linear acceleration that does not produce a large acceleration-norm error.
-6. Check that the reported EKF improvement is limited to this seeded synthetic model and is not represented as clinical, flight-control, aircraft, or hardware validation.
-7. Report findings with file/line references and mark this request approved only after review is complete.
+The original equations were correct away from vertical, and the smooth example reproduces: the error is still 0.074°. Problems corrected:
+
+- **It stopped working near vertical.** Roll and pitch angles have no unique value there, and the filter refused every step past 89°. After a loop it stayed stuck. The filter now stores which way is up instead of two angles, so every attitude works.
+- **A steady push was taken for a tilt.** A 0.3 g sideways push for 5 seconds gave a 19° error while the filter claimed about 0.1°. The filter now notices a lasting difference between measured and expected gravity and trusts the accelerometer less. The error is now about 1°.
+- **It always started from level.** A device that started upside down was still 12° off after 5 seconds. The first believable reading now sets the starting tilt.
+- **The gyro-only comparison was unfair,** because it started from the wrong angle. It now starts from the true one. Its error is 7.3°, so the filter's advantage remains.
+- **Errors across ±180° were scored as almost a full turn.** The score now takes the short way round.
+- Six of eleven planted faults passed the tests. The gate now catches twenty-two.
+
+## Remaining limits
+
+**A long enough push still looks like a tilt.** At 0.3 g for 30 seconds the error reaches about 20° and can take about 40 seconds to clear, while the filter claims less than 2°. Small pushes near 0.05 g give errors of 2 to 3°. During any push the claimed uncertainty is too low. The tuning was chosen on this simulation. Heading cannot be found from these sensors. No real sensor data, scale errors, misalignment, temperature drift or saturation is included.

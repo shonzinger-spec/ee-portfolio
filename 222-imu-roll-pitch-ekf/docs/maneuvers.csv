@@ -1,0 +1,10 @@
+maneuver,worst_error_deg,largest_claimed_std_deg,error_in_last_5_s_deg
+steady 0.3 g sideways for 5 s,0.89,0.35,0.3
+steady 0.3 g sideways for 15 s,2.09,0.9,0.29
+steady 0.3 g sideways for 30 s,19.44,1.9,0.23
+steady 1 g forward for 5 s,0.6,0.36,0.3
+steady 0.05 g sideways for 5 s,2.61,0.23,0.31
+free fall for 3 s,0.67,0.27,0.3
+full loop in pitch,0.55,0.21,0.3
+full roll,0.48,0.26,0.3
+starts upside down,0.44,0.16,0.28

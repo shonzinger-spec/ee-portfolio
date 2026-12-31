@@ -1,17 +1,41 @@
-# Prompt 182 verification log
+# Verification record
 
-## Environment and commands
-- Python 3.13.2
-- `python3 -m pytest -q`
-- `python3 cooling_mpc.py --out /private/tmp/prompt182-final --hours 24 --step-minutes 10 --seed 7`
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-## Results
-- Test suite: 6 passed.
-- The deterministic example simulates 144 ten-minute steps, 24 synthetic racks, and 52,678.2 kWh of IT energy.
-- Predictive case: 65,289.4 kWh facility energy, energy-weighted PUE 1.2394, peak rack inlet 26.55 °C, zero steps above the configured 27 °C screen.
-- Conservative 8 °C water/full-fan baseline: 69,584.5 kWh facility energy and energy-weighted PUE 1.3209 for the same IT/weather trace.
-- Model difference: 4,295.2 kWh less facility energy and 0.0815 lower energy-weighted PUE in this synthetic example. These are model outputs, not site savings.
-- CSV schedule, JSON summary, and SVG figure were generated and parsed from `/private/tmp/prompt182-final`.
+$ python3 -m pytest -q -p no:cacheprovider
+..............................                                           [100%]
+30 passed
+exit 0
 
-## Limits
-The comparison depends on synthetic IT and ambient traces, lumped rack thermal response, a cubic fan proxy, simplified economizer headroom, and bounded Carnot-like COP. There is no site calibration, equipment fault/redundancy model, wet-bulb calculation, CFD, or BMS/HVAC validation. No operating recommendation is implied.
+$ bash tests/negative_gate.sh
+CAUGHT fan heat not cooled
+CAUGHT fan power not cubic
+CAUGHT recirculation ignored
+CAUGHT temperature jumps at once
+CAUGHT free cooling uses the wrong side
+CAUGHT chiller serves the whole load
+CAUGHT efficiency limit removed
+CAUGHT planner ignores the limit
+CAUGHT no planning margin
+CAUGHT looks only one step ahead
+CAUGHT first setting must be held
+CAUGHT changing setting is free
+CAUGHT no fallback to full cooling
+CAUGHT measured demand ignored
+CAUGHT planner told the real demand
+CAUGHT best fixed setting may overheat
+CAUGHT overheating not counted
+CAUGHT missing setting accepted
+CAUGHT negative margin accepted
+PASS: 19/19 mutants caught
+exit 0
+
+$ python3 cooling_mpc.py --out /tmp/cooling-demo
+MPC energy-weighted PUE=1.2410; baseline=1.3366; facility energy change=5038.5 kWh; peak rack inlet=26.55 C; best fixed setting 10 C, fan 0.65: saves 4416.0 kWh
+Wrote /tmp/cooling-demo/schedule.csv, /tmp/cooling-demo/summary.json, /tmp/cooling-demo/cooling_schedule.svg
+exit 0
+
+$ python3 scripts/plot_results.py
+wrote 182-datacenter-cooling-mpc/docs/img/cooling_mpc.png
+exit 0
+

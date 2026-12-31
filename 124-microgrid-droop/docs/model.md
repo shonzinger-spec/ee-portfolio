@@ -17,6 +17,7 @@ P-f and Q-V droop are standard grid-forming sharing characteristics; see the ope
 
 - The network is one common aggregate bus. There is no AC phasor network, feeder impedance, line loss, power-angle or electromagnetic transient model.
 - The frequency equation is a reduced aggregate swing balance, not detailed VSG rotor, PLL, inner-loop, or DC-link dynamics.
-- Generator active/reactive power limits clip droop commands; anti-windup and protection trips are not modeled.
+- Generator active/reactive power limits clip droop commands. A generator at its limit is named in the summary.
+- Protection is an instant trip when frequency or voltage leaves its range; after it every output is zero. There is no delay, ride-through curve, load shedding, or reconnection.
 - Parameters and example disturbances are synthetic. There is no hardware, EMT-tool, or measured microgrid comparison.
 - The outputs illustrate primary droop sharing and transient trends only; they are not grid-code, protection, stability-certification, or dispatch results.

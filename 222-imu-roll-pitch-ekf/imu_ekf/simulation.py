@@ -10,7 +10,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from .config import EKFConfig
-from .filter import RollPitchEKF, euler_rate_dynamics, gravity_measurement, wrap_angle
+from .filter import RollPitchEKF, gravity_measurement, roll_pitch, rotation, up_direction
 
 FloatArray = NDArray[np.float64]
 
@@ -113,16 +113,14 @@ def accelerometer_tilt(accel_m_s2: FloatArray) -> FloatArray:
     return np.column_stack((roll, pitch))
 
 
-def gyro_only_attitude(gyro_rad_s: FloatArray, dt_s: float, initial_state: FloatArray | None = None) -> FloatArray:
-    """Integrate body rates with the nonlinear Euler map but without bias correction."""
-    state = np.zeros(5, dtype=np.float64) if initial_state is None else np.asarray(initial_state, dtype=np.float64).copy()
+def gyro_only_attitude(gyro_rad_s: FloatArray, dt_s: float, initial_roll_pitch: FloatArray) -> FloatArray:
+    """Integrate body rates from a known start, without any bias correction."""
+    up = up_direction(*initial_roll_pitch)
     estimates = np.zeros((gyro_rad_s.shape[0], 2), dtype=np.float64)
     for index, gyro_sample in enumerate(gyro_rad_s):
-        derivative = euler_rate_dynamics(state, gyro_sample)
-        state += dt_s * derivative
-        state[0] = wrap_angle(float(state[0]))
-        state[1] = float(np.clip(state[1], math.radians(-89.0), math.radians(89.0)))
-        estimates[index] = state[:2]
+        if index:
+            up = rotation(-gyro_sample * dt_s) @ up
+        estimates[index] = roll_pitch(up)
     return estimates
 
 
@@ -134,17 +132,65 @@ def replay_ekf(data: SimulationData, config: EKFConfig | None = None) -> tuple[F
     biases = np.zeros((len(data.time_s), 3), dtype=np.float64)
     measurement_scales = np.ones(len(data.time_s), dtype=np.float64)
     for index, (gyro_sample, accel_sample) in enumerate(zip(data.gyro_rad_s, data.accel_m_s2, strict=True)):
-        ekf.predict(gyro_sample, sample_period_s)
+        if index:
+            ekf.predict(gyro_sample, sample_period_s)
         ekf.update_accelerometer(accel_sample)
-        angles[index] = ekf.state[:2]
-        biases[index] = ekf.state[2:]
+        angles[index] = ekf.roll_pitch_rad
+        biases[index] = ekf.bias
         measurement_scales[index] = ekf.last_diagnostics.measurement_variance_scale
     return angles, biases, measurement_scales
 
 
 def angle_rmse(estimates_rad: FloatArray, truth_rad: FloatArray, start_index: int = 0) -> float:
+    """RMS angle error, taking the short way round at +/-180 degrees."""
     errors = np.asarray(estimates_rad[start_index:], dtype=np.float64) - np.asarray(truth_rad[start_index:], dtype=np.float64)
+    errors = (errors + math.pi) % (2.0 * math.pi) - math.pi
     return float(np.sqrt(np.mean(errors * errors)))
+
+
+MANEUVERS = {
+    "steady 0.3 g sideways for 5 s": dict(push_g=(0.0, 0.3, 0.0), push_s=(5.0, 10.0)),
+    "steady 0.3 g sideways for 15 s": dict(push_g=(0.0, 0.3, 0.0), push_s=(5.0, 20.0)),
+    "steady 0.3 g sideways for 30 s": dict(push_g=(0.0, 0.3, 0.0), push_s=(5.0, 35.0), duration_s=90.0),
+    "steady 1 g forward for 5 s": dict(push_g=(1.0, 0.0, 0.0), push_s=(5.0, 10.0)),
+    "steady 0.05 g sideways for 5 s": dict(push_g=(0.0, 0.05, 0.0), push_s=(5.0, 10.0)),
+    "free fall for 3 s": dict(free_fall_s=(5.0, 8.0)),
+    "full loop in pitch": dict(rate_rad_s=(0.0, math.pi / 2, 0.0), rate_s=(5.0, 9.0)),
+    "full roll": dict(rate_rad_s=(math.pi, 0.0, 0.0), rate_s=(5.0, 7.0)),
+    "starts upside down": dict(start=(math.pi, 0.0)),
+}
+
+
+def run_maneuver(start: tuple[float, float] = (0.1, 0.05), push_g=(0.0, 0.0, 0.0), push_s=(0.0, 0.0), free_fall_s=(0.0, 0.0),
+                 rate_rad_s=(0.0, 0.0, 0.0), rate_s=(0.0, 0.0), duration_s: float = 40.0, seed: int = 5,
+                 config: EKFConfig | None = None, sim: SimulationConfig | None = None) -> dict[str, FloatArray]:
+    """Fly one maneuver and return tilt error and claimed uncertainty in degrees over time."""
+    sim = sim or SimulationConfig()
+    dt = 1.0 / sim.sample_rate_hz
+    rng = np.random.default_rng(seed)
+    ekf = RollPitchEKF(config)
+    gravity = ekf.config.gravity_m_s2
+    up = up_direction(*start)
+    count = int(round(duration_s * sim.sample_rate_hz))
+    error, claimed, accepted = np.zeros(count), np.zeros(count), np.zeros(count, dtype=bool)
+    for k in range(count):
+        t = k * dt
+        rate = np.asarray(rate_rad_s) if rate_s[0] <= t < rate_s[1] else np.zeros(3)
+        if k:
+            up = rotation(-rate * dt) @ up
+            ekf.predict(rate + np.asarray(sim.gyro_bias_rad_s) + rng.normal(0.0, sim.gyro_noise_std_rad_s, 3), dt)
+        force = gravity * up
+        if push_s[0] <= t < push_s[1]:
+            force = force + gravity * np.asarray(push_g)
+        if free_fall_s[0] <= t < free_fall_s[1]:
+            force = np.zeros(3)
+        phase = 2.0 * math.pi * sim.vibration_frequency_hz * t
+        vibration = np.asarray(sim.vibration_amplitude_m_s2) * np.sin(phase + np.array([0.0, 1.9, 0.7]))
+        accepted[k] = ekf.update_accelerometer(force + vibration + rng.normal(0.0, sim.accel_noise_std_m_s2, 3))
+        error[k] = math.degrees(math.atan2(np.linalg.norm(np.cross(up, ekf.up)), float(up @ ekf.up)))
+        claimed[k] = math.degrees(ekf.tilt_std_rad)
+    return {"time_s": np.arange(count) * dt, "tilt_error_deg": error, "claimed_std_deg": claimed, "accepted": accepted,
+            "bias_error_rad_s": ekf.bias - np.asarray(sim.gyro_bias_rad_s)}
 
 
 def run_validation(sim_config: SimulationConfig | None = None,
@@ -155,7 +201,7 @@ def run_validation(sim_config: SimulationConfig | None = None,
     ekf_angles, estimated_biases, measurement_scales = replay_ekf(data, filter_config)
     raw_accel_angles = accelerometer_tilt(data.accel_m_s2)
     dt_s = 1.0 / sim.sample_rate_hz
-    gyro_angles = gyro_only_attitude(data.gyro_rad_s, dt_s)
+    gyro_angles = gyro_only_attitude(data.gyro_rad_s, dt_s, (data.truth_roll_rad[0], data.truth_pitch_rad[0]))
     steady_start = int(5.0 * sim.sample_rate_hz)
     ekf_rmse = angle_rmse(ekf_angles[steady_start:],
                           np.column_stack((data.truth_roll_rad, data.truth_pitch_rad))[steady_start:])
@@ -190,7 +236,8 @@ def write_validation_outputs(output_dir: Path, sim_config: SimulationConfig | No
     output_dir.mkdir(parents=True, exist_ok=True)
     sim = sim_config or SimulationConfig()
     data, metrics, ekf_angles, estimated_biases, scales = run_validation(sim, ekf_config)
-    gyro_angles = gyro_only_attitude(data.gyro_rad_s, 1.0 / sim.sample_rate_hz)
+    gyro_angles = gyro_only_attitude(data.gyro_rad_s, 1.0 / sim.sample_rate_hz,
+                                     (data.truth_roll_rad[0], data.truth_pitch_rad[0]))
     raw_accel = accelerometer_tilt(data.accel_m_s2)
     rows = np.column_stack((data.time_s, data.truth_roll_rad, data.truth_pitch_rad,
                             ekf_angles, gyro_angles, raw_accel, estimated_biases,

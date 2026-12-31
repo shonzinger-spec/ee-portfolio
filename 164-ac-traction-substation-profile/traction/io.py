@@ -22,6 +22,9 @@ def write_outputs(config: Config, result: dict[str, np.ndarray], out: Path) -> d
         for ti, train in enumerate(config.trains):
             for k, t in enumerate(result["time_s"]):
                 si = int(result["train_substation_index"][k, ti])
+                if not result["train_on_line"][k, ti]:
+                    w.writerow([t, train.name, "", "", "", "", ""])  # past the end of the line
+                    continue
                 w.writerow([t, train.name, result["train_position_km"][k, ti], si,
                             result["train_power_w"][k, ti]/1e6, result["pantograph_voltage_v"][k, ti]/1e3,
                             result["pantograph_sag_pct"][k, ti]])
@@ -38,8 +41,8 @@ def write_outputs(config: Config, result: dict[str, np.ndarray], out: Path) -> d
         for k, t in enumerate(result["time_s"]):
             s = result["substation_power_va"][k]
             w.writerow([t, *[z.real/1e6 for z in s], *[z.imag/1e6 for z in s]])
-    min_voltage = float(np.min(result["pantograph_voltage_v"]))
-    max_voltage = float(np.max(result["pantograph_voltage_v"]))
+    min_voltage = float(np.nanmin(result["pantograph_voltage_v"]))
+    max_voltage = float(np.nanmax(result["pantograph_voltage_v"]))
     summary = {
         "model": "quasi_static_single_phase_traction_loads_on_three_phase_source_equivalent",
         "claim_boundary": "Illustrative 50 Hz phasor screening model; not a full railway load-flow, protection, harmonic, or design approval study.",
@@ -54,8 +57,11 @@ def write_outputs(config: Config, result: dict[str, np.ndarray], out: Path) -> d
         "mean_voltage_unbalance_factor_pct": float(np.mean(result["vuf_pct"])),
         "minimum_pantograph_voltage_kv": min_voltage/1e3,
         "maximum_pantograph_voltage_kv": max_voltage/1e3,
-        "maximum_sag_pct": float(np.max(result["pantograph_sag_pct"])),
-        "minimum_sag_pct_regen_rise": float(np.min(result["pantograph_sag_pct"])),
+        "train_voltage_limits_kv": [config.minimum_train_voltage_v/1e3, config.maximum_train_voltage_v/1e3],
+        "samples_outside_voltage_limits": int(np.sum(np.any(result["voltage_outside_limits"], axis=1))),
+        "trains_leaving_the_line": [t.name for i, t in enumerate(config.trains) if not result["train_on_line"][-1, i]],
+        "maximum_sag_pct": float(np.nanmax(result["pantograph_sag_pct"])),
+        "minimum_sag_pct_regen_rise": float(np.nanmin(result["pantograph_sag_pct"])),
         "grid_impedance_ohm_per_phase": [config.grid_source_impedance_ohm.real, config.grid_source_impedance_ohm.imag],
         "catenary_loop_impedance_ohm_per_km": [config.catenary_loop_impedance_ohm_per_km.real,
                                                 config.catenary_loop_impedance_ohm_per_km.imag],
