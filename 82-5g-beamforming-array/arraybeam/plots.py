@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from .model import Config, element_phases, sample_principal_plane
+from .model import Config, array_factor_power, element_phases, sample_principal_plane
 
 
 def write_2d(path: Path, cfg: Config) -> None:
@@ -29,67 +29,68 @@ def write_2d(path: Path, cfg: Config) -> None:
 <rect width="100%" height="100%" fill="#101820"/><g fill="#e8eef2" font-family="sans-serif" font-size="13">{''.join(grid)}</g>
 <line x1="{marker:.2f}" y1="{top}" x2="{marker:.2f}" y2="{bottom}" stroke="#ffc857" stroke-dasharray="7 6"/>
 <polyline points="{' '.join(points)}" fill="none" stroke="#55d6be" stroke-width="2.2"/>
-<text x="{left}" y="32" fill="#f2f5f7" font-family="sans-serif" font-size="20">64-element ULA — normalized principal-plane array factor</text>
+<text x="{left}" y="32" fill="#f2f5f7" font-family="sans-serif" font-size="20">{cfg.elements}-element array — normalized principal-plane array factor</text>
 <text x="{(left+right)/2}" y="{height-28}" text-anchor="middle" fill="#d9e2e8" font-family="sans-serif" font-size="15">Angle from broadside (degrees); azimuth = 0°</text>
 <text x="20" y="{(top+bottom)/2}" transform="rotate(-90 20 {(top+bottom)/2})" text-anchor="middle" fill="#d9e2e8" font-family="sans-serif" font-size="15">Normalized array-factor power (dB)</text>
 <text x="{right}" y="54" text-anchor="end" fill="#ffc857" font-family="sans-serif" font-size="13">steer {cfg.steering_angle_deg:g}°</text></svg>''')
 
 
+def surface_profile(cfg: Config) -> list[tuple[float, float]]:
+    """Field strength against the angle from the array axis, with extra points where it is strong.
+
+    A line of identical elements radiates the same in every direction around
+    its axis, so this one curve, turned about the axis, is the whole 3D pattern.
+    """
+    phases = element_phases(cfg)
+    field = lambda angle: math.sqrt(array_factor_power(90.0 - angle, cfg=cfg, phases=phases))
+    beam_deg = math.degrees(1.0 / (cfg.elements * cfg.spacing_wavelengths))
+    fine = min(1.0, max(0.02, beam_deg / 12.0))
+    points = []
+    steps = math.ceil(180.0 / fine)
+    for i in range(steps + 1):
+        angle = 180.0 * i / steps
+        value = field(angle)
+        if value >= 0.15 or i % max(1, round(1.0 / fine)) == 0 or i == steps:
+            points.append((angle, value))
+    return points
+
+
 def write_3d(path: Path, cfg: Config) -> None:
     width, height = 820, 760
-    center_x, center_y = 410.0, 380.0
-    scale = 285.0
-    phases = element_phases(cfg)
-    theta_count, phi_count = 36, 72
-    vertices: list[list[tuple[float, float, float]]] = []
-    powers: list[list[float]] = []
-    for ti in range(theta_count + 1):
-        theta = math.pi * ti / theta_count
-        ring_points = []
-        ring_power = []
-        for pi in range(phi_count):
-            phi = 2.0 * math.pi * pi / phi_count
-            dx = math.sin(theta) * math.cos(phi)
-            dy = math.cos(theta)
-            dz = math.sin(theta) * math.sin(phi)
-            # A ULA factor depends only on the direction cosine along its axis.
-            # Preserve the exact x-direction cosine for the full-sphere evaluation.
-            field = sum(complex(math.cos(2*math.pi*(p.position_m/cfg.wavelength_m)*dx + math.radians(p.quantized_phase_deg)),
-                                math.sin(2*math.pi*(p.position_m/cfg.wavelength_m)*dx + math.radians(p.quantized_phase_deg))) for p in phases) / cfg.elements
-            power = abs(field) ** 2
-            radius = math.sqrt(power)
-            ring_points.append((radius * dx, radius * dy, radius * dz))
-            ring_power.append(power)
-        vertices.append(ring_points)
-        powers.append(ring_power)
+    center_x, center_y, scale = 410.0, 380.0, 285.0
+    profile = surface_profile(cfg)
 
-    def project(v: tuple[float, float, float]) -> tuple[float, float]:
-        xx, yy, zz = v
-        # Orthographic view from (4, 3, 5) using a compact isometric basis.
-        sx = (xx - zz) * 0.70710678
-        sy = (xx + zz) * 0.40824829 - yy * 0.81649658
-        return center_x + scale * sx, center_y + scale * sy
+    def project(angle: float, radius: float, turn: float) -> str:
+        along = radius * math.cos(math.radians(angle))
+        away = radius * math.sin(math.radians(angle))
+        yy, zz = away * math.cos(turn), away * math.sin(turn)
+        # Orthographic view using a compact isometric basis; the array axis is x.
+        sx = (along - zz) * 0.70710678
+        sy = (along + zz) * 0.40824829 - yy * 0.81649658
+        return f"{center_x + scale * sx:.1f},{center_y + scale * sy:.1f}"
 
-    def color(power: float) -> str:
-        db = 10 * math.log10(max(power, 1e-10))
-        if db > -6:
-            return "#ffc857"
-        if db > -15:
-            return "#55d6be"
-        if db > -30:
-            return "#4386aa"
-        return "#34424b"
+    def color(radius: float) -> str:
+        db = 20 * math.log10(max(radius, 1e-5))
+        return "#ffc857" if db > -3 else "#55d6be" if db > -12 else "#4386aa" if db > -30 else "#34424b"
 
-    polylines = []
-    for row in range(0, theta_count + 1, 2):
-        pts = [project(v) for v in vertices[row]]
-        avg = sum(powers[row]) / len(powers[row])
-        polylines.append(f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a,b in pts)}" fill="none" stroke="{color(avg)}" stroke-width="1.2"/>')
-    for col in range(0, phi_count, 3):
-        pts = [project(vertices[row][col]) for row in range(theta_count + 1)]
-        avg = sum(powers[row][col] for row in range(theta_count + 1)) / (theta_count + 1)
-        polylines.append(f'<polyline points="{" ".join(f"{a:.1f},{b:.1f}" for a,b in pts)}" fill="none" stroke="{color(avg)}" stroke-width="1"/>')
+    lines = []
+    for k in range(36):
+        turn = 2 * math.pi * k / 36
+        run = [profile[0]]
+        for point in profile[1:]:
+            run.append(point)
+            if color(point[1]) != color(run[0][1]) or point is profile[-1]:
+                lines.append((max(r for _, r in run), run[0][1], [project(a, r, turn) for a, r in run]))
+                run = [point]
+    peaks = [profile[i] for i in range(1, len(profile) - 1)
+             if profile[i][1] >= 0.3 and profile[i - 1][1] < profile[i][1] >= profile[i + 1][1]]
+    for angle, radius in peaks:
+        lines.append((radius, radius, [project(angle, radius, 2 * math.pi * k / 72) for k in range(73)]))
+    lines.sort(key=lambda item: item[0])
+    joined = " ".join
+    drawn = "".join(f'<polyline points="{joined(points)}" fill="none" stroke="{color(radius)}" stroke-width="1.1"/>'
+                    for _, radius, points in lines)
     path.write_text(f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
-<rect width="100%" height="100%" fill="#101820"/><text x="36" y="38" fill="#f2f5f7" font-family="sans-serif" font-size="20">Idealized 3D ULA array-factor surface</text>
-<text x="36" y="62" fill="#d9e2e8" font-family="sans-serif" font-size="13">Radius is normalized field magnitude; isotropic elements create a conical main-lobe sheet</text>
-<g>{''.join(polylines)}</g><text x="36" y="730" fill="#d9e2e8" font-family="sans-serif" font-size="12">Gold: near peak · teal: main lobe · blue/gray: lower normalized field</text></svg>''')
+<rect width="100%" height="100%" fill="#101820"/><text x="36" y="38" fill="#f2f5f7" font-family="sans-serif" font-size="20">Idealized 3D pattern of {cfg.elements} elements, steered to {cfg.steering_angle_deg:g}°</text>
+<text x="36" y="62" fill="#d9e2e8" font-family="sans-serif" font-size="13">Distance from the center is field strength. A line of equal elements makes a cone, not a pencil beam.</text>
+<g>{drawn}</g><text x="36" y="730" fill="#d9e2e8" font-family="sans-serif" font-size="12">Gold: within 3 dB of the peak · teal: within 12 dB · blue and gray: weaker</text></svg>''')

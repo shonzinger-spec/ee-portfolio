@@ -1,17 +1,71 @@
-Prompt 84 — verification record
+# Verification record
 
-Environment: Python 3.13.2; pytest 9.0.2; Python standard library only.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-Command: python3 -m pytest -q
-Result: 8 passed.
+$ python3 -m pytest -q -p no:cacheprovider
+..........................                                               [100%]
+26 passed
+exit 0
 
-Command: python3 tools/negative_gate.py
-Method: copied model and test files to a temporary directory; reduced both LO positive/negative Fourier input coefficients from A_LO/2 to A_LO/4; ran the hand-derived second-order difference-tone test.
-Result: mutant rejected. The mutant produced 0.0016 V peak at the 50 MHz difference line instead of the expected 0.0032 V peak, so the amplitude assertion failed. The gate script returned PASS because it detected the expected failure.
+$ bash tests/negative_gate.sh
+CAUGHT oscillator at half strength
+CAUGHT seventh order missing
+CAUGHT steady output doubled
+CAUGHT signs ignored when terms meet
+CAUGHT level in the wrong decibels
+CAUGHT upper edge of the band ignored
+CAUGHT wanted output counted as a spur
+CAUGHT interference on the wanted output hidden
+CAUGHT wanted level includes interference
+CAUGHT no warning about interference
+CAUGHT equal frequencies split
+CAUGHT absent signals listed
+CAUGHT image missed
+CAUGHT harmonic of the unwanted input ignored
+CAUGHT unwanted input level wrong
+CAUGHT image not marked
+CAUGHT strongest spur taken from all lines
+CAUGHT wanted output outside the band not reported
+CAUGHT wide tolerance accepted
+CAUGHT missing setting accepted
+PASS: 20/20 mutants caught
+exit 0
 
-Command: python3 -m rfmixer --output output
-Result: completed; generated products.csv, summary.json, and spectrum.svg. CSV has 57 grouped lines including DC (56 positive-frequency lines); SVG parsed as XML; summary parsed as JSON.
+$ python3 -m rfmixer --output output
+{
+  "rf_hz": 2450000000.0,
+  "lo_hz": 2400000000.0,
+  "desired_if_hz": 50000000.0,
+  "if_low_hz": 40000000.0,
+  "if_high_hz": 160000000.0,
+  "rf_input_vpeak_v": 0.02,
+  "lo_input_vpeak_v": 0.5,
+  "polynomial_order_max": 7,
+  "unique_spectral_lines_including_dc": 57,
+  "positive_frequency_lines": 56,
+  "lines_inside_if_band": 3,
+  "spurs_inside_if_band": 2,
+  "strongest_in_band_spur_dbv_peak": -121.97137850069163,
+  "wanted_if_dbv_peak": -61.527478753295355,
+  "interference_on_wanted_if_dbv_peak": null,
+  "image_input_hz": 2350000000.0,
+  "warnings": [],
+  "polynomial_coefficients_v_per_v_order": [
+    0.0,
+    1.0,
+    0.08,
+    0.025,
+    0.01,
+    0.003,
+    0.001,
+    0.0003
+  ],
+  "coefficient_status": "illustrative, not fitted to a physical mixer",
+  "model_scope": "memoryless two-tone polynomial; ideal frequency products, no device/filter/noise model"
+}
+exit 0
 
-Default run inputs: RF 2.45 GHz and LO 2.40 GHz, both 0.20 V peak. Desired difference IF is 50 MHz. Configured IF band is 40–160 MHz. With the illustrative polynomial coefficients in summary.json, the output contains three lines in the band: the desired 50 MHz line, plus modeled spurs at 100 MHz (-98.2444 dBV peak) and 150 MHz (-147.9588 dBV peak). The example products 2*fRF-fLO=2.50 GHz and 3*fLO-2*fRF=2.30 GHz appear at third/fifth order contributions respectively (the latter also has a seventh-order contribution). These are analytic polynomial outputs, not measured device performance.
+$ python3 -m rfmixer --output /tmp/landing --rf-ghz 3 --lo-ghz 2 --if-low-mhz 900 --if-high-mhz 1100 | grep WARNING
+WARNING: unwanted products land exactly on the wanted IF, 18.6 dB below it; no filter can separate them
+exit 0
 
-The coefficients are explicitly marked illustrative and not fitted to a physical mixer. No transistor/device dynamics, filters, noise, compression, actual RF hardware, or receiver behavior was simulated.

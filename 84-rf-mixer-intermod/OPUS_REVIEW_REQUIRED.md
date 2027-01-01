@@ -1,16 +1,18 @@
-# OPUS REVIEW REQUIRED — Prompt 84
+# Review record
 
-Status: implementation complete; **pending independent Opus review**. Do not mark independently verified until reviewed in a fresh context.
+Status: **reviewed and corrected, 1 January 2027.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Check the sparse Fourier convolution against hand-derived cases, the real-signal positive-frequency amplitude factor, negative-frequency/conjugate handling, DC handling, coalesced frequency lines, order/mixing-term labels, IF-spur classification, and dBV reference. Review edge cases such as RF=LO, one zero input tone, exact IF-band edges, cancellation between polynomial orders, and the selected frequency grouping tolerance. Confirm all default values and claims directly against `docs/verification.log` and the code. Assess whether the model limitations prevent readers from interpreting results as actual mixer performance.
+## Findings
 
-## Required reviewer response
+The expansion is correct: every line matches the spectrum of the simulated waveform in nine different cases. Problems corrected:
 
-- [ ] Inspect all model code, tests, CLI, docs, and generated files.
-- [ ] Re-run `python3 -m pytest -q`, `python3 tools/negative_gate.py`, and `python3 -m rfmixer --output output`.
-- [ ] Confirm the isolated LO-amplitude mutant is caught.
-- [ ] Independently verify the two specified product frequencies and the second-order difference amplitude.
-- [ ] Check CSV/JSON/SVG consistency and IF-band classifications.
-- [ ] Report findings with file/line references and clearly state whether independently verified.
+- **Interference landing exactly on the wanted signal was reported as clean.** With inputs at 3 and 2 GHz, two unwanted products fall on the 1 GHz output. The program now gives their level separately, 18.6 dB below the wanted signal, and warns that no filter can remove them.
+- **Other input frequencies that reach the same output were not considered.** The best known is the image: here 2.35 GHz comes out exactly like the wanted 2.45 GHz, and equally strong. `unwanted_inputs.csv` lists them with their levels.
+- **The radio input was as strong as the local oscillator,** which is unusual. The example now uses 0.02 V and 0.50 V.
+- Terms at the same frequency could be listed as two lines because of rounding. Tones with no signal were listed.
+- A level of −300 dB stood for "none". It is now empty.
+- Four of ten planted faults passed the tests. The gate now catches twenty.
 
-Limits: synthetic memoryless polynomial only; no device characterization, measured RF behavior, noise, filter response, or receiver performance was tested.
+## Remaining limits
+
+The polynomial coefficients are invented. Real mixers switch, which a seventh-order polynomial describes poorly, so levels are not predictions. Only one radio tone is present at a time: two strong neighbors mixing with each other (third-order intercept) are not calculated. All inputs start in phase; other phases change how coinciding products add. Filters and noise are not included.

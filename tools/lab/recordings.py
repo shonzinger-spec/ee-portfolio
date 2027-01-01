@@ -67,6 +67,8 @@ for spec in specs.strip().splitlines():
                 point = tuple(float(row[int(i)]) for i in indices.split(","))
                 if k == "22" and point[0] == 1:
                     continue
+                if k == "76" and point[0] > 24:
+                    continue  # show one readable day of the week-long run
                 runs[label].append(point)
     if axis in ("s", "h", "µs", "years", "days"):
         axis = "Time (" + axis + ")"

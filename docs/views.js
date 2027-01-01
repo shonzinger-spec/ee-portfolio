@@ -69,7 +69,7 @@ export const views = {
   71: "The two cubes rotate at scaled rates integrated from spin magnitudes. A single display axis replaces full attitude.",
   74: "Panel span represents the remaining fraction after true and estimated degradation.",
   75: "The two bodies tilt by the open-loop and closed-loop pitch angles.",
-  76: "Orbit phase comes from the power trace. The gold indicator disappears during eclipse. Distances are illustrative.",
+  76: "The first day of the run. Orbit phase comes from the power trace. The gold indicator disappears during eclipse. Distances are illustrative.",
   82: "The array carries the selected number of elements. The curve shows the simulated angle cut above −45 dB. Gold follows the cursor.",
   83: "The strips brighten with relative coupled and through levels across the sweep.",
   85: "Two optical paths recombine at the gold output. Its radius tracks transmitted power.",

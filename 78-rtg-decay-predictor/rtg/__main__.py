@@ -11,12 +11,12 @@ def write_plot(path: Path, rows) -> None:
     width,height,left,right=1000,440,75,40
     top,panel_h=50,310
     xmax=rows[-1]["year"] or 1
-    series=[("Heat fraction","heat_fraction","#1769aa"),
-            ("Seebeck coefficient fraction","seebeck_fraction","#059669"),
-            ("Electrical power fraction","electrical_power_fraction","#d97706")]
+    series=[("Heat","heat_fraction","#1769aa"),
+            ("Electrical power if parts never aged","electrical_fraction_without_aging","#059669"),
+            ("Electrical power","electrical_power_fraction","#d97706")]
     svg=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
          '<rect width="100%" height="100%" fill="white"/>',
-         '<text x="20" y="26" font-family="sans-serif" font-size="17">50-year RTG decay and thermocouple aging model</text>',
+         f'<text x="20" y="26" font-family="sans-serif" font-size="17">RTG over {xmax:g} years: output compared with the start</text>',
          f'<rect x="{left}" y="{top}" width="{width-left-right}" height="{panel_h}" fill="#f8fafc" stroke="#64748b"/>']
     for name,key,color in series:
         pts=[]
@@ -31,7 +31,7 @@ def write_plot(path: Path, rows) -> None:
         svg.append(f'<text x="{x+30}" y="{height-14}" font-family="sans-serif" font-size="11">{name}</text>')
     svg += [f'<text x="{left+5}" y="{top+14}" font-family="sans-serif" font-size="10">1.0</text>',
             f'<text x="{left+5}" y="{top+panel_h-4}" font-family="sans-serif" font-size="10">0.0</text>',
-            '<text x="500" y="420" text-anchor="middle" font-family="sans-serif" font-size="11">Mission time (years); thermocouple drift coefficients are illustrative assumptions.</text>',
+            '<text x="500" y="385" text-anchor="middle" font-family="sans-serif" font-size="11">Mission time (years), 0 at left. Thermocouple properties and aging are illustrative assumptions.</text>',
             '</svg>']
     path.write_text("\n".join(svg)+"\n")
 
@@ -54,6 +54,8 @@ def main() -> None:
     args=p.parse_args();cfg=Config(fuel_mass_kg=args.fuel_mass_kg,mission_years=args.mission_years,
                                   pu238_half_life_years=args.half_life_years,initial_electrical_power_w=args.initial_electric_w,
                                   sample_interval_years=args.step_years)
+    try:cfg.validate()
+    except ValueError as error:p.error(str(error))
     result=run(args.out,cfg)
     for k,v in result.items():print(f"{k}: {v:.8g}")
 

@@ -1,0 +1,48 @@
+input_mhz,mixing_term,relative_to_wanted_db,image
+50,fIN,27.63,False
+2350,fIN - fLO,0.00,True
+4850,fIN - 2*fLO,-18.59,False
+4750,fIN - 2*fLO,-18.59,False
+25,2*fIN,-33.58,False
+7250,fIN - 3*fLO,-36.14,False
+7150,fIN - 3*fLO,-36.14,False
+1225,2*fIN - fLO,-46.34,False
+1175,2*fIN - fLO,-46.34,False
+9650,fIN - 4*fLO,-56.65,False
+9550,fIN - 4*fLO,-56.65,False
+2425,2*fIN - 2*fLO,-60.44,False
+2375,2*fIN - 2*fLO,-60.44,False
+12050,fIN - 5*fLO,-77.09,False
+11950,fIN - 5*fLO,-77.09,False
+3625,2*fIN - 3*fLO,-78.48,False
+3575,2*fIN - 3*fLO,-78.48,False
+16.6666667,3*fIN,-83.20,False
+816.666667,3*fIN - fLO,-91.67,False
+783.333333,3*fIN - fLO,-91.67,False
+4825,2*fIN - 4*fLO,-97.09,False
+4775,2*fIN - 4*fLO,-97.09,False
+14450,fIN - 6*fLO,-98.25,False
+14350,fIN - 6*fLO,-98.25,False
+1616.66667,3*fIN - 2*fLO,-106.26,False
+1583.33333,3*fIN - 2*fLO,-106.26,False
+6025,2*fIN - 5*fLO,-116.67,False
+5975,2*fIN - 5*fLO,-116.67,False
+2416.66667,3*fIN - 3*fLO,-122.55,False
+2383.33333,3*fIN - 3*fLO,-122.55,False
+12.5,4*fIN,-130.96,False
+612.5,4*fIN - fLO,-139.90,False
+587.5,4*fIN - fLO,-139.90,False
+3216.66667,3*fIN - 4*fLO,-140.19,False
+3183.33333,3*fIN - 4*fLO,-140.19,False
+1212.5,4*fIN - 2*fLO,-153.01,False
+1187.5,4*fIN - 2*fLO,-153.01,False
+1812.5,4*fIN - 3*fLO,-168.15,False
+1787.5,4*fIN - 3*fLO,-168.15,False
+10,5*fIN,-180.88,False
+490,5*fIN - fLO,-188.93,False
+470,5*fIN - fLO,-188.93,False
+970,5*fIN - 2*fLO,-200.55,False
+950,5*fIN - 2*fLO,-200.55,False
+8.33333333,6*fIN,-232.45,False
+408.333333,6*fIN - fLO,-238.05,False
+391.666667,6*fIN - fLO,-238.05,False
