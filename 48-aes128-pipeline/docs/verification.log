@@ -1,8 +1,39 @@
-$ iverilog -V | head -1 # 2026-12-12
-Icarus Verilog version 11.0 (stable) ()
-$ ./scripts/run_tests.sh # 2026-12-12
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ sh scripts/run_tests.sh
 PASS: five AES-128 known-answer vectors across two keys, one block per cycle
-$ ./tests/negative_gate.sh # 2026-12-12
-PASS: NIST vectors rejected the corrupted S-box mutant
-Synthesis: not run; yosys is not installed in this environment.
-exit code 0
+48-aes128-pipeline/tb/tb_aes128_pipeline.v:47: $finish called at 196000 (1ps)
+PASS: 2000 random keys and blocks match the reference, with gaps, exact latency and a reset
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT first S-box entry wrong
+CAUGHT last S-box entry wrong
+CAUGHT middle S-box entry wrong
+CAUGHT first key addition missing
+CAUGHT ninth round constant wrong
+CAUGHT last round mixes columns
+CAUGHT one round skips mixing
+CAUGHT gaps ignored
+CAUGHT result one clock early
+CAUGHT reset keeps blocks under way
+CAUGHT key out of step with its block
+CAUGHT key bytes not rotated
+CAUGHT round constant in the wrong byte
+CAUGHT key words not chained
+CAUGHT no reduction when doubling
+CAUGHT mixing matrix wrong
+CAUGHT second row not shifted
+CAUGHT round key not added
+PASS: 18/18 mutants caught
+exit 0
+
+$ yosys -p 'read_verilog rtl/*.v; synth -flatten -top aes128_pipeline; check -assert; stat' | grep -E 'Found and|Number of cells|DFF' | tail -4
+Found and reported 0 problems.
+   Number of cells:              95928
+     $_DFF_P_                     1600
+     $_SDFF_PP0_                  1419
+exit 0
+

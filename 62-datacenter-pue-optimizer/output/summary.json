@@ -1,15 +1,24 @@
 {
   "hours": 48,
   "it_energy_kwh": 43200.0,
-  "cooling_energy_kwh": 8034.503129210691,
-  "mechanical_only_cooling_energy_kwh": 10360.85358907501,
-  "cooling_energy_savings_vs_mechanical_only_pct": 22.453270281874616,
-  "facility_energy_kwh": 51234.503129210694,
-  "average_pue": 1.185983868731729,
-  "mode_hours": {
-    "FULL_ECONOMIZER": 12,
-    "INTEGRATED_ECONOMIZER": 10,
-    "MECHANICAL_CHILLING": 26
+  "electrical_loss_kwh": 864.0,
+  "cooling_energy_kwh": 2109.9448038869004,
+  "facility_energy_kwh": 46173.9448038869,
+  "average_pue": 1.0688413149047893,
+  "no_economizer_cooling_energy_kwh": 7026.8562342272035,
+  "cooling_energy_savings_vs_no_economizer_pct": 69.97313259933307,
+  "fixed_tower_setting": {
+    "tower_cells": 3,
+    "tower_speed": 0.5
   },
-  "dispatch_switches": 8
+  "fixed_tower_cooling_energy_kwh": 2300.1623708747143,
+  "cooling_energy_savings_vs_fixed_tower_pct": 8.269745188270218,
+  "each_hour_alone_cooling_energy_kwh": 2109.4048038869005,
+  "switching_penalty_kwh": 22.0,
+  "each_hour_alone_switching_penalty_kwh": 29.0,
+  "mode_hours": {
+    "FULL_ECONOMIZER": 28.0,
+    "INTEGRATED_ECONOMIZER": 20.0
+  },
+  "chiller_or_cell_changes": 8
 }

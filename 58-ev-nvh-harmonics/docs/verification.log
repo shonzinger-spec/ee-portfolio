@@ -1,13 +1,68 @@
-$ python3 --version && MPLCONFIGDIR=/private/tmp/motornvh python3 -c 'import numpy, matplotlib, pytest; print(numpy.__version__, matplotlib.__version__, pytest.__version__)' # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8, pytest 9.0.2
-exit code 0
-$ MPLCONFIGDIR=/private/tmp/motornvh PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider # 2026-12-12; Python 3.13.2, NumPy 2.2.6, pytest 9.0.2
-....                                                                     [100%]
-4 passed in 0.10s
-exit code 0
-$ MPLCONFIGDIR=/private/tmp/motornvh PYTHONDONTWRITEBYTECODE=1 python3 -m motornvh --out output # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8
-baseline torque-ripple RMS=0.396595 N m; compensated residual RMS=0.0068031 N m; model torque-ripple reduction=98.2846%; torsional-mount acceleration proxy baseline=0.897007 m/s^2, compensated=0.0154509 m/s^2, relative proxy reduction=98.2775%; 6th/12th torque spectral amplitudes=0.00303783/0.00354924 N m; peak injection=9.0801 A; peak total q current=54.0009 A (configured 65 A cap).
-These are paired synthetic model outputs, not measured NVH or acoustic performance.
-exit code 0
-$ ./tests/negative_gate.sh # 2026-12-12; Python 3.13.2; isolated temp copy with harmonic injection disabled
-PASS: disabled harmonic injection fails the ripple-reduction test
-exit code 0
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+.....................................................                    [100%]
+53 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT saturation has the wrong sign
+CAUGHT force does not level off
+CAUGHT injection ignores its own effect
+CAUGHT force ignores the injected current
+CAUGHT controller told the force ignores it
+CAUGHT delay not allowed for
+CAUGHT hold not allowed for
+CAUGHT current loop not allowed for
+CAUGHT current loop instant
+CAUGHT command acts at once
+CAUGHT no limit in reverse
+CAUGHT no limit forward
+CAUGHT angle error ignored
+CAUGHT force error ignored
+CAUGHT loop error ignored
+CAUGHT mount barely damped
+CAUGHT mount stiffness wrong
+CAUGHT spectrum half size
+CAUGHT vibration reduction copied from torque
+CAUGHT missing setting accepted
+PASS: 20/20 mutants caught
+exit 0
+
+$ python3 -m motornvh --out output
+{
+  "baseline": {
+    "torque_ripple_rms_nm": 0.3965945845513899,
+    "mount_acceleration_rms_m_s2": 0.8544244273793705,
+    "torque_harmonic_6_nm": 0.5087267260497598,
+    "torque_harmonic_12_nm": 0.22898121973721614,
+    "average_torque_change_nm": 0.00017386988975638042,
+    "peak_injection_a": 0.0,
+    "peak_total_q_current_a": 49.0
+  },
+  "compensated": {
+    "torque_ripple_rms_nm": 0.04045121273156833,
+    "mount_acceleration_rms_m_s2": 0.09603641553889336,
+    "torque_harmonic_6_nm": 0.0002534406434547093,
+    "torque_harmonic_12_nm": 0.00012587708068395695,
+    "average_torque_change_nm": -0.0779240060318221,
+    "peak_injection_a": 10.913044384248098,
+    "peak_total_q_current_a": 55.62917341426452
+  },
+  "reductions_with_perfect_knowledge": {
+    "torque_ripple_reduction_pct": 89.80036180339555,
+    "vibration_proxy_reduction_pct": 88.76010417522245
+  }
+}
+perfect knowledge: torque ripple 89.8%, vibration 88.8% smaller
+rotor angle off by 1 degree: torque ripple 84.6%, vibration 80.3% smaller
+rotor angle off by 2 degrees: torque ripple 74.8%, vibration 66.0% smaller
+rotor angle off by 5 degrees: torque ripple 42.9%, vibration 22.1% smaller
+rotor angle off by 10 degrees: torque ripple -4.4%, vibration -35.0% smaller
+force believed 20% too large: torque ripple 79.0%, vibration 79.9% smaller
+force believed 20% too small: torque ripple 80.1%, vibration 81.0% smaller
+current loop believed 30% too slow: torque ripple 83.8%, vibration 80.5% smaller
+exit 0
+

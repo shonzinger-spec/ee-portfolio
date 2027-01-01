@@ -18,9 +18,9 @@ Follow `in_valid` through `valid_pipe` to `out_valid`. A gap in the input stream
 
 ## Implementation
 
-Synthesizable Verilog RTL for a 10-round AES-128 block encryptor with explicit SubBytes, ShiftRows, MixColumns, AddRoundKey, and key-expansion modules. Ten registered rounds follow the initial AddRoundKey, allowing one block per clock after pipeline fill. The Icarus testbench uses four NIST SP 800-38A known-answer vectors and checks back-to-back throughput.
+Synthesizable Verilog RTL for a 10-round AES-128 block encryptor with explicit SubBytes, ShiftRows, MixColumns, AddRoundKey, and key-expansion modules. Ten registered rounds follow the initial AddRoundKey, allowing one block per clock after pipeline fill. The Icarus testbench uses four NIST SP 800-38A known-answer vectors and the FIPS 197 example, and checks back-to-back throughput. A second test sends 2,000 random keys and blocks, with gaps, and compares the results with a separate AES-128.
 
-Run `./scripts/run_tests.sh` and `./tests/negative_gate.sh`. See `docs/design.md` for scope. This educational implementation is not side-channel hardened or synthesis/timing verified and must not be treated as a vetted cryptographic product.
+Run `./scripts/run_tests.sh` (Icarus Verilog and Python 3). `bash tests/negative_gate.sh` breaks eighteen rules one at a time and requires a check to fail for each. See `docs/design.md` for scope. This educational implementation is not side-channel hardened or timing verified and must not be treated as a vetted cryptographic product. See the [review record](OPUS_REVIEW_REQUIRED.md) and [verification log](docs/verification.log).
 
 ## Simulation output
 

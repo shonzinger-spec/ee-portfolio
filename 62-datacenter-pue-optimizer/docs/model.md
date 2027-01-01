@@ -2,12 +2,19 @@
 
 ## Weather and cooling
 
-The profile contains hourly IT load, dry-bulb temperature, and relative humidity. Wet bulb is computed with the empirical Stull (2011) approximation at standard sea-level pressure. The approximation is range checked, but no pressure correction or psychrometric state solver is included.
+The profile contains hourly IT load, dry-bulb temperature, and relative humidity. Wet bulb uses the empirical Stull (2011) approximation at standard sea-level pressure, and its range is checked.
 
-The cooling load is IT power plus a configurable internal heat fraction. The tower approach varies with fan speed; economizer capacity is a UA approximation based on the chilled-water supply target, wet bulb, tower approach, and heat-exchanger approach. Any residual cooling load is served by staged chillers. Chiller COP uses a clipped Carnot-fraction estimate with a part-load factor. Tower heat rejection includes cooling load, chiller work, and estimated pump heat; candidate tower states must meet heat-rejection capacity.
+- **Heat.** The cooling load is IT power plus electrical losses near the racks (2%). The losses count as facility power too.
+- **Towers.** Tower water is warmer than the wet bulb by an approach of `4.5 °C x heat / (rated heat x fan speed)`, between 1.5 and 12 °C. Fan power follows the cube of speed. The heat includes chiller and pump power, so each setting is balanced by repetition.
+- **Outside air.** Water returns at 28 °C and is needed at 18 °C. The heat exchanger cools it to 2 °C above tower water. The share of the load that this covers needs no chiller.
+- **Chillers** do the rest. Their efficiency is a fixed fraction of the ideal value between the refrigerant temperatures (3 °C below the supply water, and 8 °C above tower water), within limits, with a small part-load penalty. A running chiller keeps at least 15% load.
 
-Facility cooling power sums chiller compressors, tower fans, chilled/condenser pumps, and economizer pumps. `PUE = (IT load + modeled cooling power) / IT load`; electrical distribution losses and other facility loads are omitted. A dynamic program chooses an hourly path minimizing cooling energy plus explicit chiller/tower/speed switching penalties across the supplied forecast. It is a planning model, not a real-time controller or a plant digital twin.
+`PUE = (IT load + electrical losses + cooling power) / IT load`. Other building loads are left out.
+
+## Planning
+
+For each hour, every combination of tower cells, fan speed and chillers that can carry the load is listed. A dynamic program finds the path with the least cooling energy plus switching penalties. The tests compare it with trying every path. The summary compares the plan with choosing each hour alone, with one fixed tower setting, and with no outside-air cooling.
 
 ## Assumptions and limits
 
-Plant ratings, UA, approaches, COP curve, pump fractions, and fan power are illustrative defaults. The bundled 48-hour IT and weather profile is synthetic. The optimizer only compares feasible states from its discretized tower-speed set. Water consumption, humidity control, water chemistry, equipment degradation, chiller sequencing transients, thermal storage, reliability, and actual controls are not modeled. Site-specific calibrated equipment curves and constraints are needed before using the method for facility decisions.
+Plant ratings, approaches, efficiency and pump fractions are illustrative. The 48-hour profile is synthetic, and the plan knows it exactly. Water consumption, freezing, humidity control, water chemistry, degradation, chiller start-up, thermal storage, reliability, and actual controls are not modeled. Site-specific equipment curves are needed before using the method for facility decisions.

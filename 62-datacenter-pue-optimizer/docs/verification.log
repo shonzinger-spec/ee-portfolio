@@ -1,13 +1,62 @@
-$ python3 --version && MPLCONFIGDIR=/private/tmp/dcpue python3 -c 'import numpy, matplotlib, pytest; print(numpy.__version__, matplotlib.__version__, pytest.__version__)' # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8, pytest 9.0.2
-exit code 0
-$ MPLCONFIGDIR=/private/tmp/dcpue PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider # 2026-12-12; Python 3.13.2, NumPy 2.2.6, pytest 9.0.2
-.....                                                                    [100%]
-5 passed in 0.15s
-exit code 0
-$ MPLCONFIGDIR=/private/tmp/dcpue PYTHONDONTWRITEBYTECODE=1 python3 -m dcpue --out output # 2026-12-12; Python 3.13.2, NumPy 2.2.6, Matplotlib 3.10.8
-48-hour synthetic profile; IT energy=43200.0 kWh; optimized modeled cooling energy=8034.503 kWh; mechanical-only baseline=10360.854 kWh; model cooling-energy reduction=22.4533%; average PUE=1.185984; modes=FULL_ECONOMIZER:12 h, INTEGRATED_ECONOMIZER:10 h, MECHANICAL_CHILLING:26 h; dispatch switches=8.
-This is a synthetic-profile comparison under illustrative plant assumptions, not measured savings or a site PUE result.
-exit code 0
-$ ./tests/negative_gate.sh # 2026-12-12; Python 3.13.2; isolated temp copy with economizer disabled
-PASS: disabling economizer capacity fails cold-weather dispatch test
-exit code 0
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+........................................................                 [100%]
+56 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT return temperature ignored
+CAUGHT partial outside-air cooling not used
+CAUGHT heat exchanger perfect
+CAUGHT tower capacity falls with the cube of speed
+CAUGHT fan power not cubic
+CAUGHT tower approach has no lower limit
+CAUGHT tower approach has no upper limit
+CAUGHT chiller water far too cold
+CAUGHT condenser as cold as tower water
+CAUGHT part load ignored
+CAUGHT chillers may run nearly empty
+CAUGHT chillers may be overloaded
+CAUGHT chiller heat not rejected
+CAUGHT electrical losses missing from PUE
+CAUGHT electrical losses make no heat
+CAUGHT plan ignores switching
+CAUGHT plan traced back wrongly
+CAUGHT interval ignored
+CAUGHT comparison keeps the economizer
+CAUGHT wet bulb formula altered
+CAUGHT missing setting accepted
+CAUGHT negative setting accepted
+PASS: 22/22 mutants caught
+exit 0
+
+$ python3 -m dcpue --profile data/example_profile.csv --out output
+{
+  "hours": 48,
+  "it_energy_kwh": 43200.0,
+  "electrical_loss_kwh": 864.0,
+  "cooling_energy_kwh": 2109.9448038869004,
+  "facility_energy_kwh": 46173.9448038869,
+  "average_pue": 1.0688413149047893,
+  "no_economizer_cooling_energy_kwh": 7026.8562342272035,
+  "cooling_energy_savings_vs_no_economizer_pct": 69.97313259933307,
+  "fixed_tower_setting": {
+    "tower_cells": 3,
+    "tower_speed": 0.5
+  },
+  "fixed_tower_cooling_energy_kwh": 2300.1623708747143,
+  "cooling_energy_savings_vs_fixed_tower_pct": 8.269745188270218,
+  "each_hour_alone_cooling_energy_kwh": 2109.4048038869005,
+  "switching_penalty_kwh": 22.0,
+  "each_hour_alone_switching_penalty_kwh": 29.0,
+  "mode_hours": {
+    "FULL_ECONOMIZER": 28.0,
+    "INTEGRATED_ECONOMIZER": 20.0
+  },
+  "chiller_or_cell_changes": 8
+}
+exit 0
+
