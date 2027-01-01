@@ -6,7 +6,9 @@ The field is `AF(theta) = (1/N) sum_n exp(j(2 pi x_n/lambda sin(theta) + phi_n))
 
 Phase commands are rounded to one of `2^B` equally spaced phase states and wrapped to `[0, 360)`. The signed phase quantization error is reported in `[-180, 180)`. The geometric equivalent relative delay is `tau_n = x_n sin(theta_steer)/c`; it is provided as an interpretable reference and is not applied as a true-time-delay control input. Fixed phase shifts represent a narrowband model; frequency-dependent beam squint is not calculated.
 
-The principal-plane sweep spans -90 to +90 degrees. Its sampled 3 dB width uses the nearest points at or above half normalized power. A sidelobe metric excludes an approximate first-null interval in direction-cosine space; it is only a sampled array-factor summary. The full-sphere SVG treats elements as isotropic. Consequently, the 3D surface has a conical sheet of peak response about the linear array axis; a real element pattern would multiply the array factor and can change this shape significantly.
+The principal-plane sweep spans -90 to +90 degrees. It is used for the plot and CSV only. The summary searches in `sin(theta)` with at least 20 points per null width, then refines the peak and the two half-power points. The strongest other lobe is anything outside the first nulls around the commanded angle. Full-strength copies (grating lobes) lie at `sin(theta) = sin(theta_steer) + k lambda/d` for whole `k`. The summary warns about them, about any other lobe within 10 dB, and about a beam that runs past the end of the array.
+
+Power at the commanded angle is compared with perfect phases, so the loss from phase rounding is visible. The full-sphere SVG treats elements as isotropic. It turns one curve, with extra points near the beam, about the array axis. Consequently, the 3D surface has a conical sheet of peak response about the linear array axis; a real element pattern would multiply the array factor and can change this shape significantly.
 
 ## External references
 

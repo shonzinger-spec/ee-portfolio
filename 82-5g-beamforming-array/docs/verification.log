@@ -1,17 +1,64 @@
-Prompt 82 — verification record
+# Verification record
 
-Environment: Python 3.13.2; pytest 9.0.2; standard library only.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-Command: python3 -m pytest -q
-Result: 7 passed.
+$ python3 -m pytest -q -p no:cacheprovider
+................................                                         [100%]
+32 passed
+exit 0
 
-Command: python3 tools/negative_gate.py
-Method: copied the model/tests into a temporary directory and reversed the sign of the per-element phase progression, without changing other model code.
-Result: mutant rejected. The 45-degree steering test observed the main peak at -45.0 degrees, so it failed the expected +45.0 degree check. The gate script returned PASS because it observed and reported that expected test failure.
+$ bash tests/negative_gate.sh
+CAUGHT phases reversed
+CAUGHT phase not rounded to a setting
+CAUGHT phase always rounded down
+CAUGHT wrong phase step
+CAUGHT direction around the array ignored
+CAUGHT field reported as power
+CAUGHT pattern uses unrounded phases
+CAUGHT summary uses unrounded phases
+CAUGHT delay ignores the angle
+CAUGHT copies of the beam missed
+CAUGHT copies spaced wrongly
+CAUGHT no warning for an equal beam
+CAUGHT no warning for a strong second beam
+CAUGHT width measured at quarter power
+CAUGHT width claimed past the end of the array
+CAUGHT strongest other lobe hidden
+CAUGHT level uses the wrong logarithm
+CAUGHT rounding loss hidden
+CAUGHT fractions of an element accepted
+CAUGHT endless sweep step accepted
+PASS: 20/20 mutants caught
+exit 0
 
-Command: python3 -m arraybeam --output output
-Result: completed successfully. Generated a 64-element phase table, 1,801-point -90 to +90 degree principal-plane sweep, JSON summary, and both 2D and full-sphere 3D SVG patterns. XML parser accepted both SVG files.
+$ python3 -m arraybeam --output output
+{
+  "elements": 64,
+  "frequency_hz": 28000000000.0,
+  "wavelength_m": 0.0107068735,
+  "spacing_m": 0.00535343675,
+  "spacing_wavelengths": 0.5,
+  "steering_angle_deg": 45.0,
+  "phase_bits": 9,
+  "phase_step_deg": 0.703125,
+  "max_abs_phase_quantization_error_deg": 0.34476469321072045,
+  "max_abs_equivalent_relative_delay_s": 3.9774756441743293e-10,
+  "peak_angle_deg": 45.00130004158371,
+  "peak_steering_error_deg": 0.00130004158371122,
+  "power_at_steering_angle_vs_ideal": 0.9999897276057084,
+  "phase_rounding_loss_db": 4.461267070776986e-05,
+  "beamwidth_3db_deg": 2.244073040700673,
+  "strongest_other_lobe_db": -13.187995011876817,
+  "strongest_other_lobe_deg": 41.48384337772029,
+  "repeated_beam_angles_deg": [],
+  "sweep_sample_count": 1801,
+  "warnings": [],
+  "phase_convention": "excitation phase = -360 * (x/lambda) * sin(steering angle); array axis x, broadside 0 degrees",
+  "pattern_scope": "isotropic elements, uniform amplitude, narrowband phase shifters, ideal free-space array factor"
+}
+exit 0
 
-Default model output: 28 GHz; 0.5-wavelength spacing (0.00535343675 m); +45 degree command; 9-bit phase shifters (0.703125 degree step). The sampled main beam peaked at +45.0 degrees (0.0 degree grid error). Sampled 3 dB beamwidth was 2.2 degrees; maximum sidelobe outside the direction-cosine first-null exclusion was -13.18994 dB relative to sampled peak. Maximum absolute phase quantization error was 0.344765 degrees; maximum absolute equivalent relative delay was 3.97748e-10 s. These are ideal-array simulation outputs, not measured antenna performance.
+$ python3 -m arraybeam --output /tmp/wide --spacing-wavelengths 0.6 | grep WARNING
+WARNING: spacing is too wide: full-strength copies of the beam at -73.6 degrees
+exit 0
 
-Artifact checks: output/element_phases.csv has one header and 64 element rows; output/principal_plane.csv has one header and 1,801 samples; output/summary.json parses as JSON; both SVG plots parse as XML. No RF hardware, element pattern, propagation, 5G compliance, or regulatory behavior was tested.

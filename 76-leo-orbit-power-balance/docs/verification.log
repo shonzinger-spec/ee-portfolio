@@ -1,19 +1,59 @@
-Prompt 76 local verification (Python 3)
-=======================================
+# Verification record
 
-Commands:
-  python3 -m unittest discover -s tests -v
-  sh tests/negative_gate.sh
-  python3 -m orbit --out output --altitude-km 550 --inclination-deg 51.6 --duration-days 3 --dt 10
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-Results:
-  Unit tests: PASS (5 tests)
-  Negative battery discharge-efficiency mutant: PASS (mutant rejected in isolated temporary copy)
-  3-day integration: PASS (25,920 ten-second updates; 4,321 one-minute samples)
-  550 km orbit: 95.6499 min; beta 0°; eclipse 35.6115 min; sunlight 60.0384 min
-  Battery SOC: min 17.401%, max 90.923%, final 35.777%; unmet load 0 Wh
-  Charge/discharge throughput: 19.322 / 17.360 kWh
-  Battery energy balance residual: -2.6e-9 Wh
-  Artifacts: output/power_trace.csv, output/summary.csv, output/power_balance.svg
+$ python3 -B -m unittest discover -s tests 2>&1 | grep -vE '^Ran|^[.]+$|^-+$'
 
-The battery and load inputs are synthetic; this is a software integration demonstration, not a spacecraft power budget or flight design.
+OK
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT Sun angle ignores the orbit plane
+CAUGHT shadow too short
+CAUGHT shadow ignores the Sun angle
+CAUGHT orbit plane never turns
+CAUGHT orbit plane turns the wrong way
+CAUGHT Sun stands still
+CAUGHT panel angle ignored
+CAUGHT panel ageing ignored
+CAUGHT distance from the Sun ignored
+CAUGHT battery charged past its limit
+CAUGHT battery drained past its limit
+CAUGHT radio load missing
+CAUGHT charging power not limited
+CAUGHT discharging power not limited
+CAUGHT charging loss ignored
+CAUGHT discharging loss applied backwards
+CAUGHT missing power hidden
+CAUGHT unused solar power hidden
+CAUGHT one step too many
+CAUGHT steps not split when sunlight changes
+CAUGHT lowest charge of an orbit wrong
+CAUGHT time of first shortfall missing
+CAUGHT missing setting accepted
+CAUGHT negative load accepted
+PASS: 24/24 mutants caught
+exit 0
+
+$ python3 -m orbit --out output
+orbit_period_min: 95.6499
+beta_angle_deg: 0
+final_beta_angle_deg: -29.7839
+eclipse_duration_min: 35.6115
+sunlit_duration_min: 60.0384
+eclipse_fraction: 0.372311
+first_orbit_margin_wh: -17.2047
+break_even_array_m2: 3.45475
+minimum_soc: 0.15
+maximum_soc: 0.908531
+final_soc: 0.571575
+charge_energy_wh: 45659.4
+discharge_energy_wh: 39822.5
+unserved_load_energy_wh: 15.3134
+first_unserved_load_h: 101.514
+unused_solar_energy_wh: 0
+battery_energy_balance_residual_wh: 1.98916e-08
+sample_count: 10081
+POWER SHORTFALL: the battery first ran out after 101.5 h
+exit 0
+

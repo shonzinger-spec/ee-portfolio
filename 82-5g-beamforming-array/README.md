@@ -16,11 +16,13 @@ The array carries the selected number of elements. The curve shows the simulated
 
 **Reading the results**
 
-Move the steering angle and watch the strongest peak follow it. Then reduce the element count at a fixed angle. The width of the main peak shows how sharply the modeled array distinguishes neighboring directions.
+Move the steering angle and watch the strongest peak follow it. Then reduce the element count at a fixed angle. The width of the main peak shows how sharply the modeled array distinguishes neighboring directions: 2.2° with 64 elements, and about twice that with 32.
+
+The command line also shows two ways to spoil the beam. `--spacing-wavelengths 0.6` creates a second, equally strong beam at −74°. `--phase-bits 1` creates one at −45°. The program warns about both.
 
 ## Implementation
 
-**(simulated, open source)** A dependency-free Python model computes phase commands for a 64-element uniform linear array and evaluates its idealized array factor. The default case uses 28 GHz, half-wavelength spacing, a 45-degree scan, and a 9-bit phase quantizer. It emits per-element phases and equivalent relative-delay values, a principal-plane sweep, a JSON summary, and 2D/3D SVG radiation-pattern visualizations.
+**(simulated, open source)** A dependency-free Python model computes phase commands for a uniform linear array, 64 elements by default, and evaluates its idealized array factor. The default case uses 28 GHz, half-wavelength spacing, a 45-degree scan, and a 9-bit phase quantizer. It emits per-element phases and equivalent relative-delay values, a principal-plane sweep, a JSON summary, and 2D/3D SVG radiation-pattern visualizations.
 
 The model is narrowband and uses isotropic elements, uniform amplitude, and free-space phase. It excludes element radiation patterns, mutual coupling, RF feed losses, calibration, propagation, hardware behavior, and 5G protocol/regulatory qualification. The equivalent relative delays are informational; the simulated controls are quantized phase shifts.
 
@@ -35,6 +37,9 @@ The model is narrowband and uses isotropic elements, uniform amplitude, and free
 ```sh
 python3 -m arraybeam --output output
 python3 -m pytest -q
+bash tests/negative_gate.sh
 ```
 
-See [model and references](docs/model.md), [verification evidence](docs/verification.log), and [Opus review checklist](OPUS_REVIEW_REQUIRED.md).
+Other options are `--elements`, `--angle-deg`, `--frequency-ghz`, `--spacing-wavelengths`, `--phase-bits` and `--step-deg`. The negative gate breaks twenty rules one at a time and requires a test to fail for each.
+
+See the [model notes](docs/model.md), [review record](OPUS_REVIEW_REQUIRED.md) and [verification log](docs/verification.log).

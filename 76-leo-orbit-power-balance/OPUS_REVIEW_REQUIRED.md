@@ -1,12 +1,19 @@
-# Opus review required — Prompt 76
+# Review record
 
-Status: **pending independent review; not independently verified**.
+Status: **reviewed and corrected, 1 January 2027.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please independently verify:
+## Findings
 
-- Kepler period, beta-angle calculation from inclination/RAAN/Sun direction, cylindrical-shadow eclipse half-angle, eclipse timing, and high-beta no-eclipse behavior.
-- Solar array generation, communication load window, charge/discharge efficiency signs, SOC clipping, unmet-load accounting, and energy-balance residual.
-- Run `python3 -m unittest discover -s tests -v`, `sh tests/negative_gate.sh`, and the three-day CLI command in `docs/verification.log`; compare outputs.
-- Confirm 550 km eclipse metrics and all limits are stated as circular two-body / cylindrical-shadow / illustrative power assumptions, not real mission or flight guarantees.
+The orbit period, the time in shadow, solar power and the battery efficiency rules are correct. Problems corrected:
 
-Do not mark independently verified until the geometry and battery accounting have been checked.
+- **The example satellite was running out of power, and the run stopped just before it did.** Each orbit took about 17 Wh more from the battery than it put back. The three-day run reported no lost power; with the same settings, the battery first ran out after 76 hours. The run now lasts seven days, prints the shortfall, and gives the array area that breaks even.
+- **The lowest charge of each orbit was promised but never written.** It is now in `orbits.csv`.
+- **The orbit plane and the Sun stood still.** Earth's bulge turns this orbit by about 4.6° a day, which changes the time in shadow. With that included, the battery first runs out after 101.5 hours and later recovers.
+- The battery accepted and delivered any power, although limits were mentioned. Both now have a limit.
+- The run took one step too many, and results changed slightly with the time step. Steps are now split where sunlight or load changes, so the step no longer matters.
+- Missing settings and negative loads were accepted.
+- Nine of ten planted faults passed the tests. The gate now catches twenty-four.
+
+## Remaining limits
+
+The orbit is a circle and the shadow is a cylinder with a sharp edge. The Sun's height above the equator stays fixed during a run, so runs of more than a few weeks are not realistic. The panels keep one angle to the Sun. The battery does not age or depend on temperature. All power figures are invented.
