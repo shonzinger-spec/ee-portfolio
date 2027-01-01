@@ -1,19 +1,40 @@
-$ python3 --version # 2026-12-14 21:27 EST
-Python 3.13.2
-exit code 0
-$ python3 -m pytest -q -p no:cacheprovider # 2026-12-14 21:27 EST
-7 passed in 0.02s
-exit code 0
-$ ./tests/negative_gate.sh # 2026-12-14 21:27 EST
-PASS: exact-match tests rejected the corrupted final-impedance mutant
-exit code 0
-$ python3 -m rf_smith --input data/example.json --output results/match.json --plot results/smith.png # 2026-12-14 21:27 EST
-Matplotlib is building the font cache; this may take a moment.
-feasible: 4 ideal matching solutions at 5.8 GHz
-exit code 0
-$ python3 -c (list topologies, elements and final impedance from results/match.json) # 2026-12-14 21:27 EST
-series_then_shunt {'type': 'capacitor', 'value_f': 4.221616527636481e-13} {'type': 'inductor', 'value_h': 1.3720253714818563e-09} final=50.000000+0.000000j
-series_then_shunt {'type': 'capacitor', 'value_f': 1.8293671619758085e-12} {'type': 'capacitor', 'value_f': 5.488101485927426e-13} final=50.000000+0.000000j
-shunt_then_series {'type': 'capacitor', 'value_f': 6.214051273570455e-13} {'type': 'capacitor', 'value_f': 2.2101136989319816e-13} final=50.000000+0.000000j
-shunt_then_series {'type': 'inductor', 'value_h': 1.2117399983462387e-09} {'type': 'capacitor', 'value_f': 7.656136163409458e-13} final=50.000000+0.000000j
-exit code 0
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+......................................................                   [100%]
+54 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT substrate constant used instead of the effective one
+CAUGHT field spreading ignored
+CAUGHT effective permittivity too simple
+CAUGHT wave speed wrong
+CAUGHT series inductor value wrong
+CAUGHT shunt capacitor value wrong
+CAUGHT parts swapped
+CAUGHT half of the series-first matches missing
+CAUGHT half of the shunt-first matches missing
+CAUGHT single-part matches missing
+CAUGHT duplicates listed
+CAUGHT simplest match not first
+CAUGHT target ignored
+CAUGHT load does not change with frequency
+CAUGHT capacitive load treated as inductive
+CAUGHT part errors ignored
+CAUGHT only one direction of part error
+CAUGHT reflection formula wrong
+CAUGHT missing load accepted
+PASS: 19/19 mutants caught
+exit 0
+
+$ python3 -m rf_smith --input data/example.json --output results/match.json --plot results/smith.png
+microstrip 50.3 ohm; 4 ideal matches at 5.8 GHz
+series_then_shunt: reflection below 0.1 from 5.54 to 6.09 GHz; 0.075 with parts 5% off
+series_then_shunt: reflection below 0.1 from 5.30 to 6.27 GHz; 0.029 with parts 5% off
+shunt_then_series: reflection below 0.1 from 5.37 to 6.25 GHz; 0.031 with parts 5% off
+shunt_then_series: reflection below 0.1 from 5.39 to 6.15 GHz; 0.069 with parts 5% off
+exit 0
+

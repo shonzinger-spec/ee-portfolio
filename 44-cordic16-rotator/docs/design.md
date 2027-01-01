@@ -1,9 +1,13 @@
 # Numeric format and pipeline
 
-Input phase is unsigned binary-angle measure: 65536 codes represent one full turn. Output sine and cosine are signed Q1.15 values, with positive unity saturated to `0x7fff` and negative unity represented as `0x8000`. Internal x/y values use Q2.30 storage; the initial x is the inverse CORDIC gain in Q30. Fifteen unrolled shift/add rotation stages use `atan(2^-i)` constants in 16-bit turn units. Quadrant folding keeps the rotation angle within [0, 90 degrees] and sign pipelines restore the correct output quadrant.
+Input phase is an unsigned binary angle: 65536 codes represent one full turn. Output sine and cosine are signed Q1.15 values. Plus one becomes `0x7fff`, and minus one is `0x8000`. Internal x and y use Q2.30. The initial x is the inverse CORDIC gain in Q30. Fifteen shift-and-add stages use `atan(2^-i)` constants in 32-bit turn units, where 2^32 is a full turn. Folding keeps the rotation between 0 and 90 degrees, and sign pipelines restore the output quadrant. The result is rounded to the nearest Q1.15 step.
 
-There are 15 iterative pipeline stages following the input capture register. One valid phase can be accepted each clock. The testbench-only reference uses real sine/cosine functions and checks twelve phases including quadrant axes and wraparound. The RTL itself contains no multipliers or trigonometric operators.
+One register stage captures the input and fifteen stages rotate it, so a result appears 16 clock edges after its phase is accepted. A new phase can be accepted every clock. The RTL contains no multipliers or trigonometric operators.
 
-## Limits and Opus review
+## Accuracy
 
-Review angle reduction, atan constants, Q formats, gain compensation, signed shifts, saturation, and valid latency. Accuracy is only checked at the included phases and ideal RTL simulation. There is no synthesis/timing proof, formal proof, physical implementation, or silicon measurement. A five-LSB test bound is a software acceptance threshold, not a universal accuracy guarantee.
+Against exact sine and cosine over all 65,536 phases, the largest error is 2.5 steps and the average error is zero. About half a step comes from rounding the output. The rest comes mainly from stopping after fifteen stages.
+
+## Limits
+
+The design synthesizes in Yosys, with 1,379 flip-flops. Timing has not been analyzed, and no hardware has been tested.

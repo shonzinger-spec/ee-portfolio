@@ -18,9 +18,9 @@ Inspect the shared clock and data signals around the first disagreement. Then se
 
 ## Implementation
 
-Synthesizable Verilog for a programmable-rate, open-drain I²C master byte transmitter. It generates START and STOP, shifts eight data bits, samples ACK/NACK, waits for a released SCL to actually rise (clock synchronization/stretching), and loses arbitration when it releases SDA for a `1` but observes another master pull the bus low. A losing master releases both lines immediately and does not generate STOP, allowing the winner's packet to continue.
+Synthesizable Verilog for a programmable-rate, open-drain I²C master byte transmitter. It generates START and STOP, shifts eight data bits, samples ACK/NACK, waits for a released SCL to actually rise, shares the clock with masters of other speeds, and loses arbitration when it releases SDA for a `1` but observes another master pull the bus low. It follows every message on the bus and starts only when the bus is free. Hold `start` until `busy` rises. A losing master releases both lines immediately and does not generate STOP, allowing the winner's packet to continue.
 
-Run `./scripts/run_tests.sh` with Icarus Verilog. RTL and testbench scope are described in `docs/design.md`. This is a small educational controller; it is not a complete I²C peripheral with address/command sequencing, repeated START, receive mode, multi-byte buffering, or verified timing closure.
+Run `./scripts/run_tests.sh` with Icarus Verilog. Two masters with unrelated clocks and speeds send 1,500 pairs of random bytes at random times, to a slave that acknowledges and sometimes stretches the clock. An independent decoder checks what the wires carried. `bash tests/negative_gate.sh` breaks seventeen rules one at a time and requires a check to fail for each. RTL and testbench scope are described in `docs/design.md`. This is a small educational controller; it is not a complete I²C peripheral with address/command sequencing, repeated START, receive mode, multi-byte buffering, or verified timing closure. See the [review record](OPUS_REVIEW_REQUIRED.md) and [verification log](docs/verification.log).
 
 ## Simulation output
 

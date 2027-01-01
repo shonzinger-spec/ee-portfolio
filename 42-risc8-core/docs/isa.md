@@ -14,6 +14,7 @@ The core is Harvard-style with 256 16-bit instruction words, 256 8-bit data byte
 | `7` | LD | `op, rd, base rs1, signed byte offset6` |
 | `8` | ST | `op, source rd, base rs1, signed byte offset6` |
 | `9` | BEQ | `op, rs1 in rd field, rs2 in rs1 field, signed PC offset6` |
-| `F` | HALT | opcode `F` |
+| `A` to `E` | no operation | unused |
+| `F` | HALT | opcode `F`; no later instruction runs |
 
-The pipeline resolves conditional branches in EX and flushes younger IF/ID work. A load immediately followed by a consumer stalls fetch/decode for one cycle; EX/MEM and MEM/WB forwarding cover other dependencies. Data memory is byte-addressed and has no protection or alignment checks. There are no interrupts, exceptions, privilege modes, caches, multi-cycle units, or formal timing constraints. Verification here is Icarus simulation only; no synthesis tool is installed, so synthesis and timing closure have not been verified. This RTL is a teaching core and needs independent synthesis and verification before any use beyond simulation.
+The pipeline resolves conditional branches in EX and flushes younger IF/ID work. A load immediately followed by a consumer stalls fetch/decode for one cycle; EX/MEM and MEM/WB forwarding cover other dependencies. A program takes one clock per instruction, one more for each such stall, two more for each taken branch, and four to finish. Data memory is byte-addressed and has no protection or alignment checks. There are no interrupts, exceptions, privilege modes, caches, multi-cycle units, or formal timing constraints. The design synthesizes in Yosys without problems, but both memories become 6,144 flip-flops because they are read without a clock. Timing has not been analyzed. This RTL is a teaching core and needs further work before any use beyond simulation.

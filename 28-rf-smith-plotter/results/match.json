@@ -5,17 +5,16 @@
     0.0
   ],
   "source_reflection_at_load": [
-    -0.03806228373702423,
+    -0.038062283737024236,
     0.5536332179930796
   ],
   "microstrip": {
-    "z0_ohm": 45.52343454787591,
-    "epsilon_eff": 2.7327260368281965,
+    "z0_ohm": 50.26544340661237,
+    "epsilon_eff": 2.739126650257766,
     "width_height_ratio": 2.25,
-    "phase_velocity_m_s": 181352127.83157274
+    "phase_velocity_m_s": 181140117.9637186
   },
   "matching": {
-    "status": "feasible",
     "load_ohm": [
       25.0,
       40.0
@@ -50,7 +49,14 @@
         "final_ohm": [
           50.0,
           0.0
-        ]
+        ],
+        "sensitivity": {
+          "reflection_limit": 0.1,
+          "low_edge_hz": 5544429089.586814,
+          "high_edge_hz": 6086423183.755845,
+          "part_tolerance": 0.05,
+          "worst_reflection_with_tolerance": 0.07542580668316179
+        }
       },
       {
         "topology": "series_then_shunt",
@@ -79,7 +85,14 @@
         "final_ohm": [
           50.0,
           0.0
-        ]
+        ],
+        "sensitivity": {
+          "reflection_limit": 0.1,
+          "low_edge_hz": 5301825960.314958,
+          "high_edge_hz": 6268350844.405355,
+          "part_tolerance": 0.05,
+          "worst_reflection_with_tolerance": 0.029438002741771132
+        }
       },
       {
         "topology": "shunt_then_series",
@@ -89,7 +102,7 @@
         },
         "series": {
           "type": "capacitor",
-          "value_f": 6.214051273570455e-13
+          "value_f": 6.214051273570453e-13
         },
         "trajectory_ohm": [
           [
@@ -97,18 +110,25 @@
             40.0
           ],
           [
-            50.0,
-            44.15880433163923
+            50.00000000000001,
+            44.15880433163924
           ],
           [
-            50.0,
+            50.00000000000001,
             0.0
           ]
         ],
         "final_ohm": [
-          50.0,
+          50.00000000000001,
           0.0
-        ]
+        ],
+        "sensitivity": {
+          "reflection_limit": 0.1,
+          "low_edge_hz": 5374421994.899156,
+          "high_edge_hz": 6250720771.134245,
+          "part_tolerance": 0.05,
+          "worst_reflection_with_tolerance": 0.03097320877706906
+        }
       },
       {
         "topology": "shunt_then_series",
@@ -137,7 +157,14 @@
         "final_ohm": [
           50.00000000000001,
           0.0
-        ]
+        ],
+        "sensitivity": {
+          "reflection_limit": 0.1,
+          "low_edge_hz": 5390447968.663258,
+          "high_edge_hz": 6145976760.1231785,
+          "part_tolerance": 0.05,
+          "worst_reflection_with_tolerance": 0.06906765526502895
+        }
       }
     ]
   }

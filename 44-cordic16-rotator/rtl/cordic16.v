@@ -71,7 +71,7 @@ module cordic16(input clk, input reset, input in_valid, input [15:0] phase_in,
         input signed [31:0] value;
         reg signed [31:0] shifted;
         begin
-            shifted = value >>> 15;
+            shifted = (value + 32'sd16384) >>> 15;  // round to nearest
             if (shifted > 32767) q30_to_q15 = 16'sh7fff;
             else if (shifted < -32768) q30_to_q15 = 16'sh8000;
             else q30_to_q15 = shifted[15:0];
