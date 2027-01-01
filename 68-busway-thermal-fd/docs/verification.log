@@ -1,17 +1,47 @@
-Prompt 68 local verification (Python 3)
-======================================
+# Verification record
 
-Commands:
-  python3 -m unittest discover -s tests -v
-  sh tests/negative_gate.sh
-  python3 -m busway --out output --duration-hours 24 --dt 5 --dx 0.5
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-Results:
-  Unit tests: PASS (5 tests)
-  Negative constant-resistance mutant: PASS (mutant rejected in isolated temporary copy)
-  24-hour explicit simulation: PASS (17,280 updates, 1,441 sampled times, 121 nodes)
-  Peak modeled temperature: 90.1791 °C at x=0 m and t=14.9 h
-  Peak modeled inlet current: see output/summary.csv; peak location and time are synthetic
-  Artifacts: output/temperature.csv, output/summary.csv, output/temperature_heatmap.svg
+$ python3 -m unittest discover -s tests 2>&1 | grep -vE '^Ran|^[.]+$|^-+$'
 
-These values depend on assumed rack profiles, conductor area, thermal mass, airflow, convection correlation, ambient cycle, and boundary conditions. They are not ratings or installation guidance.
+OK
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT resistance constant
+CAUGHT demand peak only on the first day
+CAUGHT day starts cold
+CAUGHT one bar heated instead of three
+CAUGHT sections carry only their own rack
+CAUGHT power factor ignored
+CAUGHT no conduction along the bars
+CAUGHT heat leaks from the end
+CAUGHT cooling half as strong
+CAUGHT airflow has no effect
+CAUGHT radiation left out
+CAUGHT radiation in the wrong temperature scale
+CAUGHT AC resistance left out
+CAUGHT heat capacity wrong
+CAUGHT unstable step accepted
+CAUGHT overheating ignored
+CAUGHT peak position wrong
+CAUGHT rack in the wrong place
+CAUGHT missing setting accepted
+PASS: 19/19 mutants caught
+exit 0
+
+$ python3 -m busway --out output --duration-hours 24 --dt 5 --dx 0.5
+peak_temperature_c: 90.1791
+peak_temperature_position_m: 0
+peak_temperature_time_h: 14.9
+peak_inlet_current_a: 3927.38
+final_inlet_current_a: 2825.96
+rise_over_hottest_ambient_c: 61.1791
+as modeled: peak 90.2 C
+AC resistance 10% higher: peak 97.9 C
+AC resistance 30% higher: peak 114.4 C
+radiation from bare copper, emissivity 0.1: peak 86.1 C
+radiation from painted surfaces, emissivity 0.9: peak 67.2 C
+half the airflow: peak 106.8 C
+exit 0
+

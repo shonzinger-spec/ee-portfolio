@@ -2,7 +2,8 @@
   "synthetic_model": "nonlinear stator force harmonics plus single-mode mount proxy",
   "config": {
     "electrical_frequency_hz": 30.0,
-    "sample_rate_hz": 6000.0,
+    "control_rate_hz": 6000.0,
+    "plant_steps_per_control": 10,
     "duration_s": 0.5,
     "q_current_mean_a": 45.0,
     "q_current_ripple_a": 4.0,
@@ -23,29 +24,67 @@
     "mount_radius_m": 0.22
   },
   "baseline": {
-    "feedforward_enabled": false,
-    "raw_torque_ripple_rms_nm": 0.39659456729495507,
-    "residual_torque_ripple_rms_nm": 0.39659456729495507,
-    "torque_ripple_reduction_pct": 0.0,
-    "baseline_mount_acceleration_rms_m_s2": 0.8970071575283185,
-    "mount_acceleration_rms_m_s2": 0.8970071575283185,
-    "vibration_proxy_reduction_pct": 0.0,
-    "torque_harmonic_6_nm": 0.49063435667836863,
-    "torque_harmonic_12_nm": 0.22078545615162712,
-    "peak_abs_injection_a": 0.0,
+    "torque_ripple_rms_nm": 0.3965945845513899,
+    "mount_acceleration_rms_m_s2": 0.8544244273793705,
+    "torque_harmonic_6_nm": 0.5087267260497598,
+    "torque_harmonic_12_nm": 0.22898121973721614,
+    "average_torque_change_nm": 0.00017386988975638042,
+    "peak_injection_a": 0.0,
     "peak_total_q_current_a": 49.0
   },
   "compensated": {
-    "feedforward_enabled": true,
-    "raw_torque_ripple_rms_nm": 0.39659456729495507,
-    "residual_torque_ripple_rms_nm": 0.006803052628067335,
-    "torque_ripple_reduction_pct": 98.28463292513844,
-    "baseline_mount_acceleration_rms_m_s2": 0.8970071575283185,
-    "mount_acceleration_rms_m_s2": 0.015450943813012551,
-    "vibration_proxy_reduction_pct": 98.27750049892721,
-    "torque_harmonic_6_nm": 0.003037827673914641,
-    "torque_harmonic_12_nm": 0.0035492403037787204,
-    "peak_abs_injection_a": 9.080065669983515,
-    "peak_total_q_current_a": 54.0009292248303
-  }
+    "torque_ripple_rms_nm": 0.04045121273156833,
+    "mount_acceleration_rms_m_s2": 0.09603641553889336,
+    "torque_harmonic_6_nm": 0.0002534406434547093,
+    "torque_harmonic_12_nm": 0.00012587708068395695,
+    "average_torque_change_nm": -0.0779240060318221,
+    "peak_injection_a": 10.913044384248098,
+    "peak_total_q_current_a": 55.62917341426452
+  },
+  "reductions_with_perfect_knowledge": {
+    "torque_ripple_reduction_pct": 89.80036180339555,
+    "vibration_proxy_reduction_pct": 88.76010417522245
+  },
+  "reductions_with_errors": [
+    {
+      "case": "perfect knowledge",
+      "torque_ripple_reduction_pct": 89.80036180339555,
+      "vibration_proxy_reduction_pct": 88.76010417522245
+    },
+    {
+      "case": "rotor angle off by 1 degree",
+      "torque_ripple_reduction_pct": 84.58843017230885,
+      "vibration_proxy_reduction_pct": 80.34604759353205
+    },
+    {
+      "case": "rotor angle off by 2 degrees",
+      "torque_ripple_reduction_pct": 74.81010833259406,
+      "vibration_proxy_reduction_pct": 66.01859840069638
+    },
+    {
+      "case": "rotor angle off by 5 degrees",
+      "torque_ripple_reduction_pct": 42.91404716527936,
+      "vibration_proxy_reduction_pct": 22.11683915670116
+    },
+    {
+      "case": "rotor angle off by 10 degrees",
+      "torque_ripple_reduction_pct": -4.438593630514998,
+      "vibration_proxy_reduction_pct": -34.98565061721717
+    },
+    {
+      "case": "force believed 20% too large",
+      "torque_ripple_reduction_pct": 78.96006537126206,
+      "vibration_proxy_reduction_pct": 79.9254026572622
+    },
+    {
+      "case": "force believed 20% too small",
+      "torque_ripple_reduction_pct": 80.13792607807362,
+      "vibration_proxy_reduction_pct": 80.99963015003057
+    },
+    {
+      "case": "current loop believed 30% too slow",
+      "torque_ripple_reduction_pct": 83.81945747978864,
+      "vibration_proxy_reduction_pct": 80.45174152334354
+    }
+  ]
 }

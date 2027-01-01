@@ -1,0 +1,7 @@
+case,peak_temperature_c
+"as modeled",90.2
+"AC resistance 10% higher",97.9
+"AC resistance 30% higher",114.4
+"radiation from bare copper, emissivity 0.1",86.1
+"radiation from painted surfaces, emissivity 0.9",67.2
+"half the airflow",106.8

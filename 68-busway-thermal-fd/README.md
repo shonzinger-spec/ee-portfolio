@@ -20,7 +20,18 @@ The hottest and coldest temperatures at each instant show the spread across the 
 
 ## Implementation
 
-A Python one-dimensional transient heat solver for a 60 m overhead copper busway with uneven rack loads, downstream current accumulation, airflow-dependent convective cooling, and temperature-dependent copper I²R heating.
+A Python one-dimensional transient heat solver for a 60 m overhead copper busway with uneven rack loads, downstream current accumulation, airflow-dependent convective cooling, and temperature-dependent copper I²R heating. A day is run first, so that the recorded day starts warm.
+
+The peak is 90.2 °C at the feed end, at 14.9 h. It depends strongly on effects that are assumed or left out:
+
+| Change | Peak |
+|---|---|
+| As modeled | 90.2 °C |
+| AC resistance 10% higher | 97.9 °C |
+| AC resistance 30% higher | 114.4 °C |
+| Radiation from bare copper (emissivity 0.1) | 86.1 °C |
+| Radiation from painted surfaces (emissivity 0.9) | 67.2 °C |
+| Half the airflow | 106.8 °C |
 
 ## Simulation output
 
@@ -36,6 +47,6 @@ sh tests/negative_gate.sh
 python3 -m busway --out output --duration-hours 24 --dt 5 --dx 0.5
 ```
 
-Outputs include a one-minute sampled temperature/current CSV, summary metrics, and hourly spatial temperature heatmap SVG. Model constants, boundary conditions, stability guard, and limits are documented in `docs/model.md`.
+Outputs include a one-minute sampled temperature/current CSV, summary metrics, the table above, and an hourly temperature heatmap. The negative gate breaks nineteen rules one at a time and requires a test to fail for each. Model constants, boundary conditions, stability guard, and limits are documented in `docs/model.md`.
 
-All results are synthetic model outputs. They are not equipment ratings, ampacity or code checks, thermal limits, or operating recommendations.
+All results are synthetic model outputs. They are not equipment ratings, ampacity or code checks, thermal limits, or operating recommendations. See the [review record](OPUS_REVIEW_REQUIRED.md) and [verification log](docs/verification.log).

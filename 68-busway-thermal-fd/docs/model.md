@@ -2,9 +2,11 @@
 
 ## Discretization and loads
 
-The busway is a 1D length coordinate. The default setup has 121 nodes over 60 m at 0.5 m spacing and runs for 24 h in 5 s explicit steps. Rack taps are unevenly spaced at 5 m intervals with deterministic nonuniform nominal kW and a synthetic daytime/batch profile. For a one-ended feed, each segment's current is the sum of downstream three-phase rack power divided by `sqrt(3) V_LL PF`; upstream segments therefore carry more current.
+The busway is a 1D length coordinate. The default setup has 121 nodes over 60 m at 0.5 m spacing and runs for 24 h in 5 s explicit steps, after one unrecorded day that warms it up. Loads, ambient temperature and airflow repeat every day. Rack taps are unevenly spaced at 5 m intervals with deterministic nonuniform nominal kW and a synthetic daytime/batch profile. For a one-ended feed, each segment's current is the sum of downstream three-phase rack power divided by `sqrt(3) V_LL PF`; upstream segments therefore carry more current.
 
 The local heat source is three-phase `q' = 3 I² ρ(T)/A`, with `ρ(T)=ρ20[1+α(T−20°C)]`. Effective copper thermal capacitance and axial conductance sum the three phase bars. The explicit update includes axial Fourier conduction and convection `hP(Tambient−T)`. Both ends have zero axial heat flux (insulated Neumann boundary). Ambient temperature and airflow vary over the day and along the busway. The convection correlation `h = 5 + 8√v` and enclosure perimeter are assumptions, not site measurements.
+
+Two effects are available but off by default. `ac_resistance_ratio` multiplies the resistance, to stand for uneven AC current in thick bars. `emissivity` adds radiation to surroundings at ambient temperature. `output/sensitivity.csv` shows how much each could change the peak.
 
 The explicit stability guard checks the combined diffusion and convection number against 0.5. It rejects unsafe time/space grids before simulation.
 
@@ -14,4 +16,4 @@ The reference values are `ρ20 = 1.724×10⁻⁸ Ω·m`, `α = 0.00393 /°C`, `k
 
 ## Interpretation limits
 
-This model omits busway enclosure thermal mass, radiation, joints, contact resistance, bar skin/proximity effects, electrical AC resistance, phase imbalance, nonlinear airflow, rack-level heat exchange, temperature-dependent material properties beyond resistivity, and validated manufacturer geometry. The 90.18°C peak in the default synthetic run must not be compared directly with an equipment rating or code limit. The output is a solver demonstration, not an ampacity or safety evaluation.
+This model omits busway enclosure thermal mass, joints, contact resistance, calculated skin and proximity effects, phase imbalance, nonlinear airflow, rack-level heat exchange, temperature-dependent material properties beyond resistivity, and validated manufacturer geometry. The 90.18°C peak in the default synthetic run must not be compared directly with an equipment rating or code limit. The output is a solver demonstration, not an ampacity or safety evaluation.

@@ -1,5 +1,5 @@
 """Synthetic motor NVH feed-forward harmonic injector."""
 
-from .model import MotorConfig, simulate
+from .model import ControllerError, MotorConfig, compare, sensitivity, simulate
 
-__all__ = ["MotorConfig", "simulate"]
+__all__ = ["ControllerError", "MotorConfig", "compare", "sensitivity", "simulate"]

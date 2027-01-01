@@ -4,7 +4,7 @@ import argparse
 import csv
 from pathlib import Path
 
-from .model import Config, simulate, summarize
+from .model import Config, sensitivity, simulate, summarize
 
 
 def write_heatmap(path: Path, times: list[float], temperatures: list[list[float]], cfg: Config) -> None:
@@ -19,7 +19,7 @@ def write_heatmap(path: Path, times: list[float], temperatures: list[list[float]
     span = max(vmax - vmin, 1e-6)
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
            '<rect width="100%" height="100%" fill="white"/>',
-           '<text x="24" y="25" font-family="sans-serif" font-size="17">Busway copper temperature over 24 hours</text>',
+           '<text x="24" y="25" font-family="sans-serif" font-size="17">Busway copper temperature</text>',
            f'<text x="{left}" y="{top-10}" font-family="sans-serif" font-size="11">Time (hour, sampled hourly) →</text>']
     for j, idx in enumerate(indices):
         hour = times[idx] / 3600
@@ -29,6 +29,8 @@ def write_heatmap(path: Path, times: list[float], temperatures: list[list[float]
     shown_nodes = list(range(0, cfg.nodes, nodes_stride))
     for r, node in enumerate(shown_nodes):
         y = top + r * cell_h
+        if r % 10 == 0:
+            svg.append(f'<text x="{left-32}" y="{y+6}" font-family="sans-serif" font-size="9">{node * cfg.dx_m:.0f} m</text>')
         for c, temp_row in enumerate(shown):
             value = temp_row[node]
             norm = min(1.0, max(0.0, (value - vmin) / span))
@@ -68,6 +70,10 @@ def main() -> None:
     result = run(args.out, cfg)
     for key, value in result.items():
         print(f"{key}: {value:.6g}")
+    rows = sensitivity(cfg)
+    (args.out / "sensitivity.csv").write_text("case,peak_temperature_c\n" + "".join(f'"{name}",{peak:.1f}\n' for name, peak in rows))
+    for name, peak in rows:
+        print(f"{name}: peak {peak:.1f} C")
 
 
 if __name__ == "__main__":
