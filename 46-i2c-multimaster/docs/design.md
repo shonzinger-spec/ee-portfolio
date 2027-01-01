@@ -1,11 +1,17 @@
 # Design notes
 
-The controller sends one 8-bit payload byte on an already-selected bus and generates START, the eight data clocks, a ninth ACK/NACK clock, and STOP. Both pins are true open-drain outputs: RTL only pulls low or releases to high impedance. External pull-ups are represented by `tri1` in simulation. `half_period` sets a programmable minimum number of system-clock cycles per SCL half phase.
+The controller sends one 8-bit byte: START, eight data clocks, a ninth acknowledge clock, and STOP. Both pins are open-drain: the RTL only pulls low or releases. External pull-ups are `tri1` in simulation. `half_period` sets the SCL half period in clocks; values below 8 count as 8.
 
-When a master releases SCL, it waits until the resolved bus is high before advancing its high period, allowing clock synchronization and basic clock stretching. During each data high phase, a transmitted `1` is compared with the resolved SDA line. Seeing low means another master sent dominant `0`; the loser pulses `arb_lost`, abandons its byte without STOP, and releases both lines. START/STOP monitor outputs report SDA transitions while SCL is high. ACK is sampled on the ninth high phase.
+**Shared clock.** After releasing SCL, a master waits until the line is really high. The high half ends when its own time is up or when another master pulls SCL low first. The low half lasts as long as the slowest master, or a stretching slave, holds it.
 
-This block is not a full I²C controller: it has no addressing, RX path, repeated START, multi-byte FIFO, bus-free timing configuration, timeout/recovery, filtering, or programmable bit order. Its testbench uses ideal pullups and a simple ACK driver. No FPGA synthesis/timing analysis, electrical rise-time model, or I²C compliance claim is included.
+**Arbitration.** While SCL is high, a transmitted `1` is compared with SDA. Seeing low means that another master sent `0`. The loser pulses `arb_lost` and releases both lines without a STOP. Masters that send the same byte both finish.
 
-## Opus review required
+**Busy bus.** Each master follows START and STOP on the wires, whoever sends them. `start` is accepted only when no message is under way and both lines have been high for a half period. After a reset a message may already be under way, so the master waits for a STOP or for `IDLE_CLOCKS` clocks with both lines high. That number must exceed the longest SCL high half of any master on the bus.
 
-Check open-drain semantics, SCL synchronization, arbitration sample timing, loss behavior (must not STOP), ACK phase, START/STOP detection, and reset/restart handling. Confirm the two-master simulation actually makes only the dominant master complete.
+**Edges.** SCL and SDA pass through two flip-flops. SDA changes in the middle of the low half.
+
+Yosys synthesizes the design with 61 flip-flops. It warns that its support for open-drain pins is limited.
+
+## Limits
+
+There is no addressing, receive path, repeated START, multi-byte buffer, clock-stretch timeout, or glitch filter. Rise times are ideal. Timing was not analyzed, and no I2C compliance claim is made.

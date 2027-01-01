@@ -18,11 +18,11 @@ Compare the input phase and valid signals against the output timing in the full 
 
 ## Implementation
 
-Verilog RTL for a fully unrolled, 15-stage CORDIC rotation engine. A 16-bit unsigned turn phase is reduced by quadrant, rotated using signed add/subtract and arithmetic shifts, then saturated to signed Q1.15 sine and cosine outputs. The atan table is stored as binary-angle constants; no runtime multiplier or trigonometric function is used in RTL.
+Verilog RTL for a fully unrolled, 15-stage CORDIC rotation engine. A 16-bit unsigned turn phase is reduced by quadrant, rotated using signed add/subtract and arithmetic shifts, then rounded and limited to signed Q1.15 sine and cosine outputs. The atan table is stored as binary-angle constants; no runtime multiplier or trigonometric function is used in RTL.
 
-Run `./scripts/run_tests.sh` with Icarus Verilog. The testbench checks axes, quadrants, representative angles, valid latency, and back-to-back throughput against a testbench-only real-valued reference. `docs/design.md` records format and numeric bounds.
+Run `./scripts/run_tests.sh` with Icarus Verilog. The tests check all 65,536 angles, the exact 16-clock latency, gaps in the input, and reset. The largest error is 2.5 steps of 1/32,768, and the average error is zero. `bash tests/negative_gate.sh` breaks sixteen rules one at a time and requires a check to fail for each. `docs/design.md` records format and numeric bounds.
 
-This is synthesizable educational RTL; no synthesis, timing closure, or silicon validation has been performed here.
+This educational RTL synthesizes in Yosys. Timing and silicon have not been checked. See the [review record](OPUS_REVIEW_REQUIRED.md) and [verification log](docs/verification.log).
 
 ## Simulation output
 

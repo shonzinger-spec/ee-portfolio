@@ -1,8 +1,38 @@
-$ iverilog -V | head -1 # 2026-12-12
-Icarus Verilog version 11.0 (stable) ()
-$ ./scripts/run_tests.sh # 2026-12-12
-PASS: 268 phases incl. full-turn sweep, max sine/cosine error 3 LSB
-$ ./tests/negative_gate.sh # 2026-12-12
-PASS: quadrant test rejected the inverted sine-sign mutant
-Synthesis: not run; yosys is not installed in this environment.
-exit code 0
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ sh scripts/run_tests.sh
+PASS: 268 phases incl. full-turn sweep, max sine/cosine error 2 LSB
+44-cordic16-rotator/tb/tb_cordic16.v:50: $finish called at 2865000 (1ps)
+PASS: all 65536 phases, latency 16 clocks, largest error 2.45 LSB, mean error -0.000 LSB
+44-cordic16-rotator/tb/tb_full_turn.v:67: $finish called at 746860000 (1ps)
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT sine sign lost
+CAUGHT cosine sign wrong
+CAUGHT angle not folded
+CAUGHT first turn angle slightly off
+CAUGHT middle turn angle wrong
+CAUGHT late turn angle missing
+CAUGHT scale slightly off
+CAUGHT result cut off instead of rounded
+CAUGHT full scale wraps
+CAUGHT result one clock early
+CAUGHT gaps in the input ignored
+CAUGHT reset keeps old work
+CAUGHT sine sign one clock late
+CAUGHT always turns one way
+CAUGHT turn uses the wrong shift
+CAUGHT shift loses the sign
+PASS: 16/16 mutants caught
+exit 0
+
+$ yosys -p 'read_verilog rtl/*.v; synth -flatten -top cordic16; check -assert; stat' | grep -E 'Found and|Number of cells|DFF' | tail -4
+Found and reported 0 problems.
+   Number of cells:              14149
+     $_DFF_P_                        1
+     $_SDFF_PP0_                  1378
+exit 0
+

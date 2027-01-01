@@ -1,8 +1,42 @@
-$ iverilog -V | head -1 # 2026-12-12
-Icarus Verilog version 11.0 (stable) ()
-$ ./scripts/run_tests.sh # 2026-12-12
-PASS: arbitration loss, winner continuation, ACK/NACK, START/STOP, open-drain release
-$ ./tests/negative_gate.sh # 2026-12-12
-PASS: two-master test rejected the inverted arbitration comparator mutant
-Synthesis: not run; yosys is not installed in this environment.
-exit code 0
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ sh scripts/run_tests.sh
+PASS: A let go and B finished
+46-i2c-multimaster/tb/tb_arbitration.v:25: $finish called at 2360000 (1ps)
+PASS: 695 contested and 808 separate messages
+46-i2c-multimaster/tb/tb_i2c_master_tx.v:160: $finish called at 14899853400 (1ps)
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT starts on a busy bus
+CAUGHT starts whenever both lines are high
+CAUGHT no gap after a STOP
+CAUGHT restart ignores a message under way
+CAUGHT lost arbitration not noticed
+CAUGHT loser keeps driving
+CAUGHT clock not shared with a faster master
+CAUGHT stretched clock ignored
+CAUGHT start not shared
+CAUGHT acknowledge always reported
+CAUGHT no acknowledge clock
+CAUGHT bits sent in the wrong order
+CAUGHT data changes as the clock falls
+CAUGHT no smallest half period
+CAUGHT half period one clock short
+CAUGHT no STOP
+CAUGHT done without a STOP
+PASS: 17/17 mutants caught
+exit 0
+
+$ yosys -p 'read_verilog rtl/*.v; synth -flatten -top i2c_master_tx; check -assert; stat' | grep -E 'Found and|Number of cells|DFF' | tail -7
+Found and reported 0 problems.
+   Number of cells:                890
+     $_DFF_P_                        5
+     $_SDFFE_PP0P_                  32
+     $_SDFFE_PP1P_                   1
+     $_SDFF_PP0_                    20
+     $_SDFF_PP1_                     3
+exit 0
+

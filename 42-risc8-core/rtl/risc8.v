@@ -133,7 +133,9 @@ module risc8(input clk, input reset, input imem_we, input [7:0] imem_waddr,
                 if (ifid_valid && dec_halt) fetch_stopped <= 1;
                 ifid_instr <= fetch_stopped ? 16'h0000 : imem[pc];
                 ifid_pc <= pc;
-                ifid_valid <= !fetch_stopped;
+                // Nothing after HALT may enter the pipeline, not even the word
+                // fetched while HALT is being decoded.
+                ifid_valid <= !fetch_stopped && !(ifid_valid && dec_halt);
                 if (!fetch_stopped) pc <= pc + 1'b1;
             end
         end

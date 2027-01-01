@@ -4,9 +4,8 @@ import csv, json, sys
 import numpy as np
 from export import project, save
 
-for k in ["28", "63", "68", "69", "93", "102", "141"]:
+for k in ["63", "68", "69", "93", "102", "141"]:
     sys.path.insert(0, str(project(k)))
-from rf_smith.design import gamma
 from scfault import build_sequence_zbus, three_phase, slg
 from busway.model import simulate
 from hvdc import line_loss
@@ -15,15 +14,22 @@ from interconnect.solver import Conductor, CrossSection, Layer, extract
 from main import build_context
 
 match = json.loads((project("28") / "results/match.json").read_text())["matching"]
-cases = {}
-for s in match["solutions"]:
-    z = [complex(*p) for p in s["trajectory_ohm"]]
-    cases[s["topology"].replace("_", " ")] = [
-        np.arange(len(z)),
-        [abs(gamma(p, match["target_ohm"])) for p in z],
-    ]
+with (project("28") / "results/sweep.csv").open() as stream:
+    sweep = np.array(list(csv.reader(stream))[1:], float)
 save(
-    "28", "Matching step", "|Γ|", "Reflection", cases, "results/match.json", "Topology"
+    "28",
+    "Frequency (GHz)",
+    "|Γ|",
+    "Reflection",
+    {
+        ", then ".join(
+            f"{place} {'L' if s[place]['type'] == 'inductor' else 'C'}"
+            for place in s["topology"].split("_then_")
+        ): [sweep[:, 0], sweep[:, i + 1]]
+        for i, s in enumerate(match["solutions"])
+    },
+    "results/sweep.csv",
+    "Parts from the load",
 )
 nets = build_sequence_zbus()
 names, z1 = nets[1]

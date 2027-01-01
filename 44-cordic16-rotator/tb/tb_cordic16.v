@@ -14,14 +14,14 @@ module tb_cordic16;
         if (reset) received = 0;
         else if (out_valid) begin
             angle_rad = 6.283185307179586 * phases[received] / 65536.0;
-            expected_s = $sin(angle_rad) * 32767.0;
-            expected_c = $cos(angle_rad) * 32767.0;
-            error_s = $rtoi(expected_s) - $signed(sin_q15);
-            error_c = $rtoi(expected_c) - $signed(cos_q15);
-            if (error_s < -5 || error_s > 5)
-                $fatal(1, "sine error > 5 LSB at phase %0d: got %0d expected %0d", phases[received], sin_q15, $rtoi(expected_s));
-            if (error_c < -5 || error_c > 5)
-                $fatal(1, "cosine error > 5 LSB at phase %0d: got %0d expected %0d", phases[received], cos_q15, $rtoi(expected_c));
+            expected_s = $sin(angle_rad) * 32768.0;
+            expected_c = $cos(angle_rad) * 32768.0;
+            error_s = $rtoi(expected_s + 32768.5) - 32768 - $signed(sin_q15);
+            error_c = $rtoi(expected_c + 32768.5) - 32768 - $signed(cos_q15);
+            if (error_s < -3 || error_s > 3)
+                $fatal(1, "sine error > 3 LSB at phase %0d: got %0d expected %0d", phases[received], sin_q15, $rtoi(expected_s));
+            if (error_c < -3 || error_c > 3)
+                $fatal(1, "cosine error > 3 LSB at phase %0d: got %0d expected %0d", phases[received], cos_q15, $rtoi(expected_c));
             abs_err = (error_s < 0) ? -error_s : error_s;
             if (abs_err > max_error) max_error = abs_err;
             abs_err = (error_c < 0) ? -error_c : error_c;

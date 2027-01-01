@@ -1,8 +1,46 @@
-$ iverilog -V | head -1 # 2026-12-12
-Icarus Verilog version 11.0 (stable) ()
-$ ./scripts/run_tests.sh # 2026-12-12
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ sh scripts/run_tests.sh
 PASS: arithmetic, forwarding, memory, load-use stall, branch flush and halt
-$ ./tests/negative_gate.sh # 2026-12-12
-PASS: dependent-instruction test rejected the disabled EX-forwarding mutant
-Synthesis: not run; yosys is not installed in this environment.
-exit code 0
+42-risc8-core/tb/tb_risc8.v:80: $finish called at 605000 (1ps)
+PASS: 1000 random programs match the model in registers, memory, clocks, stalls and branches (899 stalls, 1326 taken branches)
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT instruction after HALT runs
+CAUGHT fetch continues after HALT
+CAUGHT no forwarding to the first input
+CAUGHT no forwarding to the second input
+CAUGHT older result not forwarded to the first input
+CAUGHT older result not forwarded to the second input
+CAUGHT older result wins over newer
+CAUGHT register zero forwarded
+CAUGHT no pause after a load, first input
+CAUGHT no pause after a load, second input
+CAUGHT needless pause
+CAUGHT register being written read too early
+CAUGHT register zero writable
+CAUGHT store uses stale data
+CAUGHT branch ignores newer values
+CAUGHT branches only forward
+CAUGHT first instruction after a branch runs
+CAUGHT second instruction after a branch runs
+CAUGHT skipped HALT stops the processor
+CAUGHT subtract adds
+CAUGHT constants not signed
+PASS: 21/21 mutants caught
+exit 0
+
+$ yosys -p 'read_verilog rtl/*.v; synth -flatten -top risc8; check -assert; stat' | grep -E 'Found and|Number of cells|DFF' | tail -8
+   Number of cells:              14312
+     $_DFFE_PP_                   6144
+     $_DFF_P_                        2
+     $_SDFFCE_PN0P_                 64
+     $_SDFFE_PP0N_                   9
+     $_SDFFE_PP0P_                  74
+     $_SDFF_PN0_                     1
+     $_SDFF_PP0_                    51
+exit 0
+

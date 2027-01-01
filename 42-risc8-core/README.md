@@ -18,9 +18,9 @@ Select the stall signal, note the clock cycle and switch to the program counter 
 
 ## Implementation
 
-A synthesizable, small Harvard-style 8-bit processor with five pipeline stages (IF/ID/EX/MEM/WB), an explicit 16-bit instruction format, combinational ALU, register file, byte data memory, forwarding, load-use interlock, and EX-stage branch flush. The included Icarus Verilog testbench checks all ALU operations, dependent writes, store/load, one-cycle load-use stall, wrong-path store suppression, and program halt.
+A synthesizable, small Harvard-style 8-bit processor with five pipeline stages (IF/ID/EX/MEM/WB), an explicit 16-bit instruction format, combinational ALU, register file, byte data memory, forwarding, load-use interlock, and EX-stage branch flush. The included Icarus Verilog testbench checks all ALU operations, dependent writes, store/load, one-cycle load-use stall, wrong-path store suppression, and program halt. It also runs 1,000 random programs and compares registers, memory and clock counts with a separate model.
 
-Run `./scripts/run_tests.sh` (Icarus Verilog required). The instruction set and implementation limits are in `docs/isa.md`. This educational RTL is not a production CPU, security boundary, or validated timing-closed design.
+Run `./scripts/run_tests.sh` (Icarus Verilog and Python 3 required). `bash tests/negative_gate.sh` breaks twenty-one rules one at a time and requires a check to fail for each. The instruction set and implementation limits are in `docs/isa.md`. This educational RTL is not a production CPU, security boundary, or validated timing-closed design. See the [review record](OPUS_REVIEW_REQUIRED.md) and [verification log](docs/verification.log).
 
 ## Simulation output
 

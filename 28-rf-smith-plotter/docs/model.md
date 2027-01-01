@@ -2,18 +2,22 @@
 
 ## Microstrip
 
-For zero-thickness metal, let `u = W/h`. The tool uses Wheeler's narrow-strip expression for `u <= 3.3`, `Z0 = 60/sqrt(er) * ln(8/u + u/4)`, and the wide-strip expression above that boundary, `Z0 = 120*pi / (sqrt(er) * (u + 1.393 + 0.667*ln(u + 1.444)))`. Effective permittivity is estimated using the common quasi-static fringe-field correction `(er+1)/2 + (er-1)/2/sqrt(1 + 12/u)`, with the `u < 1` correction. These equations are approximations and omit conductor thickness and dispersion.
+For zero-thickness metal, let `u = W/h`. The tool uses Hammerstad and Jensen's quasi-static formulas: the impedance of the line in air, divided by the square root of the effective permittivity. The effective value is lower than the board material's own, because part of the field is in air. Conductor thickness and dispersion are left out.
+
+The tests compare impedance and effective permittivity with a separate numerical solution, which finds the charge on the strip using images in the board (Silvester's method). They agree within 0.6% for `u` from 0.3 to 10 and permittivity from 1 to 9.8.
 
 ## Lumped matching
 
-At the entered frequency, the search applies ideal series reactance and shunt susceptance elements in both orders. It solves the real-part condition algebraically and keeps only candidates whose calculated final impedance equals the requested real target within numerical tolerance. Positive series reactance maps to an inductor; negative series reactance maps to a capacitor. Positive shunt susceptance maps to a capacitor; negative shunt susceptance maps to an inductor. Component parasitics are not applied. The supplied complex source impedance is reported with the load's conjugate-match reflection coefficient; the synthesis target remains the requested real resistance (50 ohms by default).
+At the design frequency, the tool finds every match with at most two parts, in both orders. A part that turns out to be zero is left out, which gives single-part matches. Every load with positive resistance has at least one match. Each result is checked from its part values.
 
-Smith-chart coordinates use `Gamma = (Z - Rtarget)/(Z + Rtarget)`. Each plotted point is the ideal impedance after the load and each lumped element stage, normalized to the target resistance. This is an impedance trajectory; it does not predict measured board behavior.
+Smith-chart coordinates use `Gamma = (Z - Rtarget)/(Z + Rtarget)`. The drawn path brings each part in gradually: a series part moves along a circle of constant resistance, and a shunt part along a circle of constant conductance.
+
+The source impedance is reported with the load's conjugate-match reflection coefficient. The matching target remains the requested real resistance, 50 ohms by default.
+
+## Away from the design frequency
+
+The load is taken as a resistor in series with one inductor (positive reactance) or capacitor (negative reactance). `results/sweep.csv` holds the reflection for each match. `results/match.json` holds the range with reflection below 0.1, and the worst reflection at the design frequency when both parts may be 5% high or low.
 
 ## Limits
 
-The microstrip equations are quasi-static and assume a homogeneous, isotropic substrate, a continuous ground plane, and negligible metal thickness. The matching network assumes lossless lumped parts and ideal interconnect. No board, connector, package, pad, via, component-Q, self-resonance, temperature, or fabrication model is included. A mathematically exact 50-ohm endpoint in this model is not a claim of a perfect manufactured match. Verify with a full-wave solver and VNA.
-
-## Opus review required
-
-Check the Wheeler regime boundary and equations, effective-permittivity treatment, component-sign mapping, both L-network derivations, source-reflection expression, normalized Smith mapping, and the exact-match validation. Review the output graph and verify it communicates the idealized model boundary.
+Lumped parts are lossless and ideal. No board, connector, package, pad, via, part quality factor, self-resonance, temperature, or fabrication model is included. An exact endpoint in this model is not a claim of a perfect manufactured match. Verify with a full-wave solver and a network analyzer.
