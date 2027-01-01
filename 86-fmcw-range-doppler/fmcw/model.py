@@ -25,9 +25,7 @@ class Config:
     chirps: int = 128
     noise_std: float = 0.04
     seed: int = 20261212
-    detection_threshold_ratio: float = 0.12
-    suppression_range_bins: int = 3
-    suppression_doppler_bins: int = 3
+    false_alarms_per_map: float = 0.001
     targets: tuple[Target, ...] = (
         Target(25.0, 8.0, 0.70),
         Target(52.0, -5.0, 0.45),
@@ -35,23 +33,22 @@ class Config:
 
     def validate(self) -> None:
         scalars = (self.carrier_hz, self.bandwidth_hz, self.chirp_duration_s,
-                   self.sample_rate_hz, self.noise_std, self.detection_threshold_ratio)
+                   self.sample_rate_hz, self.noise_std, self.false_alarms_per_map)
         if not all(math.isfinite(x) for x in scalars):
             raise ValueError("radar parameters must be finite")
         if self.carrier_hz <= 0 or self.bandwidth_hz <= 0 or self.chirp_duration_s <= 0 or self.sample_rate_hz <= 0:
             raise ValueError("carrier, bandwidth, chirp duration, and sample rate must be positive")
-        if self.noise_std < 0 or not 0 < self.detection_threshold_ratio <= 1:
-            raise ValueError("noise must be nonnegative and detection threshold ratio in (0, 1]")
+        if self.noise_std < 0 or not 0 < self.false_alarms_per_map <= 1:
+            raise ValueError("noise must be nonnegative and false alarms per map in (0, 1]")
+        if any(isinstance(v, bool) or not isinstance(v, int) for v in (self.chirps, self.seed)):
+            raise ValueError("chirp count and seed must be whole numbers")
         if self.chirps < 2 or self.chirps & (self.chirps - 1):
             raise ValueError("chirp count must be a power of two >= 2")
         samples_float = self.sample_rate_hz * self.chirp_duration_s
         samples = round(samples_float)
         if abs(samples_float - samples) > 1e-9 or samples < 2 or samples & (samples - 1):
             raise ValueError("sample_rate * chirp_duration must be an integer power of two >= 2")
-        if self.suppression_range_bins < 0 or self.suppression_doppler_bins < 0:
-            raise ValueError("suppression radii must be nonnegative")
         max_range = C_M_S * self.sample_rate_hz / (4.0 * self.slope_hz_per_s)
-        max_velocity = self.wavelength_m / (4.0 * self.chirp_duration_s)
         for target in self.targets:
             if not all(math.isfinite(v) for v in (target.range_m, target.closing_velocity_m_s, target.amplitude)):
                 raise ValueError("target parameters must be finite")
@@ -61,8 +58,6 @@ class Config:
             doppler = 2.0 * target.closing_velocity_m_s / self.wavelength_m
             if beat + abs(doppler) >= self.sample_rate_hz / 2:
                 raise ValueError("target beat frequency exceeds fast-time Nyquist")
-            if abs(target.closing_velocity_m_s) >= max_velocity:
-                raise ValueError("target velocity exceeds unambiguous Doppler interval")
             if target.range_m > max_range:
                 raise ValueError("target range exceeds fast-time unambiguous range")
 
@@ -97,6 +92,12 @@ class Config:
     @property
     def max_unambiguous_velocity_m_s(self) -> float:
         return self.wavelength_m / (4.0 * self.chirp_duration_s)
+
+
+def apparent_velocity(velocity_m_s: float, cfg: Config) -> float:
+    """Speed the radar would show. Above the limit it folds over to the other side."""
+    span = 2.0 * cfg.max_unambiguous_velocity_m_s
+    return (velocity_m_s + span / 2.0) % span - span / 2.0
 
 
 def hann(length: int) -> list[float]:
@@ -153,50 +154,92 @@ def range_doppler(cube: list[list[complex]], cfg: Config = Config()) -> tuple[li
     return range_bins, velocity_bins, matrix
 
 
+def noise_floor(matrix: list[list[float]]) -> float:
+    """Average noise power per cell, from the median so that a few targets do not disturb it."""
+    powers = sorted(value * value for row in matrix[1:-1] for value in row)
+    return powers[len(powers) // 2] / math.log(2.0) if powers else 0.0
+
+
+def _offset(below: float, peak: float, above: float) -> float:
+    """Position of the true peak between cells, for a tone seen through a Hann window."""
+    if peak <= 0:
+        return 0.0
+    side = max(below, above) / peak
+    shift = max(0.0, min(0.5, (2.0 * side - 1.0) / (1.0 + side)))
+    return shift if above >= below else -shift
+
+
+def _spill(offset: float) -> float:
+    """Largest level, relative to its peak, that a Hann-windowed tone can have this many cells away."""
+    distance = abs(offset)
+    if distance < 1e-9:
+        return 1.0
+    if distance < 1.5:
+        return abs(math.sin(math.pi * distance) / (math.pi * distance * (1.0 - distance**2))) if abs(distance - 1.0) > 1e-6 else 0.5
+    return 1.0 / (math.pi * distance * (distance**2 - 1.0))
+
+
 def extract_peaks(range_bins: list[float], velocity_bins: list[float], matrix: list[list[float]],
                   cfg: Config = Config(), max_peaks: int = 16) -> list[dict[str, float | int]]:
+    """Find peaks that stand out from the noise, not ones that are merely strongest.
+
+    The threshold follows from the noise level and the accepted number of false
+    alarms per map. A peak must also be twice what stronger peaks spill into its cell.
+    """
     cfg.validate()
-    if not matrix or not matrix[0]:
+    if not matrix or not matrix[0] or max_peaks <= 0:
         return []
     maximum = max(max(row) for row in matrix)
-    if maximum <= 0 or max_peaks <= 0:
-        return []
-    threshold = maximum * cfg.detection_threshold_ratio
-    candidates = []
     nr, nd = len(matrix), len(matrix[0])
+    cells = max(1, (nr - 2) * nd)
+    threshold = math.sqrt(noise_floor(matrix) * math.log(cells / cfg.false_alarms_per_map))
+    threshold = max(threshold, 1e-9 * maximum)  # rounding error is not a target
+    candidates = []
     for r in range(1, nr - 1):
         for d in range(nd):
             value = matrix[r][d]
-            if value < threshold:
-                continue
-            local = True
-            for rr in range(max(0, r-1), min(nr, r+2)):
-                for dd in range(max(0, d-1), min(nd, d+2)):
-                    if (rr != r or dd != d) and matrix[rr][dd] > value:
-                        local = False
-                        break
-                if not local:
-                    break
-            if local:
+            if value >= threshold and value > 0 and all(
+                    matrix[rr][dd % nd] <= value for rr in (r-1, r, r+1) for dd in (d-1, d, d+1)):
                 candidates.append((value, r, d))
     candidates.sort(reverse=True)
+    spacing_r = range_bins[1] - range_bins[0]
+    spacing_v = velocity_bins[1] - velocity_bins[0]
     selected: list[dict[str, float | int]] = []
+    found: list[tuple[float, float, float]] = []
     for value, r, d in candidates:
-        if any(abs(r - int(p["range_bin"])) <= cfg.suppression_range_bins and
-               min((d - int(p["doppler_bin"])) % nd, (int(p["doppler_bin"]) - d) % nd) <= cfg.suppression_doppler_bins
-               for p in selected):
+        spilled = sum(level * _spill(r - fr) * _spill((d - fd + nd / 2) % nd - nd / 2) for level, fr, fd in found)
+        if value < 2.0 * spilled:
             continue
+        fine_r = r + _offset(matrix[r-1][d], value, matrix[r+1][d])
+        fine_d = d + _offset(matrix[r][(d-1) % nd], value, matrix[r][(d+1) % nd])
+        level = value / (_spill(r - fine_r) * _spill(d - fine_d))
+        found.append((level, fine_r, fine_d))
         selected.append({
             "range_bin": r,
             "doppler_bin": d,
-            "range_m": range_bins[r],
-            "closing_velocity_m_s": velocity_bins[d],
-            "normalized_amplitude": value,
-            "relative_level_db": 20.0 * math.log10(max(value / maximum, 1e-30)),
+            "range_m": range_bins[0] + fine_r * spacing_r,
+            "closing_velocity_m_s": apparent_velocity(velocity_bins[0] + fine_d * spacing_v, cfg),
+            "normalized_amplitude": level,
+            "relative_level_db": 20.0 * math.log10(level / found[0][0]),
+            "above_threshold_db": 20.0 * math.log10(value / threshold),
         })
         if len(selected) >= max_peaks:
             break
     return selected
+
+
+def target_report(detections: list[dict[str, float | int]], cfg: Config) -> list[dict[str, object]]:
+    """For each simulated target: was it found, and is the shown speed the real one?"""
+    report = []
+    for target in cfg.targets:
+        shown = apparent_velocity(target.closing_velocity_m_s, cfg)
+        span = 2.0 * cfg.max_unambiguous_velocity_m_s
+        found = any(abs(float(p["range_m"]) - target.range_m) < cfg.range_resolution_m and
+                    abs((float(p["closing_velocity_m_s"]) - shown + span / 2) % span - span / 2) < cfg.velocity_bin_spacing_m_s
+                    for p in detections)
+        report.append({**target.__dict__, "detected": found, "shown_velocity_m_s": shown,
+                       "velocity_folded": abs(shown - target.closing_velocity_m_s) > 1e-9})
+    return report
 
 
 def simulate(cfg: Config = Config()) -> tuple[list[float], list[float], list[list[float]], list[dict[str, float | int]]]:

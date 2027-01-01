@@ -1,13 +1,85 @@
-Prompt 90 verification evidence (2026-12-12)
+# Verification record
 
-Environment: Python 3.13; pytest; NumPy and Matplotlib; all runs performed locally on synthetic/example inputs.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-1. `MPLCONFIGDIR=/tmp/cpw-mpl PYTHONPATH=. pytest -q` — PASS, 10 passed.
-2. `bash tests/negative_gate.sh` — PASS. An isolated temporary copy had the impedance equation denominator multiplied by 1.25; the reference calculation and sizing residual assertions failed as expected. The source tree was not modified by the mutation.
-3. `MPLCONFIGDIR=/tmp/cpw-mpl PYTHONPATH=. python -m cpw --output output` — PASS. Nominal geometry (W=0.67 mm, G=0.20 mm, H=0.50 mm, εr=4.2, t=35 µm, ground width=5 mm) yielded Z0=50.0083879968 Ω and εeff=2.69618204372. Width inverse solve returned 0.670248360829 mm, and reevaluation returned 50.0000000002 Ω. Gap inverse solve returned 0.199844671250 mm, and reevaluation returned 50.0000000084 Ω.
-4. Reference cross-check: W=0.67 mm, G=0.20 mm, H=0.50 mm, εr=4.2, zero copper thickness and 10,000 mm ground width yielded 52.7522735739 Ω and εeff=2.83460427288, consistent with the cited approximately 52.8 Ω example.
-5. Output inspection: `geometry_sweep.csv` contains 6,400 data rows and five named columns; `summary.json` parses; PNG signatures and dimensions were checked (`width_gap_sweep.png` 1440×960; `width_sensitivity.png` 1440×880). The width/gap contour has a continuous 50 Ω locus passing through the nominal point.
+$ python3 -m pytest -q -p no:cacheprovider
+............................                                             [100%]
+28 passed
+exit 0
 
-Scope note: these checks establish implementation behavior and a published-example equation cross-check only. They do not independently establish physical accuracy, full-wave behavior, fabrication tolerance, or hardware performance. Opus review remains pending.
+$ bash tests/negative_gate.sh
+CAUGHT impedance scaled
+CAUGHT narrow ground ignored
+CAUGHT ground counted on one side
+CAUGHT copper thickness counted twice
+CAUGHT copper edge filled with board material
+CAUGHT board height wrong
+CAUGHT elliptic integral stops early
+CAUGHT field solver ignores the board
+CAUGHT field solver has no copper thickness
+CAUGHT field solver counts one half only
+CAUGHT field solver has no ground beside the trace
+CAUGHT size search goes the wrong way
+CAUGHT unreachable target returns a size anyway
+CAUGHT field correction reversed
+CAUGHT no warning when the formula is off
+CAUGHT etching leaves the gap unchanged
+CAUGHT board height tolerance ignored
+CAUGHT permittivity tolerance ignored
+CAUGHT missing tolerance accepted
+CAUGHT missing setting accepted
+PASS: 20/20 mutants caught
+exit 0
 
-Portfolio-location rerun (2026-12-12): 10 tests passed; isolated negative gate reported PASS after catching the intentionally failing mutant; CLI emitted the same 50.0083879968 Ω nominal result and 6,400 CSV rows; both PNG signatures and dimensions were rechecked. The expected mutant test failure is captured by the gate and is not a baseline test failure.
+$ python3 -m cpw --output /tmp/cpw
+{
+  "geometry": {
+    "width_mm": 0.67,
+    "gap_mm": 0.2,
+    "substrate_height_mm": 0.5,
+    "relative_permittivity": 4.2,
+    "copper_thickness_mm": 0.035,
+    "coplanar_ground_width_mm": 5.0
+  },
+  "nominal_result": {
+    "characteristic_impedance_ohm": 50.00838799680334,
+    "effective_permittivity": 2.696182043720041,
+    "air_modulus": 0.6243809587808663,
+    "backed_modulus": 0.8389978551540737,
+    "air_capacitance_ratio": 0.9030239213533624,
+    "dielectric_capacitance_ratio": 1.2159216549212628,
+    "sidewall_correction": 0.17500000000000002
+  },
+  "target_impedance_ohm": 50.0,
+  "width_mm_for_target_with_other_geometry_fixed": 0.6702483608353778,
+  "gap_mm_for_target_with_other_geometry_fixed": 0.19984467109458548,
+  "field_solution": {
+    "characteristic_impedance_ohm": 49.226552081029695,
+    "effective_permittivity": 2.671087250737417,
+    "formula_difference_percent": 1.5882402539318718,
+    "width_mm_for_target": 0.6468721190688749,
+    "gap_mm_for_target": 0.2155767602719868
+  },
+  "manufacturing_range_ohm": {
+    "lowest": 45.39571692247782,
+    "highest": 54.66414454953648,
+    "etch_um": 25.0,
+    "relative_permittivity": 0.2,
+    "height_percent": 10.0
+  },
+  "warnings": [],
+  "model_scope": "quasi-static conformal-map GCPW with finite coplanar ground and first-order slot sidewall correction",
+  "limitations": [
+    "wide-ground approximation",
+    "top and bottom grounds assumed stitched equipotential",
+    "no frequency dispersion or loss",
+    "no solder mask, etch, roughness, via inductance, or full-wave field solution"
+  ]
+}
+exit 0
+
+$ python3 -m cpw --output /tmp/cpw --gap-mm 2 --target-ohm 120 | grep WARNING
+WARNING: no gap between 0.005 and 5 mm gives 120 ohm; this board reaches 13.1 to 69.0 ohm
+WARNING: the formula is 8.8% high for this shape; use the field solution
+exit 0
+

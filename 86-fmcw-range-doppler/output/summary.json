@@ -13,34 +13,43 @@
   "max_unambiguous_velocity_m_s": 24.333803409090905,
   "noise_std_complex_magnitude": 0.04,
   "random_seed": 20261212,
+  "false_alarms_per_map": 0.001,
   "targets": [
     {
       "range_m": 25.0,
       "closing_velocity_m_s": 8.0,
-      "amplitude": 0.7
+      "amplitude": 0.7,
+      "detected": true,
+      "shown_velocity_m_s": 8.0,
+      "velocity_folded": false
     },
     {
       "range_m": 52.0,
       "closing_velocity_m_s": -5.0,
-      "amplitude": 0.45
+      "amplitude": 0.45,
+      "detected": true,
+      "shown_velocity_m_s": -5.0,
+      "velocity_folded": false
     }
   ],
   "detections": [
     {
       "range_bin": 83,
       "doppler_bin": 85,
-      "range_m": 24.882774014000002,
-      "closing_velocity_m_s": 7.9845292436079545,
-      "normalized_amplitude": 0.6333826100237586,
-      "relative_level_db": 0.0
+      "range_m": 25.000168120277703,
+      "closing_velocity_m_s": 8.002683073668045,
+      "normalized_amplitude": 0.7009437245648042,
+      "relative_level_db": 0.0,
+      "above_threshold_db": 56.224914015716365
     },
     {
       "range_bin": 173,
       "doppler_bin": 51,
-      "range_m": 51.86409523400001,
-      "closing_velocity_m_s": -4.9428038174715905,
-      "normalized_amplitude": 0.38817499694776186,
-      "relative_level_db": -4.25277154139465
+      "range_m": 52.000043594208414,
+      "closing_velocity_m_s": -5.001901220420812,
+      "normalized_amplitude": 0.45100479291917417,
+      "relative_level_db": -3.8300398938342823,
+      "above_threshold_db": 51.972142474321714
     }
   ],
   "model_scope": "synthetic dechirped complex IF; narrowband independent fast-time beat and slow-time Doppler tones",
@@ -48,6 +57,7 @@
     "no RF carrier-rate sampling",
     "no range migration",
     "no chirp-to-chirp phase noise",
-    "no clutter, multipath, antenna, or CFAR model"
+    "no clutter, multipath, or antenna; noise is equal everywhere",
+    "target amplitude is set directly and does not fall with distance"
   ]
 }
