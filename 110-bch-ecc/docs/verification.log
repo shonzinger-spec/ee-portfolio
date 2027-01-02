@@ -1,7 +1,41 @@
-# Verification record — Prompt 110
+# Verification record
 
-- Icarus Verilog compile and simulation: PASS, 248 vectors. This includes 128 no-error 7-bit messages, all 15 single-bit error locations, and all 105 pairs of error locations for one nonzero codeword.
-- Isolated mutant: disabling correction in a temporary RTL copy causes the self-checking testbench to fail on its first single-bit error; gate reports PASS.
-- `decode_fail` recomputes all four syndromes after correction. No claim is made for >2-error behavior, generic BCH/RS support, or production flash-controller integration.
-- No Yosys synthesis tool was available in the environment; synthesis, timing, area, power, and formal properties were not verified.
-- Independent Opus review remains pending. The testbench encoder and finite-field/locator conventions require independent review.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ sh scripts/run_tests.sh
+all 32768 received words checked: 15488 repaired or clean, 17280 reported as beyond repair
+three errors: 180 of 455 patterns pass as a wrong message
+PASS: 248 BCH(15,7) vectors, the encoder, and every received word
+110-bch-ecc/tb/tb_bch15_7_decoder.v:98: $finish called at 33600000 (1ps)
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT wrong field polynomial
+CAUGHT errors not corrected
+CAUGHT positions searched backwards
+CAUGHT single errors not located
+CAUGHT first locator term wrong
+CAUGHT second locator term wrong
+CAUGHT failure never reported
+CAUGHT failure check ignores one syndrome
+CAUGHT failure check uses the received word
+CAUGHT count wrong
+CAUGHT first syndrome output wrong
+CAUGHT third syndrome output wrong
+CAUGHT fourth syndrome output wrong
+CAUGHT encoder uses another polynomial
+CAUGHT encoder takes bits in the wrong order
+CAUGHT encoder swaps message and checks
+PASS: 16/16 mutants caught
+exit 0
+
+$ yosys -p 'read_verilog rtl/*.v; synth -top bch15_7_decoder; check -assert; stat' | grep -E 'Number of cells|problems' | tail -2
+Found and reported 0 problems.
+   Number of cells:                841
+exit 0
+
+$ yosys -p 'read_verilog rtl/*.v; synth -top bch15_7_encoder; check -assert; stat' | grep -E 'Number of cells|problems' | tail -2
+Found and reported 0 problems.
+   Number of cells:                 22
+exit 0
+

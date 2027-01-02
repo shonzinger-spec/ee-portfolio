@@ -1,12 +1,71 @@
 {
-  "status": "illustrative reduced-order model",
-  "rows": 24,
-  "target_components": [
-    "subthreshold",
-    "source-drain WKB tunneling",
-    "gate direct WKB tunneling"
-  ],
-  "best_case_static_power_w": 1.2134162348202836e-06,
-  "worst_case_static_power_w": 2.7294933656274742e-06,
+  "status": "illustrative physics model, not fitted to a device",
+  "rows": 40,
+  "gate_width_um": 0.084,
+  "natural_length_nm": 1.876432785899884,
+  "lowest_leakage_na_per_um": 0.02004625123351834,
+  "highest_leakage_na_per_um": 166195.61847731486,
+  "swing_at_300_k_mv_per_decade": {
+    "5": 223.59991313270308,
+    "6": 158.70881676720916,
+    "7": 124.3457028108505,
+    "8": 101.28658428803685,
+    "9": 85.25535073701482,
+    "10": 75.32118578309036,
+    "11": 69.90644523254699,
+    "12": 66.84942900104618,
+    "13": 64.90103931669265,
+    "14": 63.55244228274417
+  },
+  "largest_path": {
+    "250 K": {
+      "5 nm": "through the barrier",
+      "6 nm": "through the barrier",
+      "7 nm": "through the barrier",
+      "8 nm": "through the barrier",
+      "9 nm": "through the barrier",
+      "10 nm": "through the gate insulation",
+      "11 nm": "through the gate insulation",
+      "12 nm": "through the gate insulation",
+      "13 nm": "through the gate insulation",
+      "14 nm": "through the gate insulation"
+    },
+    "300 K": {
+      "5 nm": "through the barrier",
+      "6 nm": "through the barrier",
+      "7 nm": "through the barrier",
+      "8 nm": "through the barrier",
+      "9 nm": "through the barrier",
+      "10 nm": "through the barrier",
+      "11 nm": "through the barrier",
+      "12 nm": "through the gate insulation",
+      "13 nm": "through the gate insulation",
+      "14 nm": "through the gate insulation"
+    },
+    "350 K": {
+      "5 nm": "through the barrier",
+      "6 nm": "through the barrier",
+      "7 nm": "through the barrier",
+      "8 nm": "through the barrier",
+      "9 nm": "through the barrier",
+      "10 nm": "through the barrier",
+      "11 nm": "through the barrier",
+      "12 nm": "through the barrier",
+      "13 nm": "over the barrier",
+      "14 nm": "over the barrier"
+    },
+    "400 K": {
+      "5 nm": "through the barrier",
+      "6 nm": "through the barrier",
+      "7 nm": "through the barrier",
+      "8 nm": "through the barrier",
+      "9 nm": "through the barrier",
+      "10 nm": "through the barrier",
+      "11 nm": "over the barrier",
+      "12 nm": "over the barrier",
+      "13 nm": "over the barrier",
+      "14 nm": "over the barrier"
+    }
+  },
   "warning": "not a calibrated device model; see docs/model.md"
 }

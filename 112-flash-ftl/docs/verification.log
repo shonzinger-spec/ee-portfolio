@@ -1,7 +1,38 @@
-# Verification record — Prompt 112
+# Verification record
 
-- Strict host build: C11 with `-Wall -Wextra -Werror -pedantic`; test prints `PASS: flash FTL recovery, mapping, wear leveling`.
-- Sanitizer build/run with AddressSanitizer and UndefinedBehaviorSanitizer: PASS.
-- Tests cover independent mappings across logical blocks, erase/data/torn-record power cuts, committed update recovery, invalid latest-record CRC rejection, static wear relocation preserving data, and invalid logical range.
-- Power-cut model preserves the previously committed logical mapping in each injected interruption point.
-- RAM-based fixed geometry only. No target flash driver, physical atomicity proof, endurance/lifetime result, journal compaction, or hardware power-cut test. Opus review pending.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ ./scripts/run_tests.sh
+power cut at each of 1344 chip operations: 2665 cuts, 2654 kept the old page, 11 the new one
+20000 writes to one block: 2591 to 2601 erases per block, 21 restarts
+PASS: flash translation layer
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT programming can set bits again
+CAUGHT half-written entry written over
+CAUGHT half-written entries believed
+CAUGHT half-written log area believed
+CAUGHT older log area used
+CAUGHT current log erased instead of the other
+CAUGHT log never renewed
+CAUGHT wear counts lost when the log is renewed
+CAUGHT wear counts not restored
+CAUGHT entry written before the data
+CAUGHT other pages of the block lost
+CAUGHT first free block instead of the freshest
+CAUGHT block in use overwritten
+CAUGHT resting data never moved
+CAUGHT resting data moved too eagerly
+CAUGHT resting data moved to a fresh block
+CAUGHT damaged data returned
+CAUGHT damaged data copied with a new checksum
+CAUGHT damaged data moved with a new checksum
+CAUGHT missing entry not noticed
+CAUGHT missing first entry not noticed
+CAUGHT chip works without power
+CAUGHT log wear not counted
+CAUGHT page number not checked
+PASS: 24/24 mutants caught
+exit 0
+

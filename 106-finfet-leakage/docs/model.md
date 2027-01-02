@@ -1,18 +1,30 @@
 # Leakage model and limitations
 
-## Components
+## Barrier
 
-The subthreshold channel component is a thermionic exponential with an explicit slope factor, drain-induced barrier lowering (DIBL), thermal voltage, drain saturation factor, effective fin width, and inverse channel-length scaling. It is a compact trend model, not a calibrated BSIM-CMG implementation.
+The channel potential relaxes towards the value set by the gate over the natural length `λ = sqrt(εsi/(2εox) · (1 + εox t/(4 εsi d)) · t d)` of a double-gate transistor (Suzuki and others, 1993), with fin thickness `t` and insulation thickness `d`. It is 1.88 nm for the example. The band edge along the channel is then
 
-Source-to-drain tunneling uses a one-dimensional linearly tilted silicon barrier. Its WKB transmission is `exp[-(2/ħ) ∫ sqrt(2 m* (U(x)-E)) dx]`; the current is transmission times a configurable empirical prefactor and width/bias factor. The gate direct-tunneling proxy applies the same WKB action to a trapezoidal high-k barrier. A simple image-force lowering term depends on oxide field and dielectric constant. Static power is `VDD × (Isub + Isd_tunnel + Igate_tunnel)`.
+`U(x) = top − [Us sinh((L−x)/λ) + Ud sinh(x/λ)] / sinh(L/λ)`
 
-WKB is used in compact leakage models for qualitative bias and geometry trends, but it may overestimate tunneling when complex band structure and wavefunction mismatch are important. See the discussion in [UC Berkeley EECS-2019-28, Chapter 3](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2019/Archive/EECS-2019-28.pdf#page=62).
+`top` is the barrier of a very long channel minus the gate voltage. `Us` and `Ud` are its heights above the source and the drain. Energies are counted from the source's Fermi level. Short channels therefore have a lower and thinner barrier, and a higher drain voltage lowers it further.
+
+## Currents
+
+- **Channel:** Landauer's formula without scattering, `I = 2 gv q/h · W ∫ T(E) [M(E) − M(E + Vdd)] dE`. `M` counts filled states moving across the width. `T` is one above the barrier and the WKB value `exp[−(2/ħ) ∫ sqrt(2 m (U−E)) dx]` below it. The first part is reported as *over the barrier*, the second as *through the barrier*.
+- **Gate:** one reference current density (1 A/cm² at 0.7 V and 1.3 nm) is scaled with voltage and with the WKB value of the sloped insulation barrier. It flows where the gate overlaps the drain. With the transistor off, the channel itself has almost no voltage across its insulation.
+- Width is both sides and the top of the fin. Static power is supply voltage times total current.
+
+## Checks
+
+The tests compare the barrier with its differential equation, tunneling with exact formulas for flat and sloped barriers, filled states with direct integration, and the current over a high barrier with the textbook result for a ballistic transistor. The voltage swing of a long channel reaches the ideal limit.
+
+WKB may overestimate tunneling when complex band structure and wavefunction mismatch are important. See the discussion in [UC Berkeley EECS-2019-28, Chapter 3](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2019/Archive/EECS-2019-28.pdf#page=62).
 
 ## Assumptions and non-goals
 
-- The current prefactors, barrier heights, effective masses, oxide dimensions, DIBL coefficient, and slope factor are user-provided. The bundled sample is synthetic and not matched to a specific process or measured device.
-- The source-drain barrier is a 1D triangular approximation, not self-consistent 2D/3D Poisson-Schrödinger or NEGF transport.
-- The gate current is a reduced WKB proxy; it omits trap-assisted tunneling, interface states, multi-layer band offsets, full Fermi-window integration, and gate-stack calibration.
-- Temperature affects the thermionic component; tunneling parameters do not include temperature-dependent bandgap or scattering calibration.
-- Fin geometry affects effective width and gate area, but quantum confinement, mobility, parasitic resistance, variability, aging, and process corners are omitted.
-- The result is a single-device illustrative static power estimate. It is not TCAD, foundry compact-model data, circuit power, reliability prediction, or signoff.
+- Barrier heights, masses, dimensions and the gate reference current are inputs. The bundled sample is not matched to a process or a measured device.
+- The barrier is not solved together with the charge in the channel, and not in three dimensions. At 5 and 6 nm the two ends overlap strongly and the formula is least reliable.
+- The gate current leaves out defects, layered insulation and the overlap at the source.
+- Quantum confinement, scattering, series resistance, band-to-band tunneling at the drain, variability and aging are omitted. Temperature does not change the barrier itself.
+- The model is for a transistor that is off: gate voltage from zero to just below the barrier, channels up to 20 nm.
+- This is not TCAD, foundry compact-model data, circuit power, a reliability prediction or signoff.
