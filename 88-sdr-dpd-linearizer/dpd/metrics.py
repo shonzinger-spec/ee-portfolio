@@ -4,60 +4,64 @@ from dataclasses import dataclass
 import math
 import numpy as np
 
+from .signal import ACTIVE_EACH_SIDE
+
+GUARD_BINS = 8
+SEGMENT_BLOCKS = 4
+
 
 @dataclass(frozen=True)
 class SpectralMetrics:
-    main_channel_power: float
-    lower_adjacent_power: float
-    upper_adjacent_power: float
     lower_aclr_db: float
     upper_aclr_db: float
     worst_aclr_db: float
     evm_percent: float
     papr_db: float
+    output_power_db: float
 
 
-def measure(signal: np.ndarray, reference: np.ndarray, occupied_edge: float | None = None,
-            fft_size: int = 256, cyclic_prefix: int = 32) -> SpectralMetrics:
+def power_spectrum(signal: np.ndarray, fft_size: int = 256) -> tuple[np.ndarray, np.ndarray]:
+    """Average spectrum of overlapping windowed pieces, as a spectrum analyzer measures it.
+
+    Pieces are not lined up with the OFDM blocks, so leakage from block edges counts.
+    """
+    x = np.asarray(signal, dtype=np.complex128)
+    if fft_size < 2:
+        raise ValueError("invalid spectrum size")
+    length = SEGMENT_BLOCKS * fft_size
+    if x.ndim != 1 or len(x) < length:
+        raise ValueError("signal is too short to measure its spectrum")
+    if not np.all(np.isfinite(x)):
+        raise ValueError("signal contains missing values")
+    turn = 2 * np.pi * np.arange(length) / length
+    window = 0.35875 - 0.48829*np.cos(turn) + 0.14128*np.cos(2*turn) - 0.01168*np.cos(3*turn)
+    pieces = [np.abs(np.fft.fft(x[i:i+length] * window)) ** 2 for i in range(0, len(x)-length+1, length//2)]
+    return np.fft.fftfreq(length), np.mean(pieces, axis=0) / (length * np.sum(window**2))
+
+
+def channel_edges(fft_size: int = 256) -> tuple[float, float, float]:
+    """Edge of the channel, and the start and end of the neighbouring one, in cycles per sample."""
+    return ((ACTIVE_EACH_SIDE + 2) / fft_size, (ACTIVE_EACH_SIDE + GUARD_BINS) / fft_size,
+            (3*ACTIVE_EACH_SIDE + GUARD_BINS) / fft_size)
+
+
+def measure(signal: np.ndarray, reference: np.ndarray, fft_size: int = 256) -> SpectralMetrics:
     x = np.asarray(signal, dtype=np.complex128)
     ref = np.asarray(reference, dtype=np.complex128)
-    if fft_size < 2 or cyclic_prefix < 0:
-        raise ValueError("invalid OFDM measurement settings")
-    if occupied_edge is None:
-        occupied_edge = 30 / fft_size
-    if (x.shape != ref.shape or fft_size < 2 or cyclic_prefix < 0
-            or not math.isfinite(occupied_edge) or not 0 < occupied_edge < 0.5):
-        raise ValueError("signal/reference dimensions and OFDM measurement settings must be valid")
-    freq, psd = power_spectrum(x, fft_size, cyclic_prefix)
-    main = np.abs(freq) <= occupied_edge
-    lower = (freq >= -2*occupied_edge) & (freq < -occupied_edge)
-    upper = (freq > occupied_edge) & (freq <= 2*occupied_edge)
-    main_power = float(np.sum(psd[main]))
-    lower_power = float(np.sum(psd[lower]))
-    upper_power = float(np.sum(psd[upper]))
-    tiny = 1e-300
-    lower_db = 10*np.log10(max(lower_power, tiny)/max(main_power, tiny))
-    upper_db = 10*np.log10(max(upper_power, tiny)/max(main_power, tiny))
-    valid = slice(8, None)
-    target = ref[valid]
-    observed = x[valid]
-    gain = np.vdot(target, observed) / max(float(np.vdot(target, target).real), tiny)
-    error = observed - gain * target
-    evm = 100*np.sqrt(float(np.mean(np.abs(error)**2)) / max(float(np.mean(np.abs(gain*target)**2)), tiny))
-    papr = 10*np.log10(float(np.max(np.abs(x)**2)) / max(float(np.mean(np.abs(x)**2)), tiny))
-    return SpectralMetrics(main_power, lower_power, upper_power, float(lower_db), float(upper_db),
-                           float(max(lower_db, upper_db)), float(evm), float(papr))
-
-
-def power_spectrum(signal: np.ndarray, fft_size: int = 256, cyclic_prefix: int = 32) -> tuple[np.ndarray, np.ndarray]:
-    x = np.asarray(signal, dtype=np.complex128)
-    if fft_size < 2 or cyclic_prefix < 0:
-        raise ValueError("invalid OFDM spectrum settings")
-    symbol_length = fft_size + cyclic_prefix
-    spectra = []
-    for start in range(0, len(x)-symbol_length+1, symbol_length):
-        useful = x[start+cyclic_prefix:start+symbol_length]
-        spectra.append(np.abs(np.fft.fft(useful, n=fft_size)) ** 2)
-    if not spectra:
-        raise ValueError("signal does not contain one complete OFDM symbol")
-    return np.fft.fftfreq(fft_size), np.mean(spectra, axis=0)
+    if x.shape != ref.shape:
+        raise ValueError("signal and reference must have the same length")
+    freq, psd = power_spectrum(x, fft_size)
+    edge, start, end = channel_edges(fft_size)
+    main = float(np.sum(psd[np.abs(freq) <= edge]))
+    lower = float(np.sum(psd[(freq >= -end) & (freq <= -start)]))
+    upper = float(np.sum(psd[(freq >= start) & (freq <= end)]))
+    if main <= 0:
+        raise ValueError("there is no signal in the channel")
+    lower_db, upper_db = (10*math.log10(max(side / main, 1e-30)) for side in (lower, upper))
+    middle = slice(8, None)  # the amplifier's memory fills during the first samples
+    gain = np.vdot(ref[middle], x[middle]) / np.vdot(ref[middle], ref[middle]).real
+    wanted = gain * ref[middle]
+    evm = 100*math.sqrt(float(np.mean(np.abs(x[middle] - wanted)**2) / np.mean(np.abs(wanted)**2)))
+    power = np.abs(x) ** 2
+    return SpectralMetrics(lower_db, upper_db, max(lower_db, upper_db), evm,
+                           10*math.log10(float(power.max() / power.mean())), 10*math.log10(float(power.mean())))

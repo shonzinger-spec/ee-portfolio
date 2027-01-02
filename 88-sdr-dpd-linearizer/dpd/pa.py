@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 import numpy as np
 
@@ -9,7 +9,8 @@ import numpy as np
 class MemoryPolynomialPA:
     orders: tuple[int, ...]
     coefficients: tuple[tuple[complex, ...], ...]
-    name: str = "illustrative-memory-polynomial"
+    name: str = "illustrative-memory-polynomial-with-limit"
+    input_limit: float = 1.0
 
     def validate(self) -> None:
         if not self.orders or len(self.orders) != len(self.coefficients):
@@ -21,6 +22,8 @@ class MemoryPolynomialPA:
         if not all(math.isfinite(value.real) and math.isfinite(value.imag)
                    for row in self.coefficients for value in row):
             raise ValueError("PA coefficients must be finite")
+        if not math.isfinite(self.input_limit) or self.input_limit <= 0:
+            raise ValueError("PA input limit must be positive")
 
     @property
     def memory_depth(self) -> int:
@@ -50,14 +53,32 @@ def memory_polynomial(signal: np.ndarray, model: MemoryPolynomialPA) -> np.ndarr
             if delay == 0:
                 delayed = nonlinear
             else:
-                delayed = np.concatenate((np.zeros(delay, dtype=np.complex128), nonlinear[:-delay]))
+                delayed = np.concatenate((np.zeros(delay, dtype=np.complex128), nonlinear[:-delay]))[:len(x)]
             y += coefficient * delayed
     return y
 
 
+def limit_envelope(signal: np.ndarray, limit: float) -> np.ndarray:
+    """Hold the size of each sample at the limit and keep its phase."""
+    x = np.asarray(signal, dtype=np.complex128)
+    return x * np.minimum(1.0, limit / np.maximum(np.abs(x), 1e-300))
+
+
+def amplify(signal: np.ndarray, model: MemoryPolynomialPA) -> np.ndarray:
+    """The polynomial inside its range. Above the input limit the amplifier gives no more output."""
+    return memory_polynomial(limit_envelope(signal, model.input_limit), model)
+
+
+def drifted(model: MemoryPolynomialPA, fraction: float) -> MemoryPolynomialPA:
+    """The same amplifier after warming up or aging: stronger distortion, slightly less gain."""
+    rows = tuple(tuple(c * (1 - fraction if order == 1 else 1 + fraction) for c in row)
+                 for order, row in zip(model.orders, model.coefficients))
+    return replace(model, coefficients=rows)
+
+
 def am_am_am_pm(model: MemoryPolynomialPA, magnitudes: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     model.validate()
-    r = np.asarray(magnitudes, dtype=float)
+    r = np.minimum(np.asarray(magnitudes, dtype=float), model.input_limit)
     gain = np.zeros_like(r, dtype=np.complex128)
     for order, taps in zip(model.orders, model.coefficients):
         gain += sum(taps) * r ** (order - 1)

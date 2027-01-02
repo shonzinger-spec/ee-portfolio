@@ -5,7 +5,7 @@
 **How wide should a signal trace be when the ground conductors are close beside it?**
 
 1. The model fixes the board material and layer structure, then varies the center conductor width for two gap sizes.
-2. It estimates how the electric field is shared between air and board material and uses that to calculate the line impedance.
+2. It estimates how the electric field is shared between air and board material, and checks that estimate by solving the field numerically.
 3. Find where each curve crosses the target impedance. The two widths can differ because nearby ground changes the field even on the same board.
 
 **[Open the interactive 3D view and traces ↗](https://shonzinger-spec.github.io/ee-portfolio/#90)** · [View the source code](cpw/__main__.py)
@@ -20,7 +20,19 @@ Follow the two gap curves at the same width, then find where each crosses 50 Ω.
 
 ## Implementation
 
-Prompt 90: a quasi-static grounded coplanar waveguide calculator with complete elliptic integrals evaluated by the arithmetic-geometric mean. It estimates characteristic impedance and effective permittivity, solves for a target width or slot gap, and writes geometry sweeps and plots.
+Prompt 90: a quasi-static grounded coplanar waveguide calculator with complete elliptic integrals evaluated by the arithmetic-geometric mean. It estimates characteristic impedance and effective permittivity, solves for a target width or slot gap, and writes geometry sweeps and plots. A finite-difference field solver (`cpw/field.py`) checks the formula for every shape.
+
+Formula compared with the field solution, for a 0.67 mm trace on a 0.5 mm board with 35 µm copper:
+
+| Gap | Formula | Field solution | Difference |
+|---|---|---|---|
+| 0.10 mm | 42.3 Ω | 41.7 Ω | +1.4% |
+| 0.20 mm | 50.0 Ω | 49.2 Ω | +1.6% |
+| 0.50 mm | 58.6 Ω | 57.1 Ω | +2.6% |
+| 1.00 mm | 62.7 Ω | 59.7 Ω | +5.0% |
+| 2.00 mm | 65.8 Ω | 60.5 Ω | +8.8% |
+
+A real board varies more than that. With usual tolerances, the 50 Ω example can come out anywhere from 45 to 55 Ω.
 
 ## Simulation output
 
@@ -36,11 +48,11 @@ Prompt 90: a quasi-static grounded coplanar waveguide calculator with complete e
 python -m pip install -r requirements.txt
 PYTHONPATH=. python -m cpw --output output
 PYTHONPATH=. pytest -q
-tests/negative_gate.sh
+bash tests/negative_gate.sh
 ```
 
-Example output defaults to a 0.67 mm trace, 0.20 mm gap, 0.50 mm substrate, εr=4.2, 35 µm copper, and 5 mm coplanar ground. The program writes `summary.json`, `geometry_sweep.csv`, `width_gap_sweep.png`, and `width_sensitivity.png`. `--width-mm`, `--gap-mm`, `--substrate-mm`, `--er`, `--copper-um`, `--ground-width-mm`, `--target-ohm`, and `--output` customize a run.
+Example output defaults to a 0.67 mm trace, 0.20 mm gap, 0.50 mm substrate, εr=4.2, 35 µm copper, and 5 mm coplanar ground. The program writes `summary.json`, `geometry_sweep.csv`, `width_gap_sweep.png`, and `width_sensitivity.png`. `--width-mm`, `--gap-mm`, `--substrate-mm`, `--er`, `--copper-um`, `--ground-width-mm`, `--target-ohm`, and `--output` customize a run. `--etch-um`, `--er-tolerance` and `--height-tolerance-percent` set the manufacturing range. The negative gate breaks twenty rules one at a time and requires a test to fail for each.
 
 The zero-thickness/wide-ground comparison is about 52.75 Ω for the example geometry; the default finite-ground/35 µm first-order model is about 50.01 Ω. Those figures are equation-level simulated outputs, not a fabricated-board measurement. Read [the model and limitations](docs/model.md) before using any estimate.
 
-See [test plan](docs/test-plan.md), [verification log](docs/verification.log), and [Opus review request](OPUS_REVIEW_REQUIRED.md). **Independent Opus review is pending.**
+See the [test plan](docs/test-plan.md), [review record](OPUS_REVIEW_REQUIRED.md) and [verification log](docs/verification.log).

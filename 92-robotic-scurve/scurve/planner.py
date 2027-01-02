@@ -18,6 +18,10 @@ class JointMove:
     def validate(self) -> None:
         values = (self.start_position, self.target_position, self.max_velocity,
                   self.max_acceleration, self.max_jerk)
+        if not isinstance(self.name, str):
+            raise ValueError("joint name must be text")
+        if any(isinstance(value, bool) or not isinstance(value, (int, float)) for value in values):
+            raise ValueError(f"{self.name}: values must be numbers")
         if not all(math.isfinite(value) for value in values):
             raise ValueError(f"{self.name}: values must be finite")
         if min(self.max_velocity, self.max_acceleration, self.max_jerk) <= 0:
@@ -133,10 +137,47 @@ def plan_joint(move: JointMove, synchronization_duration_s: float | None = None)
                 base.segment_jerks, factor)
 
 
-def plan_synchronized(moves: list[JointMove]) -> tuple[list[Plan], float]:
-    """Time-stretch independent joint profiles to a common end time."""
+def straight_line_move(moves: list[JointMove]) -> JointMove | None:
+    """Progress from 0 to 1 that no joint's limits forbid, or None if nothing moves.
+
+    When every joint follows the same progress, the joints stay in proportion,
+    so the path is a straight line between the two sets of joint positions.
+    """
+    distances = [abs(m.target_position - m.start_position) for m in moves]
+    moving = [(m, d) for m, d in zip(moves, distances) if d > 0]
+    if not moving:
+        return None
+    return JointMove("progress", 0.0, 1.0, min(m.max_velocity / d for m, d in moving),
+                     min(m.max_acceleration / d for m, d in moving), min(m.max_jerk / d for m, d in moving))
+
+
+def plan_synchronized(moves: list[JointMove], sample_period_s: float | None = None,
+                      straight: bool = True) -> tuple[list[Plan], float]:
+    """Plan all joints to start and finish together.
+
+    With `straight`, they also stay in proportion in between. Without it, each
+    joint keeps its own shape and is only slowed down to finish with the others.
+    With a sample period, the move is slowed slightly so that it ends exactly on a sample.
+    """
     if not moves:
         raise ValueError("at least one joint is required")
-    minimum = [plan_joint(move) for move in moves]
-    duration = max(plan.duration_s for plan in minimum)
-    return [plan_joint(move, duration) for move in moves], duration
+    for move in moves:
+        move.validate()
+    if sample_period_s is not None and (not math.isfinite(sample_period_s) or sample_period_s <= 0):
+        raise ValueError("sample period must be finite and positive")
+    progress = straight_line_move(moves)
+    if straight and progress:
+        shared = plan_joint(progress)
+        duration = shared.duration_s
+    else:
+        duration = max(plan_joint(move).duration_s for move in moves)
+    if sample_period_s is not None:
+        duration = max(duration, math.ceil(duration / sample_period_s - 1e-9) * sample_period_s)
+    if not (straight and progress):
+        return [plan_joint(move, duration) for move in moves], duration
+    shared = plan_joint(progress, duration)
+    plans = []
+    for move in moves:
+        share = progress.max_jerk * abs(move.target_position - move.start_position) / move.max_jerk
+        plans.append(Plan(move, shared.segment_durations_s, tuple(j * share for j in shared.segment_jerks), shared.time_scale))
+    return plans, duration

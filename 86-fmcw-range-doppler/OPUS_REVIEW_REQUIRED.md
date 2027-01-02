@@ -1,16 +1,19 @@
-# OPUS REVIEW REQUIRED — Prompt 86
+# Review record
 
-Status: implementation complete; **pending independent Opus review**. Do not mark independently verified until a fresh-context review is complete.
+Status: **reviewed and corrected, 1 January 2027.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Review the radix-2 FFT, bit-reversal and twiddle conventions, range FFT/doppler FFT ordering, fftshift indexing, Hann normalization, range/velocity sign and scale, Nyquist checks, deterministic noise, local-peak selection, and output map axes. Specifically assess whether the direct analytic IF generation and uncoupled fast-time/slow-time model are clearly disclosed and whether the project is being described only as a reduced-order synthetic demonstration.
+## Findings
 
-## Required reviewer response
+The radar signal, the two-step FFT, and the distance and speed scales are correct. They match a separate numpy calculation. Problems corrected:
 
-- [ ] Inspect all code, tests, output artifacts, and stated model limits.
-- [ ] Re-run `python3 -m pytest -q`, `python3 tools/negative_gate.py`, and `python3 -m fmcw --output output`.
-- [ ] Confirm the Doppler sign mutant is caught.
-- [ ] Independently verify the two recovered range/velocity pairs and map-axis calculations.
-- [ ] Check CSV/JSON/SVG consistency and that no RF-carrier sampling or CFAR claim is implied.
-- [ ] Report findings with file/line references and state explicitly whether independently verified.
+- **With nothing in front of it, the radar reported 16 objects.** Anything within 18 dB of the strongest signal counted, so noise alone produced a list. The threshold now comes from the measured noise, and allows one false alarm in about 1,000 maps.
+- **Weak objects were missed beside strong ones,** for the same reason. An echo 40 dB weaker than another is now found. What a strong echo spills into other cells is calculated, so that it does not count as an object.
+- **Objects closing faster than 24.3 m/s were refused.** A real radar shows them at a wrong speed: 30 m/s appears as −18.7 m/s. The program now shows that, and warns.
+- **Distances came in steps of 0.3 m.** Position between cells is now calculated.
+- The summary now says for each target whether it was found.
+- Missing settings and fractional sweep counts caused crashes.
+- Six of ten planted faults passed the tests. The gate now catches twenty.
 
-Limits: synthetic analytic dechirped-IF model only; no automotive hardware, propagation, clutter, range-Doppler coupling, CFAR, or functional-safety verification.
+## Remaining limits
+
+Two objects closer than about 0.75 m at the same speed merge, or appear at wrong distances. The noise is equal everywhere, and there are no reflections from the road. Echo strength is an input; real echoes fall with the fourth power of distance, 31 dB between 10 m and 60 m for the same object. A sweep treats the object as standing still. In a check with exact delays, motion moved the distance by up to about 0.3 m at 24 m/s, so the centimeter accuracy shown here is not what a real radar achieves.

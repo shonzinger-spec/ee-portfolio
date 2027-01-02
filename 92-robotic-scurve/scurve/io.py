@@ -13,20 +13,39 @@ def load_moves(path: Path) -> list[JointMove]:
     payload = json.loads(path.read_text())
     if not isinstance(payload, dict) or not isinstance(payload.get("joints"), list):
         raise ValueError("input JSON must contain a joints array")
-    moves = [JointMove(**item) for item in payload["joints"]]
+    fields = set(JointMove.__dataclass_fields__)
+    moves = []
+    for number, item in enumerate(payload["joints"], 1):
+        if not isinstance(item, dict):
+            raise ValueError(f"joint {number} must be a set of named values")
+        missing, unknown = sorted(fields - set(item)), sorted(set(item) - fields)
+        if missing or unknown:
+            raise ValueError(f"joint {number}: " + "; ".join(
+                ([f"missing {', '.join(missing)}"] if missing else []) + ([f"unknown {', '.join(unknown)}"] if unknown else [])))
+        moves.append(JointMove(**item))
+        moves[-1].validate()
     names = [move.name for move in moves]
     if len(names) != len(set(names)):
         raise ValueError("joint names must be unique")
     return moves
 
 
-def write_outputs(moves: list[JointMove], output: Path, sample_period_s: float) -> dict:
+def _out_of_step(plans, states) -> float:
+    """Largest difference in progress between joints, as a fraction of the move."""
+    progress = [(states[p.move.name][0] - p.move.start_position) / (p.move.target_position - p.move.start_position)
+                for p in plans if p.move.target_position != p.move.start_position]
+    return float(np.max(np.ptp(progress, axis=0))) if progress else 0.0
+
+
+def write_outputs(moves: list[JointMove], output: Path, sample_period_s: float, straight: bool = True) -> dict:
     if not np.isfinite(sample_period_s) or sample_period_s <= 0:
         raise ValueError("sample period must be finite and positive")
+    plans, duration = plan_synchronized(moves, sample_period_s, straight)
+    steps = round(duration / sample_period_s)
+    if steps > 5_000_000:
+        raise ValueError("sample period is too short for a move this long")
+    times = np.minimum(np.arange(steps + 1) * sample_period_s, duration)
     output.mkdir(parents=True, exist_ok=True)
-    plans, duration = plan_synchronized(moves)
-    times = np.arange(0.0, duration, sample_period_s)
-    times = np.unique(np.append(times, duration))
     states = {plan.move.name: plan.sample(times) for plan in plans}
     csv_path = output/"trajectory.csv"
     with csv_path.open("w", newline="") as f:
@@ -59,9 +78,11 @@ def write_outputs(moves: list[JointMove], output: Path, sample_period_s: float) 
             "final_position_error": float(pos[-1]-plan.move.target_position),
             "boundary_assumption": "zero initial/final velocity and acceleration",
         })
-    summary = {"model": "independent rest-to-rest joint profiles, time-stretched to a shared duration",
+    summary = {"model": "rest-to-rest joints in proportion, a straight line in joint space" if straight else
+               "independent rest-to-rest joint profiles, time-stretched to a shared duration",
                "duration_s": duration, "sample_period_s": sample_period_s,
-               "sample_count": len(times), "joints": joint_summaries,
+               "sample_count": len(times),
+               "largest_distance_from_straight_line_percent": 100 * _out_of_step(plans, states), "joints": joint_summaries,
                "limitations": ["constant jerk within each of seven phases; jerk steps at phase boundaries",
                    "rest-to-rest only; nonzero boundary velocity/acceleration is not supported",
                    "per-joint independent limits and synchronization; no torque, collision, coupling, or controller model",

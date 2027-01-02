@@ -1,0 +1,12 @@
+case,signals,median_before_db,median_after_db,median_improvement_db,smallest_improvement_db
+drive 0.15,25,-46.97,-78.89,31.96,29.98
+drive 0.20,25,-42.16,-72.48,30.27,29.08
+drive 0.25,25,-38.53,-65.01,26.52,20.50
+drive 0.30,25,-35.67,-52.56,16.70,10.35
+drive 0.35,25,-33.36,-42.51,9.34,6.18
+drive 0.40,25,-31.40,-36.50,5.06,3.47
+measuring receiver SNR 30 dB,25,-38.53,-65.25,26.73,20.24
+measuring receiver SNR 20 dB,25,-38.53,-57.78,19.30,15.29
+different kind of amplifier,25,-38.64,-64.71,26.39,19.50
+amplifier changed by 5% after fitting,25,-37.62,-55.32,17.74,15.40
+"fitted at drive 0.25, used at 0.35",25,-33.36,-42.63,9.37,6.14
