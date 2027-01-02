@@ -1,25 +1,161 @@
-# Prompt 130 verification evidence
+# Verification record
 
-All tests and CLI runs used Python 3.13 and NumPy. The cases use a synthetic 500 kV line-to-line RMS source and an ideal lossless 300 km line.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-## Automated checks
+$ python3 -m pytest -q -p no:cacheprovider
+....................                                                     [100%]
+20 passed
+exit 0
 
-`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v`: **4 tests passed**. They verify open/matched/short reflection coefficients, absence of a remote wave before one-way travel time, open-end first-arrival voltage doubling, close-angle sensitivity, and time-step alignment checks.
+$ bash tests/negative_gate.sh
+CAUGHT echo has the wrong sign
+CAUGHT echo at the source has the wrong sign
+CAUGHT wave returns at once
+CAUGHT wave arrives one step late
+CAUGHT source not divided by the line
+CAUGHT phases in the wrong order
+CAUGHT rms taken for peak
+CAUGHT frequency fixed
+CAUGHT closing angle counted from zero time
+CAUGHT source current has the wrong sign
+CAUGHT far-end current doubled
+CAUGHT resistor stays in
+CAUGHT resistor ignored
+CAUGHT all phases close together
+CAUGHT peak of phase A only
+CAUGHT voltage between the wrong phases
+CAUGHT study leaves out the resistor
+CAUGHT phases closed at the wrong moments
+CAUGHT record too short accepted
+CAUGHT uneven time step accepted
+PASS: 20/20 mutants caught
+exit 0
 
-`PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh`: **passed**. In a disposable copy, delayed propagation was replaced with zero-delay propagation. The arrival-time test failed as expected; the working source remained unchanged.
+$ for a in 0 30 90; do python3 -m bergeron --scenario examples/close_at_${a}deg.json --output output/${a}deg; done
+{
+  "scenario": "500 kV line close at 0 electrical degrees",
+  "nominal_voltage_kv_ll_rms": 500.0,
+  "normal_peak_phase_to_ground_kv": 408.24829046386304,
+  "closing_angle_deg_phase_a": 0.0,
+  "breaker_close_time_s": 0.005,
+  "pole_delay_s": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "insertion_resistance_ohm": 0.0,
+  "insertion_time_s": 0.0,
+  "line_length_km": 300.0,
+  "one_way_delay_s": 0.001,
+  "delay_samples": 20,
+  "time_step_s": 5e-05,
+  "surge_impedance_ohm": 300.0,
+  "source_reflection_coefficient": -0.875,
+  "load_reflection_coefficient": 1.0,
+  "first_arrival_time_s": 0.006,
+  "first_arrival_phase_a_kv": 0.0,
+  "peak_phase_to_ground_kv": 765.4588292143551,
+  "peak_line_to_line_kv": 1325.825214724777,
+  "peak_by_phase_per_unit": [
+    1.2835258236162912,
+    1.8749835506833832,
+    1.7008230008819472
+  ],
+  "peak_per_unit": 1.8749835506833832,
+  "peak_line_to_line_per_unit": 1.8750000000000004
+}
+{
+  "scenario": "500 kV line close at 30 electrical degrees",
+  "nominal_voltage_kv_ll_rms": 500.0,
+  "normal_peak_phase_to_ground_kv": 408.24829046386304,
+  "closing_angle_deg_phase_a": 30.0,
+  "breaker_close_time_s": 0.005,
+  "pole_delay_s": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "insertion_resistance_ohm": 0.0,
+  "insertion_time_s": 0.0,
+  "line_length_km": 300.0,
+  "one_way_delay_s": 0.001,
+  "delay_samples": 20,
+  "time_step_s": 5e-05,
+  "surge_impedance_ohm": 300.0,
+  "source_reflection_coefficient": -0.875,
+  "load_reflection_coefficient": 1.0,
+  "first_arrival_time_s": 0.006,
+  "first_arrival_phase_a_kv": 382.73277230987156,
+  "peak_phase_to_ground_kv": 765.4655446197432,
+  "peak_line_to_line_kv": 1325.813583301451,
+  "peak_by_phase_per_unit": [
+    1.7844405630037155,
+    1.875,
+    1.4380912947705728
+  ],
+  "peak_per_unit": 1.875,
+  "peak_line_to_line_per_unit": 1.8749835506833832
+}
+{
+  "scenario": "500 kV line close at 90 electrical degrees",
+  "nominal_voltage_kv_ll_rms": 500.0,
+  "normal_peak_phase_to_ground_kv": 408.24829046386304,
+  "closing_angle_deg_phase_a": 90.0,
+  "breaker_close_time_s": 0.005,
+  "pole_delay_s": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "insertion_resistance_ohm": 0.0,
+  "insertion_time_s": 0.0,
+  "line_length_km": 300.0,
+  "one_way_delay_s": 0.001,
+  "delay_samples": 20,
+  "time_step_s": 5e-05,
+  "surge_impedance_ohm": 300.0,
+  "source_reflection_coefficient": -0.875,
+  "load_reflection_coefficient": 1.0,
+  "first_arrival_time_s": 0.006,
+  "first_arrival_phase_a_kv": 765.4655446197432,
+  "peak_phase_to_ground_kv": 765.4655446197432,
+  "peak_line_to_line_kv": 1325.8135833014512,
+  "peak_by_phase_per_unit": [
+    1.875,
+    1.4380912947705724,
+    1.7844405630037155
+  ],
+  "peak_per_unit": 1.875,
+  "peak_line_to_line_per_unit": 1.8749835506833834
+}
+exit 0
 
-## CLI cases
+$ python3 -m bergeron --scenario examples/close_at_0deg.json --study --output output
+{
+  "phase_a": {
+    "lowest": 1.2835258236162912,
+    "highest": 1.875
+  },
+  "phase_b": {
+    "lowest": 1.283525823616291,
+    "highest": 1.875
+  },
+  "phase_c": {
+    "lowest": 1.283525823616291,
+    "highest": 1.875
+  },
+  "highest": {
+    "lowest": 1.8572950876676113,
+    "highest": 1.875
+  },
+  "highest_with_insertion_resistor": {
+    "lowest": 1.3859573477178324,
+    "highest": 1.3957899090516048
+  },
+  "highest_closing_phases_in_turn": {
+    "lowest": 1.284096471970042,
+    "highest": 1.875
+  }
+}
+exit 0
 
-Each case generated a JSON summary, 1,201-row CSV waveform trace, and XML-valid SVG plot. The configured travel time is 1.000 ms with `dt=50 µs` (20 samples per one-way delay). The source coefficient is `-0.875`; the open-end coefficient is `+1.0`.
-
-| Phase-A close angle | First-arrival phase-A voltage | Peak phase-ground | Peak line-line |
-| ---: | ---: | ---: | ---: |
-| 0° | 0.00 kV | 765.46 kV | 1,325.83 kV |
-| 30° | 382.73 kV | 765.47 kV | 1,325.81 kV |
-| 90° | 765.47 kV | 765.47 kV | 1,325.81 kV |
-
-The phase-A first-arrival value follows the source sinusoid at the configured switching angle and arrives after one line delay. Peak values over the full multi-cycle trace converge across the three angles because the line is lossless and the source remains connected; they should not be interpreted as a real breaker-angle statistical study.
-
-## Limitations
-
-This is a one-mode, lossless, uncoupled three-phase wave model. It does not include line attenuation, frequency dependence, mutual coupling, trapped charge, pole scatter, restrikes, arresters, transformers, ground-return effects, or insulation withstand limits. No comparison to ATP/EMTP was performed. Independent Opus review is pending.

@@ -26,8 +26,8 @@ Select a figure to open the project, its method and its results. All examples us
 <td width="50%" valign="top"><a href="../126-distance-relay/"><strong>126 · Distance relay zones</strong><br><br><img src="../126-distance-relay/output/zone2/rx_plot.svg" alt="Distance relay zones" width="440"></a><br><br>How can a relay estimate whether a fault lies within its assigned stretch of line?</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="../128-hvdc-lcc/"><strong>128 · HVDC converter control</strong><br><br><img src="../128-hvdc-lcc/output/severe/control_plot.svg" alt="HVDC converter control" width="440"></a><br><br>How does a high-voltage DC link respond when the AC supply weakens?</td>
-<td width="50%" valign="top"><a href="../130-bergeron-switching-surges/"><strong>130 · Switching surges</strong><br><br><img src="../130-bergeron-switching-surges/output/90deg/surge_plot.svg" alt="Switching surges" width="440"></a><br><br>Why can the far end of a line see a larger voltage than the source applies?</td>
+<td width="50%" valign="top"><a href="../128-hvdc-lcc/"><strong>128 · HVDC converter control</strong><br><br><img src="../128-hvdc-lcc/output/severe/control_plot.png" alt="HVDC converter control" width="440"></a><br><br>How does a high-voltage DC link respond when the AC supply weakens?</td>
+<td width="50%" valign="top"><a href="../130-bergeron-switching-surges/"><strong>130 · Switching surges</strong><br><br><img src="../130-bergeron-switching-surges/output/closing_angles.png" alt="Switching surges" width="440"></a><br><br>Why can the far end of a line see a larger voltage than the source applies?</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="../172-dfig-vector-control/"><strong>172 · Wind generator vector control</strong><br><br><img src="../172-dfig-vector-control/docs/img/dfig_response.png" alt="Wind generator vector control" width="440"></a><br><br>How does a wind generator follow changing wind while controlling power sent to the grid?</td>

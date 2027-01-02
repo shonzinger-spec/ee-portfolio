@@ -16,7 +16,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from n4sid.model import Plant, identify_n4sid, load_scenario, simulate  # noqa: E402
+from n4sid.model import identify_and_check, load_scenario  # noqa: E402
 
 
 def markov(A, B, C, D, horizon):
@@ -29,11 +29,8 @@ def markov(A, B, C, D, horizon):
 
 def main() -> None:
     name, ref, u, y, cfg = load_scenario(ROOT / "examples" / "mimo_process.json")
-    r = identify_n4sid(u, y, cfg)
+    r = identify_and_check(u, y, cfg)
     A, B, C, D = (np.asarray(r[k]) for k in "ABCD")
-    # Free-run simulation of the identified model (coordinate independent).
-    _, y_fit = simulate(Plant(A, B, C, D), u)
-    t = np.arange(len(u)) * cfg.sample_time_s
     sv = np.asarray(r["singular_values"])[:12]
     h_true = markov(ref.A, ref.B, ref.C, ref.D, 16)
     h_fit = markov(A, B, C, D, 16)
@@ -62,14 +59,15 @@ def main() -> None:
     ax.grid(alpha=0.3)
 
     ax = fig.add_subplot(gs[1, :])
-    n = 300
-    ax.plot(t[:n], y[:n, 0], color="C0", lw=1.0, label="measured y1 (noisy)")
-    ax.plot(t[:n], y_fit[:n, 0], color="C3", lw=1.0, ls="--", label="identified model y1")
-    ax.plot(t[:n], y[:n, 1], color="C2", lw=1.0, label="measured y2 (noisy)")
-    ax.plot(t[:n], y_fit[:n, 1], color="C1", lw=1.0, ls="--", label="identified model y2")
+    first, n = r["learned_samples"], 300
+    t = (first + np.arange(n)) * cfg.sample_time_s
+    for i, (c1, c2) in enumerate((("C0", "C3"), ("C2", "C1"))):
+        level = r["output_mean"][i]
+        ax.plot(t, y[first:first + n, i] - level, color=c1, lw=1.0, label=f"measured y{i+1}, minus its average")
+        ax.plot(t, r["test_predicted"][:n, i] - level, color=c2, lw=1.0, ls="--", label=f"predicted y{i+1}")
     ax.set_xlabel("time (s)")
     ax.set_ylabel("output (arb. units)")
-    ax.set_title("Measured outputs vs identified model driven by the same inputs")
+    ax.set_title("Part of the log that the model has not seen: prediction from the inputs alone")
     ax.legend(ncol=4, fontsize=8)
     ax.grid(alpha=0.3)
     fig.suptitle("MIMO N4SID identification of the synthetic 2-input 2-output plant")

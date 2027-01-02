@@ -22,7 +22,7 @@ Select a figure to open the project, its method and its results. All examples us
 <td width="50%" valign="top"><a href="../142-n4sid-system-id/"><strong>142 · MIMO system identification</strong><br><br><img src="../142-n4sid-system-id/docs/img/n4sid_identification.png" alt="MIMO system identification" width="440"></a><br><br>Can a system’s internal dynamics be inferred from a log of commands and responses?</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="../144-robust-loop-shaper/"><strong>144 · Robust loop shaping</strong><br><br><img src="../144-robust-loop-shaper/output/design/overview.svg" alt="Robust loop shaping" width="440"></a><br><br>Can one controller keep an actuator stable as its resonant frequency changes?</td>
+<td width="50%" valign="top"><a href="../144-robust-loop-shaper/"><strong>144 · Robust loop shaping</strong><br><br><img src="../144-robust-loop-shaper/output/design/overview.png" alt="Robust loop shaping" width="440"></a><br><br>Can one controller keep an actuator stable as its resonant frequency changes?</td>
 <td width="50%" valign="top"><a href="../146-gain-scheduled-pid/"><strong>146 · Gain-scheduled pump control</strong><br><br><img src="../146-gain-scheduled-pid/output/demo/overview.svg" alt="Gain-scheduled pump control" width="440"></a><br><br>Why does a pump respond well at one flow rate and poorly at another?</td>
 </tr>
 <tr>

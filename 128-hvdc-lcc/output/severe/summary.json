@@ -1,185 +1,194 @@
 {
-  "scenario": "500 kV AC bus angle imbalance \u2014 30 degree step",
+  "scenario": "500 kV AC bus angle imbalance, 30 degrees",
   "target_power_mw": 1800.0,
   "disturbance_deg": 30.0,
   "disturbance_start_s": 1.0,
-  "pre_disturbance_mean_power_mw": 1802.7798629448826,
-  "post_disturbance_mean_power_mw": 0.0,
-  "steady_state_power_error_pct": -100.0,
-  "max_negative_sequence_ratio_pct": 26.794919243112265,
-  "min_dc_current_ka": 0.0,
-  "max_dc_current_ka": 4.91946513057362,
+  "disturbance_end_s": 2.5,
+  "usable_voltage_during_pct": 91.0683602522959,
+  "max_negative_sequence_pct": 26.79491924311226,
+  "power_before_mw": 1800.0000000000002,
+  "power_during_mw": 1619.9999999999948,
+  "power_lowest_mw": 1386.9624309372339,
+  "power_at_end_mw": 1800.0000000000632,
+  "received_during_mw": 1593.9292703284386,
+  "settling_after_start_s": 0.114,
+  "settling_after_end_s": 0.149,
+  "receiving_end_controls_current": true,
+  "min_dc_current_ka": 3.047891226476097,
+  "max_dc_current_ka": 4.619619377017255,
   "alpha_min_deg": 5.0,
-  "alpha_max_deg": 21.737001034926436,
+  "gamma_max_deg": 27.366520954509287,
+  "ripple_voltage_during_kv": 131.81545726204922,
+  "ripple_current_during_ka": 0.3496513599862268,
   "firing_events_per_cycle": 12,
   "firing_schedule_first_two_cycles": [
     {
       "cycle": 0,
       "bridge": "bridge_a",
-      "valve": 0,
-      "electrical_deg": 5.0,
-      "time_s": 0.00023148148148148146
-    },
-    {
-      "cycle": 0,
-      "bridge": "bridge_b",
-      "valve": 0,
-      "electrical_deg": 35.0,
-      "time_s": 0.0016203703703703703
-    },
-    {
-      "cycle": 0,
-      "bridge": "bridge_a",
       "valve": 1,
-      "electrical_deg": 65.0,
-      "time_s": 0.0030092592592592593
+      "electrical_deg": 17.479040132400538,
+      "time_s": 0.0008092148209444694
     },
     {
       "cycle": 0,
       "bridge": "bridge_b",
       "valve": 1,
-      "electrical_deg": 95.0,
-      "time_s": 0.004398148148148148
+      "electrical_deg": 47.47904013240054,
+      "time_s": 0.0021981037098333586
     },
     {
       "cycle": 0,
       "bridge": "bridge_a",
       "valve": 2,
-      "electrical_deg": 125.0,
-      "time_s": 0.005787037037037037
+      "electrical_deg": 77.47904013240054,
+      "time_s": 0.0035869925987222473
     },
     {
       "cycle": 0,
       "bridge": "bridge_b",
       "valve": 2,
-      "electrical_deg": 155.0,
-      "time_s": 0.007175925925925926
+      "electrical_deg": 107.47904013240054,
+      "time_s": 0.004975881487611136
     },
     {
       "cycle": 0,
       "bridge": "bridge_a",
       "valve": 3,
-      "electrical_deg": 185.0,
-      "time_s": 0.008564814814814813
+      "electrical_deg": 137.47904013240054,
+      "time_s": 0.006364770376500025
     },
     {
       "cycle": 0,
       "bridge": "bridge_b",
       "valve": 3,
-      "electrical_deg": 215.0,
-      "time_s": 0.009953703703703704
+      "electrical_deg": 167.47904013240054,
+      "time_s": 0.007753659265388914
     },
     {
       "cycle": 0,
       "bridge": "bridge_a",
       "valve": 4,
-      "electrical_deg": 245.0,
-      "time_s": 0.011342592592592593
+      "electrical_deg": 197.47904013240054,
+      "time_s": 0.009142548154277803
     },
     {
       "cycle": 0,
       "bridge": "bridge_b",
       "valve": 4,
-      "electrical_deg": 275.0,
-      "time_s": 0.01273148148148148
+      "electrical_deg": 227.47904013240054,
+      "time_s": 0.010531437043166692
     },
     {
       "cycle": 0,
       "bridge": "bridge_a",
       "valve": 5,
-      "electrical_deg": 305.0,
-      "time_s": 0.01412037037037037
+      "electrical_deg": 257.47904013240054,
+      "time_s": 0.011920325932055581
     },
     {
       "cycle": 0,
       "bridge": "bridge_b",
       "valve": 5,
-      "electrical_deg": 335.0,
-      "time_s": 0.015509259259259259
+      "electrical_deg": 287.47904013240054,
+      "time_s": 0.013309214820944468
     },
     {
-      "cycle": 1,
+      "cycle": 0,
       "bridge": "bridge_a",
-      "valve": 0,
-      "electrical_deg": 5.0,
-      "time_s": 0.016898148148148148
+      "valve": 6,
+      "electrical_deg": 317.47904013240054,
+      "time_s": 0.014698103709833358
     },
     {
-      "cycle": 1,
+      "cycle": 0,
       "bridge": "bridge_b",
-      "valve": 0,
-      "electrical_deg": 35.0,
-      "time_s": 0.01828703703703704
+      "valve": 6,
+      "electrical_deg": 347.47904013240054,
+      "time_s": 0.016086992598722247
     },
     {
       "cycle": 1,
       "bridge": "bridge_a",
       "valve": 1,
-      "electrical_deg": 65.0,
-      "time_s": 0.019675925925925927
+      "electrical_deg": 17.47904013240054,
+      "time_s": 0.017475881487611138
     },
     {
       "cycle": 1,
       "bridge": "bridge_b",
       "valve": 1,
-      "electrical_deg": 95.0,
-      "time_s": 0.021064814814814814
+      "electrical_deg": 47.47904013240054,
+      "time_s": 0.018864770376500025
     },
     {
       "cycle": 1,
       "bridge": "bridge_a",
       "valve": 2,
-      "electrical_deg": 125.0,
-      "time_s": 0.022453703703703705
+      "electrical_deg": 77.47904013240054,
+      "time_s": 0.020253659265388912
     },
     {
       "cycle": 1,
       "bridge": "bridge_b",
       "valve": 2,
-      "electrical_deg": 155.0,
-      "time_s": 0.023842592592592592
+      "electrical_deg": 107.47904013240054,
+      "time_s": 0.021642548154277803
     },
     {
       "cycle": 1,
       "bridge": "bridge_a",
       "valve": 3,
-      "electrical_deg": 185.0,
-      "time_s": 0.02523148148148148
+      "electrical_deg": 137.47904013240054,
+      "time_s": 0.02303143704316669
     },
     {
       "cycle": 1,
       "bridge": "bridge_b",
       "valve": 3,
-      "electrical_deg": 215.0,
-      "time_s": 0.02662037037037037
+      "electrical_deg": 167.47904013240054,
+      "time_s": 0.024420325932055578
     },
     {
       "cycle": 1,
       "bridge": "bridge_a",
       "valve": 4,
-      "electrical_deg": 245.0,
-      "time_s": 0.028009259259259258
+      "electrical_deg": 197.47904013240054,
+      "time_s": 0.02580921482094447
     },
     {
       "cycle": 1,
       "bridge": "bridge_b",
       "valve": 4,
-      "electrical_deg": 275.0,
-      "time_s": 0.029398148148148145
+      "electrical_deg": 227.47904013240054,
+      "time_s": 0.027198103709833357
     },
     {
       "cycle": 1,
       "bridge": "bridge_a",
       "valve": 5,
-      "electrical_deg": 305.0,
-      "time_s": 0.03078703703703704
+      "electrical_deg": 257.47904013240054,
+      "time_s": 0.028586992598722247
     },
     {
       "cycle": 1,
       "bridge": "bridge_b",
       "valve": 5,
-      "electrical_deg": 335.0,
-      "time_s": 0.03217592592592593
+      "electrical_deg": 287.47904013240054,
+      "time_s": 0.02997588148761114
+    },
+    {
+      "cycle": 1,
+      "bridge": "bridge_a",
+      "valve": 6,
+      "electrical_deg": 317.47904013240054,
+      "time_s": 0.031364770376500026
+    },
+    {
+      "cycle": 1,
+      "bridge": "bridge_b",
+      "valve": 6,
+      "electrical_deg": 347.47904013240054,
+      "time_s": 0.03275365926538891
     }
   ]
 }

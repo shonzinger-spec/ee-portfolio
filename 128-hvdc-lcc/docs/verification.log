@@ -1,24 +1,88 @@
-# Prompt 128 verification evidence
+# Verification record
 
-All runs used Python 3.13 and NumPy. Values below come from the committed synthetic scenarios.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-## Automated checks
+$ python3 -m pytest -q -p no:cacheprovider
+.............                                                            [100%]
+13 passed
+exit 0
 
-`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v`: **5 tests passed**. The checks cover balanced and skewed sequence components, 12-pulse event interleaving, 20° power recovery, and an explicit 30° saturation/power-loss case.
+$ bash tests/negative_gate.sh
+CAUGHT bridge voltage 2% too high
+CAUGHT commutation drop ignored
+CAUGHT line resistance ignored
+CAUGHT inductance halved
+CAUGHT disturbance does not lower the voltage
+CAUGHT disturbance also hits the far end
+CAUGHT sequences swapped
+CAUGHT receiving end never takes over
+CAUGHT no margin between the two controllers
+CAUGHT rectifier turns the wrong way
+CAUGHT current limit ignored
+CAUGHT order not lowered when the voltage collapses
+CAUGHT integral keeps growing at the limit
+CAUGHT angle not limited
+CAUGHT disturbance never ends
+CAUGHT start not settled
+CAUGHT impossible power accepted
+CAUGHT ripple counted for one bridge
+CAUGHT received power is the sent power
+CAUGHT firing times wrong
+CAUGHT missing setting accepted
+PASS: 21/21 mutants caught
+exit 0
 
-`PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh`: **passed**. In a disposable copy, the proportional firing-angle response sign was inverted. The recovery test rejected the mutant (steady-state error grew to about 20.28%). The source tree was not modified by the gate.
+$ python3 -m hvdc_lcc --scenario examples/phase_imbalance.json --output output/moderate
+{
+  "scenario": "500 kV AC bus angle imbalance, 20 degrees",
+  "target_power_mw": 1800.0,
+  "disturbance_deg": 20.0,
+  "disturbance_start_s": 1.0,
+  "disturbance_end_s": 2.5,
+  "usable_voltage_during_pct": 95.9795080523939,
+  "max_negative_sequence_pct": 18.479253090409525,
+  "power_before_mw": 1800.0000000000002,
+  "power_during_mw": 1800.0000002432478,
+  "power_lowest_mw": 1589.556482137797,
+  "power_at_end_mw": 1800.0000000000578,
+  "received_during_mw": 1770.8519501858539,
+  "settling_after_start_s": 0.17400000000000002,
+  "settling_after_end_s": 0.139,
+  "receiving_end_controls_current": false,
+  "min_dc_current_ka": 3.370335834700113,
+  "max_dc_current_ka": 4.444649039287223,
+  "alpha_min_deg": 5.061574087038717,
+  "gamma_max_deg": 21.20375395601928,
+  "ripple_voltage_during_kv": 95.80966118517878,
+  "ripple_current_during_ka": 0.2541430195596817,
+  "firing_events_per_cycle": 12
+}
+exit 0
 
-## End-to-end outputs
+$ python3 -m hvdc_lcc --scenario examples/strong_imbalance.json --output output/severe
+{
+  "scenario": "500 kV AC bus angle imbalance, 30 degrees",
+  "target_power_mw": 1800.0,
+  "disturbance_deg": 30.0,
+  "disturbance_start_s": 1.0,
+  "disturbance_end_s": 2.5,
+  "usable_voltage_during_pct": 91.0683602522959,
+  "max_negative_sequence_pct": 26.79491924311226,
+  "power_before_mw": 1800.0000000000002,
+  "power_during_mw": 1619.9999999999948,
+  "power_lowest_mw": 1386.9624309372339,
+  "power_at_end_mw": 1800.0000000000632,
+  "received_during_mw": 1593.9292703284386,
+  "settling_after_start_s": 0.114,
+  "settling_after_end_s": 0.149,
+  "receiving_end_controls_current": true,
+  "min_dc_current_ka": 3.047891226476097,
+  "max_dc_current_ka": 4.619619377017255,
+  "alpha_min_deg": 5.0,
+  "gamma_max_deg": 27.366520954509287,
+  "ripple_voltage_during_kv": 131.81545726204922,
+  "ripple_current_during_ka": 0.3496513599862268,
+  "firing_events_per_cycle": 12
+}
+exit 0
 
-Both CLI runs generated summary JSON, 4,001-row CSV traces, and XML-valid SVG files. The 24-event schedule contains two cycles with twelve interleaved events per cycle.
-
-| Synthetic case | Pre-step mean | Post-step mean | Post-step error | Maximum V2/V1 | Outcome |
-| --- | ---: | ---: | ---: | ---: | --- |
-| 20° phase-angle skew | 1,802.78 MW | 1,788.93 MW | -0.615% | 18.48% | Tracks near 1,800 MW; alpha remains within 5°–80° bounds |
-| 30° phase-angle skew | 1,802.78 MW | 0 MW | -100% | 26.79% | Alpha saturates at 5° minimum and current collapses |
-
-The second case is a deliberate operating-limit result. This controller/configuration does not maintain transfer at that severity; the failure is reported rather than hidden.
-
-## Scope
-
-These numbers belong only to a positive-sequence average-value synthetic model with idealized line current dynamics. It omits detailed six-pulse valve commutation, transformer leakage and phase-shift dynamics, harmonics, AC grid strength/frequency dynamics, DC faults, controls/protection coordination, and field hardware. The result is not evidence of real HVDC stability or an approved control design. Independent Opus review is still pending.

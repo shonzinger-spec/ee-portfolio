@@ -2,22 +2,40 @@
   "scenario": "synthetic flexible-mode actuator",
   "controller_family": "K (s+z) / (s (s+p))",
   "controller": {
-    "gain": 22.82609879233421,
-    "zero_rad_s": 50.11869730908525,
-    "pole_rad_s": 1584.8659997269597
+    "gain": 0.002934833270324595,
+    "zero_rad_s": 7750.249064066568,
+    "pole_rad_s": 7.474712885437976
   },
-  "uncertainty_cases": 13,
-  "finite_grid_weighted_hinf_proxy": 4.050539944494818,
-  "worst_phase_margin_deg": 90.57916298167007,
-  "worst_gain_margin_db": 7.333629613590532,
-  "worst_sensitivity_peak": 1.7414906552291303,
-  "robust_crossover_min_rad_s": 0.6500001196391967,
-  "robust_crossover_max_rad_s": 0.7948951119323899,
+  "uncertainty_cases": 33,
   "constraints_met": true,
+  "missed_requirements": [],
+  "weights_met": true,
+  "worst_over_corner_plants": {
+    "phase_margin_deg": 66.44837541488336,
+    "gain_margin_db": 13.972995676675408,
+    "sensitivity_peak": 1.4541145351870768,
+    "crossover_min_rad_s": 2.6035275056024463,
+    "crossover_max_rad_s": 3.132220696546057,
+    "weighted_norm": 0.9999991670431371
+  },
+  "random_plants": {
+    "plants": 500,
+    "unstable": 0,
+    "missed": [],
+    "phase_margin_deg": 66.58069442787345,
+    "gain_margin_db": 14.84612260225035,
+    "sensitivity_peak": 1.401332989160403,
+    "crossover_min_rad_s": 2.611332319852613,
+    "crossover_max_rad_s": 3.13013264949888,
+    "weighted_norm": 0.999999063912421
+  },
+  "parameters_at_search_limit": [],
   "optimizer_success": true,
   "optimizer_message": "Optimization terminated successfully.",
-  "claim_boundary": "Sampled frequency grid and finite parameter cases only; not formal H-infinity synthesis or robust-stability proof.",
-  "nominal_step_final_value": 0.9999776846058545,
-  "nominal_step_peak_value": 0.9999776846058545,
-  "nominal_step_2pct_settling_time_s": 5.4777388694347176
+  "nominal_step_final_value": 0.9998774742035843,
+  "nominal_step_peak_value": 1.0262313458605772,
+  "nominal_step_2pct_settling_time_s": 1.1043749999999999,
+  "slowest_2pct_settling_time_s": 1.2225,
+  "highest_step_peak_value": 1.045964169869674,
+  "claim_boundary": "Sampled frequencies and sampled plants only; not formal H-infinity synthesis or a robust-stability proof."
 }

@@ -1,11 +1,125 @@
 # Verification record
 
-Environment: Python 3.13.2, NumPy 2.2.6. The example and all reported metrics use generated data.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` — 7/7 pass; exit code 0.
-- `$ PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh` — pass; replacing the oblique past-data projection with an unrelated subspace causes the 16-step Markov-parameter test to fail; exit code 0.
-- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m n4sid --scenario examples/mimo_process.json --output output/demo` — exit code 0; 3,000 synthetic samples, 2 inputs, 2 outputs, selected order 2, in-sample output RMSE 0.005736, estimated spectral radius 0.86208.
-- Synthetic reference comparison: relative RMSE of the first 16 Markov parameters is 0.001191 (0.1191%). This uses the known synthetic plant and is not real-plant validation.
-- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m n4sid --csv output/demo/input_output_log.csv --inputs u1,u2 --outputs y1,y2 --order 2 --block-rows 12 --sample-time .01 --output output/from_csv` — exit code 0; reproduces the same fit from the generated CSV log.
-- JSON, CSV row counts, and the 2x2 matrix dimensions were checked for both CLI outputs.
-- Workflow preflight: this working directory has no Git repository and local GitHub CLI authentication is invalid; no commit, push, or PR was attempted.
+$ python3 -m pytest -q -p no:cacheprovider
+.............                                                            [100%]
+13 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT input level not removed
+CAUGHT output level not removed
+CAUGHT future inputs not separated
+CAUGHT past outputs left out
+CAUGHT states one sample late
+CAUGHT B not scaled back
+CAUGHT C not scaled back
+CAUGHT D not scaled back
+CAUGHT Q and R swapped
+CAUGHT S turned around
+CAUGHT flat channel accepted
+CAUGHT weak excitation accepted
+CAUGHT order too high accepted
+CAUGHT order hint off by one
+CAUGHT prediction looks at all outputs
+CAUGHT prediction without the level
+CAUGHT start of the test not fitted
+CAUGHT tested on what it learned
+CAUGHT fit percentage without the average
+CAUGHT simulation ignores noise in the state
+CAUGHT CSV columns mixed up
+PASS: 21/21 mutants caught
+exit 0
+
+$ python3 -m n4sid --scenario examples/mimo_process.json --output output/demo
+{
+  "scenario": "synthetic stable two-input two-output plant",
+  "source": "deterministic synthetic plant",
+  "samples": 3000,
+  "input_channels": 2,
+  "output_channels": 2,
+  "order": 2,
+  "block_rows": 12,
+  "suggested_order": 2,
+  "singular_values_first_12": [
+    119.73911218030793,
+    45.11677965238835,
+    0.16647514869734117,
+    0.1533491320133718,
+    0.14928027138887304,
+    0.14699304551957323,
+    0.13773634754816075,
+    0.13221658689228374,
+    0.1261936077126833,
+    0.11875278107839582,
+    0.11447858771944304,
+    0.10477616217654548
+  ],
+  "identified_spectral_radius": 0.8618611630458376,
+  "learned_samples": 2100,
+  "test_samples": 876,
+  "test_fit_percent_by_output": [
+    98.82788900929256,
+    97.95854051641703
+  ],
+  "test_rmse_by_output": [
+    0.007062623016418757,
+    0.006498550153919731
+  ],
+  "one_step_rmse_by_output": [
+    0.0057113014425374175,
+    0.005676049923355579
+  ],
+  "warnings": [],
+  "synthetic_reference_markov_relative_rmse": {
+    "horizon": 16,
+    "relative_rmse": 0.00132049976330352
+  },
+  "reference_is_synthetic_only": true
+}
+exit 0
+
+$ python3 -m n4sid --csv output/demo/input_output_log.csv --inputs u1,u2 --outputs y1,y2 --output output/from_csv
+{
+  "scenario": "input_output_log.csv",
+  "source": "user-supplied CSV log",
+  "samples": 3000,
+  "input_channels": 2,
+  "output_channels": 2,
+  "order": 2,
+  "block_rows": 12,
+  "suggested_order": 2,
+  "singular_values_first_12": [
+    119.73911218030793,
+    45.11677965238835,
+    0.16647514869734117,
+    0.1533491320133718,
+    0.14928027138887304,
+    0.14699304551957323,
+    0.13773634754816075,
+    0.13221658689228374,
+    0.1261936077126833,
+    0.11875278107839582,
+    0.11447858771944304,
+    0.10477616217654548
+  ],
+  "identified_spectral_radius": 0.8618611630458376,
+  "learned_samples": 2100,
+  "test_samples": 876,
+  "test_fit_percent_by_output": [
+    98.82788900929256,
+    97.95854051641703
+  ],
+  "test_rmse_by_output": [
+    0.007062623016418757,
+    0.006498550153919731
+  ],
+  "one_step_rmse_by_output": [
+    0.0057113014425374175,
+    0.005676049923355579
+  ],
+  "warnings": []
+}
+exit 0
+

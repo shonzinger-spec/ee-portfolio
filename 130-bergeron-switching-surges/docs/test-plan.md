@@ -1,10 +1,12 @@
 # Verification checklist
 
-- Open, matched, and near-short termination reflection coefficients match analytic values.
-- The remote open end remains at zero before one-way travel time and receives twice the incident wave at first arrival.
-- Closing phase angle changes the phase-A first-arrival amplitude as predicted by the source sinusoid.
-- Line travel delay and breaker close instant reject misaligned time steps.
-- The CLI creates summary JSON, a readable CSV, and a valid SVG waveform plot for 0°, 30°, and 90° cases.
-- In a disposable source copy, replacing delayed propagation with instantaneous propagation makes the arrival-time test fail.
+- Reflection coefficients match analytic values.
+- Far-end voltage and current match the sum of all echoes for open, matched and other loads, at several closing angles.
+- A long run matches the exact AC solution in size and phase.
+- Source current obeys Ohm's law before and after the insertion resistor is bypassed, and nothing arrives early.
+- Peaks, first arrival and per-unit values are calculated independently.
+- The closing study gives the expected ranges for all three ways of closing.
+- Uneven time steps, too short records and missing values are refused.
+- Twenty rules are broken one at a time; a test must fail for each.
 
-Checks cover this lossless uncoupled model only; they do not validate EMTP accuracy against a real line.
+Checks cover this lossless uncoupled model only; they do not validate accuracy against a real line.
