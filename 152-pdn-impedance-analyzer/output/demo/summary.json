@@ -1,65 +1,119 @@
 {
-  "model": "lumped_parallel_series_RLC_screening_model",
-  "claim_boundary": "Synthetic or user-specified lumped values only; not geometry extraction, a distributed plane solver, or sign-off PI/EMI analysis.",
-  "frequency_range_hz": [
-    1000.0,
-    1000000000.0
-  ],
+  "name": "synthetic eight-layer board",
+  "claim_boundary": "User-specified lumped values only; not geometry extraction, a distributed plane solver, or sign-off PI/EMI analysis.",
   "sample_count": 1201,
-  "peak_candidates": [
+  "peaks": [
     {
-      "frequency_hz": 208929613.0854041,
-      "impedance_ohm": 0.9446959092019516,
-      "prominence_db": 2.4687982159697737,
+      "frequency_hz": 265795.55614566756,
+      "impedance_ohm": 0.039559557925579567,
+      "prominence_db": 16.841623076643163,
+      "inductive_side": "regulator",
+      "capacitive_side": "bulk_22uF",
+      "over_target": false
+    },
+    {
+      "frequency_hz": 2489731.015730001,
+      "impedance_ohm": 0.025105932631356246,
+      "prominence_db": 3.113077386425159,
+      "inductive_side": "bulk_22uF",
+      "capacitive_side": "mid_1uF",
+      "over_target": false
+    },
+    {
+      "frequency_hz": 13231627.265656192,
+      "impedance_ohm": 0.037628273753515545,
+      "prominence_db": 15.9258816986755,
+      "inductive_side": "mid_1uF",
+      "capacitive_side": "hf_100nF",
+      "over_target": false
+    },
+    {
+      "frequency_hz": 65356767.10297856,
+      "impedance_ohm": 0.058218887893610516,
+      "prominence_db": 10.905769192063369,
+      "inductive_side": "hf_100nF",
+      "capacitive_side": "hf_10nF",
+      "over_target": true
+    },
+    {
+      "frequency_hz": 208964608.76334247,
+      "impedance_ohm": 0.9440464747602729,
+      "prominence_db": 49.95304248667157,
+      "inductive_side": "hf_100nF",
+      "capacitive_side": "plane",
       "over_target": true
     }
   ],
-  "global_sampled_maximum": {
-    "frequency_hz": 1000.0,
-    "impedance_ohm": 6.516534320159694
-  },
-  "sampled_target_exceedance_fraction": 0.488759367194005,
-  "capacitors": [
+  "target_impedance_ohm": 0.05,
+  "bands_over_target": [
     {
-      "name": "bulk_22uF",
-      "capacitance_f": 2.2e-05,
-      "esr_ohm": 0.018,
-      "esl_h": 9e-10,
-      "mount_loop_h": 3.5e-10,
-      "count": 1,
-      "layer": "L1-L8 local"
+      "from_hz": 60775828.821838945,
+      "to_hz": 68889696.21863458,
+      "worst_ohm": 0.058218887893610516,
+      "worst_at_hz": 65356767.10297856
     },
     {
-      "name": "mid_1uF",
-      "capacitance_f": 1e-06,
-      "esr_ohm": 0.012,
-      "esl_h": 4.5e-10,
-      "mount_loop_h": 2.5e-10,
-      "count": 2,
-      "layer": "L1-L8 local"
+      "from_hz": 133143826.77712427,
+      "to_hz": 233090180.71460357,
+      "worst_ohm": 0.9440464747602729,
+      "worst_at_hz": 208964608.76334247
     },
     {
-      "name": "hf_100nF",
-      "capacitance_f": 1e-07,
-      "esr_ohm": 0.025,
-      "esl_h": 3e-10,
-      "mount_loop_h": 1.8e-10,
-      "count": 4,
-      "layer": "L1-L8 local"
-    },
-    {
-      "name": "hf_10nF",
-      "capacitance_f": 1e-08,
-      "esr_ohm": 0.04,
-      "esl_h": 2.5e-10,
-      "mount_loop_h": 1.5e-10,
-      "count": 2,
-      "layer": "L1-L8 local"
+      "from_hz": 318360655.0304494,
+      "to_hz": 1000000000.0,
+      "worst_ohm": 0.2417073564409501,
+      "worst_at_hz": 1000000000.0
     }
   ],
-  "plane": {
-    "esr_ohm": 0.002,
-    "loop_inductance_h": 1.2e-10,
-    "interplane_capacitance_f": 3.3e-09
+  "target_met": false,
+  "network": {
+    "capacitors": [
+      {
+        "name": "bulk_22uF",
+        "capacitance_f": 2.2e-05,
+        "esr_ohm": 0.018,
+        "esl_h": 9e-10,
+        "mount_loop_h": 3.5e-10,
+        "count": 1,
+        "layer": "L1-L8 local"
+      },
+      {
+        "name": "mid_1uF",
+        "capacitance_f": 1e-06,
+        "esr_ohm": 0.012,
+        "esl_h": 4.5e-10,
+        "mount_loop_h": 2.5e-10,
+        "count": 2,
+        "layer": "L1-L8 local"
+      },
+      {
+        "name": "hf_100nF",
+        "capacitance_f": 1e-07,
+        "esr_ohm": 0.025,
+        "esl_h": 3e-10,
+        "mount_loop_h": 1.8e-10,
+        "count": 4,
+        "layer": "L1-L8 local"
+      },
+      {
+        "name": "hf_10nF",
+        "capacitance_f": 1e-08,
+        "esr_ohm": 0.04,
+        "esl_h": 2.5e-10,
+        "mount_loop_h": 1.5e-10,
+        "count": 2,
+        "layer": "L1-L8 local"
+      }
+    ],
+    "plane_esr_ohm": 0.002,
+    "plane_loop_h": 1.2e-10,
+    "plane_capacitance_f": 3.3e-09,
+    "regulator_ohm": 0.003,
+    "regulator_h": 1.5e-08,
+    "f_min_hz": 1000.0,
+    "f_max_hz": 1000000000.0,
+    "points_per_decade": 200,
+    "target_impedance_ohm": 0.05,
+    "peak_prominence_db": 1.0
   }
 }

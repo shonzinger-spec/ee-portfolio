@@ -1,4 +1,4 @@
-"""Run the scheduled-vs-fixed normalized pump controller simulation."""
+"""Compare the scheduled pump controller with controllers that keep one set of gains."""
 
 from __future__ import annotations
 
@@ -6,72 +6,74 @@ import argparse
 import csv
 import json
 from pathlib import Path
-import xml.etree.ElementTree as ET
 
-import numpy as np
+import matplotlib
 
-from .model import (build_schedule,interpolate_schedule,load_scenario,simulate)
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
-
-def main()->None:
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scenario",required=True)
-    parser.add_argument("--output",default="output/demo")
-    args=parser.parse_args()
-    name,cfg,segments,disturbances=load_scenario(args.scenario)
-    scheduled=simulate(cfg,segments,disturbances)
-    mid=float(np.mean([cfg.reference_min,cfg.reference_max]))
-    fixed_gains=interpolate_schedule(build_schedule(cfg),mid)[:3]
-    fixed=simulate(cfg,segments,disturbances,fixed_gains=fixed_gains)
-    out=Path(args.output);out.mkdir(parents=True,exist_ok=True)
-    columns=["time_s","reference_norm","flow_norm","actuator_norm","command_norm",
-             "disturbance_norm","kp","ki","kd","unsaturated_command_norm"]
-    with (out/"scheduled_trace.csv").open("w",newline="") as f:
-        w=csv.writer(f);w.writerow(columns);w.writerows(scheduled["trace"])
-    with (out/"fixed_trace.csv").open("w",newline="") as f:
-        w=csv.writer(f);w.writerow(columns);w.writerows(fixed["trace"])
-    sch=scheduled["schedule"]
-    with (out/"gain_schedule.csv").open("w",newline="") as f:
-        w=csv.writer(f);w.writerow(["reference_norm","feedforward_norm","kp","ki","kd"])
-        w.writerows(zip(sch.reference,sch.feedforward,sch.kp,sch.ki,sch.kd))
-    summary={"scenario":name,"units":"all variables normalized; no physical pump units",
-             "scheduled_pid_metrics":scheduled["metrics"],"fixed_midrange_pid_metrics":fixed["metrics"],
-             "scheduled_reference_points":int(len(sch.reference)),
-             "schedule_gain_ranges":{"kp":[float(sch.kp.min()),float(sch.kp.max())],
-                                      "ki":[float(sch.ki.min()),float(sch.ki.max())],
-                                      "kd":[float(sch.kd.min()),float(sch.kd.max())]},
-             "claim_boundary":"Synthetic reduced-order plant and normalized values only; no hardware, safety, or industrial performance validation."}
-    (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
-    _write_svg(out/"overview.svg",scheduled["trace"],fixed["trace"],name)
-    ET.parse(out/"overview.svg")
-    print(json.dumps(summary,indent=2))
+from .model import TRACE, command_jitter, load_scenario, simulate, tune
 
 
-def _write_svg(path:Path,scheduled:np.ndarray,fixed:np.ndarray,title:str)->None:
-    width,height,left,right,top,bottom=980,600,75,25,55,45
-    t=scheduled[:,0];tmax=float(t[-1]); panels=[(top,top+220),(top+300,height-bottom)]
-    parts=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}">',
-           '<rect width="100%" height="100%" fill="#111827"/>',
-           f'<text x="{left}" y="30" fill="#f9fafb" font-family="sans-serif" font-size="18">{title}</text>']
-    def poly(values,color,panel,ylo,yhi):
-        pts=[]
-        for ti,vi in zip(t,values):
-            x=left+(width-left-right)*ti/tmax
-            y=panel[1]-(vi-ylo)/(yhi-ylo)*(panel[1]-panel[0])
-            pts.append(f"{x:.2f},{y:.2f}")
-        return f'<polyline points="{" ".join(pts)}" fill="none" stroke="{color}" stroke-width="1.8"/>'
-    parts.extend([f'<text x="{left}" y="{panels[0][0]-8}" fill="#cbd5e1" font-family="sans-serif">Reference and normalized flow</text>',
-                  poly(scheduled[:,1],"#fbbf24",panels[0],0,1.4),
-                  poly(scheduled[:,2],"#34d399",panels[0],0,1.4),
-                  poly(fixed[:,2],"#60a5fa",panels[0],0,1.4),
-                  f'<text x="{left+8}" y="{panels[0][0]+15}" fill="#fbbf24" font-family="sans-serif">reference</text>',
-                  f'<text x="{left+120}" y="{panels[0][0]+15}" fill="#34d399" font-family="sans-serif">gain-scheduled flow</text>',
-                  f'<text x="{left+320}" y="{panels[0][0]+15}" fill="#60a5fa" font-family="sans-serif">fixed PID flow</text>',
-                  f'<text x="{left}" y="{panels[1][0]-8}" fill="#cbd5e1" font-family="sans-serif">Actuator command (normalized)</text>',
-                  poly(scheduled[:,4],"#f472b6",panels[1],0,1),
-                  poly(fixed[:,4],"#60a5fa",panels[1],0,1),
-                  f'<text x="{left}" y="{height-12}" fill="#cbd5e1" font-family="sans-serif">Time (s)</text>','</svg>'])
-    path.write_text("\n".join(parts)+"\n")
+def plot(path: Path, title: str, runs: dict) -> None:
+    fig, axs = plt.subplots(2, 1, figsize=(10, 6.5), sharex=True)
+    for (name, run), color in zip(runs.items(), ("C0", "0.45", "C2", "C1")):
+        trace = run["trace"]
+        style = {"color": color, "lw": 2 if name == "scheduled" else 1, "zorder": 3 if name == "scheduled" else 2}
+        axs[0].plot(trace[:, 0], trace[:, 2], label=name.replace("_", " "), **style)
+        axs[1].plot(trace[:, 0], trace[:, 2] - trace[:, 1], **style)
+    axs[0].plot(trace[:, 0], trace[:, 1], "k--", lw=1, label="requested")
+    axs[0].set(ylabel="Flow", title=title)
+    axs[1].axhspan(-.02, .02, color="0.85", zorder=0)
+    axs[1].set(ylabel="Flow minus request", xlabel="Time (s)", ylim=(-.15, .15))
+    axs[0].legend(fontsize=8, ncol=2)
+    for ax in axs:
+        ax.grid(alpha=.3)
+    fig.tight_layout()
+    fig.savefig(path, dpi=140)
+    plt.close(fig)
 
 
-if __name__=="__main__":main()
+def write_csv(path: Path, header, rows) -> None:
+    with path.open("w", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(header)
+        writer.writerows(rows)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scenario", required=True)
+    parser.add_argument("--output", default="output/demo")
+    args = parser.parse_args()
+    try:
+        name, cfg, segments, disturbances = load_scenario(args.scenario)
+        places = {"fixed_mid_flow": (cfg.reference_min + cfg.reference_max) / 2, "fixed_low_flow": cfg.reference_min, "fixed_high_flow": cfg.reference_max}
+        gains = {"scheduled": None, **{key: tune(flow, cfg) for key, flow in places.items()}}
+        runs = {key: simulate(cfg, segments, disturbances, g) for key, g in gains.items()}
+        jitter = {key: command_jitter(cfg, segments, g) for key, g in gains.items()}
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        parser.error(str(error))
+    out = Path(args.output)
+    out.mkdir(parents=True, exist_ok=True)
+    write_csv(out / "scheduled_trace.csv", TRACE, runs["scheduled"]["trace"])
+    write_csv(out / "fixed_trace.csv", TRACE, runs["fixed_mid_flow"]["trace"])
+    s = runs["scheduled"]["schedule"]
+    write_csv(out / "gain_schedule.csv", ["reference", "kp", "ki", "kd"], [[f"{v:.8g}" for v in row] for row in zip(s.reference, s.kp, s.ki, s.kd)])
+    write_csv(out / "steps.csv", ["controller", *runs["scheduled"]["steps"][0]],
+              [[key, *(f"{v:.5g}" if isinstance(v, float) else v for v in step.values())] for key, run in runs.items() for step in run["steps"]])
+    summary = {"scenario": name, "units": "all variables normalized; no physical pump units", "controllers": {}}
+    for key, run in runs.items():
+        times = [step["settling_time_s"] for step in run["steps"]]
+        summary["controllers"][key] = {**run["metrics"], "changes_settled": sum(t is not None for t in times), "changes": len(times),
+                                       "slowest_settling_time_s": None if None in times else max(times),
+                                       "largest_overshoot": max(step["overshoot"] for step in run["steps"]),
+                                       "command_noise_per_sensor_noise_at_low_flow": jitter[key]}
+    summary["claim_boundary"] = "Synthetic reduced-order plant and normalized values only; no hardware, safety, or industrial performance validation."
+    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    plot(out / "overview.png", name, runs)
+    print(json.dumps(summary, indent=2))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,7 +1,21 @@
-# Opus review required — Prompt 152
+# Review record
 
-Please independently review the PDN lumped model and its claims before treating this as complete engineering work.
+Status: **reviewed and corrected, 2 January 2027.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Check the series RLC sign convention, parallel admittance combination, equivalent treatment of identical capacitor populations, plane branch assumptions, peak prominence detection, and limits around 1 GHz. Confirm that documentation and plot labels do not imply field-solver accuracy or measured hardware validation. Re-run the tests and example if feasible.
+## Findings
 
-Status: implemented and locally verified by Codex; **pending independent Opus review**. No Opus approval is claimed.
+The impedance calculation was correct. Problems corrected:
+
+- **Most peaks were overlooked.** A peak was compared only with the next frequency step, so only extremely sharp ones counted. The example has four, and one was reported. With finer steps none was. A peak at 65 MHz above the target was missed. Peaks are now measured against the valleys beside them, and do not depend on the step.
+- **There was no voltage regulator.** The highest impedance was therefore found at the lowest frequency. A regulator can now be added, and the example has one. It adds a fifth peak, at 0.27 MHz.
+- **Only the built-in example could be run.** Boards are now described in a JSON file.
+- **Two parts with the same name overwrote each other** in the results. This is now refused.
+- The share of frequency steps above the target said little. The exact ranges are now listed, with the worst value in each.
+- Each peak now names the two parts that cause it.
+- Five of ten planted faults passed the tests. The gate now catches twenty.
+
+A duplicate set of outputs was removed.
+
+## Remaining limits
+
+The board and its parts are invented. The model has no geometry: above some 100 MHz, where wavelengths approach the board's size, real boards behave differently. Ceramic capacitors lose capacitance under voltage, and this must be entered by hand. The regulator is a resistor and an inductor; its control loop is not modeled. Results have not been compared with a measurement.

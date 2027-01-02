@@ -30,7 +30,7 @@ Select a figure to open the project, its method and its results. All examples us
 <td width="50%" valign="top"><a href="../90-coplanar-waveguide/"><strong>90 · Coplanar waveguide sizing</strong><br><br><img src="../90-coplanar-waveguide/docs/img/width_gap_sweep.png" alt="Coplanar waveguide sizing" width="440"></a><br><br>How wide should a signal trace be when the ground conductors are close beside it?</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="../156-fdtd-shield-gap/"><strong>156 · Shield gap fields</strong><br><br><img src="../156-fdtd-shield-gap/output/demo/near_field.svg" alt="Shield gap fields" width="440"></a><br><br>How much of an electromagnetic disturbance escapes through a small opening?</td>
+<td width="50%" valign="top"><a href="../156-fdtd-shield-gap/"><strong>156 · Shield gap fields</strong><br><br><img src="../156-fdtd-shield-gap/output/demo/near_field.png" alt="Shield gap fields" width="440"></a><br><br>How much of an electromagnetic disturbance escapes through a small opening?</td>
 <td width="50%" valign="top"><a href="../160-spice-reflection-analyzer/"><strong>160 · Transmission line reflections</strong><br><br><img src="../160-spice-reflection-analyzer/output/analysis/reflection_vswr.svg" alt="Transmission line reflections" width="440"></a><br><br>How much of a signal bounces back from the end of a line?</td>
 </tr>
 <tr>

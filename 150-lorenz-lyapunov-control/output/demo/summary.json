@@ -13,9 +13,75 @@
   "lyapunov_at_control_start": 323.8457020930765,
   "lyapunov_final": 1.0789374864429915e-30,
   "final_state_norm": 1.4689707188660988e-15,
+  "time_to_one_percent_s": 1.7059999999999995,
+  "late_state_norm": 6.142981463222223e-14,
   "maximum_abs_control": 153.1083281607274,
-  "max_analytical_vdot_during_control": -5.754333261029288e-30,
-  "strictly_decreasing_analytical_vdot_samples": 14001,
-  "controlled_lyapunov_nonincreasing_samples": 14000,
-  "claim_boundary": "Continuous-time proof assumes exact unsaturated feedback and exact Lorenz equations; simulation uses fixed-step RK4."
+  "max_vdot_during_control": -5.754333261029288e-30,
+  "rising_lyapunov_samples": 0,
+  "robustness": [
+    {
+      "case": "ideal",
+      "time_to_one_percent_s": 1.7059999999999995,
+      "late_state_norm": 6.142981463222223e-14,
+      "maximum_abs_control": 153.1083281607274,
+      "rising_lyapunov_samples": 0
+    },
+    {
+      "case": "control limited to 50",
+      "time_to_one_percent_s": 1.7270000000000003,
+      "late_state_norm": 6.502689452546191e-14,
+      "maximum_abs_control": 50.0,
+      "rising_lyapunov_samples": 0
+    },
+    {
+      "case": "control limited to 10",
+      "time_to_one_percent_s": 3.8659999999999997,
+      "late_state_norm": 1.9488030862999235e-11,
+      "maximum_abs_control": 10.0,
+      "rising_lyapunov_samples": 906
+    },
+    {
+      "case": "rho 20% higher than assumed",
+      "time_to_one_percent_s": 1.7089999999999996,
+      "late_state_norm": 6.200019974234093e-14,
+      "maximum_abs_control": 167.08751301179694,
+      "rising_lyapunov_samples": 0
+    },
+    {
+      "case": "rho twice as high as assumed",
+      "time_to_one_percent_s": 1.713000000000001,
+      "late_state_norm": 6.265215280211321e-14,
+      "maximum_abs_control": 221.00374808330372,
+      "rising_lyapunov_samples": 0
+    },
+    {
+      "case": "sensor noise 0.1",
+      "time_to_one_percent_s": 1.7059999999999995,
+      "late_state_norm": 0.06327216894566341,
+      "maximum_abs_control": 164.9254312357207,
+      "rising_lyapunov_samples": 5879
+    },
+    {
+      "case": "update every 0.01 s",
+      "time_to_one_percent_s": 1.7059999999999995,
+      "late_state_norm": 6.144407593715401e-14,
+      "maximum_abs_control": 153.05390536723726,
+      "rising_lyapunov_samples": 0
+    },
+    {
+      "case": "update every 0.02 s",
+      "time_to_one_percent_s": 1.7910000000000004,
+      "late_state_norm": 2.620824061225787e-07,
+      "maximum_abs_control": 152.84405394341042,
+      "rising_lyapunov_samples": 1971
+    },
+    {
+      "case": "update every 0.05 s",
+      "time_to_one_percent_s": null,
+      "late_state_norm": 41.49178035019222,
+      "maximum_abs_control": 1030.716454353414,
+      "rising_lyapunov_samples": 4443
+    }
+  ],
+  "claim_boundary": "The proof needs exact, continuous and unlimited feedback and the exact equations. Everything else is simulation."
 }

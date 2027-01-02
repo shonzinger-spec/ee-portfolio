@@ -30,7 +30,7 @@ Select a figure to open the project, its method and its results. All examples us
 <td width="50%" valign="top"><a href="../30-cccv-charger/"><strong>30 · Constant-current and constant-voltage charging</strong><br><br><img src="../30-cccv-charger/results/charge.png" alt="Constant-current and constant-voltage charging" width="440"></a><br><br>Why does battery charging slow down near the voltage limit?</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="../152-pdn-impedance-analyzer/"><strong>152 · Power distribution impedance</strong><br><br><img src="../152-pdn-impedance-analyzer/output/demo/impedance.svg" alt="Power distribution impedance" width="440"></a><br><br>Why can adding more capacitors make a power rail noisier at some frequencies?</td>
+<td width="50%" valign="top"><a href="../152-pdn-impedance-analyzer/"><strong>152 · Power distribution impedance</strong><br><br><img src="../152-pdn-impedance-analyzer/output/demo/impedance.png" alt="Power distribution impedance" width="440"></a><br><br>Why can adding more capacitors make a power rail noisier at some frequencies?</td>
 <td width="50%" valign="top"><a href="../158-thermal-via-optimizer/"><strong>158 · PCB thermal vias</strong><br><br><img src="../158-thermal-via-optimizer/output/demo/optimization.svg" alt="PCB thermal vias" width="440"></a><br><br>Where will another copper via do the most to cool a circuit board?</td>
 </tr>
 <tr>

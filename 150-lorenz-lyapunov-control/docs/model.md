@@ -26,8 +26,19 @@ Then the `xy` terms cancel exactly, yielding
 Vdot = -(sigma + k)x² - y² - beta z² < 0
 ```
 
-for all nonzero states when `sigma`, `beta`, and `k` are positive. The continuous-time, exact-model, unsaturated closed loop therefore has a strict quadratic Lyapunov decrease toward the origin. The simulation integrates with fixed-step RK4; its sampled `Vdot` field evaluates the analytic continuous derivative at each state.
+for all nonzero states when `sigma`, `beta`, and `k` are positive. The continuous-time, exact-model, unsaturated closed loop therefore has a strict quadratic Lyapunov decrease toward the origin. The simulation integrates with fixed-step RK4; its sampled `Vdot` field is `q · dq/dt` with the control that acts at that moment.
+
+## Less than ideal feedback
+
+`robustness.csv` repeats the run from the moment the feedback starts:
+
+- **Limited control:** the computed control is cut off. The cross terms no longer cancel, so `V` may rise for a while.
+- **Updates at intervals:** the control is computed from the state at each interval and then held.
+- **Noise:** independent random errors are added to the three measured states at every time step.
+- **Changed system:** rho changes when the feedback starts, but the controller keeps using 28.
+
+None of these cases is covered by the proof. They are simulations from one starting point.
 
 ## Limits
 
-The controller has an unconstrained scalar input and uses the exact Lorenz equations. The example uses a chaotic parameter set until feedback is enabled. No actuator limit, delay, noise, uncertainty, sensor model, or physical satellite dynamics are represented. The mathematical result applies to this constructed Lorenz system and should not be transferred to a real plant without a separate model and proof.
+The example uses a chaotic parameter set until feedback is enabled. Delays, unmeasured states and physical satellite dynamics are not represented. The mathematical result applies to this constructed Lorenz system and should not be transferred to a real plant without a separate model and proof.

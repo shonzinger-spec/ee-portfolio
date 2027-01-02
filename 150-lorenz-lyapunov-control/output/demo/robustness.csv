@@ -1,0 +1,10 @@
+case,time_to_one_percent_s,late_state_norm,maximum_abs_control,rising_lyapunov_samples
+ideal,1.706,6.143e-14,153.1,0
+control limited to 50,1.727,6.503e-14,50,0
+control limited to 10,3.866,1.949e-11,10,906
+rho 20% higher than assumed,1.709,6.2e-14,167.1,0
+rho twice as high as assumed,1.713,6.265e-14,221,0
+sensor noise 0.1,1.706,0.06327,164.9,5879
+update every 0.01 s,1.706,6.144e-14,153.1,0
+update every 0.02 s,1.791,2.621e-07,152.8,1971
+update every 0.05 s,never,41.49,1031,4443

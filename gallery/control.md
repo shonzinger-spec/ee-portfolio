@@ -23,7 +23,7 @@ Select a figure to open the project, its method and its results. All examples us
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="../144-robust-loop-shaper/"><strong>144 · Robust loop shaping</strong><br><br><img src="../144-robust-loop-shaper/output/design/overview.png" alt="Robust loop shaping" width="440"></a><br><br>Can one controller keep an actuator stable as its resonant frequency changes?</td>
-<td width="50%" valign="top"><a href="../146-gain-scheduled-pid/"><strong>146 · Gain-scheduled pump control</strong><br><br><img src="../146-gain-scheduled-pid/output/demo/overview.svg" alt="Gain-scheduled pump control" width="440"></a><br><br>Why does a pump respond well at one flow rate and poorly at another?</td>
+<td width="50%" valign="top"><a href="../146-gain-scheduled-pid/"><strong>146 · Gain-scheduled pump control</strong><br><br><img src="../146-gain-scheduled-pid/output/demo/overview.png" alt="Gain-scheduled pump control" width="440"></a><br><br>Why does a pump respond well at one flow rate and poorly at another?</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="../148-deadbeat-axis-controller/"><strong>148 · Deadbeat positioning</strong><br><br><img src="../148-deadbeat-axis-controller/output/demo/overview.svg" alt="Deadbeat positioning" width="440"></a><br><br>Can a motorized axis reach a new position in just two controller updates?</td>
