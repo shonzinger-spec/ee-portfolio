@@ -8,13 +8,13 @@
     "damping2": 0.025
   },
   "design": {
-    "target_bandwidth_rad_s": 1.0,
+    "target_bandwidth_rad_s": 4.0,
     "phase_margin_min_deg": 45.0,
     "gain_margin_min_db": 6.0,
     "sensitivity_peak_max": 2.0,
-    "frequency_min_rad_s": 0.05,
-    "frequency_max_rad_s": 1000.0,
-    "frequency_points": 500,
+    "frequency_min_rad_s": 0.02,
+    "frequency_max_rad_s": 2000.0,
+    "frequency_points": 250,
     "max_iterations": 200,
     "random_seed": 144
   }

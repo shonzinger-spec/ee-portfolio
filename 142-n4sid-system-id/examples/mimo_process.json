@@ -4,6 +4,8 @@
   "seed": 142,
   "process_noise_sd": 0.002,
   "measurement_noise_sd": 0.005,
+  "input_level": [3.0, -1.0],
+  "output_level": [20.0, 50.0],
   "identification": {
     "order": 2,
     "block_rows": 12,

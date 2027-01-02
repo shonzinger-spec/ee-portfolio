@@ -1,14 +1,17 @@
-# Opus review required — Prompt 130
+# Review record
 
-**Status: awaiting independent review.** This is an educational lossless traveling-wave model; it is not an EMTP result or insulation coordination study.
+Status: **reviewed and corrected, 2 January 2027.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please inspect:
+## Findings
 
-1. Source and load reflection-coefficient signs and the kV/ohm/current units.
-2. The integer-sample line delay and the first-arrival/round-trip indexing.
-3. The breaker closing phase convention for all three independent phase sources.
-4. Whether open-end voltage doubling and source re-reflections are represented as described.
-5. Whether trace/summary outputs and the isolated delay mutant support the stated evidence.
-6. Whether exclusions make it clear that line losses, coupling, nonlinear arresters, breaker scatter/restrikes, and real insulation limits are not modeled.
+The wave calculation was correct. It matches the sum of all echoes at every moment, and the exact AC solution after a long time. The example waveforms are unchanged. What changed:
 
-Evidence: `docs/verification.log`, `output/`, and `tests/`. No Opus review has yet been recorded.
+- **A recording that ended too early gave a made-up arrival time and 0 kV.** It is now refused.
+- **Peaks could not be judged,** because they were not compared with the normal voltage. They are now also given as multiples of it, for each phase.
+- **The closing angle hardly matters for the highest peak, and this was not said.** With three phases closing together, one of them is always near its crest: the highest peak is 1.86 to 1.87 times normal at every angle. A new study shows this, and two measures that do help: a resistor that is inserted at first, and closing each phase near its own zero.
+- The voltage at the sending end of the line is now calculated too.
+- All ten planted faults passed the tests. The gate now catches twenty.
+
+## Remaining limits
+
+The line has no losses, and its phases do not influence each other. Real lines damp the surge and couple the phases. A line that is switched on again while still charged can give much higher peaks; this is not modeled. Nor are surge arresters, transformers, and the natural scatter of breaker closing times. Peaks here are not design values for insulation.

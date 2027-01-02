@@ -1,11 +1,12 @@
 # Verification checklist
 
-- Balanced three-phase input yields nominal positive sequence and zero negative sequence.
-- Symmetric phase-angle skew decreases positive-sequence magnitude and produces negative sequence.
-- Interleaved bridge schedule contains twelve events per cycle with 30° event spacing.
-- The 20° case stays inside alpha limits and recovers target active power within 2% after the disturbance.
-- The 30° case demonstrates declared operating-limit saturation and power collapse rather than a false recovery claim.
-- CLI outputs parseable JSON, a time series CSV, and an XML-valid SVG plot.
-- A firing-angle sign mutant that raises alpha when power is below target is rejected by the recovery test.
+- Sequence voltages match hand calculations. Average voltage and ripple match the waveform of an ideal bridge.
+- The simulation starts in balance and stays there without a disturbance.
+- A moderate disturbance is ridden through at full power. A strong one hands current control to the receiving end, at the values calculated by hand.
+- Power recovers after the disturbance, and just as fast after a long one.
+- Current limits work, including the lower one at low voltage. Power beyond the link's ability is refused.
+- The line current follows its equation, and smaller time steps change little.
+- Twelve firing events per cycle, evenly spaced.
+- Twenty-one rules are broken one at a time; a test must fail for each.
 
-Passing checks describe only the configured average-value synthetic model.
+These checks concern this average model only.

@@ -1,9 +1,12 @@
 # Verification plan
 
-- Verify the 13-case uncertainty set includes nominal, both frequency/gain extremes, and low/high damping corners.
-- Run the seeded optimizer and require its declared finite-case stability, phase-margin, gain-margin, sensitivity, and crossover constraints to pass.
-- Check closed-loop poles and a nominal step response are finite and stable.
-- Mutate the uncertainty enumerator to return only the nominal plant and require the corner-coverage test to fail.
-- Parse the CLI JSON, robust-case CSV, frequency-response CSV, step-response CSV, and SVG output.
+- Compare plant, controller and poles with their equations, and margins with textbook loops.
+- Raise the gain by exactly the gain margin: the loop must be at the edge of stability.
+- Compare all peaks with a grid of 100,000 frequencies.
+- Check that all 32 corner plants are used, and try the design on random plants.
+- Require the example design to meet every requirement, and an impossible target to be reported.
+- Compare the step response with a separate equation solver.
+- Run the command line and read back its files.
+- Break twenty-one rules one at a time; a test must fail for each.
 
-These checks cover deterministic calculations on an assumed two-mode plant. They do not establish a formal H-infinity bound, robust stability for a continuous uncertainty set, performance on aerospace/HDD hardware, or hardware safety.
+These checks cover an assumed plant with two resonances. They establish no formal bound and no performance on real hardware.

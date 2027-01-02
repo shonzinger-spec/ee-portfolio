@@ -1,12 +1,11 @@
 # Verification plan
 
-- Verify block-Hankel block-row/channel ordering with an explicit 2-channel matrix.
-- Reject out-of-bounds windows, sample-count mismatch, and under-sized records.
-- Identify a deterministic synthetic 2-input/2-output plant under process and observation noise; compare 16 Markov parameters across realizations and bound in-sample output RMSE.
-- Check Q, S, and R dimensions and symmetry; check Q and R positive semidefinite within floating point tolerance.
-- Verify seeded simulations are reproducible.
-- Verify named CSV columns are read in caller-specified order and missing/nonnumeric columns fail.
-- Replace the past-data projection with an unrelated subspace and require the transfer-behavior test to fail.
-- Run both the generated-data CLI and the CSV-ingestion CLI, parse JSON/CSV outputs, and check matrix dimensions.
+- Check the block-Hankel layout and the simulator step by step.
+- Recover the plant's impulse response from clean and noisy data, whatever the working level and the units.
+- Compare the covariances and the implied gain with the best predictor, calculated from the known noise.
+- Refuse constant, identical or too simple inputs, flat outputs, short logs and impossible orders.
+- Check that predictions use only the inputs and the first outputs, and that the test notices a plant that has changed.
+- Run both command lines, and get the same model from the exported CSV log.
+- Break twenty-one rules one at a time; a test must fail for each.
 
-Every numerical result here is synthetic. There is no field measurement, industrial validation, closed-loop safety result, or certified system-identification claim.
+These checks use simulated data. They do not establish accuracy on a real process.
