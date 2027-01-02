@@ -1,13 +1,18 @@
-# Opus review required — Prompt 102
+# Review record
 
-Status: implementation and local automated checks complete; **independent Opus verification is pending**.
+Status: **reviewed and corrected, 2 January 2027.** Reviewed by Claude, which also wrote the corrections. The corrections have not had a separate review.
 
-Please review the source, test results, assumptions, and generated sample outputs. In particular, independently check:
+## Findings
 
-1. The finite-volume stencil, harmonic dielectric face weighting, conductor flux integration, and Maxwell matrix sign convention.
-2. The vacuum-capacitance duality used for L, including reference-conductor/boundary consistency and applicability to this cross-section.
-3. Grounded outer-boundary and grid sensitivity; decide whether domain expansion and finer-grid runs are adequate.
-4. SPICE element topology, K coupling convention, lumped-section limitations, and name handling.
-5. Whether any test or artifact masks an error, and what independent benchmark is needed before engineering use.
+The capacitance calculation was within about 1% for the drawing it was given. Problems corrected:
 
-Do not mark this project verified until findings are recorded here and in `docs/verification.log`. The example geometry and outputs are synthetic; no silicon or signoff accuracy claim is made.
+- **The circuit file left out the wires' resistance.** At this size it is about 143 Ω per mm, and matters more than inductance up to some 50 GHz. Without it, a simulated edge arrives too early and overshoots. The file now includes it.
+- **The circuit file had no far end.** Only the near ends of the wires had pins, so nothing could be connected at the other side. It now has both, and is a chain of ten sections instead of one.
+- **The grounded box around the example was too small.** It changed one wire's capacitance by about 20%. The example box is now three times larger. `sensitivity.csv` shows what a finer grid and a larger box change, and the program warns when it is more than 5%.
+- The boundary between two insulating layers was half a grid cell off.
+- Mistakes in the input file gave confusing errors.
+- All ten planted faults passed the tests. The gate now catches twenty-one. Results are now compared with exact formulas.
+
+## Remaining limits
+
+The grid makes capacitances about 1 to 2% too high, mostly at the wire corners. Resistance is calculated for bulk copper; real wires this narrow have more, and it also depends on temperature. There is no skin effect or loss in the insulation. Nothing was compared with measurements or a commercial tool.

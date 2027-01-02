@@ -1,109 +1,148 @@
 import csv
 import json
 import math
+import subprocess
+import sys
+from itertools import pairwise
 
 import numpy as np
 import pytest
 
-from cncdda.io import load_config,run
-from cncdda.planner import Axis,Machine,plan_path,quantize_steps
+from cncdda.planner import Axis,Machine,fastest_axis_speeds,plan_path,quantize_steps
 
 
-def machine()->Machine:
-    return Machine((Axis("X",1,10,-100,100),Axis("Y",1,8,-100,100),Axis("Z",2,4,-100,100)),
-                   max_feed_units_s=12,max_path_acceleration_units_s2=6)
+def machine(x=10.0,y=8.0,z=4.0,feed=12.0,accel=6.0)->Machine:
+    return Machine((Axis("X",1,x,-100,100),Axis("Y",1,y,-100,100),Axis("Z",2,z,-100,100)),feed,accel)
 
 
-def test_dda_exact_endpoints_counts_directions_and_synchronization():
-    plan=plan_path(machine(),[{"X":0,"Y":0,"Z":0},{"X":7,"Y":3,"Z":-1}],feed_units_s=10)
-    assert len(plan.events)==7
-    assert plan.final_positions_steps=={"X":7,"Y":3,"Z":-2}
-    assert sum("Y" in event.step_axes for event in plan.events)==3
-    assert sum("Z" in event.step_axes for event in plan.events)==2
-    assert all("Z" not in e.directions or e.directions["Z"]==-1 for e in plan.events)
-    assert all(plan.events[i].time_s<plan.events[i+1].time_s for i in range(len(plan.events)-1))
-    assert plan.total_duration_s==pytest.approx(plan.segments[0].duration_s)
+def at(x,y=0,z=0):return {"X":x,"Y":y,"Z":z}
 
 
-def test_dda_line_deviation_is_bounded_by_one_step():
-    plan=plan_path(machine(),[{"X":0,"Y":0,"Z":0},{"X":31,"Y":17,"Z":-4}],10)
-    end=np.array([31,17,-8])
-    for event in plan.events:
-        pos=np.array([event.positions_steps["X"],event.positions_steps["Y"],event.positions_steps["Z"]])
-        progress=event.master_tick/max(abs(end))
-        error=pos-progress*end
-        assert np.max(np.abs(error))<=1.0+1e-12
+def random_plans(count,seed):
+    rng=np.random.default_rng(seed)
+    for _ in range(count):
+        steps=rng.choice((1.0,7.3,80.0),3)
+        m=Machine(tuple(Axis(n,s,v,-60,60) for n,s,v in zip("XYZ",steps,rng.uniform(1,40,3))),rng.uniform(5,60),rng.uniform(5,300))
+        points=[dict(zip("XYZ",rng.uniform(-8,8,3))) for _ in range(rng.integers(2,5))]
+        yield m,points,plan_path(m,points,rng.uniform(1,80),rng.uniform(1,500))
 
 
-def test_axis_speed_caps_and_path_acceleration_are_obeyed():
-    plan=plan_path(machine(),[{"X":0,"Y":0,"Z":0},{"X":10,"Y":8,"Z":-5}],feed_units_s=100)
-    segment=plan.segments[0]
-    assert segment.peak_feed_units_s<=12
-    assert "Z" in segment.axis_speed_limits_active
-    physical=np.array([10,8,-5],float);length=np.linalg.norm(physical)
-    for axis in machine().axes:
-        component=abs(physical["XYZ".index(axis.name)])/length
-        assert segment.peak_feed_units_s*component<=axis.max_speed_units_s+1e-10
-    assert segment.duration_s>0
+def test_every_axis_arrives_with_the_right_number_of_steps():
+    for m,points,plan in random_plans(60,1):
+        place={a.name:quantize_steps(points[0][a.name],a.steps_per_unit) for a in m.axes}
+        for segment,(event_set) in enumerate([[e for e in plan.events if e.segment_index==k] for k in range(len(points)-1)]):
+            for event in event_set:
+                for name in event.step_axes:place[name]+=event.directions[name]
+                assert event.positions_steps==place
+            assert place=={a.name:quantize_steps(points[segment+1][a.name],a.steps_per_unit) for a in m.axes}
+            assert len(event_set)==max(abs(plan.segments[segment].end_steps[n]-plan.segments[segment].start_steps[n]) for n in "XYZ")
+        assert plan.final_positions_steps==place
 
 
-def test_multiple_segments_reach_final_integer_positions_and_skip_zero_move():
-    points=[{"X":0,"Y":0,"Z":0},{"X":0,"Y":0,"Z":0},
-            {"X":4,"Y":-2,"Z":1},{"X":1,"Y":3,"Z":1}]
-    plan=plan_path(machine(),points,feed_units_s=8)
-    assert len(plan.segments)==3
-    assert plan.segments[0].duration_s==0
-    assert plan.final_positions_steps=={"X":1,"Y":3,"Z":2}
-    assert plan.events[-1].positions_steps==plan.final_positions_steps
-    assert plan.segments[1].duration_s+plan.segments[2].duration_s==pytest.approx(plan.total_duration_s)
+def test_steps_stay_within_half_a_step_of_the_line():
+    for m,points,plan in random_plans(60,2):
+        for s in plan.segments:
+            start=np.array([s.start_steps[n] for n in "XYZ"]);move=np.array([s.end_steps[n] for n in "XYZ"])-start
+            events=[e for e in plan.events if e.segment_index==s.index]
+            errors=[abs(np.array([e.positions_steps[n] for n in "XYZ"])-start-move*e.master_tick/len(events)).max() for e in events]
+            assert max(errors)<=0.5+1e-12
+            assert s.largest_line_error_steps==pytest.approx(max(errors),abs=1e-9)
 
 
-@pytest.mark.parametrize("points", [
-    [{"X":0,"Y":0,"Z":0}],
-    [{"X":0,"Y":0},{"X":1,"Y":1}],
-    [{"X":0,"Y":0,"Z":0},{"X":200,"Y":0,"Z":0}],
-    [{"X":0,"Y":0,"Z":0},{"X":math.nan,"Y":1,"Z":0}],
-])
-def test_invalid_paths_rejected(points):
-    with pytest.raises(ValueError):plan_path(machine(),points,feed_units_s=5)
+def test_no_axis_is_ever_too_fast():
+    for m,points,plan in random_plans(60,3):
+        for axis in m.axes:
+            pulses=[(e.time_s,e.directions[axis.name]) for e in plan.events if axis.name in e.step_axes]
+            speeds=[1/(b[0]-a[0])/axis.steps_per_unit for a,b in pairwise(pulses) if a[1]==b[1]]
+            assert max(speeds,default=0)<=axis.max_speed_units_s*(1+1e-9)
+            assert fastest_axis_speeds(plan,m)[axis.name]==pytest.approx(max(speeds,default=0))
 
 
-def test_invalid_machine_and_limits_rejected():
+def test_uneven_pulses_lower_the_feed():
+    m=Machine((Axis("X",100,1000,-500,500),Axis("Y",100,10,-500,500)),1000,1000)
+    plan=plan_path(m,[{"X":0,"Y":0},{"X":60,"Y":40}],1000)
+    assert fastest_axis_speeds(plan,m)["Y"]==pytest.approx(10)
+    assert plan.segments[0].axis_speed_limits_active==("X","Y") or plan.segments[0].axis_speed_limits_active==("Y",)
+    even=plan_path(m,[{"X":0,"Y":0},{"X":80,"Y":40}],1000)
+    assert even.segments[0].peak_feed_units_s*40/math.hypot(80,40)==pytest.approx(10)
+
+
+def position_on_path(t,length,feed,accel):
+    """Distance travelled, by adding up speed in small steps."""
+    times=np.linspace(0,t,20001);ramp=min(feed/accel,math.sqrt(length/accel))
+    total=length/(accel*ramp)+ramp
+    speed=np.minimum(np.minimum(accel*times,accel*(total-times)),accel*ramp)
+    return np.trapezoid(speed,times)
+
+
+@pytest.mark.parametrize("length,feed",[(40,9.0),(5,9.0),(1,0.5)])
+def test_pulse_times_follow_the_speed_profile(length,feed):
+    m=Machine((Axis("X",10,100,-500,500),),50,6)
+    plan=plan_path(m,[{"X":0},{"X":length}],feed)
+    for event in plan.events[::max(1,len(plan.events)//12)]:
+        assert position_on_path(event.time_s,length,feed,6)==pytest.approx(event.master_tick/10,abs=1e-3)
+    peak=min(feed,math.sqrt(length*6))
+    assert plan.segments[0].peak_feed_units_s==pytest.approx(peak)
+    assert plan.total_duration_s==pytest.approx(length/peak+peak/6)
+    assert plan.events[-1].time_s==pytest.approx(plan.total_duration_s)
+
+
+def test_machine_limits_always_win():
+    m=machine(100,100,100)
+    fast=plan_path(m,[at(0),at(50)],1000,5000)
+    assert fast.acceleration_units_s2==6
+    assert fast.total_duration_s==pytest.approx(50/12+12/6)
+    assert plan_path(m,[at(0),at(50)],1000).total_duration_s==fast.total_duration_s
+    gentle=plan_path(m,[at(0),at(50)],1000,3)
+    assert gentle.acceleration_units_s2==3
+    assert gentle.total_duration_s==pytest.approx(50/12+12/3)
+
+
+def test_segments_follow_each_other_and_rest_between():
+    plan=plan_path(machine(),[at(0),at(0),at(4,-2,1),at(1,3,1)],8)
+    assert [s.duration_s>0 for s in plan.segments]==[False,True,True]
+    first=[e.time_s for e in plan.events if e.segment_index==1];second=[e.time_s for e in plan.events if e.segment_index==2]
+    assert first[-1]==pytest.approx(plan.segments[1].duration_s)
+    assert second[-1]-first[-1]==pytest.approx(plan.segments[2].duration_s)
+    assert all(a.time_s<b.time_s for a,b in pairwise(plan.events))
+
+
+def test_rounding_to_steps():
+    assert [quantize_steps(v,1) for v in (0.5,-0.5,1.49,-2.5)]==[1,-1,1,-3]
+    tight=Machine((Axis("X",1,5,0.2,2),),5,4)
+    with pytest.raises(ValueError,match="quantized waypoint"):
+        plan_path(tight,[{"X":0.2},{"X":1.0}],2)
+    with pytest.raises(ValueError,match="waypoint violates X"):
+        plan_path(tight,[{"X":1.0},{"X":2.3}],2)
+
+
+@pytest.mark.parametrize("points",[[at(0)],[{"X":0,"Y":0},{"X":1,"Y":1}],[at(0),at(200)],[at(0),at(math.nan)]])
+def test_bad_paths_are_refused(points):
+    with pytest.raises(ValueError):plan_path(machine(),points,5)
+
+
+def test_bad_machines_are_refused():
     with pytest.raises(ValueError):Machine((),10,2).validate()
     with pytest.raises(ValueError):Axis("X",0,2,-1,1).validate()
-    with pytest.raises(ValueError):plan_path(machine(),[{"X":0,"Y":0,"Z":0},{"X":1,"Y":1,"Z":0}],0)
+    with pytest.raises(ValueError):machine(feed=math.nan).validate()
+    for feed,accel in ((0,None),(math.nan,None),(5,0),(5,math.nan),(5,-1)):
+        with pytest.raises(ValueError,match="finite and positive"):plan_path(machine(),[at(0),at(1)],feed,accel)
 
 
-def test_quantization_is_symmetric_at_half_steps_and_respects_travel_after_quantization():
-    assert quantize_steps(0.5,1)==1
-    assert quantize_steps(-0.5,1)==-1
-    constrained=Machine((Axis("X",1,5,0.2,2),),5,4)
-    with pytest.raises(ValueError,match="quantized waypoint"):
-        plan_path(constrained,[{"X":0.2},{"X":1.0}],2)
-
-
-def test_cli_outputs_events_summary_and_plot(tmp_path):
+def test_command_line(tmp_path):
     path=tmp_path/"config.json"
-    path.write_text(json.dumps({"machine":{"axes":[{"name":"X","steps_per_unit":10,"max_speed_units_s":5,"minimum":-5,"maximum":5},
-      {"name":"Y","steps_per_unit":10,"max_speed_units_s":5,"minimum":-5,"maximum":5}],
-      "max_feed_units_s":5,"max_path_acceleration_units_s2":10},
-      "path":{"feed_units_s":4,"waypoints":[{"X":0,"Y":0},{"X":1,"Y":-0.5}]}}))
-    m,w,f,a=load_config(path);summary=run(m,w,f,a,tmp_path/"out")
+    axes=[{"name":n,"steps_per_unit":10,"max_speed_units_s":5,"minimum":-5,"maximum":5} for n in "XY"]
+    config={"machine":{"axes":axes,"max_feed_units_s":5,"max_path_acceleration_units_s2":10},
+            "path":{"feed_units_s":40,"path_acceleration_units_s2":5000,"waypoints":[{"X":0.05,"Y":0},{"X":1,"Y":-0.5}]}}
+    path.write_text(json.dumps(config))
+    command=[sys.executable,"-m","cncdda","--input",str(path),"--output",str(tmp_path/"out")]
+    done=subprocess.run(command,check=True,capture_output=True,text=True)
+    assert "requested feed 40 was reduced" in done.stdout and "requested acceleration 5000 was reduced" in done.stdout
+    summary=json.loads((tmp_path/"out"/"summary.json").read_text())
+    assert all(summary["fastest_axis_speed_units_s"][n]<=5*(1+1e-9) for n in "XY")
     with (tmp_path/"out"/"pulse_events.csv").open() as stream:rows=list(csv.reader(stream))
-    assert len(rows)==summary["pulse_event_count"]+1
-    assert len(rows[0])==8
-    assert json.loads((tmp_path/"out"/"summary.json").read_text())["pulse_event_count"]>0
-    assert (tmp_path/"out"/"axis_positions.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
-
-
-def test_seeded_random_lines_preserve_counts_and_monotonic_time():
-    rng=np.random.default_rng(100)
-    m=machine()
-    for _ in range(100):
-        delta=rng.integers(-25,26,size=3)
-        if not np.any(delta):continue
-        end={"X":int(delta[0]),"Y":int(delta[1]),"Z":int(delta[2]/2)*2}
-        p=plan_path(m,[{"X":0,"Y":0,"Z":0},end],feed_units_s=9)
-        assert p.final_positions_steps=={"X":end["X"],"Y":end["Y"],"Z":end["Z"]*2}
-        assert len(p.events)==max(abs(x) for x in p.final_positions_steps.values())
-        assert all(a.time_s<b.time_s for a,b in zip(p.events,p.events[1:]))
+    assert len(rows)==summary["pulse_event_count"]+1==10 and len(rows[0])==8
+    assert (tmp_path/"out"/"axis_positions.png").read_bytes().startswith(b"\x89PNG")
+    del config["path"]["feed_units_s"];path.write_text(json.dumps(config))
+    bad=subprocess.run(command,capture_output=True,text=True)
+    assert bad.returncode==2 and "Traceback" not in bad.stderr

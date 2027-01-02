@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from cncdda.io import load_config
-from cncdda.planner import plan_path
+from cncdda.planner import plan_path, quantize_steps
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -21,7 +21,7 @@ def main() -> None:
     plan = plan_path(machine, waypoints, feed, accel)
     spu = {a.name: a.steps_per_unit for a in machine.axes}
     t = [0.0] + [e.time_s for e in plan.events]
-    pos = {n: [round(waypoints[0][n] * spu[n])] + [e.positions_steps[n] for e in plan.events] for n in spu}
+    pos = {n: [quantize_steps(waypoints[0][n], spu[n])] + [e.positions_steps[n] for e in plan.events] for n in spu}
     pos = {n: [v / spu[n] for v in vals] for n, vals in pos.items()}
 
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 6), gridspec_kw={"width_ratios": [1, 1.2]})

@@ -140,14 +140,15 @@ save(
     "interconnect/solver.py",
 )
 p = next((project("104") / "output").glob("*.json"))
-arrival = json.loads(p.read_text())["sink_arrival_ps"]
+clock = json.loads(p.read_text())
+arrival, simple = clock["sink_arrival_ps"], clock["simple_tree"]["sink_arrival_ps"]
 sinks = sorted(int(n[1:]) for n in arrival)
 save(
     "104",
     "Sink number",
     "ps",
-    "Elmore arrival",
-    {"Clock tree": [sinks, [arrival["S" + str(i)] for i in sinks]]},
+    "Simple tree|Balanced tree",
+    {"Arrival": [sinks, *[[tree["S" + str(i)] for i in sinks] for tree in (simple, arrival)]]},
     str(p.relative_to(project("104"))),
 )
 with (project("122") / "output/residuals.csv").open() as f:

@@ -5,6 +5,8 @@
 - Check inner flow tracking recovery after the head disturbance.
 - Reject invalid PID/plant configurations and non-monotone setpoint schedules.
 - Parse example CSV and JSON outputs and validate plot signature.
-- Run an isolated mutant that disables the outer-to-inner flow-setpoint path; tracking tests must fail.
+- Compare the tanks and valve with a separate equation solver, and the controller with hand calculations.
+- Check control of plants that differ from the controller's assumptions, overflow accounting and warnings.
+- Break twenty rules one at a time; a test must fail for each.
 
 This is numerical verification against the synthetic equations and test scenarios, not formal stability, hardware, or industrial process validation.

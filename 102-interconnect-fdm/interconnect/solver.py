@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass,replace
 import math
 import re
 
 import numpy as np
 from scipy.sparse import coo_matrix
-from scipy.sparse.linalg import spsolve
+from scipy.sparse.linalg import splu
 
 EPS0=8.8541878128e-12
 MU0=1.25663706212e-6
@@ -35,10 +35,13 @@ class CrossSection:
     grid_um:float
     layers:tuple[Layer,...]
     conductors:tuple[Conductor,...]
+    resistivity_ohm_m:float=1.72e-8  # bulk copper; real wires this narrow are higher
 
     def validate(self)->None:
         if not all(math.isfinite(v) and v>0 for v in (self.width_um,self.height_um,self.grid_um)):
             raise ValueError("domain dimensions and grid must be finite and positive")
+        if not math.isfinite(self.resistivity_ohm_m) or self.resistivity_ohm_m<0:
+            raise ValueError("resistivity must be finite and nonnegative")
         for n,v in (("width",self.width_um),("height",self.height_um)):
             cells=v/self.grid_um
             if abs(cells-round(cells))>1e-9:
@@ -84,85 +87,47 @@ class Extraction:
     inductance_h_per_m:np.ndarray
     max_linear_residual:float
     grid_shape:tuple[int,int]
-
-
-def _grid_and_masks(section:CrossSection,relative_override:float|None=None):
-    nx=round(section.width_um/section.grid_um)+1
-    ny=round(section.height_um/section.grid_um)+1
-    xs=np.linspace(0,section.width_um*1e-6,nx)
-    ys=np.linspace(0,section.height_um*1e-6,ny)
-    er=np.empty((ny,nx),dtype=float)
-    for layer in section.layers:
-        mask=(ys[:,None]>=layer.y_min_um*1e-6-1e-15)&(ys[:,None]<=layer.y_max_um*1e-6+1e-15)
-        er[mask[:,0],:]=relative_override if relative_override is not None else layer.relative_permittivity
-    dx=section.grid_um*1e-6;dy=dx
-    boundary=np.zeros((ny,nx),dtype=bool);boundary[[0,-1],:]=True;boundary[:,[0,-1]]=True
-    masks=[]
-    for c in section.conductors:
-        mask=((xs[None,:]>=c.x_min_um*1e-6-1e-15)&(xs[None,:]<=c.x_max_um*1e-6+1e-15)&
-              (ys[:,None]>=c.y_min_um*1e-6-1e-15)&(ys[:,None]<=c.y_max_um*1e-6+1e-15))
-        if np.any(mask&boundary):raise ValueError("signal conductor must not touch the grounded domain boundary")
-        masks.append(mask)
-    for i in range(len(masks)):
-        for j in range(i+1,len(masks)):
-            if np.any(masks[i]&masks[j]):raise ValueError("signal conductors must not overlap")
-    return xs,ys,er,dx,dy,boundary,masks
+    resistance_ohm_per_m:np.ndarray|None=None
 
 
 def _solve_basis(section:CrossSection,relative_override:float|None=None):
-    xs,ys,er,dx,dy,boundary,masks=_grid_and_masks(section,relative_override)
-    conductor_union=np.logical_or.reduce(masks)
-    free=~(boundary|conductor_union)
-    index=np.full(free.shape,-1,dtype=int);index[free]=np.arange(np.count_nonzero(free))
-    ny,nx=free.shape
-    # Four-neighbor finite-volume Laplacian, with harmonic face-permittivity average.
-    edge_data=[]
-    for y in range(ny):
-        for x in range(nx):
-            if not free[y,x]:continue
-            row=index[y,x];diag=0.0
-            for yn,xn,spacing,face in ((y,x-1,dx,dy),(y,x+1,dx,dy),(y-1,x,dy,dx),(y+1,x,dy,dx)):
-                if not (0<=yn<ny and 0<=xn<nx):continue
-                er1,er2=er[y,x],er[yn,xn]
-                ef=2*er1*er2/(er1+er2) if er1+er2 else 0.0
-                conductance=EPS0*ef*face/spacing
-                diag+=conductance
-                if free[yn,xn]:
-                    edge_data.append((row,int(index[yn,xn]),-conductance))
-            edge_data.append((row,row,diag))
-    rows=[item[0] for item in edge_data];cols=[item[1] for item in edge_data];data=[item[2] for item in edge_data]
-    matrix=coo_matrix((data,(rows,cols)),shape=(np.count_nonzero(free),np.count_nonzero(free))).tocsr()
-    solutions=[];residual=0.0
-    for basis,mask in enumerate(masks):
-        rhs=np.zeros(np.count_nonzero(free))
-        # Rebuild conductor boundary RHS; compact enough for portfolio-sized grids.
-        for y in range(ny):
-            for x in range(nx):
-                if not free[y,x]:continue
-                row=index[y,x]
-                for yn,xn,spacing,face in ((y,x-1,dx,dy),(y,x+1,dx,dy),(y-1,x,dy,dx),(y+1,x,dy,dx)):
-                    if not (0<=yn<ny and 0<=xn<nx) or free[yn,xn] or boundary[yn,xn]:continue
-                    if mask[yn,xn]:
-                        er1,er2=er[y,x],er[yn,xn];ef=2*er1*er2/(er1+er2)
-                        rhs[row]+=EPS0*ef*face/spacing
-        values=spsolve(matrix,rhs)
-        residual=max(residual,float(np.max(np.abs(matrix@values-rhs))))
-        grid=np.zeros((ny,nx));grid[free]=values;grid[mask]=1.0
-        solutions.append(grid)
-    capacitance=np.zeros((len(masks),len(masks)))
-    for i,mask in enumerate(masks):
-        for j,voltage in enumerate(solutions):
-            charge=0.0
-            for y,x in zip(*np.nonzero(mask)):
-                for yn,xn,spacing,face in ((y,x-1,dx,dy),(y,x+1,dx,dy),(y-1,x,dy,dx),(y+1,x,dy,dx)):
-                    if not (0<=yn<ny and 0<=xn<nx) or mask[yn,xn]:continue
-                    # This conductor is at 1 only for its own basis; otherwise zero.
-                    v_cond=1.0 if i==j else 0.0
-                    if boundary[yn,xn]:v_neighbor=0.0
-                    else:v_neighbor=voltage[yn,xn]
-                    er1,er2=er[y,x],er[yn,xn];ef=2*er1*er2/(er1+er2)
-                    charge+=EPS0*ef*face/spacing*(v_cond-v_neighbor)
-            capacitance[i,j]=charge
+    """Capacitance matrix from one field solution per conductor.
+
+    Nodes sit on the corners of square cells. Each cell has one permittivity,
+    so a boundary between layers lies exactly on a row of nodes, and a link along
+    it takes half of its width from each layer.
+    """
+    grid=section.grid_um
+    nx,ny=round(section.width_um/grid)+1,round(section.height_um/grid)+1
+    row=lambda y:round(y/grid)
+    cell=np.ones((ny-1,nx-1))
+    for layer in section.layers:
+        cell[row(layer.y_min_um):row(layer.y_max_um),:]=(layer.relative_permittivity if relative_override is None
+                                                         else relative_override)
+    masks=[]
+    boundary=np.zeros((ny,nx),dtype=bool);boundary[[0,-1],:]=True;boundary[:,[0,-1]]=True
+    for c in section.conductors:
+        mask=np.zeros((ny,nx),dtype=bool)
+        mask[row(c.y_min_um):row(c.y_max_um)+1,row(c.x_min_um):row(c.x_max_um)+1]=True
+        if np.any(mask&boundary):raise ValueError("signal conductor must not touch the grounded domain boundary")
+        if any(np.any(mask&other) for other in masks):raise ValueError("signal conductors must not overlap or touch")
+        masks.append(mask)
+    across,up=np.zeros((ny,nx-1)),np.zeros((ny-1,nx))
+    across[:-1]+=cell/2;across[1:]+=cell/2
+    up[:,:-1]+=cell/2;up[:,1:]+=cell/2
+    node=np.arange(nx*ny).reshape(ny,nx)
+    a=np.concatenate((node[:,:-1].ravel(),node[:-1,:].ravel()))
+    b=np.concatenate((node[:,1:].ravel(),node[1:,:].ravel()))
+    link=EPS0*np.concatenate((across.ravel(),up.ravel()))
+    matrix=coo_matrix((np.concatenate((link,link,-link,-link)),
+                       (np.concatenate((a,b,a,b)),np.concatenate((a,b,b,a)))),shape=(nx*ny,nx*ny)).tocsr()
+    held=np.logical_or.reduce([boundary,*masks]).ravel();free=~held
+    voltage=np.array([mask.ravel() for mask in masks],dtype=float).T
+    inner=matrix[free][:,free].tocsc();drive=-(matrix[free][:,held]@voltage[held])
+    voltage[free]=splu(inner).solve(drive)
+    residual=float(np.max(np.abs(inner@voltage[free]-drive)))
+    charge=matrix@voltage  # charge at every node; only conductors and the ground box carry any
+    capacitance=np.array([[charge[mask.ravel(),j].sum() for j in range(len(masks))] for mask in masks])
     return 0.5*(capacitance+capacitance.T),residual,(ny,nx)
 
 
@@ -175,5 +140,17 @@ def extract(section:CrossSection)->Extraction:
     inductance=0.5*(inductance+inductance.T)
     if np.min(np.linalg.eigvalsh(cap))<=0 or np.min(np.linalg.eigvalsh(inductance))<=0:
         raise ArithmeticError("extracted matrix is not positive definite; refine or expand the cross-section")
+    resistance=np.array([section.resistivity_ohm_m/((c.x_max_um-c.x_min_um)*(c.y_max_um-c.y_min_um)*1e-12)
+                         for c in section.conductors])
     return Extraction(tuple(c.name for c in section.conductors),cap,cap0,inductance,
-                      max(residual,residual0),shape)
+                      max(residual,residual0),shape,resistance)
+
+
+def enlarged(section:CrossSection,factor:float)->CrossSection:
+    """Same wires and ground plane below, with the grounded sides and top further away."""
+    snap=lambda v:round(v/section.grid_um)*section.grid_um
+    extra=snap(section.width_um*(factor-1)/2);height=snap(section.height_um*factor)
+    ordered=sorted(section.layers,key=lambda layer:layer.y_min_um)
+    return replace(section,width_um=section.width_um+2*extra,height_um=height,
+                   layers=(*ordered[:-1],replace(ordered[-1],y_max_um=height)),
+                   conductors=tuple(replace(c,x_min_um=c.x_min_um+extra,x_max_um=c.x_max_um+extra) for c in section.conductors))

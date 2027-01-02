@@ -1,7 +1,118 @@
-# Verification record — Prompt 104
+# Verification record
 
-- Automated tests: `PYTHONPATH=. pytest -q` — 4 passed.
-- Negative control: `bash tests/negative_gate.sh` — PASS. A copied temporary source tree with the half-wire-capacitance Elmore term removed fails the analytic single-wire test; the working source remains unchanged.
-- Example CLI: 6 sinks over a 4 mm × 3 mm synthetic die; 17 tree nodes, 16 edges, 64 buffer-level combinations examined. Best candidate: 45.2310–50.9716 ps arrival range, 5.7406 ps skew, 19.2 µm² modeled buffer area. Requested 1.0 ps target is **not met** (`target_met: false`). This is an honest failed target for the bounded search, not a claim of sub-picosecond performance.
-- Output JSON was generated at `output/cts-result.json`.
-- The result is an educational, uncalibrated RC estimate. Topology, parameters, wire geometry, and buffer delay are simplified; no foundry CTS/STA comparison was run. Independent Opus review is pending.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+.........................                                                [100%]
+25 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT every branch point has its own driver again
+CAUGHT wire capacitance counted fully at the far end
+CAUGHT clock source has no resistance
+CAUGHT load behind a buffer still counted
+CAUGHT buffer input costs nothing
+CAUGHT buffer has no delay of its own
+CAUGHT buffers placed on sinks
+CAUGHT skew measured from the average
+CAUGHT buffer area doubled
+CAUGHT branches joined halfway
+CAUGHT no detour for an early branch
+CAUGHT no detour for the other branch
+CAUGHT detour hidden
+CAUGHT branch point drawn in the wrong place
+CAUGHT tree split along the short side
+CAUGHT straight-line wires
+CAUGHT slowest tree chosen
+CAUGHT variation leaves wires alone
+CAUGHT variation leaves buffers alone
+CAUGHT middle chip reported as the bad one
+CAUGHT fraction of a level accepted
+CAUGHT missing setting accepted
+PASS: 22/22 mutants caught
+exit 0
+
+$ python3 -m cts_htree --input examples/die.json --output output/cts-result.json
+{
+  "sink_arrival_ps": {
+    "S0": 47.73259773059442,
+    "S4": 47.73259773059442,
+    "S2": 47.732597730594414,
+    "S1": 47.73259773059442,
+    "S5": 47.73259773059442,
+    "S3": 47.732597730594414
+  },
+  "max_delay_ps": 47.73259773059442,
+  "min_delay_ps": 47.732597730594414,
+  "skew_ps": 7.105427357601002e-15,
+  "buffer_area_um2": 9.600000000000001,
+  "wire_length_um": 10594.985881512284,
+  "target_met": true,
+  "objective": [
+    0,
+    47.73259773059442,
+    9.600000000000001
+  ],
+  "buffer_by_level": {
+    "1": "BUF_X4",
+    "2": "BUF_X4"
+  },
+  "tree": "balanced",
+  "detour_um": 496.7061923583667,
+  "evaluated_candidates": 64,
+  "tree_nodes": 12,
+  "tree_edges": 11,
+  "target_skew_ps": 1.0,
+  "with_variation": {
+    "one_sigma_percent": 5.0,
+    "chips": 500,
+    "median_skew_ps": 2.7079790052499533,
+    "skew_19_of_20_chips_stay_below_ps": 5.182525235439279
+  },
+  "target_met_on_19_of_20_chips": false,
+  "optimization_note": "Exhaustive over uniform buffer choices at each of the first configured branching levels.",
+  "simple_tree": {
+    "sink_arrival_ps": {
+      "S0": 45.23100000000001,
+      "S4": 50.821600000000004,
+      "S2": 50.881600000000006,
+      "S1": 49.7192,
+      "S5": 46.6406,
+      "S3": 46.6862
+    },
+    "max_delay_ps": 50.881600000000006,
+    "min_delay_ps": 45.23100000000001,
+    "skew_ps": 5.650599999999997,
+    "buffer_area_um2": 19.200000000000003,
+    "wire_length_um": 11000.0,
+    "target_met": false,
+    "objective": [
+      1,
+      5.650599999999997,
+      50.881600000000006,
+      19.200000000000003
+    ],
+    "buffer_by_level": {
+      "1": "BUF_X4",
+      "2": "BUF_X4"
+    },
+    "tree": "simple",
+    "detour_um": 0.0,
+    "evaluated_candidates": 64,
+    "tree_nodes": 17,
+    "tree_edges": 16,
+    "target_skew_ps": 1.0,
+    "with_variation": {
+      "one_sigma_percent": 5.0,
+      "chips": 500,
+      "median_skew_ps": 6.39155388092388,
+      "skew_19_of_20_chips_stay_below_ps": 8.535154377339673
+    },
+    "target_met_on_19_of_20_chips": false,
+    "optimization_note": "Exhaustive over uniform buffer choices at each of the first configured branching levels."
+  }
+}
+WARNING: the skew target is met on paper, but not once wires and buffers vary from chip to chip
+exit 0
+
