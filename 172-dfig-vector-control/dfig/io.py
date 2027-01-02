@@ -1,40 +1,76 @@
+"""Summary, table and figure for a run."""
+
 from __future__ import annotations
-import csv, json
+
+import csv
+from dataclasses import asdict
+import json
 from pathlib import Path
+
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-def write_outputs(out, wind, result, reactive_ref_var):
-    out.mkdir(parents=True,exist_ok=True)
-    keys=("p_export_w","q_export_var","p_ref_w","q_ref_var","speed_rad_s","turbine_power_w",
-          "torque_nm","flux_wb","flux_q_wb","ir_d_a","ir_q_a","ir_d_ref_a","ir_q_ref_a","vr_mag_v","voltage_limited","current_limited")
-    with (out/"dfig_profile.csv").open("w",newline="") as f:
-        w=csv.writer(f); w.writerow(["time_s","wind_m_s",*keys])
-        for i,t in enumerate(result["time_s"]): w.writerow([t,wind[i],*[result[k][i] for k in keys]])
-    tail=slice(max(0,len(wind)-max(1,len(wind)//5)),len(wind))
-    p_err=float(np.mean(np.abs(result["p_export_w"][tail]-result["p_ref_w"][tail])))
-    q_err=float(np.mean(np.abs(result["q_export_var"][tail]-result["q_ref_var"][tail])))
-    summary={"model":"averaged_dq_dfig_stator_flux_oriented_control",
-      "claim_boundary":"Synthetic reduced-order averaged converter model; not a validated turbine or grid-code design.",
-      "samples":len(wind),"duration_s":float(result["time_s"][-1]),"mean_wind_m_s":float(np.mean(wind)),
-      "active_power_reference_mean_w":float(np.mean(result["p_ref_w"][tail])),
-      "active_power_export_mean_w":float(np.mean(result["p_export_w"][tail])),
-      "active_power_mean_abs_error_w":p_err,"reactive_power_reference_var":reactive_ref_var,
-      "reactive_power_mean_export_var":float(np.mean(result["q_export_var"][tail])),"reactive_power_mean_abs_error_var":q_err,
-      "maximum_rotor_current_a":float(np.max(np.hypot(result["ir_d_a"],result["ir_q_a"]))),
-      "maximum_rotor_voltage_v":float(np.max(result["vr_mag_v"])),
-      "rotor_voltage_limited_fraction":float(np.mean(result["voltage_limited"])),
-      "rotor_current_limited_fraction":float(np.mean(result["current_limited"]))}
-    (out/"summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False)+"\n")
-    t=result["time_s"]
-    fig,ax=plt.subplots(3,1,figsize=(10,8),sharex=True)
-    ax[0].plot(t,result["p_export_w"]/1e6,label="P export"); ax[0].plot(t,result["p_ref_w"]/1e6,"--",label="P ref")
-    ax[0].plot(t,result["q_export_var"]/1e6,label="Q export"); ax[0].plot(t,result["q_ref_var"]/1e6,"--",label="Q ref")
-    ax[0].set_ylabel("Power (MW/Mvar)"); ax[0].legend(ncol=4,fontsize=8); ax[0].grid(True,alpha=.25)
-    ax[1].plot(t,result["speed_rad_s"]); ax[1].set_ylabel("Rotor speed (rad/s)"); ax[1].grid(True,alpha=.25)
-    ax[2].plot(t,result["flux_wb"],label="|stator flux|"); ax[2].plot(t,result["vr_mag_v"],label="rotor voltage (V)")
-    ax[2].set(xlabel="Time (s)",ylabel="Flux (Wb) / voltage (V)"); ax[2].legend(); ax[2].grid(True,alpha=.25)
-    fig.suptitle("DFIG stator-flux-oriented control (synthetic)"); fig.tight_layout(); fig.savefig(out/"dfig_control.svg"); plt.close(fig)
+from .model import NAMES, Config, Segment
+
+
+def segment_report(segments: list[Segment], r: dict, c: Config, band: float = 0.02) -> list[dict]:
+    """How well each part of the run ended, and how long after its start the error stayed within 2 % of rated power."""
+    out, start = [], 0
+    for s in segments:
+        part = slice(start, start + round(s.duration_s / c.dt_s))
+        start = part.stop
+        ep, eq = r["p_export_w"][part] - r["p_ref_w"][part], r["q_export_var"][part] - r["q_ref_var"][part]
+        outside = np.flatnonzero(np.maximum(np.abs(ep), np.abs(eq)) > band * c.rated_power_w)
+        settled = 0 if not len(outside) else outside[-1] + 1
+        tail = slice(-max(1, len(ep) // 10), None)
+        out.append({"start_s": float(r["time_s"][part.start]), **asdict(s), "settled_after_s": None if settled == len(ep) else float(settled * c.dt_s),
+                    "final_active_error_w": float(np.abs(ep[tail]).max()), "final_reactive_error_var": float(np.abs(eq[tail]).max()),
+                    "final_export_w": float(r["p_export_w"][part][-1]), "final_speed_rad_s": float(r["speed_rad_s"][part][-1])})
+    return out
+
+
+def plot(segments: list[Segment], r: dict, c: Config, path: Path) -> None:
+    t = r["time_s"]
+    fig, ax = plt.subplots(4, 1, figsize=(10, 9), sharex=True, gridspec_kw={"height_ratios": [1, 2, 1.4, 1.4]})
+    ax[0].plot(t, r["wind_m_s"], color="tab:green")
+    ax[0].set(ylabel="Wind (m/s)", title="Wind generator: wind step, reactive power step, power cap")
+    ax[1].plot(t, r["p_ref_w"] / 1e3, color="k", lw=2, alpha=.5, label="active power requested")
+    ax[1].plot(t, r["p_export_w"] / 1e3, color="tab:blue", lw=1, label="active power to the grid")
+    ax[1].plot(t, r["turbine_power_w"] / 1e3, color="tab:green", ls="--", lw=1, label="from the wind")
+    ax[1].plot(t, r["q_export_var"] / 1e3, color="tab:orange", lw=1, label="reactive power to the grid")
+    low, high = min(0, r["q_ref_var"].min()), max(r["p_ref_w"].max(), r["turbine_power_w"].max(), r["q_ref_var"].max())
+    ax[1].set(ylabel="Power (kW, kvar)", ylim=(low / 1e3 - .1 * high / 1e3, 1.3 * high / 1e3))
+    ax[2].plot(t, r["ir_q_a"], color="tab:purple", label="part that sets active power")
+    ax[2].plot(t, r["ir_d_a"], color="tab:red", label="part that sets reactive power")
+    ax[2].set_ylabel("Rotor current (A)")
+    ax[3].plot(t, r["speed_rad_s"] * c.pole_pairs / c.grid_rad_s * 100, color="tab:cyan", label="speed (% of synchronous)")
+    ax[3].plot(t, r["vr_mag_v"], color="tab:brown", label="rotor voltage (V)")
+    ax[3].set(xlabel="Time (s)", ylabel="Speed, voltage")
+    for a in ax:
+        a.grid(alpha=.3)
+        if a is not ax[0]:
+            a.legend(fontsize=8, ncol=4, loc="upper left" if a is ax[1] else "best")
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def write_outputs(segments: list[Segment], r: dict, c: Config, out: Path, every: int = 10) -> dict:
+    """The table keeps every tenth step."""
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "dfig_profile.csv").open("w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["time_s", *NAMES])
+        w.writerows([f"{v:.7g}" for v in row] for row in np.column_stack([r["time_s"], *(r[n] for n in NAMES)])[::every])
+    summary = {"claim_boundary": "Synthetic averaged model; not a validated turbine or grid-code design.", "config": asdict(c),
+               "segments": segment_report(segments, r, c), "energy_from_wind_mj": float(r["turbine_power_w"].sum() * c.dt_s / 1e6),
+               "energy_to_grid_mj": float(r["p_export_w"].sum() * c.dt_s / 1e6), "copper_loss_mj": float(r["copper_loss_w"].sum() * c.dt_s / 1e6),
+               "highest_rotor_current_a": float(np.hypot(r["ir_d_a"], r["ir_q_a"]).max()), "highest_rotor_voltage_v": float(r["vr_mag_v"].max()),
+               "share_of_time_at_voltage_limit": float(np.mean(r["vr_mag_v"] >= c.rotor_voltage_limit_v * (1 - 1e-9)))}
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
+    plot(segments, r, c, out / "dfig_response.png")
     return summary

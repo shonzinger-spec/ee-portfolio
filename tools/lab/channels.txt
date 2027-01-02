@@ -26,7 +26,7 @@
 95 3,4 min °C Ziegler–Nichols|Tyreus–Luyben
 97 0,1 s ° Command|Achieved
 98 0,1 s m Tank 1|Tank 2
-184 0,1 Harmonic %IL Phase A|Limit
+184 1,2 Harmonic % Without capacitor|With capacitor
 186 0,1 s A Phase A|Phase B
 198 2,3 s ° AVR|AVR + PSS
 202 0,1 s µm Uncompensated|Compensated

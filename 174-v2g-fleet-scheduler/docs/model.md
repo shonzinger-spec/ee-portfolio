@@ -1,7 +1,27 @@
 # Optimization model
 
-For each vehicle and hour, non-negative charging power `c` and export power `d` are decision variables. Energy evolves as `E[t+1] = E[t] + eta_charge*c[t]*dt - d[t]*dt/eta_discharge`. Each vehicle's energy is bounded by the configured SOC window; charging and discharge are zero outside its connection interval. Departure energy must meet its target. A daily terminal-energy-throughput budget limits the sum of `c+d` times the interval length.
+For each car `i` and time step `t`, charging power `c` and feeding power `d` are the unknowns. Both are measured at the grid connection and are zero while the car is away.
 
-The fleet-wide sums obey import and export caps at each hour. The linear objective maximizes day-ahead market margin `price*(d-c)*dt` minus an explicit throughput-cost proxy. The comparator charges each EV at the earliest available hour while respecting the import limit, power limit, SOC target and health budget. Infeasible requests return solver status and message instead of silently fabricating a schedule.
+```text
+stored energy after t:   E = E_start + Σ (η_c c − d/η_d) Δt
+lowest cost:             Σ [price (c − d) + wear (c + d)] Δt
+```
 
-Prices are constrained to be non-negative so the continuous LP has no incentive for artificial simultaneous charging and discharging. The fleet, price vector and capacity values are synthetic. No battery aging curve, cell electrochemistry, distribution network power flow or real tariff is represented.
+Rules: stored energy stays between 10 and 95 % of capacity; each car reaches its target before it leaves; energy in plus out per car stays within its limit; all cars together stay within the import and export limits of the connection.
+
+This is a linear program, solved with HiGHS. Because prices are not negative and every kWh costs wear, no car charges and feeds at the same time.
+
+Arrival and departure are given in hours and must fall on a time step.
+
+## Compared cases
+
+- **Charge at once:** full power from arrival until the target is reached. If the connection is full, cars that leave first go first.
+- **Best hours:** the same optimization, with feeding switched off.
+- **Also feed the grid:** the full optimization.
+- **No higher peak:** the full optimization, with the import limit set to the peak of charging at once.
+
+Costs are counted the same way in all cases.
+
+## Limits
+
+Everything is known in advance. Real chargers often work in fixed steps and need a minimum power. Grid fees, taxes, local voltage problems and real battery aging are left out.

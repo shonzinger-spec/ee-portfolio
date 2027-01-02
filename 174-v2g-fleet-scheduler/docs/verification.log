@@ -1,0 +1,79 @@
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+...................                                                      [100%]
+19 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT charging without loss
+CAUGHT feeding back loses nothing
+CAUGHT wear counted only for charging
+CAUGHT battery limit per car ignored
+CAUGHT battery may be overfilled
+CAUGHT battery may be emptied
+CAUGHT target ignored
+CAUGHT import limit ignored
+CAUGHT export limit ignored
+CAUGHT charging while away
+CAUGHT feeding back while away
+CAUGHT step length forgotten in the limit per car
+CAUGHT hours taken as steps
+CAUGHT sales not counted
+CAUGHT wear not counted
+CAUGHT cars that leave first wait
+CAUGHT connection limit ignored when charging at once
+CAUGHT loss ignored when charging at once
+CAUGHT unready cars reported as ready
+CAUGHT case without export still exports
+CAUGHT peak not held
+PASS: 21/21 mutants caught
+exit 0
+
+$ python3 -m v2g --config examples/demo.json --out /tmp/o174
+{
+  "charge at once": {
+    "total_cost": 1858.2927333626412,
+    "energy_bought_cost": 1608.1064443302137,
+    "energy_sold_income": 0.0,
+    "wear_cost": 250.1862890324276,
+    "throughput_kwh": 25018.62890324276,
+    "highest_import_kw": 1675.9999349163402,
+    "highest_export_kw": 0.0,
+    "cars_ready_in_time": 1000
+  },
+  "charge at the best hours": {
+    "total_cost": 1703.7491450112686,
+    "energy_bought_cost": 1453.562855978841,
+    "energy_sold_income": 0.0,
+    "wear_cost": 250.1862890324276,
+    "throughput_kwh": 25018.62890324276,
+    "highest_import_kw": 2499.999999999993,
+    "highest_export_kw": 0.0,
+    "cars_ready_in_time": 1000
+  },
+  "also feed the grid": {
+    "total_cost": 1645.5109521173201,
+    "energy_bought_cost": 1697.3513087910926,
+    "energy_sold_income": 373.48104684344105,
+    "wear_cost": 321.6406901696685,
+    "throughput_kwh": 32164.069016966852,
+    "highest_import_kw": 2499.9999999999945,
+    "highest_export_kw": 1000.0000000000001,
+    "cars_ready_in_time": 1000
+  },
+  "feed the grid, no higher peak": {
+    "total_cost": 1749.897048518991,
+    "energy_bought_cost": 1689.6860150335042,
+    "energy_sold_income": 230.1613189520342,
+    "wear_cost": 290.37235243752093,
+    "throughput_kwh": 29037.235243752093,
+    "highest_import_kw": 1675.9999349163413,
+    "highest_export_kw": 1000.0000000000001,
+    "cars_ready_in_time": 1000
+  }
+}
+exit 0
+

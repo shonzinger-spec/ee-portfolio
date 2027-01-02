@@ -1,8 +1,9 @@
 {
-  "dt_s": 0.0001,
-  "reactive_ref_var": 50000.0,
-  "wind_segments": [
-    {"duration_s": 0.5, "wind_m_s": 10.0},
-    {"duration_s": 0.5, "wind_m_s": 10.2}
+  "dt_s": 0.0002,
+  "segments": [
+    {"duration_s": 1.0, "wind_m_s": 9.0},
+    {"duration_s": 6.0, "wind_m_s": 10.5},
+    {"duration_s": 1.0, "wind_m_s": 10.5, "reactive_ref_var": 400000.0},
+    {"duration_s": 1.0, "wind_m_s": 10.5, "reactive_ref_var": 400000.0, "power_cap_w": 800000.0}
   ]
 }

@@ -1,0 +1,96 @@
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+..............                                                           [100%]
+14 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT simple Euler steps
+CAUGHT stator flux turns too slowly
+CAUGHT rotor slip ignored
+CAUGHT rotor resistance wrong
+CAUGHT torque halved
+CAUGHT inertia wrong
+CAUGHT rotor power left out
+CAUGHT line voltage taken as phase peak
+CAUGHT reactive power with the wrong sign
+CAUGHT slow correction of active power missing
+CAUGHT slow correction of reactive power missing
+CAUGHT integrals run on at a limit
+CAUGHT power correction runs on at the current limit
+CAUGHT current limit ignored
+CAUGHT voltage limit ignored
+CAUGHT slip voltage not prepared
+CAUGHT current loop twice as fast as stated
+CAUGHT wind power with the square of the wind
+CAUGHT wrong best speed
+CAUGHT power cap ignored
+CAUGHT copper loss of the rotor forgotten
+PASS: 21/21 mutants caught
+exit 0
+
+$ python3 -m dfig --config examples/demo.json --out /tmp/o172
+{
+  "claim_boundary": "Synthetic averaged model; not a validated turbine or grid-code design.",
+  "segments": [
+    {
+      "start_s": 0.0,
+      "duration_s": 1.0,
+      "wind_m_s": 9.0,
+      "reactive_ref_var": 0.0,
+      "power_cap_w": null,
+      "settled_after_s": 0.041,
+      "final_active_error_w": 236.37632082169876,
+      "final_reactive_error_var": 318.03607839716784,
+      "final_export_w": 977701.4949789138,
+      "final_speed_rad_s": 113.62272272545712
+    },
+    {
+      "start_s": 1.0,
+      "duration_s": 6.0,
+      "wind_m_s": 10.5,
+      "reactive_ref_var": 0.0,
+      "power_cap_w": null,
+      "settled_after_s": 0.0,
+      "final_active_error_w": 18.740666958969086,
+      "final_reactive_error_var": 0.010630677242805772,
+      "final_export_w": 1429613.20319479,
+      "final_speed_rad_s": 128.96662299077448
+    },
+    {
+      "start_s": 7.0,
+      "duration_s": 1.0,
+      "wind_m_s": 10.5,
+      "reactive_ref_var": 400000.0,
+      "power_cap_w": null,
+      "settled_after_s": 0.005,
+      "final_active_error_w": 96.4332032231614,
+      "final_reactive_error_var": 110.21542856493033,
+      "final_export_w": 1452999.3120902074,
+      "final_speed_rad_s": 129.66449583364874
+    },
+    {
+      "start_s": 8.0,
+      "duration_s": 1.0,
+      "wind_m_s": 10.5,
+      "reactive_ref_var": 400000.0,
+      "power_cap_w": 800000.0,
+      "settled_after_s": 0.018600000000000002,
+      "final_active_error_w": 253.63228772568982,
+      "final_reactive_error_var": 265.69183123041876,
+      "final_export_w": 800015.0375008438,
+      "final_speed_rad_s": 136.63578235395892
+    }
+  ],
+  "energy_from_wind_mj": 13.35787408654504,
+  "energy_to_grid_mj": 10.780375047100264,
+  "copper_loss_mj": 0.2938999407792492,
+  "highest_rotor_current_a": 2516.093342133625,
+  "highest_rotor_voltage_v": 225.00000000000003,
+  "share_of_time_at_voltage_limit": 0.0002
+}
+exit 0
+

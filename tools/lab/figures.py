@@ -26,7 +26,7 @@ PICKS = {
     "166": (0, [0, 1], "Time (s)", "A", "Train 1|Train 2"),
     "168": (0, [0, 1], "Time (s)", "kW", "Demand|Battery"),
     "172": (1, [0, 1], "Time (s)", "kW", "Reference|Export"),
-    "174": (1, [0], "Time (h)", "kW", "Baseline import"),
+    "174": (1, [0, 1], "Time (h)", "kW", "Charge at once|Scheduled"),
     "176": (0, [0, 1], "Time (s)", "Hz", None),
     "178": (2, [0], "Gate resistance (Ω)", "V", "Peak Vds"),
     "182": (0, [1, 2], "Time (h)", "kW", "Predictive|Baseline"),

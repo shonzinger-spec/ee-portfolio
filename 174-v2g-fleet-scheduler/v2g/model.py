@@ -1,10 +1,18 @@
-"""Sparse day-ahead EV fleet V2G linear program."""
+"""Cheapest charging schedule for a fleet, as one linear program.
+
+Power is measured at the grid connection of each car. A car needs more energy from the grid than its battery gains, and the
+battery loses more than the grid receives.
+"""
+
 from __future__ import annotations
-from dataclasses import dataclass
+
+from dataclasses import dataclass, fields, replace
 import math
+
 import numpy as np
+from scipy import sparse
 from scipy.optimize import linprog
-from scipy.sparse import coo_matrix
+
 
 @dataclass(frozen=True)
 class Fleet:
@@ -15,129 +23,124 @@ class Fleet:
     departure_hour: np.ndarray
     charge_limit_kw: np.ndarray
     discharge_limit_kw: np.ndarray
-    health_budget_kwh: np.ndarray
+    throughput_limit_kwh: np.ndarray  # most energy in plus out per car, to spare the battery
+
+    def __post_init__(self) -> None:
+        for f in fields(self):
+            object.__setattr__(self, f.name, np.asarray(getattr(self, f.name), dtype=float))
+            value = getattr(self, f.name)
+            if value.ndim != 1 or not len(value) or value.shape != self.capacity_kwh.shape or not np.isfinite(value).all():
+                raise ValueError(f"{f.name} must be a list of finite numbers, one per car")
+            if np.any(value < 0) or f.name == "capacity_kwh" and np.any(value == 0):
+                raise ValueError(f"{f.name} must not be negative")
+        if np.any(self.departure_hour <= self.arrival_hour):
+            raise ValueError("each car must leave after it arrives")
 
     @property
-    def count(self): return len(self.capacity_kwh)
+    def count(self) -> int:
+        return len(self.capacity_kwh)
 
-    def validate(self, horizon):
-        arrays=(self.initial_soc,self.target_soc,self.arrival_hour,self.departure_hour,
-                self.charge_limit_kw,self.discharge_limit_kw,self.health_budget_kwh)
-        if self.count<1 or any(np.asarray(a).shape!=(self.count,) for a in arrays):
-            raise ValueError("all fleet vectors must have the same nonzero length")
-        if not np.isfinite(np.asarray(self.capacity_kwh,dtype=float)).all() or np.any(self.capacity_kwh<=0):
-            raise ValueError("battery capacities must be positive and finite")
-        if not all(np.isfinite(np.asarray(a,dtype=float)).all() for a in arrays):
-            raise ValueError("fleet inputs must be finite")
-        if np.any(self.initial_soc<0) or np.any(self.initial_soc>1) or np.any(self.target_soc<0) or np.any(self.target_soc>1):
-            raise ValueError("SOC values must lie in [0, 1]")
-        if np.any(self.departure_hour<=self.arrival_hour) or np.any(self.arrival_hour<0) or np.any(self.departure_hour>horizon):
-            raise ValueError("each vehicle needs a valid positive-length plug-in window")
-        if np.any(self.arrival_hour!=np.floor(self.arrival_hour)) or np.any(self.departure_hour!=np.floor(self.departure_hour)):
-            raise ValueError("hour indices must be integers")
-        if any(np.any(a<0) for a in (self.charge_limit_kw,self.discharge_limit_kw,self.health_budget_kwh)):
-            raise ValueError("power and health limits must be non-negative")
 
 @dataclass(frozen=True)
 class Config:
     dt_hours: float = 1.0
     charge_efficiency: float = 0.94
     discharge_efficiency: float = 0.94
-    degradation_cost_per_kwh: float = 0.01
-    import_limit_kw: float = 2000.0
+    wear_cost_per_kwh: float = 0.01  # for every kWh in or out of a car
+    import_limit_kw: float = 2500.0
     export_limit_kw: float = 1000.0
     min_soc: float = 0.10
     max_soc: float = 0.95
 
-    def validate(self):
-        if not math.isfinite(self.dt_hours) or self.dt_hours<=0: raise ValueError("dt_hours must be positive")
-        if not (0<self.charge_efficiency<=1 and 0<self.discharge_efficiency<=1): raise ValueError("efficiencies must be in (0,1]")
-        if self.degradation_cost_per_kwh<0 or self.import_limit_kw<0 or self.export_limit_kw<0: raise ValueError("cost and grid limits must be non-negative")
-        if not (0<=self.min_soc<self.max_soc<=1): raise ValueError("invalid fleet SOC window")
+    def __post_init__(self) -> None:
+        for f in fields(self):
+            value = getattr(self, f.name)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+                raise ValueError(f"{f.name} must be a number of at least 0")
+        if self.dt_hours == 0:
+            raise ValueError("dt_hours must be positive")
+        if not (0 < self.charge_efficiency <= 1 and 0 < self.discharge_efficiency <= 1):
+            raise ValueError("efficiencies must be above 0 and at most 1")
+        if not self.min_soc < self.max_soc <= 1:
+            raise ValueError("min_soc must be below max_soc, which is at most 1")
 
-def _variables(n,t):
-    c0=0; d0=n*t; e0=2*n*t
-    def ci(i,k): return c0+i*t+k
-    def di(i,k): return d0+i*t+k
-    def ei(i,k): return e0+i*(t+1)+k
-    return ci,di,ei,2*n*t+n*(t+1)
 
-def optimize_fleet(prices_per_kwh, fleet: Fleet, config: Config=Config()):
-    """Maximize market margin while meeting each feasible departure SOC and health budget."""
-    config.validate(); prices=np.asarray(prices_per_kwh,dtype=float)
-    if prices.ndim!=1 or len(prices)<1 or not np.isfinite(prices).all(): raise ValueError("prices must be a finite non-empty vector")
-    if np.any(prices<0): raise ValueError("LP scheduler expects non-negative day-ahead prices")
-    n,t=fleet.count,len(prices); fleet.validate(t)
-    if np.any(fleet.initial_soc<config.min_soc) or np.any(fleet.initial_soc>config.max_soc) or np.any(fleet.target_soc>config.max_soc):
-        raise ValueError("initial and target SOC must lie within configured SOC bounds")
-    ci,di,ei,nvar=_variables(n,t); dt=config.dt_hours
-    objective=np.zeros(nvar); bounds=[(0,None)]*nvar
-    for i in range(n):
-        cap=float(fleet.capacity_kwh[i])
-        for k in range(t):
-            objective[ci(i,k)]=(prices[k]+config.degradation_cost_per_kwh)*dt
-            objective[di(i,k)]=(-prices[k]+config.degradation_cost_per_kwh)*dt
-            connected=fleet.arrival_hour[i]<=k<fleet.departure_hour[i]
-            bounds[ci(i,k)]=(0,float(fleet.charge_limit_kw[i]) if connected else 0)
-            bounds[di(i,k)]=(0,float(fleet.discharge_limit_kw[i]) if connected else 0)
-        for k in range(t+1): bounds[ei(i,k)]=(config.min_soc*cap,config.max_soc*cap)
-    er=[];ec=[];ev=[];beq=[];row=0
-    for i in range(n):
-        er.append(row);ec.append(ei(i,0));ev.append(1.0);beq.append(fleet.initial_soc[i]*fleet.capacity_kwh[i]);row+=1
-        for k in range(t):
-            for col,val in ((ei(i,k+1),1.0),(ei(i,k),-1.0),(ci(i,k),-config.charge_efficiency*dt),(di(i,k),dt/config.discharge_efficiency)):
-                er.append(row);ec.append(col);ev.append(val)
-            beq.append(0.0);row+=1
-    Aeq=coo_matrix((ev,(er,ec)),shape=(row,nvar)).tocsr(); beq=np.asarray(beq)
-    ur=[];uc=[];uv=[];bub=[];row=0
-    for i in range(n):
-        ur.append(row);uc.append(ei(i,int(fleet.departure_hour[i])));uv.append(-1.0)
-        bub.append(-fleet.target_soc[i]*fleet.capacity_kwh[i]);row+=1
-        for k in range(t):
-            ur.extend((row,row));uc.extend((ci(i,k),di(i,k)));uv.extend((dt,dt))
-        bub.append(fleet.health_budget_kwh[i]);row+=1
-    for k in range(t):
-        for i in range(n):
-            ur.append(row);uc.append(ci(i,k));uv.append(1.0)
-        bub.append(config.import_limit_kw);row+=1
-        for i in range(n):
-            ur.append(row);uc.append(di(i,k));uv.append(1.0)
-        bub.append(config.export_limit_kw);row+=1
-    Aub=coo_matrix((uv,(ur,uc)),shape=(row,nvar)).tocsr();bub=np.asarray(bub)
-    result=linprog(objective,A_ub=Aub,b_ub=bub,A_eq=Aeq,b_eq=beq,bounds=bounds,method="highs")
+def _prepare(prices: np.ndarray, fleet: Fleet, c: Config) -> tuple[np.ndarray, np.ndarray]:
+    """Check the inputs together and return prices and, per car and step, whether the car is connected."""
+    prices = np.asarray(prices, dtype=float)
+    if prices.ndim != 1 or not len(prices) or not np.isfinite(prices).all() or np.any(prices < 0):
+        raise ValueError("prices must be a list of numbers of at least 0, one per time step")
+    steps = []
+    for name in ("arrival_hour", "departure_hour"):
+        step = getattr(fleet, name) / c.dt_hours
+        if np.any(np.abs(step - np.round(step)) > 1e-6) or np.any(np.round(step) > len(prices)):
+            raise ValueError(f"{name} must fall on a time step within the priced period")
+        steps.append(np.round(step).astype(int))
+    if np.any(fleet.initial_soc < c.min_soc) or np.any(fleet.initial_soc > c.max_soc) or np.any(fleet.target_soc > c.max_soc):
+        raise ValueError("initial_soc and target_soc must lie within the allowed charge range")
+    k = np.arange(len(prices))
+    return prices, (steps[0][:, None] <= k) & (k < steps[1][:, None])
+
+
+def _account(prices: np.ndarray, charge: np.ndarray, discharge: np.ndarray, fleet: Fleet, c: Config, targets_met: np.ndarray) -> dict:
+    """Money and energy of a schedule, counted the same way for every method."""
+    gain = (charge * c.charge_efficiency - discharge / c.discharge_efficiency) * c.dt_hours
+    energy = np.column_stack([np.zeros(fleet.count), np.cumsum(gain, axis=1)]) + (fleet.initial_soc * fleet.capacity_kwh)[:, None]
+    bought, sold = float((charge @ prices).sum() * c.dt_hours), float((discharge @ prices).sum() * c.dt_hours)
+    throughput = float((charge + discharge).sum() * c.dt_hours)
+    return {"charge_kw": charge, "discharge_kw": discharge, "energy_kwh": energy, "grid_import_kw": charge.sum(axis=0), "grid_export_kw": discharge.sum(axis=0),
+            "energy_bought_cost": bought, "energy_sold_income": sold, "throughput_kwh": throughput, "wear_cost": throughput * c.wear_cost_per_kwh,
+            "total_cost": bought - sold + throughput * c.wear_cost_per_kwh, "targets_met": targets_met}
+
+
+def optimize_fleet(prices_per_kwh: np.ndarray, fleet: Fleet, c: Config = Config()) -> dict | None:
+    """Cheapest schedule that has every car ready in time, or None if there is none."""
+    prices, connected = _prepare(prices_per_kwh, fleet, c)
+    n, t = connected.shape
+    dt = c.dt_hours
+    # One variable per car and step for charging, then the same for discharging.
+    into, out = c.charge_efficiency * dt, -dt / c.discharge_efficiency
+    until = sparse.kron(sparse.eye(n), np.tril(np.ones((t, t))), format="csr")  # sum up to each step, per car
+    stored = sparse.hstack([into * until, out * until], format="csr")
+    capacity, start = np.repeat(fleet.capacity_kwh, t), np.repeat(fleet.initial_soc * fleet.capacity_kwh, t)
+    per_car = sparse.kron(sparse.eye(n), np.ones((1, t)))
+    whole = sparse.hstack([into * per_car, out * per_car])
+    per_step = sparse.kron(np.ones((1, n)), sparse.eye(t))
+    nothing = sparse.csr_matrix((t, n * t))
+    rules = sparse.vstack([stored, -stored, -whole, dt * sparse.hstack([per_car, per_car]), sparse.hstack([per_step, nothing]), sparse.hstack([nothing, per_step])], format="csr")
+    limits = np.concatenate([c.max_soc * capacity - start, start - c.min_soc * capacity, (fleet.initial_soc - fleet.target_soc) * fleet.capacity_kwh, fleet.throughput_limit_kwh,
+                             np.full(t, c.import_limit_kw), np.full(t, c.export_limit_kw)])
+    cost = np.concatenate([np.tile(prices + c.wear_cost_per_kwh, n), np.tile(c.wear_cost_per_kwh - prices, n)]) * dt
+    most = np.concatenate([(connected * fleet.charge_limit_kw[:, None]).ravel(), (connected * fleet.discharge_limit_kw[:, None]).ravel()])
+    result = linprog(cost, A_ub=rules, b_ub=limits, bounds=np.column_stack([np.zeros_like(most), most]), method="highs")
+    if result.status == 2:
+        return None
     if not result.success:
-        return {"success":False,"status":int(result.status),"message":str(result.message),"prices":prices,
-                "charge_kw":None,"discharge_kw":None,"energy_kwh":None}
-    x=result.x; charge=np.array([[x[ci(i,k)] for k in range(t)] for i in range(n)])
-    discharge=np.array([[x[di(i,k)] for k in range(t)] for i in range(n)])
-    energy=np.array([[x[ei(i,k)] for k in range(t+1)] for i in range(n)])
-    revenue=float(np.sum((discharge-charge)*prices[None,:])*dt)
-    throughput=float(np.sum(charge+discharge)*dt)
-    degradation_cost=float(throughput*config.degradation_cost_per_kwh)
-    return {"success":True,"status":int(result.status),"message":str(result.message),"prices":prices,
-            "charge_kw":charge,"discharge_kw":discharge,"energy_kwh":energy,
-            "grid_import_kw":charge.sum(axis=0),"grid_export_kw":discharge.sum(axis=0),
-            "market_revenue":revenue,"throughput_kwh":throughput,"degradation_cost":degradation_cost,
-            "net_objective":revenue-degradation_cost,"solver_objective":float(-result.fun)}
+        raise RuntimeError(f"the solver stopped: {result.message}")
+    charge, discharge = result.x.reshape(2, n, t)
+    return _account(prices, charge, discharge, fleet, c, np.ones(n, dtype=bool))
 
-def immediate_charge_baseline(prices, fleet: Fleet, config: Config=Config()):
-    """Earliest-feasible charging baseline with a shared grid import limit."""
-    p=np.asarray(prices,dtype=float); n,t=fleet.count,len(p); fleet.validate(t); config.validate()
-    charge=np.zeros((n,t)); energy=fleet.initial_soc*fleet.capacity_kwh
-    health_used=np.zeros(n)
-    grid=np.zeros(t); served=np.ones(n,dtype=bool)
-    for i in sorted(range(n),key=lambda j:fleet.departure_hour[j]):
-        need=max(0.0,fleet.target_soc[i]*fleet.capacity_kwh[i]-energy[i])
-        for k in range(int(fleet.arrival_hour[i]),int(fleet.departure_hour[i])):
-            power=min(fleet.charge_limit_kw[i],max(0.0,(need)/(config.charge_efficiency*config.dt_hours)),
-                      max(0.0,(config.max_soc*fleet.capacity_kwh[i]-energy[i])/(config.charge_efficiency*config.dt_hours)),
-                      max(0.0,(fleet.health_budget_kwh[i]-health_used[i])/config.dt_hours),
-                      max(0.0,config.import_limit_kw-grid[k]))
-            charge[i,k]=power;grid[k]+=power;added=power*config.charge_efficiency*config.dt_hours
-            energy[i]+=added;need-=added;health_used[i]+=power*config.dt_hours
-        if need>1e-6: served[i]=False
-    cost=float(np.sum(charge*p[None,:])*config.dt_hours)
-    throughput=float(np.sum(charge)*config.dt_hours)
-    return {"charge_kw":charge,"grid_import_kw":grid,"served":served,
-            "market_revenue":-cost,"throughput_kwh":throughput,
-            "degradation_cost":throughput*config.degradation_cost_per_kwh}
+
+def charge_at_once(prices_per_kwh: np.ndarray, fleet: Fleet, c: Config = Config()) -> dict:
+    """Every car charges at full power from arrival until it has its target. When the connection is full, cars that leave first go first."""
+    prices, connected = _prepare(prices_per_kwh, fleet, c)
+    charge = np.zeros(connected.shape)
+    need = np.maximum(0, fleet.target_soc - fleet.initial_soc) * fleet.capacity_kwh / c.charge_efficiency  # from the grid
+    budget = np.minimum(need, fleet.throughput_limit_kwh)
+    first = np.argsort(fleet.departure_hour, kind="stable")
+    for k in range(connected.shape[1]):
+        wish = np.where(connected[:, k], np.minimum(fleet.charge_limit_kw, budget / c.dt_hours), 0)[first]
+        before = np.r_[0, np.cumsum(wish)[:-1]]
+        charge[first, k] = np.clip(c.import_limit_kw - before, 0, wish)
+        budget = budget - charge[:, k] * c.dt_hours
+    met = charge.sum(axis=1) * c.dt_hours >= need - 1e-6
+    return _account(prices, charge, np.zeros_like(charge), fleet, c, met)
+
+
+def compare(prices_per_kwh: np.ndarray, fleet: Fleet, c: Config = Config()) -> dict[str, dict | None]:
+    """Charging at once, charging at the best hours, feeding the grid as well, and the same without a higher peak than at first."""
+    once = charge_at_once(prices_per_kwh, fleet, c)
+    no_export = replace(fleet, discharge_limit_kw=np.zeros(fleet.count))
+    same_peak = replace(c, import_limit_kw=min(c.import_limit_kw, float(once["grid_import_kw"].max())))
+    return {"charge at once": once, "charge at the best hours": optimize_fleet(prices_per_kwh, no_export, c), "also feed the grid": optimize_fleet(prices_per_kwh, fleet, c),
+            "feed the grid, no higher peak": optimize_fleet(prices_per_kwh, fleet, same_peak)}

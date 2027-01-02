@@ -1,0 +1,83 @@
+{
+  "voltage_ll_v": 480.0,
+  "fundamental_hz": 60.0,
+  "cycles": 10,
+  "samples_per_cycle": 512,
+  "rack_count": 24,
+  "rack_load_min_kw": 75.0,
+  "rack_load_max_kw": 125.0,
+  "power_factor": 0.99,
+  "timing_spread_rad": 0.05,
+  "seed": 19,
+  "short_circuit_mva": 20.0,
+  "source_x_over_r": 5.0,
+  "capacitor_kvar": 165.0,
+  "current_harmonics": [
+    [
+      3,
+      0.05
+    ],
+    [
+      5,
+      0.04
+    ],
+    [
+      7,
+      0.025
+    ],
+    [
+      9,
+      0.012
+    ],
+    [
+      11,
+      0.012
+    ],
+    [
+      13,
+      0.01
+    ],
+    [
+      17,
+      0.006
+    ],
+    [
+      19,
+      0.005
+    ],
+    [
+      23,
+      0.003
+    ],
+    [
+      25,
+      0.003
+    ]
+  ],
+  "source_voltage_harmonics_pct": [
+    [
+      5,
+      0.2
+    ],
+    [
+      7,
+      0.15
+    ]
+  ],
+  "transformer_ohm": [
+    0.0008,
+    0.0038
+  ],
+  "distribution_ohm": [
+    0.0006,
+    0.0015
+  ],
+  "busway_ohm": [
+    0.0008,
+    0.0012
+  ],
+  "rack_cable_ohm": [
+    0.002,
+    0.002
+  ]
+}
