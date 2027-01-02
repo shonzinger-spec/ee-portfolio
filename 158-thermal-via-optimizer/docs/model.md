@@ -1,13 +1,20 @@
-# Thermal network and optimization
+# Heat network and via search
 
-The mesh contains three in-plane copper spreader layers. Neighboring nodes within a copper plane are linked with conductance `G_xy = k_Cu t_Cu Δy/Δx` (and the analogous y-direction term). Nodes in adjacent copper layers are coupled through a homogenized FR-4 path `G_z = k_FR4 Δx Δy / Δz`. A via adds a direct top-to-bottom copper-barrel conductance in parallel with the substrate paths:
+The board is divided into square cells on each copper layer. Heat flows
 
-`G_via = k_Cu A_annulus / L_board`, where `A_annulus = π/4 ((d_drill + 2 t_plate)^2 - d_drill^2)`.
+- along a copper layer, with `k_Cu t_Cu` between neighboring cells;
+- through the board between neighboring layers, with `k_FR4 a² (n−1)/L` for cell width `a`, `n` layers and thickness `L`;
+- through a via between neighboring layers, with `k_Cu A (n−1)/L`, where `A = π/4((d + 2t)² − d²)` is the copper sleeve;
+- to the surroundings, with `h a²` on the top and on the bottom.
 
-Each mesh node has an ambient boundary conductance for top convection or bottom chassis contact. A uniform component heat load is distributed across a square top-pad footprint. The sparse linear system is the nodal steady-state heat balance. The junction proxy is the maximum top-pad mesh temperature plus `P × R_junction-to-pad`.
+The chip's heat enters evenly over its pad. The estimated chip temperature is the hottest pad cell plus power times the chip's own resistance.
 
-The optimizer uses deterministic greedy forward selection. At each step, it evaluates every remaining candidate that satisfies the minimum via spacing, selects the via producing the lowest junction proxy, and stops at the budget or when no sites remain. This is a local heuristic, not a global proof of optimality.
+## Search
+
+Adding or removing a via changes only a few conductances. The new temperatures follow exactly from a small correction (Woodbury formula), so thousands of patterns can be tried. The tests compare this with the full solution.
+
+For each number of vias the search adds the best further via, then moves single vias while that helps. Looking only at the hottest cell gets stuck, so it first uses a smooth score that also counts the next hottest cells. Finally it goes back down from the largest number, leaving out one via at a time, and keeps whichever pattern is better.
 
 ## Limits
 
-This reduced mesh omits package geometry, copper pours and plane cutouts, solder, via fill, anisotropy, temperature-dependent properties, contact nonuniformity, transient heat capacity, radiation, detailed air flow, and manufactured geometry. The bottom chassis coupling is a user-specified uniform boundary coefficient. Results are illustrative steady-state screening outputs, not validated junction temperatures, thermal design limits, or sign-off evidence. Manufacturer via plating can differ from nominal copper thickness; use measured fabrication data when estimating a real board.
+A via heats one whole cell, so detail smaller than a cell is lost. Solder, a copper slug under the chip, filled vias, cut-outs in the copper, radiation, warm-up and temperature-dependent properties are left out. Cooling is a fixed number per area. This is not a thermal design check.

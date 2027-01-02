@@ -1,0 +1,83 @@
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+..........                                                               [100%]
+10 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT rail resistance depends on the grid
+CAUGHT leak counted per node
+CAUGHT end cells as large as the others
+CAUGHT steel to soil wrong
+CAUGHT steel resistance wrong
+CAUGHT soil sheet wrong along the track
+CAUGHT soil sheet wrong across the track
+CAUGHT distant earth forgotten
+CAUGHT one ground rod instead of two
+CAUGHT train snapped to the nearest node
+CAUGHT substations take nothing back
+CAUGHT all current from the first substation
+CAUGHT leak measured to one steel group
+CAUGHT steel current measured to the wrong soil
+CAUGHT leak and return mixed up
+CAUGHT current flowing back undoes the loss
+CAUGHT train leaves the track
+CAUGHT train moves before it starts
+CAUGHT worn track no worse
+CAUGHT gap in the schedule accepted
+CAUGHT same substation twice accepted
+CAUGHT average over one kilometre only
+PASS: 22/22 mutants caught
+exit 0
+
+$ python3 -m traction --config examples/demo.json --out /tmp/out166
+{
+  "claim_boundary": "Synthetic resistor network for learning; not a standard assessment, corrosion prediction or electrical-safety design.",
+  "as built": {
+    "maximum_rail_potential_v": 2.3183423001729997,
+    "minimum_rail_potential_v": -3.795235867286798,
+    "maximum_stray_current_a": 0.10337125991462498,
+    "time_of_maximum_s": 30.0,
+    "average_leakage_at_maximum_ma_per_m": 0.10337125991462498,
+    "largest_local_leakage_ma_per_m": 0.5060317224608583,
+    "largest_steel_to_soil_ua_per_m": 0.017040320398057206,
+    "largest_ground_rod_current_ma": 0.07702487632264235,
+    "most_exposed_steel_km": 0.0125,
+    "most_exposed_steel_charge_uc_per_m": 0.5397654023524855,
+    "smallest_substation_current_a": -412.15,
+    "largest_imbalance_a": 1.4007475734878483e-11
+  },
+  "insulation ten times worse": {
+    "maximum_rail_potential_v": 2.3174860607225813,
+    "minimum_rail_potential_v": -3.7931413226852126,
+    "maximum_stray_current_a": 1.032814415649058,
+    "time_of_maximum_s": 30.0,
+    "average_leakage_at_maximum_ma_per_m": 1.032814415649058,
+    "largest_local_leakage_ma_per_m": 5.057548932415314,
+    "largest_steel_to_soil_ua_per_m": 0.17024980957255834,
+    "largest_ground_rod_current_ma": 0.7673082773381308,
+    "most_exposed_steel_km": 0.0125,
+    "most_exposed_steel_charge_uc_per_m": 5.376664728762681,
+    "smallest_substation_current_a": -412.15,
+    "largest_imbalance_a": 2.4696911182786607e-12
+  },
+  "last substation off": {
+    "maximum_rail_potential_v": 6.446590024808845,
+    "minimum_rail_potential_v": -14.035595734388743,
+    "maximum_stray_current_a": 0.35101417146927383,
+    "time_of_maximum_s": 30.0,
+    "average_leakage_at_maximum_ma_per_m": 0.35101417146927383,
+    "largest_local_leakage_ma_per_m": 1.8714013022874953,
+    "largest_steel_to_soil_ua_per_m": 0.22971687434844718,
+    "largest_ground_rod_current_ma": 0.11462297670199587,
+    "most_exposed_steel_km": 1.0,
+    "most_exposed_steel_charge_uc_per_m": 6.225759410293965,
+    "smallest_substation_current_a": -570.0,
+    "largest_imbalance_a": 4.817568566295449e-11
+  }
+}
+exit 0
+

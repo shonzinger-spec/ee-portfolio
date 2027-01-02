@@ -85,7 +85,7 @@ export const views = {
   102: "Conductor brightness follows the two capacitance terms across the dielectric sweep.",
   148: "Compare the commanded and actual position along two parallel slides.",
   150: "The marker follows all three simulated states. Feedback begins at 10 seconds.",
-  158: "The number of copper vias follows the sweep. Placement is illustrative.",
+  158: "Each pin stands for about three vias. Placement is illustrative.",
   162: "Wheel rotation integrates the recorded rim speed with a scaled display radius.",
   170: "The four track detectors light up as the entry and exit pulses arrive.",
   172: "Alternating generator sectors track reference and exported power on separate normalized scales.",

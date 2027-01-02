@@ -1,74 +1,72 @@
-"""CSV, JSON and SVG outputs for metro-depot profile runs."""
+"""CSV, JSON and plot outputs for stray-current runs."""
 
 from __future__ import annotations
 
 import csv
+from dataclasses import asdict
 import json
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .model import Config, run
+from .model import Config, cases, run, steel_charge, summarise
 
 
-def write_outputs(config: Config, result: dict[str, np.ndarray], out: Path) -> dict:
+def plot(config: Config, r: dict, others: dict[str, dict], path: Path) -> None:
+    t, x, k = r["time_s"], r["x_km"], int(np.argmax(r["stray_current_a"]))
+    fig, ax = plt.subplots(2, 2, figsize=(11, 7))
+    for i, train in enumerate(config.trains):
+        ax[0, 0].step(t, r["train_current_a"][:, i], where="post", label=train.name)
+    ax[0, 0].axvline(t[k], color="gray", ls=":", label=f"largest leakage, {t[k]:g} s")
+    ax[0, 0].set(xlabel="Time (s)", ylabel="Train current (A)", title="Train current (+ driving, − braking)")
+    ax[0, 1].plot(x, r["rail_voltage_v"][k], color="tab:purple")
+    ax[0, 1].set(xlabel="Position (km)", ylabel="Rail voltage to earth (V)", title=f"Rail voltage at {t[k]:g} s")
+    leak = 1000 * r["rail_leakage_a_per_m"][k]
+    ax[1, 0].plot(x, leak, color="k", lw=1)
+    ax[1, 0].fill_between(x, leak, 0, where=leak >= 0, interpolate=True, color="tab:red", alpha=.5, label="leaves the rail")
+    ax[1, 0].fill_between(x, leak, 0, where=leak <= 0, interpolate=True, color="tab:blue", alpha=.5, label="comes back")
+    ax[1, 0].set(xlabel="Position (km)", ylabel="Leakage (mA per metre)", title=f"Leakage along the track at {t[k]:g} s")
+    for a in (ax[0, 1], ax[1, 0]):
+        for p, i in zip(r["train_position_km"][k], r["train_current_a"][k]):
+            if i:
+                a.axvline(p, color="gray", ls=":")
+    for name, other in others.items():
+        ax[1, 1].plot(t, other["stray_current_a"], label=name)
+    ax[1, 1].set(xlabel="Time (s)", ylabel="Leaked current (A)", yscale="log", title="Total current leaving the rails")
+    for a in ax.ravel():
+        a.grid(alpha=.3)
+        if a.get_legend_handles_labels()[0]:
+            a.legend(fontsize=8)
+    fig.tight_layout()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def _table(path: Path, header: list[str], rows) -> None:
+    with path.open("w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(header)
+        w.writerows([v if isinstance(v, str) else f"{v:.8g}" for v in row] for row in rows)
+
+
+def write_outputs(config: Config, out: Path) -> dict:
     out.mkdir(parents=True, exist_ok=True)
-    with (out / "track_profile.csv").open("w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["time_s", "x_km", "rail_voltage_v", "mean_rebar_voltage_v", "mean_soil_potential_v",
-                    "rail_leakage_a_per_cell", "rebar_to_soil_a_per_cell"])
-        for ti, t in enumerate(result["time_s"]):
-            for ix, x in enumerate(result["x_km"]):
-                w.writerow([t, x, result["rail_voltage_v"][ti, ix], result["rebar_voltage_v"][ti, ix].mean(),
-                            result["soil_potential_v"][ti, ix].mean(), result["rail_leakage_a_per_cell"][ti, ix],
-                            result["rebar_to_soil_a_per_cell"][ti, ix]])
-    with (out / "soil_mesh_potential.csv").open("w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["time_s", "x_km", *[f"soil_y_{y:g}m_v" for y in result["y_m"]]])
-        for ti, t in enumerate(result["time_s"]):
-            for ix, x in enumerate(result["x_km"]):
-                w.writerow([t, x, *result["soil_potential_v"][ti, ix]])
-    with (out / "train_profile.csv").open("w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["time_s", *[f"{tr.name}_position_km" for tr in config.trains],
-                    *[f"{tr.name}_current_a" for tr in config.trains]])
-        for ti, t in enumerate(result["time_s"]):
-            w.writerow([t, *result["train_position_km"][ti], *result["train_current_a"][ti]])
-    balance = result["source_current_a"] - result["station_return_current_a"] - result["total_rail_leakage_a"]
-    summary = {
-        "model": "quasi_static_dc_distributed_rail_rebar_soil_resistor_network",
-        "claim_boundary": "Synthetic reduced-order screening model; not finite-element analysis, compliance, corrosion-rate prediction, or electrical-safety design.",
-        "geometry": {"track_length_km": config.length_km, "rail_nodes": config.nx,
-                     "soil_nodes_x": config.nx, "soil_nodes_y": config.soil_ny,
-                     "soil_width_m": config.soil_width_m, "return_points_km": list(config.train_return_points_km)},
-        "soil_resistivity_ohm_m": config.soil_resistivity_ohm_m,
-        "time": {"duration_s": config.duration_s, "step_s": config.dt_s, "samples": len(result["time_s"])},
-        "trains": [{"name": tr.name, "initial_km": tr.initial_km, "speed_m_s": tr.speed_m_s,
-                    "start_s": tr.start_s, "schedule": [seg.__dict__ for seg in tr.schedule]} for tr in config.trains],
-        "maximum_rail_potential_v": float(np.max(result["rail_voltage_v"])),
-        "maximum_rebar_potential_v": float(np.max(result["rebar_voltage_v"])),
-        "maximum_absolute_soil_potential_v": float(np.max(np.abs(result["soil_potential_v"]))),
-        "maximum_rail_leakage_a_per_cell": float(np.max(np.abs(result["rail_leakage_a_per_cell"]))),
-        "maximum_outward_rebar_current_a_per_cell": float(np.max(result["rebar_to_soil_a_per_cell"])),
-        "maximum_current_balance_error_a": float(np.max(np.abs(balance))),
-    }
+    others = {name: run(c) for name, c in cases(config).items()}
+    r, x = others["as built"], others["as built"]["x_km"]
+    _table(out / "track_profile.csv", ["time_s", "x_km", "rail_voltage_v", "mean_rebar_voltage_v", "mean_soil_potential_v", "rail_leakage_a_per_m", "steel_to_soil_a_per_m"],
+           ([t, x[i], r["rail_voltage_v"][k, i], r["rebar_voltage_v"][k, i].mean(), r["soil_potential_v"][k, i].mean(), r["rail_leakage_a_per_m"][k, i], r["steel_to_soil_a_per_m"][k, i]]
+            for k, t in enumerate(r["time_s"]) for i in range(len(x))))
+    _table(out / "train_profile.csv", ["time_s", *[f"{t.name}_position_km" for t in config.trains], *[f"{t.name}_current_a" for t in config.trains],
+                                       *[f"substation_{s:g}km_current_a" for s in config.substations_km], "stray_current_a"],
+           np.column_stack([r["time_s"], r["train_position_km"], r["train_current_a"], r["substation_current_a"], r["stray_current_a"]]))
+    _table(out / "steel_charge.csv", ["x_km", "charge_leaving_steel_c_per_m"], zip(x, steel_charge(r)))
+    summary = {"claim_boundary": "Synthetic resistor network for learning; not a standard assessment, corrosion prediction or electrical-safety design.",
+               "config": asdict(config), **{name: summarise(c, others[name]) for name, c in cases(config).items()}}
     (out / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
-    fig, axes = plt.subplots(3, 1, figsize=(10, 9))
-    t, x = result["time_s"], result["x_km"]
-    for i in np.linspace(0, len(t)-1, min(5, len(t)), dtype=int):
-        axes[0].plot(x, result["rail_voltage_v"][i], label=f"{t[i]:g} s")
-    axes[0].set(ylabel="Rail potential (V)")
-    axes[0].legend(ncol=5, fontsize=8); axes[0].grid(True, alpha=.25)
-    im = axes[1].pcolormesh(x, result["y_m"], result["soil_potential_v"][-1].T, shading="auto", cmap="coolwarm")
-    axes[1].set(ylabel="Lateral coordinate (m)", title=f"Soil potential at t={t[-1]:g} s")
-    fig.colorbar(im, ax=axes[1], label="Potential (V)")
-    axes[2].plot(x, result["rail_leakage_a_per_cell"][-1]*1000, label="rail to rebar leakage")
-    axes[2].plot(x, result["rebar_to_soil_a_per_cell"][-1]*1000, label="rebar to soil (outward positive)")
-    axes[2].set(xlabel="Track coordinate (km)", ylabel="Current per cell (mA)")
-    axes[2].legend(fontsize=8); axes[2].grid(True, alpha=.25)
-    fig.suptitle("Metro depot stray-current and grounding mesh screening (synthetic)")
-    fig.tight_layout(); fig.savefig(out / "depot_stray_current.svg"); plt.close(fig)
+    plot(config, r, others, out / "stray_current.png")
     return summary

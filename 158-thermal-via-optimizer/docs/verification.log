@@ -1,18 +1,84 @@
-Prompt 158 verification (2026-12-13)
-====================================
+# Verification record
 
-Environment: Python 3.13.2; NumPy 2.2.6; SciPy 1.17.1; Matplotlib 3.10.8; pytest 9.0.2.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-`MPLCONFIGDIR=/tmp/mpl-thermal python3 -m pytest -q`
-  5 passed.
+$ python3 -m pytest -q -p no:cacheprovider
+............                                                             [100%]
+12 passed
+exit 0
 
-`MPLCONFIGDIR=/tmp/mpl-thermal python3 -m thermal_via --config examples/demo.json --out output/demo`
-  completed; wrote temperature_mesh.csv, via_pattern.csv, optimization_history.csv, summary.json,
-  temperature_map.svg, and optimization.svg.
-  Synthetic baseline junction proxy: 189.494 °C. Greedy 8-via result: 169.589 °C (19.905 °C lower).
-  Heat input: 12 W; calculated boundary heat: 12.000000 W; balance error: -6.04e-14 W.
+$ bash tests/negative_gate.sh
+CAUGHT via sleeve taken as solid copper
+CAUGHT via skips the inner layer
+CAUGHT via placed with x and y swapped
+CAUGHT copper sheet too thin
+CAUGHT board material between layers wrong
+CAUGHT no cooling on top
+CAUGHT bottom cooling wrong
+CAUGHT heat lost on the way in
+CAUGHT coolest place reported as hottest
+CAUGHT chip's own resistance forgotten
+CAUGHT two vias may share a hole
+CAUGHT quick search forgets vias influence each other
+CAUGHT quick search ignores the via's own resistance
+CAUGHT worst place chosen
+CAUGHT distance between vias ignored
+CAUGHT vias never moved
+CAUGHT search looks only at the hottest spot
+CAUGHT search outside the allowed area
+CAUGHT even pattern not even
+CAUGHT part of a via accepted
+PASS: 20/20 mutants caught
+exit 0
 
-`tests/negative_gate.sh`
-  PASS: via-conduction bypass mutant rejected by the optimizer regression.
+$ python3 -m thermal_via --config examples/demo.json --out output/demo
+{
+  "claim_boundary": "Synthetic resistor-network screening model; not CAD/FEA, calibrated, or a board sign-off.",
+  "via_resistance_top_to_bottom_k_w": 162.81184987622456,
+  "junction_without_vias_c": 194.9714683022198,
+  "junction_with_all_vias_c": 127.60780658215882,
+  "vias": 25,
+  "first_via_helps_c": 14.327588696022929,
+  "last_via_helps_c": 0.883595095620791,
+  "even_grid_c": {
+    "1": 180.64387960619686,
+    "4": 179.08855533260413,
+    "9": 160.50900128203494,
+    "16": 142.545750168061,
+    "25": 132.7987250552346
+  },
+  "heat_in_w": 12.0,
+  "heat_out_w": 11.999999999999963
+}
+exit 0
 
-All values are from the bundled homogenized steady-state demonstration, not a product prediction.
+$ cat output/demo/optimization_history.csv
+via_count,junction_proxy_c,even_grid_c
+0,194.97147,
+1,180.64388,180.64388
+2,174.19511,
+3,168.32808,
+4,162.62617,179.08856
+5,159.51684,
+6,155.89895,
+7,152.72736,
+8,150.61274,
+9,147.70268,160.50900
+10,145.90591,
+11,144.07615,
+12,141.96280,
+13,139.98315,
+14,138.51583,
+15,137.29018,
+16,135.73792,142.54575
+17,134.23637,
+18,133.71474,
+19,132.42583,
+20,131.67812,
+21,130.83487,
+22,129.95893,
+23,129.42309,
+24,128.49140,
+25,127.60781,132.79873
+exit 0
+

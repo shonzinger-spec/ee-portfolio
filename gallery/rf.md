@@ -31,7 +31,7 @@ Select a figure to open the project, its method and its results. All examples us
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="../156-fdtd-shield-gap/"><strong>156 · Shield gap fields</strong><br><br><img src="../156-fdtd-shield-gap/output/demo/near_field.png" alt="Shield gap fields" width="440"></a><br><br>How much of an electromagnetic disturbance escapes through a small opening?</td>
-<td width="50%" valign="top"><a href="../160-spice-reflection-analyzer/"><strong>160 · Transmission line reflections</strong><br><br><img src="../160-spice-reflection-analyzer/output/analysis/reflection_vswr.svg" alt="Transmission line reflections" width="440"></a><br><br>How much of a signal bounces back from the end of a line?</td>
+<td width="50%" valign="top"><a href="../160-spice-reflection-analyzer/"><strong>160 · Transmission line reflections</strong><br><br><img src="../160-spice-reflection-analyzer/output/analysis/reflection.png" alt="Transmission line reflections" width="440"></a><br><br>How much of a signal bounces back from the end of a line?</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="../212-mimo-precoder/"><strong>212 · Multi-user MIMO precoding</strong><br><br><img src="../212-mimo-precoder/artifacts/mimo_results.svg" alt="Multi-user MIMO precoding" width="440"></a><br><br>How can one antenna array send different messages to eight receivers at once?</td>

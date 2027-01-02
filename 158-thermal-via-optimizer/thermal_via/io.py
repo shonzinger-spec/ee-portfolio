@@ -1,89 +1,75 @@
-"""Persist thermal maps, via coordinates, optimization history and figures."""
+"""Tables, summary and figures for the via search."""
 
 from __future__ import annotations
 
 import csv
+from dataclasses import asdict
 import json
+import math
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .model import Config, Result, via_conductance_w_k
+from .model import Config, Result, even_pattern, solve, via_segment_w_k
 
 
-def write_outputs(config: Config, baseline: Result, optimized: Result,
-                  history: list[dict[str, float | int]], out: Path) -> dict:
+def _table(path: Path, header: list[str], rows) -> None:
+    with path.open("w", newline="") as f:
+        csv.writer(f, lineterminator="\n").writerows([header, *rows])
+
+
+def _millimetres(c: Config, k, n: int):
+    """Distance from the middle of the board."""
+    return (np.asarray(k) - (n - 1) / 2) * c.cell_m * 1e3
+
+
+def write_outputs(c: Config, history: list[Result], out: Path) -> dict:
     out.mkdir(parents=True, exist_ok=True)
-    with (out / "temperature_mesh.csv").open("w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["layer", "x_m", "y_m", "temperature_c"])
-        for layer, temp in enumerate(optimized.temperatures_c):
-            for y in range(config.ny):
-                for x in range(config.nx):
-                    writer.writerow([layer, x*config.dx_m, y*config.dx_m, f"{temp[y,x]:.8f}"])
-    with (out / "via_pattern.csv").open("w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["x_cell", "y_cell", "x_m", "y_m"])
-        for x, y in optimized.vias_xy:
-            writer.writerow([x, y, x*config.dx_m, y*config.dx_m])
-    with (out / "optimization_history.csv").open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=["via_count", "junction_proxy_c"])
-        writer.writeheader()
-        writer.writerows(history)
-    improvement_c = baseline.junction_proxy_c - optimized.junction_proxy_c
-    summary = {
-        "model": "steady_state_3D_layered_resistive_thermal_mesh",
-        "claim_boundary": "Synthetic homogenized screening model; not CAD/FEA, transient, calibrated, or a component/board sign-off result.",
-        "mesh": {"nx": config.nx, "ny": config.ny, "copper_layers": config.layer_count,
-                 "cell_pitch_m": config.dx_m, "board_thickness_m": config.board_thickness_m,
-                 "copper_thickness_m": config.copper_thickness_m, "k_copper_w_mk": config.k_copper_w_mk,
-                 "k_fr4_w_mk": config.k_fr4_w_mk},
-        "source": {"power_w": config.power_w, "pad_center_xy": list(config.pad_center_xy),
-                   "pad_width_cells": config.pad_width_cells, "junction_to_pad_k_w": config.junction_to_pad_k_w},
-        "boundary": {"ambient_c": config.ambient_c, "top_convection_w_m2k": config.top_convection_w_m2k,
-                     "chassis_contact_w_m2k": config.chassis_contact_w_m2k},
-        "via_model": {"drill_diameter_m": config.via_drill_m, "plating_m": config.via_plating_m,
-                      "barrel_conductance_w_k": via_conductance_w_k(config),
-                      "fill_conduction_included": False},
-        "via_budget": config.via_budget,
-        "selected_vias_xy": [list(v) for v in optimized.vias_xy],
-        "baseline_junction_proxy_c": baseline.junction_proxy_c,
-        "optimized_junction_proxy_c": optimized.junction_proxy_c,
-        "junction_proxy_reduction_c": improvement_c,
-        "baseline_pad_max_c": baseline.pad_temperature_c,
-        "optimized_pad_max_c": optimized.pad_temperature_c,
-        "optimized_top_plane_max_c": float(np.max(optimized.temperatures_c[0])),
-        "optimized_bottom_plane_max_c": float(np.max(optimized.temperatures_c[-1])),
-        "heat_input_w": optimized.heat_input_w,
-        "heat_to_ambient_w": optimized.heat_to_ambient_w,
-        "energy_balance_error_w": optimized.heat_to_ambient_w - optimized.heat_input_w,
-        "optimizer": "deterministic greedy search over candidate cells with Euclidean spacing constraint",
-    }
-    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4.6), constrained_layout=True)
-    extent = (0, config.nx*config.dx_m*1e3, 0, config.ny*config.dx_m*1e3)
-    for ax, layer, title in ((axes[0], 0, "Top copper"), (axes[1], config.layer_count-1, "Bottom copper")):
-        im = ax.imshow(optimized.temperatures_c[layer], origin="lower", extent=extent, cmap="inferno", aspect="equal")
-        if layer == 0:
-            ax.scatter([v[0]*config.dx_m*1e3 for v in optimized.vias_xy],
-                       [v[1]*config.dx_m*1e3 for v in optimized.vias_xy],
-                       s=22, facecolors="none", edgecolors="#57e7ff", linewidths=1.1, label="Thermal vias")
-            ax.legend(loc="upper right", fontsize=8)
-        ax.set_title(title)
-        ax.set_xlabel("x (mm)")
-        ax.set_ylabel("y (mm)")
-    fig.colorbar(im, ax=axes, label="Temperature (°C)", shrink=.82)
-    fig.suptitle("Optimized steady-state PCB thermal mesh (synthetic)")
-    fig.savefig(out / "temperature_map.svg")
+    start, best = history[0], history[-1]
+    even = {side**2: solve(c, even_pattern(c, side)).junction_c for side in range(1, min(c.pad_x_cells, c.pad_y_cells, math.isqrt(len(history) - 1)) + 1)}
+    _table(out / "optimization_history.csv", ["via_count", "junction_proxy_c", "even_grid_c"],
+           ([n, f"{r.junction_c:.5f}", f"{even[n]:.5f}" if n in even else ""] for n, r in enumerate(history)))
+    _table(out / "via_pattern.csv", ["x_mm", "y_mm"], ([f"{_millimetres(c, x, c.nx):g}", f"{_millimetres(c, y, c.ny):g}"] for x, y in sorted(best.vias)))
+    _table(out / "temperature_mesh.csv", ["layer", "x_mm", "y_mm", "temperature_c"],
+           ([k, f"{_millimetres(c, x, c.nx):g}", f"{_millimetres(c, y, c.ny):g}", f"{best.temperatures_c[k, y, x]:.3f}"]
+            for k in range(c.layer_count) for y in range(c.ny) for x in range(c.nx)))
+    summary = {"claim_boundary": "Synthetic resistor-network screening model; not CAD/FEA, calibrated, or a board sign-off.",
+               "config": asdict(c), "via_resistance_top_to_bottom_k_w": (c.layer_count - 1) / via_segment_w_k(c),
+               "junction_without_vias_c": start.junction_c, "junction_with_all_vias_c": best.junction_c, "vias": len(best.vias),
+               "first_via_helps_c": start.junction_c - history[1].junction_c if len(history) > 1 else None,
+               "last_via_helps_c": history[-2].junction_c - best.junction_c if len(history) > 1 else None,
+               "even_grid_c": {str(n): v for n, v in even.items()}, "heat_in_w": c.power_w, "heat_out_w": best.heat_out_w}
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
+
+    half_x, half_y = c.nx * c.cell_m * 500, c.ny * c.cell_m * 500
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.3), constrained_layout=True)
+    low, high = c.ambient_c, start.temperatures_c.max()
+    for ax, r, title in zip(axes, (start, best), ("Top copper without vias", f"Top copper with {len(best.vias)} vias")):
+        im = ax.imshow(r.temperatures_c[0], origin="lower", extent=(-half_x, half_x, -half_y, half_y), cmap="inferno", vmin=low, vmax=high)
+        ax.set(title=title, xlabel="x (mm)", ylabel="y (mm)")
+    fig.colorbar(im, ax=axes[:2], label="Temperature (°C)", shrink=.85)
+    a = axes[2]
+    px, py, w = c.pad_x_cells * c.cell_m * 1e3, c.pad_y_cells * c.cell_m * 1e3, c.search_cells * c.cell_m * 500
+    a.add_patch(plt.Rectangle((-px / 2, -py / 2), px, py, facecolor="#f4d6a0", edgecolor="k", label="chip pad"))
+    if best.vias:
+        x, y = zip(*best.vias)
+        a.scatter(_millimetres(c, x, c.nx), _millimetres(c, y, c.ny), s=22, color="tab:blue", label="via", zorder=3)
+    a.set(title="Where the vias go", xlabel="x (mm)", ylabel="y (mm)", xlim=(-w, w), ylim=(-w, w), aspect="equal")
+    a.legend(loc="upper right", fontsize=8)
+    fig.savefig(out / "temperature_map.png", dpi=150)
     plt.close(fig)
-    fig, ax = plt.subplots(figsize=(6, 4))
-    ax.plot([r["via_count"] for r in history], [r["junction_proxy_c"] for r in history], "o-", color="#126782")
-    ax.set(xlabel="Selected via count", ylabel="Junction proxy (°C)", title="Greedy via-placement trace")
-    ax.grid(True, alpha=.3)
+
+    fig, ax = plt.subplots(figsize=(7, 4.2))
+    ax.plot(range(len(history)), [r.junction_c for r in history], "o-", ms=4, color="#126782", label="pattern found by the search")
+    ax.plot(list(even), list(even.values()), "s", color="tab:orange", label="even square grid under the chip")
+    ax.set(xlabel="Number of vias", ylabel="Estimated chip temperature (°C)", title="Each further via helps less")
+    ax.legend()
+    ax.grid(alpha=.3)
     fig.tight_layout()
-    fig.savefig(out / "optimization.svg")
+    fig.savefig(out / "optimization.png", dpi=150)
     plt.close(fig)
     return summary

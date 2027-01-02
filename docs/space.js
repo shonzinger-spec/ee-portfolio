@@ -776,7 +776,7 @@ function build(id, [x, y, z], cases, key, geo, a, b) {
       const pins = Array.from({ length: 8 }, (_, k) =>
         cyl(0.17, 1.24, gold, ((k % 4) - 1.5) * 1.31, 0, k < 4 ? 1.64 : -1.64),
       );
-      return (i) => pins.forEach((m, k) => (m.visible = k < x[i]));
+      return (i) => pins.forEach((m, k) => (m.visible = k * x[x.length - 1] < 8 * x[i]));
     }
     if (id === "90") {
       const pairs = [-1.63, 1.63].map((u, k) => [
