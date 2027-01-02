@@ -4,24 +4,28 @@
   "rejected_measurements": [
     "scada_pinj_3"
   ],
+  "unsettled_suspects": [],
+  "unchecked_measurements": [],
   "iterations": 4,
-  "max_normalized_residual": 2.261518331538535,
+  "max_normalized_residual": 2.2615183316431846,
   "voltage_pu": [
-    1.0174015610482072,
-    1.0083087494370526,
-    0.9885293697451492,
-    0.9787350352634319,
-    0.9690912394007561
+    1.0174015610483074,
+    1.0083087494371805,
+    0.9885293697453043,
+    0.9787350352635928,
+    0.9690912394009191
   ],
   "angle_deg": [
     0.0,
-    -1.2103492002265643,
-    -2.4186403746417318,
-    -3.123609638856778,
-    -4.020381741281524
+    -1.2103492002228398,
+    -2.4186403746363667,
+    -3.12360963885046,
+    -4.020381741274659
   ],
-  "max_abs_voltage_error_pu": 0.002598438951792792,
-  "max_abs_angle_error_deg": 0.023609638856777918,
+  "largest_expected_voltage_error_pu": 0.0014195587139499794,
+  "largest_expected_angle_error_deg": 0.06222295289810257,
+  "max_abs_voltage_error_pu": 0.00259843895169265,
+  "max_abs_angle_error_deg": 0.02360963885046008,
   "measurement_sources": {
     "SCADA": 14,
     "PMU": 2

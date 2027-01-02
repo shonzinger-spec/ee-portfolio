@@ -1,6 +1,39 @@
-# Verification record — Prompt 118
+# Verification record
 
-- Strict C11 test: PASS. Checks 2×2 matrix inverse, singular matrix rejection, divide-by-zero handling, saturating addition, and 100 EKF updates tracking a synthetic 0.25 µV/sample drift with sub-microvolt measurement perturbations.
-- AddressSanitizer and UndefinedBehaviorSanitizer build/run: PASS.
-- Negative gate: PASS; disabling matrix inversion causes the inverse assertion to fail in a temporary source copy.
-- No floating-point oracle, real sensor trace, MCU timing, or target compiler qualification. Opus review pending.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ ./scripts/run_tests.sh
+offset       20 uV: at most 0.00009 uV from floating point, 0.93 uV from the truth
+offset     -300 uV: at most 0.00150 uV from floating point, 1.05 uV from the truth
+offset     1000 uV: at most 0.00450 uV from floating point, 0.89 uV from the truth
+offset     1000 uV: at most 0.00003 uV from floating point, 0.95 uV from the truth
+offset   -11000 uV: at most 0.00003 uV from floating point, 0.31 uV from the truth
+offset    11000 uV: at most 0.00003 uV from floating point, 0.25 uV from the truth
+PASS: Q16.16 arithmetic, matrix inverse and filter against floating point
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT results not rounded
+CAUGHT large results not limited
+CAUGHT large negative results not limited
+CAUGHT limits not counted
+CAUGHT division sign lost
+CAUGHT fraction bits lost in the inverse
+CAUGHT last bit of a ratio not rounded
+CAUGHT inverse has the wrong sign
+CAUGHT inverse that does not fit accepted
+CAUGHT drift left out of the prediction
+CAUGHT process noise left out
+CAUGHT slope halved
+CAUGHT curve left out of the prediction
+CAUGHT square stored before it is divided
+CAUGHT measurement noise left out
+CAUGHT second channel ignored
+CAUGHT noise left out of the new covariance
+CAUGHT covariance not made symmetric
+CAUGHT clipped step reported as good
+CAUGHT matrix without inverse used
+CAUGHT first reading ignored
+PASS: 21/21 mutants caught
+exit 0
+

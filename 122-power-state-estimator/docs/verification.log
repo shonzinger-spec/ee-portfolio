@@ -1,6 +1,71 @@
-# Verification record — Prompt 122
+# Verification record
 
-- Automated tests: 4 passed (noiseless state recovery, injected SCADA outlier rejection with noisy mixed telemetry, unobservable set rejection, invalid variance/disconnected network).
-- Negative gate: PASS; disabling the normalized-residual rejection condition causes the injected bad measurement test to fail in an isolated temporary copy.
-- Five-bus synthetic CLI: 17 measurements (15 SCADA and 2 PMU), one injected SCADA bad datum rejected; final max normalized residual 2.262; generated state summary, residual CSV, and estimate plot.
-- This is a synthetic demonstration, not an IEEE benchmark or grid operational tool. Independent Opus review pending.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+................                                                         [100%]
+16 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT line charging ignored
+CAUGHT line charging counted double
+CAUGHT far end read as near end
+CAUGHT parallel lines mixed up
+CAUGHT reactive power has the wrong sign
+CAUGHT current not conjugated
+CAUGHT half of the slope missing
+CAUGHT all readings trusted equally
+CAUGHT residual not scaled by what it can show
+CAUGHT unconfirmed readings not named
+CAUGHT threshold too high
+CAUGHT rejection limit ignored
+CAUGHT one of two equal suspects removed
+CAUGHT wrong reading removed
+CAUGHT unsettled readings not named
+CAUGHT no answer goes unnoticed
+CAUGHT steps never shortened
+CAUGHT angles not compared around the circle
+CAUGHT very loose answers accepted
+CAUGHT undetermined state accepted
+CAUGHT missing reading accepted
+CAUGHT unconnected bus accepted
+PASS: 22/22 mutants caught
+exit 0
+
+$ python3 -m psse --input examples/grid.json --output output
+{
+  "measurement_count": 17,
+  "used_measurements": 16,
+  "rejected_measurements": [
+    "scada_pinj_3"
+  ],
+  "unsettled_suspects": [],
+  "unchecked_measurements": [],
+  "iterations": 4,
+  "max_normalized_residual": 2.2615183316431846,
+  "voltage_pu": [
+    1.0174015610483074,
+    1.0083087494371805,
+    0.9885293697453043,
+    0.9787350352635928,
+    0.9690912394009191
+  ],
+  "angle_deg": [
+    0.0,
+    -1.2103492002228398,
+    -2.4186403746363667,
+    -3.12360963885046,
+    -4.020381741274659
+  ],
+  "largest_expected_voltage_error_pu": 0.0014195587139499794,
+  "largest_expected_angle_error_deg": 0.06222295289810257,
+  "max_abs_voltage_error_pu": 0.00259843895169265,
+  "max_abs_angle_error_deg": 0.02360963885046008,
+  "measurement_sources": {
+    "SCADA": 14,
+    "PMU": 2
+  }
+}
+exit 0
+

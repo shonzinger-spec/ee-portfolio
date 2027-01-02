@@ -1,2 +1,3 @@
-from .model import Branch,Grid,Measurement,Estimate,UnobservableError,robust_estimate,wls
-__all__=['Branch','Grid','Measurement','Estimate','UnobservableError','robust_estimate','wls']
+from .model import Branch, ConvergenceError, Estimate, Grid, Measurement, UnobservableError, robust_estimate, wls
+
+__all__ = ["Branch", "ConvergenceError", "Estimate", "Grid", "Measurement", "UnobservableError", "robust_estimate", "wls"]

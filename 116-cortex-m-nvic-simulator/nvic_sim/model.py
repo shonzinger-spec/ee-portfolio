@@ -1,102 +1,194 @@
 from __future__ import annotations
-from dataclasses import dataclass,field
+
+from dataclasses import asdict, dataclass, field
+
 
 @dataclass(frozen=True)
 class IRQ:
-    name:str
-    vector:int
-    preempt_priority:int
-    subpriority:int
-    handler_cycles:int
+    name: str
+    vector: int
+    preempt_priority: int  # a lower number is more urgent
+    subpriority: int
+    handler_cycles: int
+
 
 @dataclass(frozen=True)
 class Arrival:
-    cycle:int
-    irq:str
+    cycle: int
+    irq: str
+
 
 @dataclass
 class NVICConfig:
-    irqs:dict[str,IRQ]
-    arrivals:list[Arrival]
-    entry_cycles:int=12
-    tailchain_cycles:int=6
-    return_cycles:int=12
-    late_arrival_cycles:int|None=None
+    irqs: dict[str, IRQ]
+    arrivals: list[Arrival]
+    entry_cycles: int = 12
+    tailchain_cycles: int = 6
+    return_cycles: int = 12
+    late_arrival_cycles: int | None = None  # an entry closer to its end than this can no longer be redirected
+
+
+@dataclass(frozen=True)
+class Service:
+    """One run of a handler. Requests that came while the first was waiting are served by the same run."""
+    irq: str
+    requested: int
+    started: int
+    ended: int
+    requests: int
+    latency: int
+
 
 @dataclass
 class RunResult:
-    trace:list[dict]=field(default_factory=list)
-    first_service:dict[str,int]=field(default_factory=dict)
-    max_latency:dict[str,int]=field(default_factory=dict)
-    preemptions:int=0
-    tailchains:int=0
-    late_arrivals:int=0
-    end_cycle:int=0
+    trace: list[dict] = field(default_factory=list)
+    services: list[Service] = field(default_factory=list)
+    segments: list[dict] = field(default_factory=list)  # what the processor does, without gaps except for idle time
+    first_service: dict[str, int] = field(default_factory=dict)
+    max_latency: dict[str, int] = field(default_factory=dict)
+    preemptions: int = 0
+    tailchains: int = 0
+    late_arrivals: int = 0
+    merged_requests: int = 0
+    end_cycle: int = 0
 
-def simulate(config:NVICConfig)->RunResult:
-    if min(config.entry_cycles,config.tailchain_cycles,config.return_cycles)<0:raise ValueError('latencies cannot be negative')
-    for a in config.arrivals:
-        if a.cycle<0 or a.irq not in config.irqs:raise ValueError('arrival has invalid cycle or IRQ')
-    if len({i.vector for i in config.irqs.values()})!=len(config.irqs):raise ValueError('IRQ vectors must be unique')
-    pending=[];stack=[];result=RunResult();events=sorted(enumerate(config.arrivals),key=lambda z:(z[1].cycle,z[0]));event_i=0
-    # phase: thread, entry, handler, return. entry_target is not removed from pending until vectoring completes.
-    phase='thread';remain=0;target=None;entry_kind='entry';now=0;service_started=set()
-    def key(name):
-        q=config.irqs[name];return(q.preempt_priority,q.subpriority,q.vector)
-    def choose(eligible=None):
-        c=[n for n in pending if eligible is None or eligible(n)]
-        return min(c,key=key) if c else None
-    def start_entry(name,kind):
-        nonlocal phase,remain,target,entry_kind
-        phase='entry';target=name;entry_kind=kind
-        remain=max(0,(config.tailchain_cycles if kind=='tailchain' else config.entry_cycles)-1)
-        if kind=='tailchain':result.tailchains+=1
-    while event_i<len(events) or pending or stack or phase!='thread':
-        # A cycle boundary observes all IRQ arrivals before advancing the current phase.
-        while event_i<len(events) and events[event_i][1].cycle==now:
-            a=events[event_i][1]
-            pending.append(a.irq);result.trace.append({'cycle':now,'event':'arrival','irq':a.irq});event_i+=1
-        if phase=='entry':
-            eligible=choose(lambda n:config.irqs[n].preempt_priority<config.irqs[target].preempt_priority)
-            if eligible is not None and (config.late_arrival_cycles is None or remain>config.late_arrival_cycles):
-                result.trace.append({'cycle':now,'event':'late_arrival','from':target,'to':eligible});target=eligible;result.late_arrivals+=1
-            remain-=1
-            if remain<=0:
-                pending.remove(target);q=config.irqs[target]
-                if target not in service_started:
-                    latency=now+1-next(a.cycle for a in config.arrivals if a.irq==target and a.cycle<=now+1 and (target not in result.first_service))
-                    # Record first service at vector entry; latency includes entry cycles.
-                    result.first_service[target]=now+1;result.max_latency[target]=latency;service_started.add(target)
-                if stack and entry_kind=='preempt':result.preemptions+=1
-                stack.append({'irq':target,'remaining':q.handler_cycles,'start':now+1});result.trace.append({'cycle':now+1,'event':'handler_start','irq':target,'kind':entry_kind});phase='handler'
-        elif phase=='handler':
-            active=stack[-1]['irq'];higher=choose(lambda n:config.irqs[n].preempt_priority<config.irqs[active].preempt_priority)
-            if higher is not None:start_entry(higher,'preempt')
+
+def _whole(value: object, name: str, least: int) -> None:
+    if isinstance(value, bool) or not isinstance(value, int) or value < least:
+        raise ValueError(f"{name} must be a whole number of at least {least}")
+
+
+def validate(config: NVICConfig) -> None:
+    _whole(config.entry_cycles, "entry_cycles", 1)
+    _whole(config.tailchain_cycles, "tailchain_cycles", 1)
+    _whole(config.return_cycles, "return_cycles", 1)
+    if config.late_arrival_cycles is not None:
+        _whole(config.late_arrival_cycles, "late_arrival_cycles", 0)
+    for name, irq in config.irqs.items():
+        if name != irq.name:
+            raise ValueError(f"interrupt {irq.name} is listed as {name}")
+        _whole(irq.vector, f"{name}: vector", 1)
+        _whole(irq.preempt_priority, f"{name}: preempt_priority", 0)
+        _whole(irq.subpriority, f"{name}: subpriority", 0)
+        _whole(irq.handler_cycles, f"{name}: handler_cycles", 1)
+    if len({i.vector for i in config.irqs.values()}) != len(config.irqs):
+        raise ValueError("vectors must be unique")
+    for arrival in config.arrivals:
+        _whole(arrival.cycle, "arrival cycle", 0)
+        if arrival.irq not in config.irqs:
+            raise ValueError(f"unknown interrupt {arrival.irq}")
+
+
+def simulate(config: NVICConfig) -> RunResult:
+    """Jump from event to event. At one cycle, requests are seen first, then whatever ends at that cycle."""
+    validate(config)
+    irqs, result = config.irqs, RunResult()
+    arrivals = sorted(config.arrivals, key=lambda a: a.cycle)
+    pending: dict[str, list[int]] = {}  # one pending bit per interrupt: first request, number of requests
+    stack: list[dict] = []  # handlers that have started and not ended, innermost last
+    phase, until, began = "idle", 0, 0  # what the processor does, when that ends, when it began
+    owner: str | None = None  # the interrupt this is for; None while returning to the main program
+    kind = ""
+    now = upcoming = 0
+    window = config.late_arrival_cycles or 0
+
+    def urgency(name: str) -> tuple[int, int, int]:
+        return irqs[name].preempt_priority, irqs[name].subpriority, irqs[name].vector
+
+    def most_urgent(above: str | None = None) -> str | None:
+        """Most urgent waiting interrupt, if it may interrupt `above`. Subpriority never interrupts."""
+        waiting = [n for n in pending if above is None or irqs[n].preempt_priority < irqs[above].preempt_priority]
+        return min(waiting, key=urgency) if waiting else None
+
+    def log(event: str, **more) -> None:
+        result.trace.append({"cycle": now, "event": event, **more})
+
+    def begin(new_phase: str, length: int, irq: str | None) -> None:
+        nonlocal phase, until, began, owner
+        if phase != "idle" and now > began:
+            result.segments.append({"start": began, "end": now, "doing": phase, "irq": owner})
+        phase, until, began, owner = new_phase, now + length, now, irq
+
+    def enter(name: str, how: str) -> None:
+        nonlocal kind
+        begin("entry", config.entry_cycles if how in ("entry", "preempt") else config.tailchain_cycles, name)
+        kind = how
+        result.tailchains += how == "tailchain"
+
+    while True:
+        while upcoming < len(arrivals) and arrivals[upcoming].cycle == now:
+            name = arrivals[upcoming].irq
+            upcoming += 1
+            if name in pending:
+                pending[name][1] += 1
+                result.merged_requests += 1
+                log("arrival", irq=name, merged=True)
             else:
-                stack[-1]['remaining']-=1;remain=stack[-1]['remaining']
-                if remain<=0:
-                    done=stack.pop();result.trace.append({'cycle':now+1,'event':'handler_end','irq':done['irq']})
-                    if stack:
-                        parent=stack[-1]['irq'];higher=choose(lambda n:config.irqs[n].preempt_priority<config.irqs[parent].preempt_priority)
-                        if higher is not None:start_entry(higher,'tailchain')
-                        else:phase='return';remain=config.return_cycles
-                    else:
-                        nxt=choose()
-                        if nxt is not None:start_entry(nxt,'tailchain')
-                        else:phase='return';remain=config.return_cycles
-        elif phase=='return':
-            remain-=1
-            if remain<=0:
-                if stack:phase='handler';remain=stack[-1]['remaining']
+                pending[name] = [now, 1]
+                log("arrival", irq=name)
+
+        if phase == "entry":
+            better = most_urgent(owner)
+            if better is not None and until - now > window:
+                log("late_arrival", **{"from": owner, "to": better})
+                result.late_arrivals += 1
+                owner = better
+            if now == until:
+                requested, requests = pending.pop(owner)
+                name, wait = owner, now - requested
+                begin("handler", irqs[name].handler_cycles, name)
+                result.preemptions += kind == "preempt"
+                result.first_service.setdefault(name, now)
+                result.max_latency[name] = max(result.max_latency.get(name, 0), wait)
+                stack.append({"irq": name, "left": 0, "requested": requested, "requests": requests, "started": now})
+                log("handler_start", irq=name, kind=kind, latency=wait)
+        elif phase == "return":
+            better = most_urgent(stack[-1]["irq"] if stack else None)
+            if now == until:
+                begin("handler" if stack else "idle", stack[-1]["left"] if stack else 0, owner)
+            elif better is not None:  # the saved registers are still in place, so this is as quick as a tail-chain
+                enter(better, "return_abandoned")
+        if phase == "handler":
+            outer = stack[-2]["irq"] if len(stack) > 1 else None
+            if now == until:
+                done = stack.pop()
+                log("handler_end", irq=done["irq"])
+                result.services.append(Service(done["irq"], done["requested"], done["started"], now, done["requests"],
+                                               done["started"] - done["requested"]))
+                following = most_urgent(outer)
+                if following is not None:
+                    enter(following, "tailchain")
                 else:
-                    nxt=choose()
-                    if nxt is not None:start_entry(nxt,'tailchain')
-                    else:phase='thread'
-        else:
-            nxt=choose()
-            if nxt is not None:start_entry(nxt,'entry')
-            elif event_i>=len(events):break
-        now+=1
-        if now>10_000_000:raise RuntimeError('simulation exceeded cycle limit')
-    result.end_cycle=now
+                    begin("return", config.return_cycles, outer)
+            else:
+                better = most_urgent(stack[-1]["irq"])
+                if better is not None:
+                    stack[-1]["left"] = until - now
+                    enter(better, "preempt")
+        if phase == "idle":
+            if pending:
+                enter(most_urgent(), "entry")
+            elif upcoming == len(arrivals):
+                break
+        ahead = [arrivals[upcoming].cycle] if upcoming < len(arrivals) else []
+        now = min(ahead + ([until] if phase != "idle" else []))
+    result.end_cycle = now
     return result
+
+
+def summary(config: NVICConfig, result: RunResult) -> dict:
+    """Totals, and for each interrupt how often it was served and how long it waited."""
+    table = {}
+    for name in config.irqs:
+        waits = [s.latency for s in result.services if s.irq == name]
+        if waits:
+            table[name] = {"requests": sum(s.requests for s in result.services if s.irq == name), "services": len(waits),
+                           "shortest_wait": min(waits), "longest_wait": max(waits)}
+    return {"first_service_cycle": result.first_service, "latency_cycles": result.max_latency,
+            "longest_latency_cycles": max(result.max_latency.values(), default=0), "interrupts": table,
+            "preemptions": result.preemptions, "tailchains": result.tailchains, "late_arrivals": result.late_arrivals,
+            "merged_requests": result.merged_requests, "end_cycle": result.end_cycle}
+
+
+def as_dict(config: NVICConfig, result: RunResult) -> dict:
+    return {**summary(config, result), "trace": result.trace, "services": [asdict(s) for s in result.services], "segments": result.segments}

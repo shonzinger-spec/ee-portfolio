@@ -1,10 +1,10 @@
-# Prompt 122 acceptance checklist
+# Acceptance checklist
 
-- [x] AC WLS state vector with reference angle and complex Ybus model.
-- [x] Mixed SCADA voltage/injection/flow plus PMU voltage magnitude/angle observations.
-- [x] Finite-difference Jacobian, variance weighting, damped update, observability check.
-- [x] Iterative largest-normalized-residual bad-data removal and re-estimation.
-- [x] Synthetic case, JSON summary, residual CSV, estimate plot, exact/noisy/outlier/unobservable tests.
-- [x] Isolated bad-data-filter mutant is detected.
-- [ ] Independent Opus review of measurement equations, covariance normalization, and rejection behavior.
-- [ ] Benchmark against a validated IEEE test case and trusted power-system estimation library before engineering use.
+- [x] AC state vector with reference angle and complex Ybus model.
+- [x] Voltage, injection and flow readings, at either end of a line and on parallel lines, plus PMU magnitude and angle.
+- [x] Exact derivatives, variance weighting, shortened steps, observability check.
+- [x] Removal of the worst-fitting reading and re-estimation; unsettled and uncheckable readings are named.
+- [x] No answer, too few readings and missing values are errors.
+- [x] Stated errors match 600 repeated simulated measurements.
+- [x] Twenty-two planted faults are caught by the tests.
+- [ ] Comparison with a validated IEEE test case and a trusted library before engineering use.

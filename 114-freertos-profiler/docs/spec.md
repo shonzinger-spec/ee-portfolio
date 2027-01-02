@@ -1,9 +1,10 @@
-# Prompt 114 acceptance checklist
+# Acceptance checklist
 
-- [x] Bounded task-switch hooks accumulate cycles with wrap-safe 32-bit deltas.
-- [x] Stack fill watermark and guard detect low-water usage and overflow marker damage.
-- [x] Fixed memory UART-style ring emits CSV diagnostics and counts dropped bytes.
-- [x] Strict C11 tests cover cycle wrap, stack usage, overflow, CSV output, and full-ring behavior.
-- [x] Isolated cycle-accounting mutant is detected.
-- [ ] Independent Opus review of FreeRTOS hook placement, stack direction/guard semantics, ISR safety, and overhead.
-- [ ] Integrate and measure on a concrete MCU/FreeRTOS port before target-performance claims.
+- [x] Task-switch hooks with a fixed amount of work; cycles are right across counter wraps.
+- [x] The running task, unregistered tasks and switching time are in the report, and the rows add up.
+- [x] Runs longer than one turn of the counter are measured.
+- [x] Stack use and overflow are right with stacks filled by FreeRTOS or by the profiler.
+- [x] Whole CSV lines only, with a count of what did not fit.
+- [x] Strict C11, AddressSanitizer and UndefinedBehaviorSanitizer runs.
+- [x] Twenty-four planted faults are caught by the tests.
+- [ ] Integration and measurement on a real microcontroller with FreeRTOS.
