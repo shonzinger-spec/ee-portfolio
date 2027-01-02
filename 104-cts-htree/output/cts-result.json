@@ -1,30 +1,79 @@
 {
   "sink_arrival_ps": {
-    "S0": 45.23100000000001,
-    "S4": 50.893600000000006,
-    "S2": 50.97160000000001,
-    "S1": 49.7192,
-    "S5": 46.7126,
-    "S3": 46.7762
+    "S0": 47.73259773059442,
+    "S4": 47.73259773059442,
+    "S2": 47.732597730594414,
+    "S1": 47.73259773059442,
+    "S5": 47.73259773059442,
+    "S3": 47.732597730594414
   },
-  "max_delay_ps": 50.97160000000001,
-  "min_delay_ps": 45.23100000000001,
-  "skew_ps": 5.740600000000001,
-  "buffer_area_um2": 19.200000000000003,
+  "max_delay_ps": 47.73259773059442,
+  "min_delay_ps": 47.732597730594414,
+  "skew_ps": 7.105427357601002e-15,
+  "buffer_area_um2": 9.600000000000001,
+  "wire_length_um": 10594.985881512284,
+  "target_met": true,
+  "objective": [
+    0,
+    47.73259773059442,
+    9.600000000000001
+  ],
   "buffer_by_level": {
     "1": "BUF_X4",
     "2": "BUF_X4"
   },
-  "target_met": false,
-  "objective": [
-    1,
-    4.740600000000001,
-    50.97160000000001,
-    19.200000000000003
-  ],
+  "tree": "balanced",
+  "detour_um": 496.7061923583667,
   "evaluated_candidates": 64,
-  "tree_nodes": 17,
-  "tree_edges": 16,
+  "tree_nodes": 12,
+  "tree_edges": 11,
   "target_skew_ps": 1.0,
-  "optimization_note": "Exhaustive over uniform buffer choices at each of the first configured internal hub levels."
+  "with_variation": {
+    "one_sigma_percent": 5.0,
+    "chips": 500,
+    "median_skew_ps": 2.7079790052499533,
+    "skew_19_of_20_chips_stay_below_ps": 5.182525235439279
+  },
+  "target_met_on_19_of_20_chips": false,
+  "optimization_note": "Exhaustive over uniform buffer choices at each of the first configured branching levels.",
+  "simple_tree": {
+    "sink_arrival_ps": {
+      "S0": 45.23100000000001,
+      "S4": 50.821600000000004,
+      "S2": 50.881600000000006,
+      "S1": 49.7192,
+      "S5": 46.6406,
+      "S3": 46.6862
+    },
+    "max_delay_ps": 50.881600000000006,
+    "min_delay_ps": 45.23100000000001,
+    "skew_ps": 5.650599999999997,
+    "buffer_area_um2": 19.200000000000003,
+    "wire_length_um": 11000.0,
+    "target_met": false,
+    "objective": [
+      1,
+      5.650599999999997,
+      50.881600000000006,
+      19.200000000000003
+    ],
+    "buffer_by_level": {
+      "1": "BUF_X4",
+      "2": "BUF_X4"
+    },
+    "tree": "simple",
+    "detour_um": 0.0,
+    "evaluated_candidates": 64,
+    "tree_nodes": 17,
+    "tree_edges": 16,
+    "target_skew_ps": 1.0,
+    "with_variation": {
+      "one_sigma_percent": 5.0,
+      "chips": 500,
+      "median_skew_ps": 6.39155388092388,
+      "skew_19_of_20_chips_stay_below_ps": 8.535154377339673
+    },
+    "target_met_on_19_of_20_chips": false,
+    "optimization_note": "Exhaustive over uniform buffer choices at each of the first configured branching levels."
+  }
 }

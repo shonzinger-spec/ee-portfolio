@@ -1,12 +1,136 @@
-Prompt 98 verification evidence (2026-12-12)
+# Verification record
 
-Environment: Python 3.13, NumPy, Matplotlib, pytest; all process and controller inputs are synthetic.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-1. `MPLCONFIGDIR=/tmp/tanks-mpl PYTHONPATH=. pytest -q` — PASS, 6 passed.
-2. `bash tests/negative_gate.sh` — PASS. The outer-to-inner flow-setpoint update was disabled in an isolated temporary source copy; the level-tracking assertion failed as expected. The gate reported the mutant detected.
-3. Example CLI — PASS for two scenarios, each 18,001 samples at 0.01 s integration. For the 0.50→0.58 m setpoint and 2.0→1.55 m supply-head disturbance, final tank-2 level was 0.5788340 m (error 0.0011660 m), flow RMSE 2.9950e-6 m³/s, and sampled mass-balance residual -3.8814e-8 m³. For the fixed 0.50 m target under the same head drop, final error was -0.010157 m, flow RMSE 2.7948e-6 m³/s, and mass-balance residual -2.4780e-8 m³.
-4. Both scenario CSVs contain the declared data-row count and 11 columns; summary JSON parses; response PNG signatures are valid.
+$ python3 -m pytest -q -p no:cacheprovider
+............................................                             [100%]
+44 passed
+exit 0
 
-These figures are outputs of this synthetic parameter set and are not general stability or plant-performance guarantees. No industrial process or hardware was connected. Independent Opus review remains pending.
+$ bash tests/negative_gate.sh
+CAUGHT inlet ignores the first tank's level
+CAUGHT water only flows forwards
+CAUGHT valve reacts too slowly
+CAUGHT time stepping wrong
+CAUGHT second tank has the wrong size
+CAUGHT damping acts the wrong way
+CAUGHT damping not smoothed
+CAUGHT correction winds up at the limit
+CAUGHT slow correction learns from large errors
+CAUGHT slow correction missing
+CAUGHT slow loop runs too rarely
+CAUGHT controller always knows the real outlet
+CAUGHT sensor noise missing
+CAUGHT overflow not counted
+CAUGHT steady level of the first tank wrong
+CAUGHT unreachable level not noticed
+CAUGHT overflow not reported
+CAUGHT test cases not applied
+CAUGHT uneven loop periods accepted
+CAUGHT missing setting accepted
+PASS: 20/20 mutants caught
+exit 0
 
-Portfolio-location rerun (2026-12-12): 6 tests passed; isolated cascade mutant detected; CLI checks passed for two scenarios totaling 36,002 CSV data rows, both with 11 columns, and valid response PNGs.
+$ python3 -m tankcascade --output /tmp/tanks && cat /tmp/tanks/robustness.csv
+{
+  "model": "two finite-area tanks coupled by signed gravity-head flow; cascaded outer level PID and inner nonlinear-valve flow PI",
+  "sample_period_s": 0.01,
+  "outer_period_s": 0.2,
+  "integrator": "fixed-step RK4 for tank levels and first-order valve actuator",
+  "scenarios": [
+    {
+      "scenario": "level_step_and_supply_head_disturbance",
+      "sample_count": 30001,
+      "level_setpoint_final_m": 0.58,
+      "level2_final_m": 0.5814435092216658,
+      "final_level_error_m": -0.0014435092216658063,
+      "level2_max_m": 0.5825791488583083,
+      "level1_max_m": 0.8113433971245316,
+      "flow_rmse_m3_s": 8.885667245770784e-06,
+      "valve_min": 0.18567962093835588,
+      "valve_max": 0.9999999999999993,
+      "largest_error_80s_after_last_target_m": 0.005626056372005639,
+      "largest_error_after_supply_change_m": 0.0025791488583083444,
+      "final_error_m": 0.0014435092216658063,
+      "spilled_m3": 0.0,
+      "warnings": [],
+      "mass_balance_integral_m3": -2.290830691635548e-08,
+      "outer_period_s": 0.2,
+      "inner_period_s": 0.01,
+      "inner_updates_per_outer_nominal": 20
+    },
+    {
+      "scenario": "fixed_level_with_supply_head_disturbance",
+      "sample_count": 30001,
+      "level_setpoint_final_m": 0.5,
+      "level2_final_m": 0.49983992582271475,
+      "final_level_error_m": 0.00016007417728525208,
+      "level2_max_m": 0.5018063819469656,
+      "level1_max_m": 0.7436818775621133,
+      "flow_rmse_m3_s": 6.259855456402185e-06,
+      "valve_min": 0.18567962093835588,
+      "valve_max": 0.9999999999999802,
+      "largest_error_80s_after_last_target_m": 0.0024621039335060435,
+      "largest_error_after_supply_change_m": 0.00019006376325519936,
+      "final_error_m": 0.00016007417728525208,
+      "spilled_m3": 0.0,
+      "warnings": [],
+      "mass_balance_integral_m3": -1.823681487246598e-08,
+      "outer_period_s": 0.2,
+      "inner_period_s": 0.01,
+      "inner_updates_per_outer_nominal": 20
+    }
+  ],
+  "robustness_of_first_scenario": [
+    {
+      "case": "controller knows the outlet exactly",
+      "largest_error_80s_after_last_target_m": 0.005626056372005639,
+      "largest_error_after_supply_change_m": 0.0025791488583083444,
+      "final_error_m": 0.0014435092216658063
+    },
+    {
+      "case": "outlet really 25% larger than the controller thinks",
+      "largest_error_80s_after_last_target_m": 0.00860922308108969,
+      "largest_error_after_supply_change_m": 0.0050470429454892995,
+      "final_error_m": 8.870631610968793e-05
+    },
+    {
+      "case": "outlet really 17% smaller than the controller thinks",
+      "largest_error_80s_after_last_target_m": 0.004734643697191343,
+      "largest_error_after_supply_change_m": 0.004734643697191343,
+      "final_error_m": 0.002445877934509677
+    },
+    {
+      "case": "pipe between the tanks 30% narrower",
+      "largest_error_80s_after_last_target_m": 0.008522353988208109,
+      "largest_error_after_supply_change_m": 0.00808549214803167,
+      "final_error_m": 0.0026464345162421354
+    },
+    {
+      "case": "valve four times slower",
+      "largest_error_80s_after_last_target_m": 0.005728016959877125,
+      "largest_error_after_supply_change_m": 0.002603208435714599,
+      "final_error_m": 0.0014666708032103903
+    },
+    {
+      "case": "level sensor noise of 1 mm",
+      "largest_error_80s_after_last_target_m": 0.005757873006764558,
+      "largest_error_after_supply_change_m": 0.002497056677007725,
+      "final_error_m": 0.001427806251015018
+    }
+  ],
+  "limitations": [
+    "synthetic plant parameters and controller tuning; not an identified industrial process",
+    "no density/temperature variation, pipe inertance, cavitation, pump curve, actuator stiction, or hardware constraints",
+    "demonstration only; no plant has been connected or controlled"
+  ]
+}
+case,largest_error_80s_after_last_target_m,largest_error_after_supply_change_m,final_error_m
+controller knows the outlet exactly,0.00563,0.00258,0.00144
+outlet really 25% larger than the controller thinks,0.00861,0.00505,0.00009
+outlet really 17% smaller than the controller thinks,0.00473,0.00473,0.00245
+pipe between the tanks 30% narrower,0.00852,0.00809,0.00265
+valve four times slower,0.00573,0.00260,0.00147
+level sensor noise of 1 mm,0.00576,0.00250,0.00143
+exit 0
+

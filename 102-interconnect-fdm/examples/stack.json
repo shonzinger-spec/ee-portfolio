@@ -1,16 +1,17 @@
 {
   "length_mm": 1.0,
+  "resistivity_ohm_m": 1.72e-8,
   "cross_section": {
-    "width_um": 6.0,
-    "height_um": 3.0,
+    "width_um": 18.0,
+    "height_um": 9.0,
     "grid_um": 0.05,
     "layers": [
       {"y_min_um": 0.0, "y_max_um": 1.5, "relative_permittivity": 3.9},
-      {"y_min_um": 1.5, "y_max_um": 3.0, "relative_permittivity": 2.8}
+      {"y_min_um": 1.5, "y_max_um": 9.0, "relative_permittivity": 2.8}
     ],
     "conductors": [
-      {"name": "M1", "x_min_um": 2.3, "x_max_um": 2.9, "y_min_um": 0.8, "y_max_um": 1.0},
-      {"name": "M2", "x_min_um": 3.1, "x_max_um": 3.7, "y_min_um": 1.8, "y_max_um": 2.0}
+      {"name": "M1", "x_min_um": 8.3, "x_max_um": 8.9, "y_min_um": 0.8, "y_max_um": 1.0},
+      {"name": "M2", "x_min_um": 9.1, "x_max_um": 9.7, "y_min_um": 1.8, "y_max_um": 2.0}
     ]
   }
 }

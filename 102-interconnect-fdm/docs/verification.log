@@ -1,9 +1,140 @@
+# Verification record
 
-## Prompt 102 — 2D interconnect FDM extraction (2026-12-12)
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-- Portfolio-copy check: `MPLCONFIGDIR=/tmp/interconnect-mpl PYTHONPATH=. pytest -q` — 6 passed.
-- Negative gate: `bash tests/negative_gate.sh` — PASS; the deliberately broken dielectric-contrast implementation fails the homogeneous-er scaling assertion (1 failed mutant test, 1 passed control test).
-- Portfolio-copy CLI: `PYTHONPATH=. python -m interconnect --output /tmp/interconnect-fdm-portfolio-check` completed. Output grid: 61×121 nodes; max absolute linear-system residual: 5.073028538818776e-26. Extracted C and L matrices are symmetric positive definite; the two-conductor example has mutual C 2.52584367770563e-11 F/m and coupling coefficient 0.24766252528546834.
-- Generated CSV matrices, JSON summary, PNG, and SPICE subcircuit. The netlist is explicitly one lumped section and does not model conductor loss or frequency dispersion.
-- Geometry and values are synthetic. Outer enclosure grounding, grid/domain convergence, quasi-TEM L derivation, and SPICE semantics require independent Opus review. No signoff-accuracy claim is made.
-- Status: implementation complete; Opus review pending. See `../OPUS_REVIEW_REQUIRED.md`.
+$ python3 -m pytest -q -p no:cacheprovider
+.........................                                                [100%]
+25 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT layers ignored
+CAUGHT layer boundary one row off
+CAUGHT links along a boundary take one layer only
+CAUGHT wire drawn one cell too small
+CAUGHT charge overestimated
+CAUGHT wrong constant
+CAUGHT inductance doubled
+CAUGHT inductance from the filled line
+CAUGHT resistance uses the wrong area
+CAUGHT larger box moves the wires off centre
+CAUGHT touching wires accepted
+CAUGHT resistance left out of the netlist
+CAUGHT netlist coupling wrong
+CAUGHT all capacitance at the ends counted fully
+CAUGHT capacitance to ground counts the neighbours
+CAUGHT capacitance between wires doubled
+CAUGHT line length wrong
+CAUGHT sensitivity hidden
+CAUGHT no warning about a small box
+CAUGHT resistivity in the file ignored
+CAUGHT missing setting accepted
+PASS: 21/21 mutants caught
+exit 0
+
+$ python3 -m interconnect --input examples/stack.json --output output
+{
+  "model": "2D finite-difference quasi-static electrostatic cross-section; inductance by vacuum-capacitance duality",
+  "grid_shape_nodes_y_x": [
+    181,
+    361
+  ],
+  "grid_spacing_um": 0.05,
+  "max_linear_solve_residual": 7.431700815906108e-26,
+  "capacitance_matrix_f_per_m": [
+    [
+      1.1582949598465772e-10,
+      -2.944342192517009e-11
+    ],
+    [
+      -2.944342192517009e-11,
+      7.268019478723053e-11
+    ]
+  ],
+  "vacuum_capacitance_matrix_f_per_m": [
+    [
+      3.0938216249281104e-11,
+      -8.898391431269393e-12
+    ],
+    [
+      -8.898391431269393e-12,
+      2.332455199957837e-11
+    ]
+  ],
+  "inductance_matrix_h_per_m": [
+    [
+      4.039617407779253e-07,
+      1.5411270033241956e-07
+    ],
+    [
+      1.5411270033241956e-07,
+      5.358240403866882e-07
+    ]
+  ],
+  "resistance_ohm_per_m": [
+    143333.33333333346,
+    143333.33333333346
+  ],
+  "resistance_exceeds_inductance_below_hz": [
+    56471210530.74969,
+    42574066839.88173
+  ],
+  "sensitivity": [
+    {
+      "case": "as given",
+      "largest_change_percent": 0.0,
+      "C_M1_M1_pf_per_m": 115.82949598465773,
+      "C_M1_M2_pf_per_m": -29.44342192517009,
+      "C_M2_M2_pf_per_m": 72.68019478723052
+    },
+    {
+      "case": "grid twice as fine",
+      "largest_change_percent": 0.9262078830990907,
+      "C_M1_M1_pf_per_m": 115.18524534376363,
+      "C_M1_M2_pf_per_m": -29.170714630245037,
+      "C_M2_M2_pf_per_m": 72.3113356776468
+    },
+    {
+      "case": "grounded box 1.5 times larger",
+      "largest_change_percent": 0.8593517794421455,
+      "C_M1_M1_pf_per_m": 115.74396071174276,
+      "C_M1_M2_pf_per_m": -29.66411069418659,
+      "C_M2_M2_pf_per_m": 72.05561624002445
+    },
+    {
+      "case": "grounded box 2 times larger",
+      "largest_change_percent": 1.1430820291909314,
+      "C_M1_M1_pf_per_m": 115.7158130493605,
+      "C_M1_M2_pf_per_m": -29.738652224275988,
+      "C_M2_M2_pf_per_m": 71.84940054183673
+    }
+  ],
+  "warnings": [],
+  "line_length_mm": 1.0,
+  "pairwise_coupling": [
+    {
+      "conductor_i": "M1",
+      "conductor_j": "M2",
+      "mutual_capacitance_f_per_m": 2.944342192517009e-11,
+      "mutual_inductance_h_per_m": 1.5411270033241956e-07,
+      "magnetic_coupling_coefficient": 0.33125101310086585
+    }
+  ],
+  "netlist": "interconnect.subckt.spice",
+  "limitations": [
+    "rectangular node-grid conductor edges are staircased and grid-dependent",
+    "field solved for perfect conductors, quasi-static cross-section, nonmagnetic dielectric, DC resistance only, no frequency dispersion",
+    "all domain edges represent ideal ground; no package/launch/finite-ground return details",
+    "the netlist is a chain of ten lumped sections, valid while each is short compared with a wavelength"
+  ]
+}
+exit 0
+
+$ cat output/sensitivity.csv
+case,largest_change_percent,C_M1_M1_pf_per_m,C_M1_M2_pf_per_m,C_M2_M2_pf_per_m
+as given,0.0000,115.8295,-29.4434,72.6802
+grid twice as fine,0.9262,115.1852,-29.1707,72.3113
+grounded box 1.5 times larger,0.8594,115.7440,-29.6641,72.0556
+grounded box 2 times larger,1.1431,115.7158,-29.7387,71.8494
+exit 0
+

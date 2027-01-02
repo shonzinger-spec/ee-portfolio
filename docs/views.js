@@ -23,7 +23,7 @@ export const views = {
   213: "The receiver moves along the path. The beam fades with 80 GHz path loss.",
 
   23: "Markers compare terminal currents as the transient arrives at each end of the line.",
-  104: "The die shows the clock tree with one illustrative Manhattan routing. Sink heights encode relative arrival times.",
+  104: "The die shows the simple clock tree with one illustrative routing. Sink heights encode its relative arrival times; balancing makes them equal.",
   128: "The line connects two terminals. Both markers display transferred power on a common scale.",
   141: "Height represents synthetic CT values across eight sampled rows of one slice. Gold marks the selected row.",
   160: "The two markers compare incident and reflected waveforms on a schematic line.",

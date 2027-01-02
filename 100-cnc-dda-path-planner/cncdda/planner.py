@@ -57,6 +57,7 @@ class SegmentSummary:
     duration_s:float
     peak_feed_units_s:float
     axis_speed_limits_active:tuple[str,...]
+    largest_line_error_steps:float=0.0
 
 
 @dataclass(frozen=True)
@@ -65,6 +66,7 @@ class Plan:
     segments:tuple[SegmentSummary,...]
     final_positions_steps:dict[str,int]
     total_duration_s:float
+    acceleration_units_s2:float=0.0
 
 
 def quantize_steps(position:float,steps_per_unit:float)->int:
@@ -99,13 +101,19 @@ def plan_path(machine:Machine,waypoints:list[dict[str,float]],feed_units_s:float
     """Convert linear waypoint segments to direction/step events using integer DDA.
 
     Each segment starts and ends at rest. DDA emits exactly max(abs(delta_steps))
-    master ticks, accumulates each subordinate axis delta, and distributes pulses
-    monotonically. Segment feed is capped by machine and per-axis speed limits.
+    master ticks. Each axis starts half a tick ahead, so that its pulses fall on
+    either side of the ideal line and never more than half a step from it. Segment
+    feed is capped so that no axis exceeds its speed limit, even where two of its
+    pulses fall closer together than average. Requested feed and acceleration
+    never exceed the machine limits.
     """
     machine.validate()
     if not math.isfinite(feed_units_s) or feed_units_s<=0:raise ValueError("requested feed must be finite and positive")
-    accel=machine.max_path_acceleration_units_s2 if path_acceleration_units_s2 is None else path_acceleration_units_s2
-    if not math.isfinite(accel) or accel<=0:raise ValueError("path acceleration must be finite and positive")
+    accel=machine.max_path_acceleration_units_s2
+    if path_acceleration_units_s2 is not None:
+        if not math.isfinite(path_acceleration_units_s2) or path_acceleration_units_s2<=0:
+            raise ValueError("path acceleration must be finite and positive")
+        accel=min(accel,path_acceleration_units_s2)
     names=[axis.name for axis in machine.axes]
     if len(waypoints)<2:raise ValueError("at least two path waypoints are required")
     points=[]
@@ -131,17 +139,21 @@ def plan_path(machine:Machine,waypoints:list[dict[str,float]],feed_units_s:float
         if distance==0:
             summaries.append(SegmentSummary(segment_index,start.copy(),end.copy(),starts,ends,0.0,0.0,0.0,()))
             continue
+        master=max(abs(value) for value in deltas.values())
         feed=min(feed_units_s,machine.max_feed_units_s)
         active=[]
         for axis in machine.axes:
             component=abs(physical[axis.name])
             if component:
-                cap=axis.max_speed_units_s*distance/component
+                # Pulses lie a whole number of ticks apart. The closest pair sets the real top speed.
+                steps=abs(deltas[axis.name])
+                evenness=(master//steps)*steps/master if steps>1 else 1.0
+                cap=axis.max_speed_units_s*distance/component*evenness
                 if cap<feed:active.append(axis.name)
                 feed=min(feed,cap)
         t_acc,t_cruise,peak,total=_profile(distance,feed,accel)
-        master=max(abs(value) for value in deltas.values())
-        accum={name:0 for name in names}
+        accum={name:master//2 for name in names}
+        worst=0
         direction={name:(1 if deltas[name]>0 else -1 if deltas[name]<0 else 0) for name in names}
         for tick in range(1,master+1):
             pulses=[]
@@ -151,11 +163,26 @@ def plan_path(machine:Machine,waypoints:list[dict[str,float]],feed_units_s:float
                     accum[name]-=master
                     positions[name]+=direction[name]
                     pulses.append(name)
+            worst=max(worst,*(abs(abs(positions[name]-starts[name])*master-tick*abs(deltas[name])) for name in names))
             progress=distance*tick/master
             time=elapsed+_time_at_distance(progress,distance,accel,t_acc,t_cruise,peak,total)
             event_dirs={name:direction[name] for name in pulses}
             events.append(PulseEvent(time,segment_index,tick,tuple(pulses),event_dirs,positions.copy()))
         if positions!=ends:raise ArithmeticError("DDA pulse accumulation did not reach the quantized endpoint")
-        summaries.append(SegmentSummary(segment_index,start.copy(),end.copy(),starts,ends,distance,total,peak,tuple(active)))
+        summaries.append(SegmentSummary(segment_index,start.copy(),end.copy(),starts,ends,distance,total,peak,tuple(active),worst/master))
         elapsed+=total
-    return Plan(tuple(events),tuple(summaries),positions.copy(),elapsed)
+    return Plan(tuple(events),tuple(summaries),positions.copy(),elapsed,accel)
+
+
+def fastest_axis_speeds(plan:Plan,machine:Machine)->dict[str,float]:
+    """Highest speed of each axis, from the closest two pulses in the same direction."""
+    speeds={}
+    for axis in machine.axes:
+        last,closest=None,math.inf
+        for event in plan.events:
+            if axis.name in event.step_axes:
+                now=(event.time_s,event.directions[axis.name])
+                if last and last[1]==now[1]:closest=min(closest,now[0]-last[0])
+                last=now
+        speeds[axis.name]=1/(closest*axis.steps_per_unit) if closest<math.inf else 0.0
+    return speeds

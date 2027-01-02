@@ -1,0 +1,5 @@
+case,largest_change_percent,C_M1_M1_pf_per_m,C_M1_M2_pf_per_m,C_M2_M2_pf_per_m
+as given,0.0000,115.8295,-29.4434,72.6802
+grid twice as fine,0.9262,115.1852,-29.1707,72.3113
+grounded box 1.5 times larger,0.8594,115.7440,-29.6641,72.0556
+grounded box 2 times larger,1.1431,115.7158,-29.7387,71.8494
