@@ -1,18 +1,105 @@
-Prompt 152 verification (2026-12-13)
-====================================
+# Verification record
 
-Environment: Python 3.13; NumPy 2.2.6; Matplotlib 3.10.8; pytest 9.0.2.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-`MPLCONFIGDIR=/tmp/mpl-pdn python3 -m pytest -q`
-  6 passed.
+$ python3 -m pytest -q -p no:cacheprovider
+............                                                             [100%]
+12 passed
+exit 0
 
-`MPLCONFIGDIR=/tmp/mpl-pdn python3 -m pdn --out output/demo`
-  completed; wrote impedance.csv, summary.json, and impedance.svg.
-  1,201 log-spaced samples from 1 kHz through 1 GHz.
-  One sampled peak candidate at 208.93 MHz, 0.9447 ohm, 2.47 dB prominence.
-  Synthetic target exceeded at 48.88% of frequency samples; target is illustrative only.
+$ bash tests/negative_gate.sh
+CAUGHT inductance with the wrong sign
+CAUGHT mounting left out
+CAUGHT number of capacitors ignored
+CAUGHT plane left out
+CAUGHT regulator left out
+CAUGHT paths in series
+CAUGHT peaks compared with the next step only
+CAUGHT small ripples reported
+CAUGHT peak left at the nearest step
+CAUGHT two sides swapped
+CAUGHT peak over the target called good
+CAUGHT range ends at the nearest step
+CAUGHT narrow peak lost between steps
+CAUGHT worst value is the first value
+CAUGHT range at the end of the sweep lost
+CAUGHT target always met
+CAUGHT same name twice accepted
+CAUGHT half a capacitor accepted
+CAUGHT missing value accepted
+CAUGHT 2 pi forgotten
+PASS: 20/20 mutants caught
+exit 0
 
-`tests/negative_gate.sh`
-  PASS: faulty impedance-summation mutant was rejected by two tests.
+$ python3 -m pdn --network examples/board.json --out output/demo
+{
+  "name": "synthetic eight-layer board",
+  "claim_boundary": "User-specified lumped values only; not geometry extraction, a distributed plane solver, or sign-off PI/EMI analysis.",
+  "sample_count": 1201,
+  "peaks": [
+    {
+      "frequency_hz": 265795.55614566756,
+      "impedance_ohm": 0.039559557925579567,
+      "prominence_db": 16.841623076643163,
+      "inductive_side": "regulator",
+      "capacitive_side": "bulk_22uF",
+      "over_target": false
+    },
+    {
+      "frequency_hz": 2489731.015730001,
+      "impedance_ohm": 0.025105932631356246,
+      "prominence_db": 3.113077386425159,
+      "inductive_side": "bulk_22uF",
+      "capacitive_side": "mid_1uF",
+      "over_target": false
+    },
+    {
+      "frequency_hz": 13231627.265656192,
+      "impedance_ohm": 0.037628273753515545,
+      "prominence_db": 15.9258816986755,
+      "inductive_side": "mid_1uF",
+      "capacitive_side": "hf_100nF",
+      "over_target": false
+    },
+    {
+      "frequency_hz": 65356767.10297856,
+      "impedance_ohm": 0.058218887893610516,
+      "prominence_db": 10.905769192063369,
+      "inductive_side": "hf_100nF",
+      "capacitive_side": "hf_10nF",
+      "over_target": true
+    },
+    {
+      "frequency_hz": 208964608.76334247,
+      "impedance_ohm": 0.9440464747602729,
+      "prominence_db": 49.95304248667157,
+      "inductive_side": "hf_100nF",
+      "capacitive_side": "plane",
+      "over_target": true
+    }
+  ],
+  "target_impedance_ohm": 0.05,
+  "bands_over_target": [
+    {
+      "from_hz": 60775828.821838945,
+      "to_hz": 68889696.21863458,
+      "worst_ohm": 0.058218887893610516,
+      "worst_at_hz": 65356767.10297856
+    },
+    {
+      "from_hz": 133143826.77712427,
+      "to_hz": 233090180.71460357,
+      "worst_ohm": 0.9440464747602729,
+      "worst_at_hz": 208964608.76334247
+    },
+    {
+      "from_hz": 318360655.0304494,
+      "to_hz": 1000000000.0,
+      "worst_ohm": 0.2417073564409501,
+      "worst_at_hz": 1000000000.0
+    }
+  ],
+  "target_met": false
+}
+exit 0
 
-Evidence is from the bundled synthetic lumped model. This does not validate any physical PCB.

@@ -10,10 +10,22 @@ tau_y(a) = 0.18 + 1.20 a
 Tz(a) = 0.03 + 0.18 a
 ```
 
-The local steady-state gain, poles, and the left-half-plane zero proxy vary with the operating point. The controller builds a reference-indexed lookup table. At each step, it linearly interpolates proportional, integral, and derivative gains and the steady-state feed-forward command. A filtered derivative acts on measured output, command limits are enforced, and back-calculation limits integrator windup. A gain change preserves the previous feedback contribution while allowing the new feed-forward command to take effect.
+## Target
 
-The scheduled tuning uses an approximate local gain and combined actuator/flow time constant. The comparison controller holds the midrange gains constant. This is a useful demonstration of scheduling tradeoffs, not a proof that schedule gains are optimal.
+The request passes through a first-order lag of `target_lambda_s`. Its speed is limited to what the pump reaches with the command at 0 or 1. The steady command for this target, plus the part needed to move it, is added directly. The PID only corrects the difference between target and flow.
 
-## Example result and limitation
+## Gains
 
-For the six-step disturbance scenario, the scheduled run's peak absolute tracking error is 0.6243 and command saturation fraction is 0%; the fixed midrange run's values are 0.6988 and 7.11%. The scheduled run's overall RMSE is 0.1892, higher than the fixed run's 0.1494. The schedule reduces the peak error and saturation in this example but loses on overall RMSE. These are deterministic simulation outputs from `docs/verification.log`; no real pump is modeled.
+For a flow `r` with steady command `u`, the slope is `K = 1.9 − u`. Internal model control gives
+
+`Kp = (tau_a + tau_y)/(K λ)`, `Ki = Kp/(tau_a + tau_y)`, `Kd = Kp tau_a tau_y/(tau_a + tau_y)`.
+
+They are calculated at nine flows and interpolated at the requested flow. The derivative is smoothed. While the command is at a limit, the integral changes only in the direction that leads away from it.
+
+## Comparison
+
+Three controllers with the same structure keep the gains for the lowest, middle and highest flow. For every change of the request the program reports overshoot and the time until the flow stays within 0.02. It looks only at the time before the next change or disturbance; "not settled" means not within that time. Command shake is the command's movement caused by random sensor noise at flows below 0.35, divided by that noise.
+
+## Limits
+
+The controller uses the exact pump equations. Model errors, delays, sampling of real hardware and wear are not included, so the results say nothing about a real pump.

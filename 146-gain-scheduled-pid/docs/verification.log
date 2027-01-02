@@ -1,12 +1,120 @@
 # Verification record
 
-Environment: Python 3.13.2, NumPy 2.2.6. All setpoints, states, commands, and disturbances are normalized and synthetic.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` — 6/6 pass; exit code 0.
-- `$ PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh` — pass; replacing gain interpolation with constant midpoint gains fails the interpolation test; exit code 0.
-- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m gainpid --scenario examples/pump.json --output output/demo` — exit code 0; 9,000 samples, 9 schedule points, scheduled and fixed-gain simulations emitted.
-- Scheduled controller: RMSE 0.189230, MAE 0.123013, peak absolute error 0.624264, command saturation fraction 0.000000, final absolute error 0.000763.
-- Fixed midrange controller: RMSE 0.149420, MAE 0.080949, peak absolute error 0.698813, command saturation fraction 0.071111, final absolute error 0.000165.
-- The schedule reduces peak error and actuator saturation in this scenario. The fixed controller has lower overall RMSE; this limitation is stated in the README/model notes.
-- Scheduled/fixed trace CSVs contain 9,000 rows each, gain table 9 rows; JSON dimensions and SVG XML parse checks pass.
-- No hardware, physical pump data, safety standard, or industrial commissioning was used.
+$ python3 -m pytest -q -p no:cacheprovider
+..............                                                           [100%]
+14 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT gains twice too low
+CAUGHT integral gain wrong
+CAUGHT derivative gain wrong
+CAUGHT pump's slope wrong
+CAUGHT gains not adapted
+CAUGHT reaction cancelled when the request changes
+CAUGHT derivative with the wrong sign
+CAUGHT derivative not smoothed
+CAUGHT integral keeps growing at the limit
+CAUGHT integral stuck at the limit
+CAUGHT target ignores what the pump can do
+CAUGHT no help from the pump model while moving
+CAUGHT command not limited
+CAUGHT disturbance ignored
+CAUGHT pump's quick reaction left out
+CAUGHT overshoot only seen upwards
+CAUGHT unsettled change called settled
+CAUGHT settling judged across a disturbance
+CAUGHT sensor noise acts on the pump
+CAUGHT changes in the wrong order accepted
+CAUGHT missing disturbance value accepted
+PASS: 21/21 mutants caught
+exit 0
+
+$ python3 -m gainpid --scenario examples/pump.json --output output/demo
+{
+  "scenario": "synthetic variable-head pump tracking",
+  "units": "all variables normalized; no physical pump units",
+  "controllers": {
+    "scheduled": {
+      "rmse": 0.14566392834613476,
+      "mae": 0.06970002394861588,
+      "peak_abs_error": 0.6565401797363202,
+      "command_saturation_fraction": 0.101,
+      "final_abs_error": 0.0010603115350344416,
+      "changes_settled": 6,
+      "changes": 6,
+      "slowest_settling_time_s": 1.9140000000000001,
+      "largest_overshoot": 0.03048392883840345,
+      "command_noise_per_sensor_noise_at_low_flow": 12.612021569197276
+    },
+    "fixed_mid_flow": {
+      "rmse": 0.14646563468795573,
+      "mae": 0.07045687317344584,
+      "peak_abs_error": 0.6556422813891958,
+      "command_saturation_fraction": 0.09255555555555556,
+      "final_abs_error": 0.0022213311705168715,
+      "changes_settled": 5,
+      "changes": 6,
+      "slowest_settling_time_s": null,
+      "largest_overshoot": 0.03807928087597212,
+      "command_noise_per_sensor_noise_at_low_flow": 25.96657131729241
+    },
+    "fixed_low_flow": {
+      "rmse": 0.1459805798315525,
+      "mae": 0.07786117820863978,
+      "peak_abs_error": 0.6529799171407089,
+      "command_saturation_fraction": 0.06322222222222222,
+      "final_abs_error": 0.0005812202606946815,
+      "changes_settled": 4,
+      "changes": 6,
+      "slowest_settling_time_s": null,
+      "largest_overshoot": 0.09428732030493214,
+      "command_noise_per_sensor_noise_at_low_flow": 8.496112950588232
+    },
+    "fixed_high_flow": {
+      "rmse": 0.14870328068039487,
+      "mae": 0.06833713212326539,
+      "peak_abs_error": 0.6575791244315179,
+      "command_saturation_fraction": 0.10833333333333334,
+      "final_abs_error": 0.002146542843543764,
+      "changes_settled": 6,
+      "changes": 6,
+      "slowest_settling_time_s": 1.046,
+      "largest_overshoot": 0.01695121449287118,
+      "command_noise_per_sensor_noise_at_low_flow": 54.37129108372145
+    }
+  },
+  "claim_boundary": "Synthetic reduced-order plant and normalized values only; no hardware, safety, or industrial performance validation."
+}
+exit 0
+
+$ cat output/demo/steps.csv
+controller,start_s,from,to,overshoot,settling_time_s,observed_s
+scheduled,0,0,0.2,0.0048972,0.43,3
+scheduled,3,0.2,0.75,0.030484,1.866,3
+scheduled,6,0.75,1.1,0.01106,1.058,2.2
+scheduled,9,1.1,0.45,0,1.914,3
+scheduled,12,0.45,0.95,0.020359,1.788,2.2
+scheduled,15,0.95,0.3,0,1.722,3
+fixed_mid_flow,0,0,0.2,0.0014518,0.442,3
+fixed_mid_flow,3,0.2,0.75,0.038079,1.984,3
+fixed_mid_flow,6,0.75,1.1,0.019584,1.06,2.2
+fixed_mid_flow,9,1.1,0.45,0,1.69,3
+fixed_mid_flow,12,0.45,0.95,0.033197,,2.2
+fixed_mid_flow,15,0.95,0.3,0,1.154,3
+fixed_low_flow,0,0,0.2,0.0070936,0.43,3
+fixed_low_flow,3,0.2,0.75,0.094287,2.294,3
+fixed_low_flow,6,0.75,1.1,0.036314,,2.2
+fixed_low_flow,9,1.1,0.45,0.0029778,2.062,3
+fixed_low_flow,12,0.45,0.95,0.070067,,2.2
+fixed_low_flow,15,0.95,0.3,0.00062835,1.83,3
+fixed_high_flow,0,0,0.2,0.00059113,0.458,3
+fixed_high_flow,3,0.2,0.75,0.01603,0.858,3
+fixed_high_flow,6,0.75,1.1,0.012059,1.046,2.2
+fixed_high_flow,9,1.1,0.45,0,1.028,3
+fixed_high_flow,12,0.45,0.95,0.016951,1.03,2.2
+fixed_high_flow,15,0.95,0.3,0,1.016,3
+exit 0
+

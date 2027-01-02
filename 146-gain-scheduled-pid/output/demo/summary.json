@@ -1,36 +1,55 @@
 {
   "scenario": "synthetic variable-head pump tracking",
   "units": "all variables normalized; no physical pump units",
-  "scheduled_pid_metrics": {
-    "rmse": 0.18923027760354483,
-    "mae": 0.12301298689056987,
-    "peak_abs_error": 0.6242632208924765,
-    "command_saturation_fraction": 0.0,
-    "final_abs_error": 0.0007626507211638267,
-    "sample_count": 9000
-  },
-  "fixed_midrange_pid_metrics": {
-    "rmse": 0.14942038290506712,
-    "mae": 0.08094942383129163,
-    "peak_abs_error": 0.6988130195459494,
-    "command_saturation_fraction": 0.07111111111111111,
-    "final_abs_error": 0.00016528271574967057,
-    "sample_count": 9000
-  },
-  "scheduled_reference_points": 9,
-  "schedule_gain_ranges": {
-    "kp": [
-      0.45678509659438804,
-      2.960544327082573
-    ],
-    "ki": [
-      1.353825902684706,
-      2.1842601416525946
-    ],
-    "kd": [
-      0.018494486541317516,
-      0.48152630973649907
-    ]
+  "controllers": {
+    "scheduled": {
+      "rmse": 0.14566392834613476,
+      "mae": 0.06970002394861588,
+      "peak_abs_error": 0.6565401797363202,
+      "command_saturation_fraction": 0.101,
+      "final_abs_error": 0.0010603115350344416,
+      "changes_settled": 6,
+      "changes": 6,
+      "slowest_settling_time_s": 1.9140000000000001,
+      "largest_overshoot": 0.03048392883840345,
+      "command_noise_per_sensor_noise_at_low_flow": 12.612021569197276
+    },
+    "fixed_mid_flow": {
+      "rmse": 0.14646563468795573,
+      "mae": 0.07045687317344584,
+      "peak_abs_error": 0.6556422813891958,
+      "command_saturation_fraction": 0.09255555555555556,
+      "final_abs_error": 0.0022213311705168715,
+      "changes_settled": 5,
+      "changes": 6,
+      "slowest_settling_time_s": null,
+      "largest_overshoot": 0.03807928087597212,
+      "command_noise_per_sensor_noise_at_low_flow": 25.96657131729241
+    },
+    "fixed_low_flow": {
+      "rmse": 0.1459805798315525,
+      "mae": 0.07786117820863978,
+      "peak_abs_error": 0.6529799171407089,
+      "command_saturation_fraction": 0.06322222222222222,
+      "final_abs_error": 0.0005812202606946815,
+      "changes_settled": 4,
+      "changes": 6,
+      "slowest_settling_time_s": null,
+      "largest_overshoot": 0.09428732030493214,
+      "command_noise_per_sensor_noise_at_low_flow": 8.496112950588232
+    },
+    "fixed_high_flow": {
+      "rmse": 0.14870328068039487,
+      "mae": 0.06833713212326539,
+      "peak_abs_error": 0.6575791244315179,
+      "command_saturation_fraction": 0.10833333333333334,
+      "final_abs_error": 0.002146542843543764,
+      "changes_settled": 6,
+      "changes": 6,
+      "slowest_settling_time_s": 1.046,
+      "largest_overshoot": 0.01695121449287118,
+      "command_noise_per_sensor_noise_at_low_flow": 54.37129108372145
+    }
   },
   "claim_boundary": "Synthetic reduced-order plant and normalized values only; no hardware, safety, or industrial performance validation."
 }

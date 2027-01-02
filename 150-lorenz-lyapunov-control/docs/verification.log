@@ -1,11 +1,49 @@
 # Verification record
 
-Environment: Python 3.13.2, NumPy 2.2.6. All results use the mathematical Lorenz model in the repository.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` — 6/6 pass; exit code 0.
-- `$ PYTHONDONTWRITEBYTECODE=1 bash tests/negative_gate.sh` — pass; removing the `(sigma + rho)y` cancellation term breaks the derivative-identity test; exit code 0.
-- `$ PYTHONDONTWRITEBYTECODE=1 python3 -m lorenz --scenario examples/lorenz.json --output output/demo` — exit code 0; 24,001 RK4 samples, 14,001 controlled samples.
-- At control activation, V=323.8457. At the end, V=1.07894e-30 and state norm=1.46897e-15. The exact analytical `Vdot` is negative at every sampled nonzero controlled state; the maximum sampled value is -5.75433e-30.
-- Maximum absolute control input is 153.1083 in the synthetic model's internal units.
-- CSV row count matches the summary; JSON values and SVG XML parse checks pass.
-- The proof assumes exact unsaturated continuous Lorenz dynamics; the RK4 trajectory is a deterministic simulation, not a hardware test.
+$ python3 -m pytest -q -p no:cacheprovider
+............                                                             [100%]
+12 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT first equation wrong
+CAUGHT second equation wrong
+CAUGHT third equation wrong
+CAUGHT feedback cancels too little
+CAUGHT no damping
+CAUGHT integration weights wrong
+CAUGHT integration half step wrong
+CAUGHT feedback starts early
+CAUGHT limit ignored
+CAUGHT held command refreshed anyway
+CAUGHT updates at the wrong interval
+CAUGHT noise left out
+CAUGHT different rho left out
+CAUGHT controller knows the true rho
+CAUGHT largest control understated
+CAUGHT time to settle off
+CAUGHT never settling goes unnoticed
+CAUGHT rising measure not counted
+CAUGHT measure not halved
+CAUGHT negative gain accepted
+PASS: 20/20 mutants caught
+exit 0
+
+$ python3 -m lorenz --scenario examples/lorenz.json --output output/demo > /dev/null
+exit 0
+
+$ cat output/demo/robustness.csv
+case,time_to_one_percent_s,late_state_norm,maximum_abs_control,rising_lyapunov_samples
+ideal,1.706,6.143e-14,153.1,0
+control limited to 50,1.727,6.503e-14,50,0
+control limited to 10,3.866,1.949e-11,10,906
+rho 20% higher than assumed,1.709,6.2e-14,167.1,0
+rho twice as high as assumed,1.713,6.265e-14,221,0
+sensor noise 0.1,1.706,0.06327,164.9,5879
+update every 0.01 s,1.706,6.144e-14,153.1,0
+update every 0.02 s,1.791,2.621e-07,152.8,1971
+update every 0.05 s,never,41.49,1031,4443
+exit 0
+

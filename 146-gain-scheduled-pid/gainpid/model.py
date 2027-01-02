@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 import json
+import math
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+MAX_FLOW = 1.4  # steady flow at full command
 
 
 @dataclass(frozen=True)
@@ -15,27 +18,28 @@ class Config:
     dt_s: float = .002
     duration_s: float = 18.0
     schedule_points: int = 9
-    target_lambda_s: float = .4
-    derivative_filter_fraction: float = .08
-    antiwindup_gain: float = 4.0
+    target_lambda_s: float = .2  # time constant of the response that both controllers aim for
+    derivative_filter_fraction: float = .1
     command_min: float = 0.0
     command_max: float = 1.0
     reference_min: float = .1
     reference_max: float = 1.15
 
-    def __post_init__(self):
-        vals=[self.dt_s,self.duration_s,self.target_lambda_s,self.derivative_filter_fraction,
-              self.antiwindup_gain,self.command_min,self.command_max,self.reference_min,self.reference_max]
-        if not np.isfinite(vals).all():
-            raise ValueError("configuration values must be finite")
-        if self.dt_s<=0 or self.duration_s<=0 or self.schedule_points<3 or self.target_lambda_s<=0:
-            raise ValueError("time, schedule, and tuning values must be positive")
-        if not 0<=self.command_min<self.command_max<=1:
+    def __post_init__(self) -> None:
+        for item in fields(self):
+            value = getattr(self, item.name)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise ValueError(f"{item.name} must be a finite number")
+        if min(self.dt_s, self.duration_s, self.target_lambda_s) <= 0 or self.dt_s > self.target_lambda_s / 10:
+            raise ValueError("times must be positive and dt_s at most a tenth of target_lambda_s")
+        if self.schedule_points != int(self.schedule_points) or self.schedule_points < 3:
+            raise ValueError("schedule_points must be a whole number of at least 3")
+        if not 0 <= self.command_min < self.command_max <= 1:
             raise ValueError("normalized command bounds must lie within [0, 1]")
-        if not 0<self.reference_min<self.reference_max<1.4:
+        if not 0 < self.reference_min < self.reference_max < MAX_FLOW:
             raise ValueError("reference range must be inside the modeled pump envelope")
-        if not 0<self.derivative_filter_fraction<=1 or self.antiwindup_gain<0:
-            raise ValueError("invalid derivative filter or anti-windup gain")
+        if not 0 < self.derivative_filter_fraction <= 1:
+            raise ValueError("derivative_filter_fraction must be in (0, 1]")
 
 
 @dataclass(frozen=True)
@@ -44,143 +48,147 @@ class Schedule:
     kp: np.ndarray
     ki: np.ndarray
     kd: np.ndarray
-    feedforward: np.ndarray
-
-
-def static_gain(command: float) -> float:
-    return 1.9 - .5 * float(np.clip(command,0,1))
 
 
 def steady_flow(command: float) -> float:
-    u=float(np.clip(command,0,1))
-    return static_gain(u)*u
+    return (1.9 - .5 * command) * command
 
 
 def inverse_steady_flow(reference: float) -> float:
-    """Invert y = 1.9 u - 0.5 u^2 on the normalized feasible interval."""
-    if not np.isfinite(reference) or reference<0 or reference>1.4:
+    """Command that holds this flow."""
+    if not 0 <= reference <= MAX_FLOW:
         raise ValueError("reference is outside the virtual pump's steady-flow range")
-    command=(1.9-np.sqrt(max(1.9**2-2*reference,0.0)))/1.0
-    if command>1.0+1e-12:
-        raise ValueError("reference exceeds maximum pump flow")
-    return float(np.clip(command,0,1))
+    return 1.9 - math.sqrt(1.9**2 - 2 * reference)
 
 
 def actuator_time_constant(command: float) -> float:
-    u=float(np.clip(command,0,1))
-    return .08+.25*u
+    return .08 + .25 * command
 
 
 def flow_time_constant(command: float) -> float:
-    u=float(np.clip(command,0,1))
-    return .18+1.20*u
+    return .18 + 1.20 * command
 
 
-def zero_time_constant(command:float)->float:
-    """Operating-point-dependent left-half-plane zero time constant."""
-    u=float(np.clip(command,0,1))
-    return .03+.18*u
+def zero_time_constant(command: float) -> float:
+    return .03 + .18 * command
+
+
+def tune(reference: float, cfg: Config) -> tuple[float, float, float]:
+    """PID gains for the pump's gain and two time constants at this flow (internal model control)."""
+    u = inverse_steady_flow(reference)
+    slope, fast, slow = 1.9 - u, actuator_time_constant(u), flow_time_constant(u)
+    kp = (fast + slow) / (slope * cfg.target_lambda_s)
+    return kp, kp / (fast + slow), kp * fast * slow / (fast + slow)
 
 
 def build_schedule(cfg: Config) -> Schedule:
-    refs=np.linspace(cfg.reference_min,cfg.reference_max,cfg.schedule_points)
-    ff=np.array([inverse_steady_flow(r) for r in refs])
-    gains=[]
-    for r,u in zip(refs,ff):
-        local_gain=1.9-u
-        equivalent_tau=actuator_time_constant(u)+flow_time_constant(u)
-        kp=equivalent_tau/(local_gain*cfg.target_lambda_s)
-        ki=kp/equivalent_tau
-        kd=kp*.12*equivalent_tau
-        gains.append((kp,ki,kd))
-    table=np.asarray(gains)
-    return Schedule(refs,table[:,0],table[:,1],table[:,2],ff)
+    reference = np.linspace(cfg.reference_min, cfg.reference_max, int(cfg.schedule_points))
+    return Schedule(reference, *np.array([tune(r, cfg) for r in reference]).T)
 
 
-def interpolate_schedule(schedule: Schedule, reference: float) -> tuple[float,float,float,float]:
-    if not np.isfinite(reference):
-        raise ValueError("reference must be finite")
-    if reference<schedule.reference[0] or reference>schedule.reference[-1]:
+def interpolate_schedule(schedule: Schedule, reference: float) -> tuple[float, float, float]:
+    if not schedule.reference[0] <= reference <= schedule.reference[-1]:
         raise ValueError("reference is outside the gain schedule")
-    return tuple(float(np.interp(reference,schedule.reference,values))
-                 for values in (schedule.kp,schedule.ki,schedule.kd,schedule.feedforward))
+    return tuple(float(np.interp(reference, schedule.reference, v)) for v in (schedule.kp, schedule.ki, schedule.kd))
 
 
 class PID:
-    def __init__(self,cfg:Config,schedule:Schedule,fixed_gains:tuple[float,float,float]|None=None):
-        self.cfg=cfg; self.schedule=schedule; self.fixed_gains=fixed_gains
-        self.integral=0.0; self.derivative=0.0; self.last_measurement=0.0
-        self.last_command=0.0; self.last_reference:float|None=None; self.last_feedforward=0.0
+    """Follows a smoothed target: the model gives the command, and the PID corrects what the model gets wrong."""
 
-    def step(self,reference:float,measurement:float,dt:float)->dict[str,float]:
-        kp,ki,kd,ff=interpolate_schedule(self.schedule,reference)
-        if self.fixed_gains is not None:
-            kp,ki,kd=self.fixed_gains
-            ff=inverse_steady_flow(reference)
-        error=reference-measurement
-        raw_derivative=(measurement-self.last_measurement)/dt if dt>0 else 0.0
-        tf=max(self.cfg.derivative_filter_fraction*max(kd/max(kp,1e-12),dt),dt)
-        alpha=dt/(tf+dt)
-        self.derivative+=alpha*(raw_derivative-self.derivative)
-        if self.last_reference is not None and reference!=self.last_reference and self.fixed_gains is None:
-            # Preserve the previous feedback contribution while allowing the
-            # new steady-state feed-forward command to take effect immediately.
-            self.integral=self.last_command-self.last_feedforward-kp*error+kd*self.derivative
-        unsaturated=ff+kp*error+self.integral-kd*self.derivative
-        command=float(np.clip(unsaturated,self.cfg.command_min,self.cfg.command_max))
-        self.integral+=ki*error*dt+self.cfg.antiwindup_gain*(command-unsaturated)*dt
-        self.last_measurement=measurement
-        self.last_command=command
-        self.last_reference=reference
-        self.last_feedforward=ff
-        return {"command":command,"unsaturated":float(unsaturated),"kp":kp,"ki":ki,"kd":kd,
-                "feedforward":ff,"integral":self.integral,"derivative":self.derivative}
+    def __init__(self, cfg: Config, schedule: Schedule, fixed_gains: tuple[float, float, float] | None = None):
+        self.cfg, self.schedule, self.fixed_gains = cfg, schedule, fixed_gains
+        self.target = self.integral = self.derivative = self.last_error = 0.0
+
+    def step(self, reference: float, measurement: float, dt: float) -> dict[str, float]:
+        kp, ki, kd = self.fixed_gains or interpolate_schedule(self.schedule, reference)
+        hold = inverse_steady_flow(self.target)
+        slope = 1.9 - hold
+        lag = actuator_time_constant(hold) + flow_time_constant(hold) - zero_time_constant(hold)
+        # The target moves no faster than the pump can with its command at a limit.
+        low, high = ((limit - hold) * slope / lag for limit in (self.cfg.command_min, self.cfg.command_max))
+        rate = min(max((reference - self.target) / self.cfg.target_lambda_s, low), high)
+        feedforward = hold + lag * rate / slope
+        self.target += dt * rate
+        error = self.target - measurement
+        smoothing = max(self.cfg.derivative_filter_fraction * kd / kp, dt)
+        self.derivative += dt / (smoothing + dt) * ((error - self.last_error) / dt - self.derivative)
+        self.last_error = error
+        wanted = feedforward + kp * error + self.integral + kd * self.derivative
+        command = min(max(wanted, self.cfg.command_min), self.cfg.command_max)
+        if command == wanted or (wanted - command) * error < 0:  # at a limit, only learn what leads away from it
+            self.integral += dt * ki * error
+        return {"command": command, "unsaturated": wanted, "target": self.target, "kp": kp, "ki": ki, "kd": kd,
+                "feedforward": feedforward, "integral": self.integral}
 
 
-def simulate(cfg:Config,segments:list[dict[str,float]],disturbances:list[dict[str,float]]|None=None,
-             fixed_gains:tuple[float,float,float]|None=None)->dict[str,Any]:
-    schedule=build_schedule(cfg)
-    times=np.arange(0,cfg.duration_s,cfg.dt_s)
-    if not segments or segments[0]["start_s"]!=0:
-        raise ValueError("reference segments must start at time zero")
-    for seg in segments:
-        if not cfg.reference_min<=seg["reference"]<=cfg.reference_max:
+TRACE = ("time_s", "reference", "flow", "actuator", "command", "disturbance", "kp", "ki", "kd", "unsaturated_command", "target")
+
+
+def _check(cfg: Config, segments: list[dict], disturbances: list[dict]) -> None:
+    starts = [s["start_s"] for s in segments]
+    if not starts or starts[0] != 0 or any(not a < b for a, b in zip(starts, starts[1:])) or starts[-1] >= cfg.duration_s:
+        raise ValueError("reference segments must start at zero, rise in time and begin before the end")
+    for s in segments:
+        if not cfg.reference_min <= s["reference"] <= cfg.reference_max:
             raise ValueError("segment reference lies outside gain schedule")
-    disturbances=disturbances or []
-    pid=PID(cfg,schedule,fixed_gains)
-    actuator=0.0; output=0.0; rows=[]
-    seg_index=0
-    for t in times:
-        while seg_index+1<len(segments) and t>=segments[seg_index+1]["start_s"]:
-            seg_index+=1
-        ref=float(segments[seg_index]["reference"])
-        disturbance=sum(float(d["amplitude"]) for d in disturbances
-                        if d["start_s"]<=t<d["end_s"])
-        control=pid.step(ref,output,cfg.dt_s)
-        tau_a=actuator_time_constant(actuator)
-        actuator_rate=(control["command"]-actuator)/tau_a
-        pump_drive=steady_flow(actuator)+zero_time_constant(actuator)*actuator_rate
-        actuator+=cfg.dt_s*actuator_rate
-        actuator=float(np.clip(actuator,0,1))
-        tau_y=flow_time_constant(actuator)
-        output+=cfg.dt_s*(-output+pump_drive+disturbance)/tau_y
-        rows.append((t,ref,output,actuator,control["command"],disturbance,
-                     control["kp"],control["ki"],control["kd"],control["unsaturated"]))
-    a=np.asarray(rows)
-    metrics=tracking_metrics(a[:,0],a[:,1],a[:,2],a[:,4],cfg.command_min,cfg.command_max)
-    return {"trace":a,"metrics":metrics,"schedule":schedule}
+    for d in disturbances:
+        if not math.isfinite(d["amplitude"]) or not 0 <= d["start_s"] < d["end_s"] <= cfg.duration_s:
+            raise ValueError("disturbance needs a finite amplitude and a start before its end, within the run")
 
 
-def tracking_metrics(t:np.ndarray,reference:np.ndarray,output:np.ndarray,command:np.ndarray,
-                     lower:float=0,upper:float=1)->dict[str,float]:
-    error=reference-output
-    return {"rmse":float(np.sqrt(np.mean(error**2))),"mae":float(np.mean(np.abs(error))),
-            "peak_abs_error":float(np.max(np.abs(error))),
-            "command_saturation_fraction":float(np.mean((command<=lower+1e-9)|(command>=upper-1e-9))),
-            "final_abs_error":float(abs(error[-1])),"sample_count":int(len(t))}
+def simulate(cfg: Config, segments: list[dict[str, float]], disturbances: list[dict[str, float]] | None = None,
+             fixed_gains: tuple[float, float, float] | None = None, sensor_noise: float = 0.0, seed: int = 146) -> dict[str, Any]:
+    disturbances = disturbances or []
+    _check(cfg, segments, disturbances)
+    schedule = build_schedule(cfg)
+    pid = PID(cfg, schedule, fixed_gains)
+    dt, actuator, flow, rows = cfg.dt_s, 0.0, 0.0, []
+    noise = np.random.default_rng(seed).normal(0, sensor_noise, round(cfg.duration_s / dt))
+    samples = lambda seconds: round(seconds / dt)
+    for k in range(samples(cfg.duration_s)):
+        reference = [s["reference"] for s in segments if samples(s["start_s"]) <= k][-1]
+        disturbance = sum(d["amplitude"] for d in disturbances if samples(d["start_s"]) <= k < samples(d["end_s"]))
+        c = pid.step(reference, flow + noise[k], dt)
+        rows.append((k * dt, reference, flow, actuator, c["command"], disturbance, c["kp"], c["ki"], c["kd"], c["unsaturated"], c["target"]))
+        actuator_rate = (c["command"] - actuator) / actuator_time_constant(actuator)
+        flow_rate = (steady_flow(actuator) + zero_time_constant(actuator) * actuator_rate + disturbance - flow) / flow_time_constant(actuator)
+        actuator += dt * actuator_rate
+        flow += dt * flow_rate
+    trace = np.array(rows)
+    return {"trace": trace, "metrics": tracking_metrics(trace, cfg), "steps": step_metrics(trace, segments, disturbances, cfg), "schedule": schedule}
 
 
-def load_scenario(path:str|Path)->tuple[str,Config,list[dict[str,float]],list[dict[str,float]]]:
-    data=json.loads(Path(path).read_text())
-    return str(data["name"]),Config(**data.get("config",{})),data["segments"],data.get("disturbances",[])
+def tracking_metrics(trace: np.ndarray, cfg: Config) -> dict[str, float]:
+    error, command = trace[:, 1] - trace[:, 2], trace[:, 4]
+    return {"rmse": float(np.sqrt(np.mean(error**2))), "mae": float(np.mean(np.abs(error))), "peak_abs_error": float(np.max(np.abs(error))),
+            "command_saturation_fraction": float(np.mean((command <= cfg.command_min) | (command >= cfg.command_max))),
+            "final_abs_error": float(abs(error[-1]))}
 
+
+def step_metrics(trace: np.ndarray, segments: list[dict], disturbances: list[dict], cfg: Config, band: float = .02) -> list[dict]:
+    """For each change of the reference: overshoot and time to stay within the band, judged before any disturbance."""
+    rows = []
+    for i, s in enumerate(segments):
+        later = [x["start_s"] for x in segments[i + 1:i + 2]] + [d["start_s"] for d in disturbances if d["start_s"] > s["start_s"]]
+        end = min([*later, cfg.duration_s])
+        part = trace[round(s["start_s"] / cfg.dt_s):round(end / cfg.dt_s)]
+        before = segments[i - 1]["reference"] if i else 0.0
+        direction = 1 if s["reference"] > before else -1
+        away = part[:, 2] - s["reference"]
+        outside = np.flatnonzero(np.abs(away) > band)
+        settled = outside[-1] + 1 if len(outside) else 0
+        rows.append({"start_s": s["start_s"], "from": before, "to": s["reference"], "overshoot": max(0.0, float(np.max(direction * away))),
+                     "settling_time_s": None if settled == len(part) else float(settled * cfg.dt_s), "observed_s": float(end - s["start_s"])})
+    return rows
+
+
+def command_jitter(cfg: Config, segments: list[dict], fixed_gains=None, flow_below: float = .35, sensor_noise: float = .002) -> float:
+    """How much sensor noise shakes the command at low flow, as a multiple of the noise."""
+    quiet, noisy = (simulate(cfg, segments, fixed_gains=fixed_gains, sensor_noise=n)["trace"] for n in (0.0, sensor_noise))
+    calm = (quiet[:, 1] < flow_below) & (np.abs(quiet[:, 2] - quiet[:, 1]) < .05)
+    return float(np.std(noisy[calm, 4] - quiet[calm, 4]) / sensor_noise)
+
+
+def load_scenario(path: str | Path) -> tuple[str, Config, list[dict[str, float]], list[dict[str, float]]]:
+    data = json.loads(Path(path).read_text())
+    return str(data["name"]), Config(**data.get("config", {})), data["segments"], data.get("disturbances", [])

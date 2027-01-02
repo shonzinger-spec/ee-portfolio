@@ -37,7 +37,7 @@ specs = """
 140 envelopes 0,2,3 s a.u. Band 1|Band 2
 144 nominal_step 0,1 s a.u. Nominal response
 148 axis_trace 0,1,2 s m Reference|Position
-152 impedance 0,1 Frequency(Hz) Ω Impedance
+152 impedance 0,1 log₁₀(Hz) log₁₀(Ω) Impedance
 156 probe_history 0,1,2 s V/m Inside|Outside
 158 optimization_history 0,1 Vias °C Junction proxy
 160 reflection_analysis 0,1,2 s V Incident|Reflected
@@ -68,6 +68,8 @@ for spec in specs.strip().splitlines():
                 point = tuple(float(row[int(i)]) for i in indices.split(","))
                 if k == "106":
                     point = (point[0], math.log10(point[1]))  # spans seven decades
+                if k == "152":
+                    point = tuple(map(math.log10, point))  # peaks from 0.3 to 209 MHz
                 if k == "22" and point[0] == 1:
                     continue
                 if k == "76" and point[0] > 24:
