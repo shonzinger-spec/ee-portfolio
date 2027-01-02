@@ -1,0 +1,4 @@
+margin,matched_cell_v,average_v,spread_one_sigma_v,worst_cell_v,sigmas_to_failure,failed_cells
+hold margin,0.32373,0.31314,0.01027,0.28169,30.48870,0
+read margin,0.16224,0.14877,0.01363,0.10222,10.91248,0
+write margin,0.24797,0.24738,0.03058,0.17485,8.09029,0

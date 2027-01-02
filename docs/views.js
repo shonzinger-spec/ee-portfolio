@@ -41,7 +41,7 @@ export const views = {
   80: "The indicators compare the secondary's peak voltage and the output voltage on one scale.",
   87: "Rotate the coaxial cable cutaway. Markers compare the input and the pulse after ten metres.",
   89: "Both markers show the signal quality at the selected span count. The cable represents the link.",
-  106: "Gate width along the fin follows the selected channel length. Color tracks leakage within the temperature case.",
+  106: "Gate width along the fin follows the selected channel length. Color tracks the logarithm of leakage within the temperature case.",
   130: "Endpoint markers compare source and remote voltages on the transmission line.",
   136: "The two indicators follow pressure sensor counts on the simulated fluid line.",
   156: "Marker size follows field magnitude at each probe on separate scales. Gold indicates negative polarity.",

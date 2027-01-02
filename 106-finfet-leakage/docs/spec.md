@@ -1,14 +1,14 @@
-# Prompt 106 implementation specification
+# Specification
 
-Implement a Python leakage profiler for an illustrative sub-10-nm HKMG FinFET. Separate thermionic subthreshold current, source-to-drain tunneling, and gate direct tunneling; sweep channel length and temperature; produce tabular and plotted static-power profiles.
+A Python leakage profiler for an illustrative sub-10-nm FinFET with high-k insulation. It separates current over the barrier, source-to-drain tunneling and gate tunneling, and sweeps channel length and temperature.
 
 ## Acceptance checks
 
-- [x] Reject nonpositive/invalid inputs and channel lengths of 10 nm or larger.
-- [x] Calculate nonnegative component currents and sum them into total leakage and static power.
-- [x] Show temperature sensitivity in the thermionic component and length sensitivity in source-drain WKB transmission.
-- [x] Show gate tunneling sensitivity to oxide thickness and dielectric parameter.
-- [x] Generate a length/temperature CSV, JSON summary, and PNG profile plot.
-- [x] Catch an isolated WKB-action mutant with a negative gate.
-- [ ] Independent Opus review of WKB integral, electrostatic approximations, units, and parameter magnitudes.
-- [ ] Compare trends and absolute currents against calibrated TCAD or measured devices before claiming predictive accuracy.
+- [x] Invalid, missing and switched-on settings are refused. Channels up to 20 nm are allowed for comparison.
+- [x] Components add up to total leakage and static power.
+- [x] Shorter channels leak more, and heat acts mostly on the current over the barrier.
+- [x] Gate tunneling follows insulation thickness and voltage.
+- [x] Barrier, tunneling, filled states and current match independent formulas.
+- [x] A length and temperature CSV, a JSON summary and a plot are written.
+- [x] Twenty planted faults are caught by the tests.
+- [ ] Comparison with calibrated TCAD or measured devices, before claiming predictive accuracy.

@@ -1,19 +1,143 @@
-# Verification — Prompt 108 (regenerated 2026-12-14 21:28 EST after SNM-extraction fix; Python 3.13.2)
+# Verification record
 
-$ python3 -m pytest -q -p no:cacheprovider # 2026-12-14 21:28 EST
-6 passed in 1.00s
-exit code 0
-$ bash tests/negative_gate.sh # 2026-12-14 21:28 EST
-PASS: access-device mutant detected
-exit code 0
-$ python3 -m sram_snm --input examples/cell.json --output output > /dev/null && python3 -c (print SNM values from output/summary.json) # 2026-12-14 21:28 EST
-VDD=0.8 V hold SNM=0.3237 V (0.405 VDD)
-VDD=0.8 V read SNM=0.1622 V (0.203 VDD)
-VDD=0.8 V write SNM=0.0000 V (0.000 VDD)
-sweep VDD=0.55 V hold=0.2621 V read=0.1414 V
-sweep VDD=0.60 V hold=0.2745 V read=0.1464 V
-sweep VDD=0.65 V hold=0.2868 V read=0.1507 V
-sweep VDD=0.70 V hold=0.2991 V read=0.1547 V
-sweep VDD=0.75 V hold=0.3114 V read=0.1585 V
-sweep VDD=0.80 V hold=0.3237 V read=0.1621 V
-exit code 0
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+...................                                                      [100%]
+19 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT transistor never saturates
+CAUGHT threshold ignored
+CAUGHT access transistor missing
+CAUGHT access current one way only
+CAUGHT bit lines low while reading
+CAUGHT write puts in a 1
+CAUGHT larger opening reported
+CAUGHT diagonal reported instead of the side
+CAUGHT the two openings swapped
+CAUGHT unwritable cell not noticed
+CAUGHT write margin searched the wrong way
+CAUGHT pull-up mismatch ignored
+CAUGHT access mismatch ignored
+CAUGHT both inverters share their mismatch
+CAUGHT mismatch smaller than stated
+CAUGHT margin not divided by its spread
+CAUGHT node capacitance ignored
+CAUGHT stored bit read backwards
+CAUGHT supply below the thresholds accepted
+CAUGHT missing setting accepted
+PASS: 20/20 mutants caught
+exit 0
+
+$ python3 -m sram_snm --input examples/cell.json --output output
+{
+  "vdd_v": 0.8,
+  "modes": {
+    "hold": {
+      "snm_v": 0.32372764600437354,
+      "snm_over_vdd": 0.4046595575054669,
+      "stored_bit_after": 1
+    },
+    "read": {
+      "snm_v": 0.16223601796458192,
+      "snm_over_vdd": 0.2027950224557274,
+      "stored_bit_after": 1
+    },
+    "write": {
+      "snm_v": 1.1324274851176597e-14,
+      "snm_over_vdd": 1.4155343563970746e-14,
+      "stored_bit_after": 0
+    }
+  },
+  "write_margin_v": 0.24796600341796876,
+  "write_success": true,
+  "vdd_sweep": [
+    {
+      "vdd_v": 0.55,
+      "hold": 0.26223139837726445,
+      "read": 0.14151747538815013,
+      "write_margin": 0.13526659011840822
+    },
+    {
+      "vdd_v": 0.6,
+      "hold": 0.27456232406819564,
+      "read": 0.1464108537927038,
+      "write_margin": 0.1578083038330078
+    },
+    {
+      "vdd_v": 0.65,
+      "hold": 0.2868545079418413,
+      "read": 0.1507076913293639,
+      "write_margin": 0.180341625213623
+    },
+    {
+      "vdd_v": 0.7,
+      "hold": 0.29914236225637375,
+      "read": 0.1547064664781304,
+      "write_margin": 0.20287914276123042
+    },
+    {
+      "vdd_v": 0.75,
+      "hold": 0.31143567074488476,
+      "read": 0.15851060927182015,
+      "write_margin": 0.2254328727722168
+    },
+    {
+      "vdd_v": 0.8,
+      "hold": 0.32372764600437354,
+      "read": 0.16223601796458192,
+      "write_margin": 0.24796600341796876
+    }
+  ],
+  "mismatch": {
+    "threshold_spread_mv": 25.0,
+    "cells": 300,
+    "margins": [
+      {
+        "margin": "hold margin",
+        "matched_cell_v": 0.32372764600437354,
+        "average_v": 0.31314168623126565,
+        "spread_one_sigma_v": 0.01027074595082994,
+        "worst_cell_v": 0.2816858004680817,
+        "sigmas_to_failure": 30.488699431413924,
+        "failed_cells": 0
+      },
+      {
+        "margin": "read margin",
+        "matched_cell_v": 0.16223601796458192,
+        "average_v": 0.1487668101616019,
+        "spread_one_sigma_v": 0.013632717434186205,
+        "worst_cell_v": 0.10221978227743395,
+        "sigmas_to_failure": 10.912483947517718,
+        "failed_cells": 0
+      },
+      {
+        "margin": "write margin",
+        "matched_cell_v": 0.24796600341796876,
+        "average_v": 0.24737991333007814,
+        "spread_one_sigma_v": 0.03057738017107424,
+        "worst_cell_v": 0.17485198974609376,
+        "sigmas_to_failure": 8.090291318158643,
+        "failed_cells": 0
+      }
+    ]
+  }
+}
+exit 0
+
+$ cat output/vdd_sweep.csv output/mismatch.csv
+vdd_v,hold,read,write_margin
+0.55,0.26223139837726445,0.14151747538815013,0.13526659011840822
+0.6,0.27456232406819564,0.1464108537927038,0.1578083038330078
+0.65,0.2868545079418413,0.1507076913293639,0.180341625213623
+0.7,0.29914236225637375,0.1547064664781304,0.20287914276123042
+0.75,0.31143567074488476,0.15851060927182015,0.2254328727722168
+0.8,0.32372764600437354,0.16223601796458192,0.24796600341796876
+margin,matched_cell_v,average_v,spread_one_sigma_v,worst_cell_v,sigmas_to_failure,failed_cells
+hold margin,0.32373,0.31314,0.01027,0.28169,30.48870,0
+read margin,0.16224,0.14877,0.01363,0.10222,10.91248,0
+write margin,0.24797,0.24738,0.03058,0.17485,8.09029,0
+exit 0
+

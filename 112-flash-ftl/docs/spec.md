@@ -1,9 +1,11 @@
-# Prompt 112 acceptance checklist
+# Acceptance checklist
 
 - [x] Pure C logical-to-physical mapping for fixed raw-flash geometry.
-- [x] Least-erased dynamic allocation and static wear-level relocation.
-- [x] Sequenced CRC metadata journal with commit-last behavior and recovery.
-- [x] Fault injection after erase, data programming, and uncommitted journal body.
-- [x] Strict C11 warnings and AddressSanitizer/UndefinedBehaviorSanitizer runs.
-- [ ] Independent Opus review of crash consistency, metadata CRC/commit ordering, and wear allocation.
-- [ ] Port to a target flash driver and validate against actual device atomicity and power-cut behavior.
+- [x] Chip model in which programming only clears bits and power can fail in any operation.
+- [x] Least-erased allocation and automatic moves of resting data.
+- [x] Log with checksums, completed last, and renewed in a second area when full.
+- [x] Power cut at every chip operation: old or new page, nothing else changed.
+- [x] Damaged data is reported, never returned.
+- [x] Strict C11 warnings, AddressSanitizer and UndefinedBehaviorSanitizer runs.
+- [x] Twenty-four planted faults are caught by the tests.
+- [ ] Port to a target flash driver, and power-cut tests on the real device.

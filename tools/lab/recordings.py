@@ -1,6 +1,7 @@
 """Select like-unit channels from tracked runs. Column numbers are zero-based."""
 
 import csv
+import math
 from collections import defaultdict
 from export import project, save
 
@@ -25,7 +26,7 @@ specs = """
 80 trace 0,1,2 s V Secondary peak|Output
 82 principal_plane 0,2 Angle(°) dB Array factor
 88 adaptation_history 0,1 Iteration dB Training ACLR
-106 leakage_sweep 0,5 Length(nm) A Total leakage
+106 leakage_sweep 0,5 Length(nm) log₁₀(A) Total leakage
 108 vdd_sweep 0,1,2 Supply(V) V Hold|Read
 124 timeseries 0,1 s Hz Frequency
 126 relay_trace 0,2 s A Phase A
@@ -65,6 +66,8 @@ for spec in specs.strip().splitlines():
                 if k == "106":
                     label = row[1] + " K"
                 point = tuple(float(row[int(i)]) for i in indices.split(","))
+                if k == "106":
+                    point = (point[0], math.log10(point[1]))  # spans seven decades
                 if k == "22" and point[0] == 1:
                     continue
                 if k == "76" and point[0] > 24:

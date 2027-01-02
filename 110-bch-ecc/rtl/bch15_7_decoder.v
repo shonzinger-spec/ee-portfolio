@@ -70,7 +70,7 @@ module bch15_7_decoder(
     if(s1!=0 || s2!=0 || s3!=0 || s4!=0) begin
       if(det==0) begin
         if(s1!=0) l1=s1;
-        else if(s2!=0) l1=gf_pow_alpha(1); // fallback is rejected by post-correction syndrome check
+        // With s1 zero and a zero determinant, s2 is zero too: nothing to locate, and the check below fails.
       end else begin
         l1=gf_mul(gf_mul(s3,s2)^gf_mul(s1,s4),gf_inv(det));
         l2=gf_mul(gf_mul(s2,s4)^gf_mul(s3,s3),gf_inv(det));
@@ -90,6 +90,6 @@ module bch15_7_decoder(
       check3=check3^gf_pow_alpha(3*i);check4=check4^gf_pow_alpha(4*i);
     end
     codeword_out=fixed_word;
-    decode_fail=(check1!=0 || check2!=0 || check3!=0 || check4!=0 || roots>2);
+    decode_fail=(check1!=0 || check2!=0 || check3!=0 || check4!=0);
   end
 endmodule

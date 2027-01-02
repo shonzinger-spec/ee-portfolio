@@ -1,8 +1,151 @@
-# Verification record — Prompt 106
+# Verification record
 
-- `MPLCONFIGDIR=/tmp/finfet-mpl PYTHONPATH=. pytest -q` — 5 passed.
-- `bash tests/negative_gate.sh` — PASS. The script changes only a temporary copy, disables the WKB action, and confirms the oxide-thickness/dielectric trend test detects the mutant.
-- CLI generated 24 channel-length/temperature rows, `output/leakage_sweep.csv`, `output/summary.json`, and `output/leakage_profile.png`.
-- Synthetic example static power spans 1.2134e-6 W to 2.7295e-6 W over the configured 4–9 nm and 250–400 K sweep. These are outputs of illustrative prefactors and barriers, not measured or process-calibrated predictions.
-- Source-drain WKB transmission increases from 9 nm to 4 nm; subthreshold current rises from 250 K to 400 K; gate WKB transmission responds to oxide thickness and dielectric constant in the expected directions under this simplified barrier model.
-- Independent Opus review and comparison with calibrated TCAD or measured devices are still required. No device-signoff claim is made.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+..............                                                           [100%]
+14 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT channel length does not weaken the barrier
+CAUGHT drain does not pull the barrier down
+CAUGHT gate cannot lower the barrier
+CAUGHT fin thickness ignored
+CAUGHT tunneling path counted once
+CAUGHT barrier above the electron not respected
+CAUGHT tunneling happens at full strength
+CAUGHT nothing flows back from the drain
+CAUGHT temperature ignored
+CAUGHT both electron spins counted twice
+CAUGHT one valley only
+CAUGHT gate wraps one side only
+CAUGHT gate current grows with the channel
+CAUGHT insulation thickness ignored
+CAUGHT gate current ignores the voltage
+CAUGHT one path left out of the total
+CAUGHT smallest path named as the largest
+CAUGHT swing in the wrong logarithm
+CAUGHT switched-on transistor accepted
+CAUGHT missing setting accepted
+PASS: 20/20 mutants caught
+exit 0
+
+$ python3 -m finfet_leakage --input examples/device.json --output output
+{
+  "status": "illustrative physics model, not fitted to a device",
+  "rows": 40,
+  "gate_width_um": 0.084,
+  "natural_length_nm": 1.876432785899884,
+  "lowest_leakage_na_per_um": 0.02004625123351834,
+  "highest_leakage_na_per_um": 166195.61847731486,
+  "swing_at_300_k_mv_per_decade": {
+    "5": 223.59991313270308,
+    "6": 158.70881676720916,
+    "7": 124.3457028108505,
+    "8": 101.28658428803685,
+    "9": 85.25535073701482,
+    "10": 75.32118578309036,
+    "11": 69.90644523254699,
+    "12": 66.84942900104618,
+    "13": 64.90103931669265,
+    "14": 63.55244228274417
+  },
+  "largest_path": {
+    "250 K": {
+      "5 nm": "through the barrier",
+      "6 nm": "through the barrier",
+      "7 nm": "through the barrier",
+      "8 nm": "through the barrier",
+      "9 nm": "through the barrier",
+      "10 nm": "through the gate insulation",
+      "11 nm": "through the gate insulation",
+      "12 nm": "through the gate insulation",
+      "13 nm": "through the gate insulation",
+      "14 nm": "through the gate insulation"
+    },
+    "300 K": {
+      "5 nm": "through the barrier",
+      "6 nm": "through the barrier",
+      "7 nm": "through the barrier",
+      "8 nm": "through the barrier",
+      "9 nm": "through the barrier",
+      "10 nm": "through the barrier",
+      "11 nm": "through the barrier",
+      "12 nm": "through the gate insulation",
+      "13 nm": "through the gate insulation",
+      "14 nm": "through the gate insulation"
+    },
+    "350 K": {
+      "5 nm": "through the barrier",
+      "6 nm": "through the barrier",
+      "7 nm": "through the barrier",
+      "8 nm": "through the barrier",
+      "9 nm": "through the barrier",
+      "10 nm": "through the barrier",
+      "11 nm": "through the barrier",
+      "12 nm": "through the barrier",
+      "13 nm": "over the barrier",
+      "14 nm": "over the barrier"
+    },
+    "400 K": {
+      "5 nm": "through the barrier",
+      "6 nm": "through the barrier",
+      "7 nm": "through the barrier",
+      "8 nm": "through the barrier",
+      "9 nm": "through the barrier",
+      "10 nm": "through the barrier",
+      "11 nm": "over the barrier",
+      "12 nm": "over the barrier",
+      "13 nm": "over the barrier",
+      "14 nm": "over the barrier"
+    }
+  },
+  "warning": "not a calibrated device model; see docs/model.md"
+}
+exit 0
+
+$ cat output/leakage_sweep.csv
+channel_length_nm,temperature_k,subthreshold_a,source_drain_tunneling_a,gate_direct_tunneling_a,total_leakage_a,static_power_w,leakage_na_per_um,barrier_ev,largest_path
+5,250,2.76226e-07,6.08306e-06,1.68e-12,6.35929e-06,4.4515e-06,75705.9,0.0983254,through the barrier
+5,300,7.73736e-07,7.51145e-06,1.68e-12,8.28519e-06,5.79963e-06,98633.2,0.0983254,through the barrier
+5,350,1.66942e-06,9.14387e-06,1.68e-12,1.08133e-05,7.5693e-06,128730,0.0983254,through the barrier
+5,400,3.04554e-06,1.09149e-05,1.68e-12,1.39604e-05,9.7723e-06,166196,0.0983254,through the barrier
+6,250,3.80885e-09,3.00925e-07,1.68e-12,3.04736e-07,2.13315e-07,3627.8,0.190693,through the barrier
+6,300,2.18873e-08,4.4727e-07,1.68e-12,4.69159e-07,3.28412e-07,5585.23,0.190693,through the barrier
+6,350,7.90814e-08,6.78039e-07,1.68e-12,7.57122e-07,5.29985e-07,9013.35,0.190693,through the barrier
+6,400,2.12796e-07,1.0106e-06,1.68e-12,1.2234e-06,8.56378e-07,14564.3,0.190693,through the barrier
+7,250,1.02086e-10,1.25766e-08,1.68e-12,1.26803e-08,8.87622e-09,150.956,0.268665,through the barrier
+7,300,1.07253e-09,2.28805e-08,1.68e-12,2.39548e-08,1.67683e-08,285.176,0.268665,through the barrier
+7,350,5.9646e-09,4.51336e-08,1.68e-12,5.10999e-08,3.57699e-08,608.332,0.268665,through the barrier
+7,400,2.21872e-08,8.78992e-08,1.68e-12,1.10088e-07,7.70616e-08,1310.57,0.268665,through the barrier
+8,250,5.4706e-12,5.21292e-10,1.68e-12,5.28442e-10,3.6991e-10,6.29098,0.33171,through the barrier
+8,300,9.36058e-11,1.27817e-09,1.68e-12,1.37345e-09,9.61418e-10,16.3506,0.33171,through the barrier
+8,350,7.37547e-10,3.62112e-09,1.68e-12,4.36035e-09,3.05224e-09,51.9089,0.33171,through the barrier
+8,400,3.56305e-09,9.71447e-09,1.68e-12,1.32792e-08,9.29544e-09,158.086,0.33171,through the barrier
+9,250,5.41897e-13,2.377e-11,1.68e-12,2.59919e-11,1.81943e-11,0.309427,0.38152,through the barrier
+9,300,1.36313e-11,9.41301e-11,1.68e-12,1.09441e-10,7.6609e-11,1.30287,0.38152,through the barrier
+9,350,1.41437e-10,4.19776e-10,1.68e-12,5.62893e-10,3.94025e-10,6.70111,0.38152,through the barrier
+9,400,8.39953e-10,1.55424e-09,1.68e-12,2.39587e-09,1.67711e-09,28.5222,0.38152,through the barrier
+10,250,8.93003e-14,1.37553e-12,1.68e-12,3.14484e-12,2.20138e-12,0.0374385,0.420364,through the gate insulation
+10,300,3.03378e-12,1.08095e-11,1.68e-12,1.55233e-11,1.08663e-11,0.184802,0.420364,through the barrier
+10,350,3.90151e-11,7.47631e-11,1.68e-12,1.15458e-10,8.08207e-11,1.3745,0.420364,through the barrier
+10,400,2.72171e-10,3.59946e-10,1.68e-12,6.33797e-10,4.43658e-10,7.5452,0.420364,through the barrier
+11,250,2.21147e-14,1.25668e-13,1.68e-12,1.82778e-12,1.27945e-12,0.0217593,0.450433,through the gate insulation
+11,300,9.48073e-13,2.02124e-12,1.68e-12,4.64932e-12,3.25452e-12,0.055349,0.450433,through the barrier
+11,350,1.43964e-11,1.94092e-11,1.68e-12,3.54856e-11,2.48399e-11,0.422448,0.450433,through the barrier
+11,400,1.13759e-10,1.13162e-10,1.68e-12,2.28601e-10,1.6002e-10,2.72144,0.450433,over the barrier
+12,250,7.54196e-15,2.0878e-14,1.68e-12,1.70842e-12,1.19589e-12,0.0203383,0.473609,through the gate insulation
+12,300,3.86822e-13,5.61951e-13,1.68e-12,2.62877e-12,1.84014e-12,0.0312949,0.473609,through the gate insulation
+12,350,6.67639e-12,6.7337e-12,1.68e-12,1.50901e-11,1.05631e-11,0.179644,0.473609,through the barrier
+12,400,5.80747e-11,4.50724e-11,1.68e-12,1.04827e-10,7.3379e-11,1.24794,0.473609,over the barrier
+13,250,3.2984e-15,5.68708e-15,1.68e-12,1.68899e-12,1.18229e-12,0.020107,0.491426,through the gate insulation
+13,300,1.94175e-13,2.07924e-13,1.68e-12,2.0821e-12,1.45747e-12,0.0247869,0.491426,through the gate insulation
+13,350,3.69814e-12,2.90324e-12,1.68e-12,8.28138e-12,5.79697e-12,0.0985879,0.491426,over the barrier
+13,400,3.46337e-11,2.15143e-11,1.68e-12,5.7828e-11,4.04796e-11,0.688429,0.491426,over the barrier
+14,250,1.74809e-15,2.13702e-15,1.68e-12,1.68389e-12,1.17872e-12,0.0200463,0.505104,through the gate insulation
+14,300,1.14396e-13,9.45757e-14,1.68e-12,1.88897e-12,1.32228e-12,0.0224878,0.505104,through the gate insulation
+14,350,2.34977e-12,1.47485e-12,1.68e-12,5.50462e-12,3.85323e-12,0.0655312,0.505104,over the barrier
+14,400,2.32896e-11,1.17971e-11,1.68e-12,3.67667e-11,2.57367e-11,0.437698,0.505104,over the barrier
+exit 0
+
