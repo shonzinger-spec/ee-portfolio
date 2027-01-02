@@ -1,9 +1,11 @@
 # Test plan
 
-- Matched 50-ohm port produces zero reflected wave.
-- 100-ohm load produces positive real Γ=1/3 for the declared current orientation.
-- Narrowband analytic signal test recovers a known complex reflection ratio.
-- Adaptive sample times resample uniformly; non-monotonic times and malformed vectors fail safely.
-- Threshold intervals group finite and unbounded VSWR exceedances.
-- Low-energy windows are masked and valid windows remain finite.
-- Run ngspice transient example, parse wrdata, inspect CSV/JSON/SVG and run the isolated sign mutant.
+| Checked | Against |
+|---|---|
+| Separation of the two waves | Hand calculation |
+| Reflection, standing wave ratio, impedance, returned power | Four loads with known impedance, for two line impedances |
+| Matched, open and shorted line | 0, +1 and −1 |
+| Uneven samples, different start | The same signal sampled evenly |
+| Simulated circuit | Theory, and the 2 pF in the circuit |
+| Arrival time | The 1 ns delay of the line |
+| Unsettled record, wrong period, reversed current, bad files | Refused or reported |

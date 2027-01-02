@@ -1,0 +1,78 @@
+# Verification record
+
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+..............                                                           [100%]
+14 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT discharge losses forgotten
+CAUGHT charge losses forgotten
+CAUGHT store may run empty
+CAUGHT store may be overfilled
+CAUGHT discharge limit ignored
+CAUGHT charge limit ignored
+CAUGHT filter depends on the time step
+CAUGHT battery follows the demand directly
+CAUGHT capacitor not refilled
+CAUGHT capacitor refilled at the wrong speed
+CAUGHT capacitor rests at the wrong charge
+CAUGHT battery does not step in for the capacitor
+CAUGHT battery alone is given more power
+CAUGHT battery alone never empties
+CAUGHT unserved traction hidden
+CAUGHT lost braking energy hidden
+CAUGHT only discharge counted as use
+CAUGHT small capacitor keeps its full power
+CAUGHT losses with the wrong sign
+CAUGHT duration rounded without warning
+CAUGHT coarse time step accepted
+PASS: 21/21 mutants caught
+exit 0
+
+$ python3 -m traction --config examples/demo.json --out /tmp/out168
+{
+  "claim_boundary": "Synthetic trip and energy-level storage models; no life prediction, vehicle range or sizing advice.",
+  "samples": 156,
+  "with_capacitor": {
+    "battery_peak_kw": 180.23564336227383,
+    "battery_rms_kw": 102.39936805934856,
+    "battery_throughput_kwh": 4.054467824074811,
+    "battery_equivalent_full_cycles": 0.04504964248972012,
+    "traction_served_kwh": 4.044444444444444,
+    "battery_throughput_per_kwh_served": 1.0024783081503654,
+    "traction_unserved_kwh": 0.0,
+    "braking_energy_lost_kwh": 0.0
+  },
+  "battery_alone": {
+    "battery_peak_kw": 250.0,
+    "battery_rms_kw": 130.30536128451192,
+    "battery_throughput_kwh": 3.8777777777777778,
+    "battery_equivalent_full_cycles": 0.04308641975308642,
+    "traction_served_kwh": 3.111111111111111,
+    "battery_throughput_per_kwh_served": 1.2464285714285714,
+    "traction_unserved_kwh": 0.9333333333333333,
+    "braking_energy_lost_kwh": 2.316666666666667
+  },
+  "capacitor_charge_range": [
+    0.11616306680477896,
+    0.8870613103122696
+  ],
+  "stored_energy_change_kwh": -1.2996734423163119,
+  "conversion_losses_kwh": 0.33856233120520074
+}
+exit 0
+
+$ cat /tmp/out168/capacitor_sizes.csv
+capacitor_kwh,battery_peak_kw,battery_rms_kw,battery_throughput_kwh,traction_unserved_kwh,braking_energy_lost_kwh
+0.25,250,136.52,5.0467,0.76365,2.3167
+0.5,250,142.59,5.6275,0.40472,2.0539
+1,250,123.29,5.0799,0.096889,0.84216
+1.5,250,109.8,4.4315,0.076075,0.020833
+2,180.24,102.4,4.0545,0,0
+3,180.24,102.49,4.0821,0,0
+4,180.24,102.49,4.0821,0,0
+exit 0
+

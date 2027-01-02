@@ -1,18 +1,86 @@
-Prompt 160 verification (2026-12-13)
-====================================
+# Verification record
 
-Environment: Python 3.13.2; NumPy 2.2.6; SciPy 1.17.1; Matplotlib 3.10.8; pytest 9.0.2; ngspice 47.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-`MPLCONFIGDIR=/tmp/mpl-reflection python3 -m pytest -q`
-  7 passed.
+$ python3 -m pytest -q -p no:cacheprovider
+...................                                                      [100%]
+19 passed
+exit 0
 
-`MPLCONFIGDIR=/tmp/mpl-reflection tools/run_example.sh`
-  ngspice completed 1,251 transient data rows over 6 ns. The parser resampled to 1,201 uniform
-  points at 5 ps and wrote reflection_analysis.csv, summary.json, and reflection_vswr.svg.
-  Maximum finite |Gamma|: 0.4624; maximum finite rolling VSWR: 2.7203; six sampled intervals
-  exceeded the illustrative VSWR=2 threshold.
+$ bash tests/negative_gate.sh
+CAUGHT waves mixed up
+CAUGHT line impedance wrong
+CAUGHT first period used
+CAUGHT last sample counted twice
+CAUGHT unsettled record accepted
+CAUGHT only the incident wave checked for settling
+CAUGHT record of one period accepted
+CAUGHT frequency off by one harmonic
+CAUGHT amplitude half too small
+CAUGHT reflection upside down
+CAUGHT reflection loses its phase
+CAUGHT weak frequencies kept
+CAUGHT standing wave formula wrong
+CAUGHT load formula wrong
+CAUGHT limit reversed
+CAUGHT voltage ratio called power
+CAUGHT reversed current not noticed
+CAUGHT arrival found too late
+CAUGHT arrival of a falling wave missed
+CAUGHT time running backwards accepted
+CAUGHT too few samples accepted
+PASS: 21/21 mutants caught
+exit 0
 
-`tests/negative_gate.sh`
-  PASS: reflected-wave sign mutant rejected by two tests.
+$ ngspice --version | grep -o 'ngspice-[0-9]*'
+ngspice-42
+exit 0
 
-This is a simulated single-plane analysis. The threshold is illustrative, not a compliance limit.
+$ sh tools/run_example.sh
+******
+** ngspice-42 : Circuit level simulation program
+** Compiled with KLU Direct Linear Solver
+** The U. C. Berkeley CAD Group
+** Copyright 1985-1994, Regents of the University of California.
+** Copyright 2001-2023, The ngspice team.
+** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html
+** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html
+** Creation Date: Sun Mar 31 20:15:14 UTC 2024
+******
+
+Batch mode
+
+Comments and warnings go to log-file: output/ngspice.log
+
+{
+  "claim_boundary": "One measuring point in a circuit simulation; not a measurement, a fault locator or a compliance test.",
+  "reference_impedance_ohm": 50.0,
+  "period_s": 2e-09,
+  "frequencies": 45,
+  "vswr_limit": 2.0,
+  "last_frequency_within_limit_hz": 1000000000.0,
+  "first_frequency_over_limit_hz": 1500000000.0,
+  "largest_vswr": 316.24444648467056,
+  "share_of_changing_power_returned": 0.08886810309017575,
+  "largest_reflected_voltage_share": 0.8226087276434779,
+  "incident_wave_arrives_s": 1.0025e-09,
+  "difference_between_last_two_periods": 2.8609807948399366e-15,
+  "warning": null
+}
+exit 0
+
+$ head -12 output/analysis/frequencies.csv
+frequency_hz,incident_amplitude_v,gamma_real,gamma_imag,gamma_magnitude,vswr,load_real_ohm,load_imag_ohm,over_limit
+5e+08,0.3180921,-0.02408128,-0.1532989,0.1551788,1.367365,45.50832,-14.29703,0
+1e+09,0.01014217,-0.09062701,-0.2855465,0.2995832,1.855443,35.8083,-22.46622,0
+1.5e+09,0.105451,-0.1817701,-0.385646,0.426337,2.486367,26.47495,-24.95601,1
+2e+09,0.01009965,-0.2836691,-0.449886,0.5318511,3.272145,19.37988,-24.31548,1
+2.5e+09,0.06257864,-0.3817518,-0.485798,0.6178463,4.233497,14.4102,-22.64541,1
+3e+09,0.01002911,-0.4709727,-0.4984253,0.6857428,5.364213,10.98083,-20.66279,1
+3.5e+09,0.04396398,-0.5477913,-0.4976788,0.7401078,6.695497,8.554332,-18.82763,1
+4e+09,0.009931041,-0.6128506,-0.486411,0.7824203,8.192032,6.832885,-17.13993,1
+4.5e+09,0.03344112,-0.6672074,-0.4711614,0.8167978,9.916902,5.544447,-15.69715,1
+5e+09,0.009806136,-0.712228,-0.4520381,0.8435681,11.78512,4.598006,-14.41419,1
+5.5e+09,0.02660267,-0.7499556,-0.4329598,0.8659605,13.92098,3.848121,-13.32266,1
+exit 0
+

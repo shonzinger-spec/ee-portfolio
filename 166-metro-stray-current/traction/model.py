@@ -1,13 +1,19 @@
-"""Quasi-static DC stray-current model for a synthetic metro depot."""
+"""DC stray current of a metro track: rail, reinforcement and soil as one resistor network.
+
+Everything is given per length or per area, so the answer does not depend on how finely the track is divided.
+The running rails are not earthed: what the trains push into them, the substations take out again.
+"""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, replace
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 from scipy.sparse import coo_matrix
-from scipy.sparse.linalg import spsolve
+from scipy.sparse.linalg import splu
 
 
 @dataclass(frozen=True)
@@ -25,172 +31,175 @@ class Train:
     start_s: float
     schedule: tuple[Segment, ...]
 
+    def position_km(self, time_s: float, length_km: float) -> float:
+        """A train that reaches the end of the track stops there."""
+        return min(length_km, max(0.0, self.initial_km + self.speed_m_s * max(0.0, time_s - self.start_s) / 1000))
+
+    def current_a(self, time_s: float) -> float:
+        elapsed = time_s - self.start_s
+        return next((s.current_a for s in self.schedule if s.start_s <= elapsed < s.end_s), 0.0)
+
     def validate(self, duration_s: float, length_km: float) -> None:
-        vals = (self.initial_km, self.speed_m_s, self.start_s)
-        if not self.name or not all(math.isfinite(v) for v in vals):
+        if not self.name or not all(_number(v) for v in (self.initial_km, self.speed_m_s, self.start_s)):
             raise ValueError("train name and motion fields must be finite")
         if not 0 <= self.initial_km <= length_km or not 0 <= self.start_s < duration_s:
-            raise ValueError("train must start on the depot track")
-        if not self.schedule:
-            raise ValueError("train needs a current schedule")
-        ordered = sorted(self.schedule, key=lambda seg: seg.start_s)
-        if ordered[0].start_s != 0 or not math.isclose(ordered[-1].end_s, duration_s-self.start_s):
+            raise ValueError("train must start on the track and within the simulated time")
+        end = 0.0
+        for s in self.schedule:
+            if not all(_number(v) for v in (s.start_s, s.end_s, s.current_a)) or s.end_s <= s.start_s or not math.isclose(s.start_s, end, abs_tol=1e-9):
+                raise ValueError("train schedule must be finite, in order and without gaps")
+            end = s.end_s
+        if not math.isclose(end, duration_s - self.start_s):
             raise ValueError("train schedule must span its active interval")
-        for i, seg in enumerate(ordered):
-            if not all(math.isfinite(x) for x in (seg.start_s, seg.end_s, seg.current_a)) or seg.end_s <= seg.start_s:
-                raise ValueError("schedule segments need finite values and increasing times")
-            if i and not math.isclose(ordered[i-1].end_s, seg.start_s):
-                raise ValueError("train schedule segments must be contiguous")
 
 
 @dataclass(frozen=True)
 class Config:
-    duration_s: float = 300.0
-    dt_s: float = 5.0
-    length_km: float = 1.0
-    nx: int = 41
+    duration_s: float
+    dt_s: float
+    length_km: float
+    trains: tuple[Train, ...]
+    substations_km: tuple[float, ...]
+    nx: int = 81
     soil_ny: int = 11
     soil_width_m: float = 10.0
-    soil_resistivity_ohm_m: float = 100.0
     soil_effective_depth_m: float = 2.0
-    rail_resistance_ohm_per_km: float = 0.025
-    rebar_resistance_ohm_per_km: float = 0.01
-    rail_concrete_resistance_ohm_per_cell: float = 300.0
-    rebar_soil_resistance_ohm_per_cell: float = 8.0
-    rebar_cross_tie_resistance_ohm: float = 0.02
-    soil_remote_resistance_ohm_per_node: float = 1800.0
-    station_return_resistance_ohm: float = 0.03
-    mesh_ground_rod_resistance_ohm: float = 1.5
-    train_return_points_km: tuple[float, ...] = (0.0, 1.0)
-    trains: tuple[Train, ...] = ()
+    soil_resistivity_ohm_m: float = 100.0
+    soil_remote_earth_ohm_m2: float = 45000.0  # one square metre of the modelled soil to distant earth
+    rail_ohm_per_km: float = 0.025  # both running rails together
+    rail_insulation_ohm_km: float = 7.5  # one kilometre of track to the reinforcement
+    rebar_ohm_per_km: float = 0.01  # each of the two bar groups
+    rebar_soil_ohm_km: float = 0.2  # one kilometre of each bar group to the soil
+    ground_rod_ohm: float = 1.5  # from each bar group to distant earth, at every substation
 
     def validate(self) -> None:
-        positive = (self.duration_s, self.dt_s, self.length_km, self.soil_width_m,
-                    self.soil_resistivity_ohm_m, self.soil_effective_depth_m,
-                    self.rail_resistance_ohm_per_km, self.rebar_resistance_ohm_per_km,
-                    self.rail_concrete_resistance_ohm_per_cell,
-                    self.rebar_soil_resistance_ohm_per_cell, self.rebar_cross_tie_resistance_ohm,
-                    self.soil_remote_resistance_ohm_per_node, self.station_return_resistance_ohm,
-                    self.mesh_ground_rod_resistance_ohm)
-        if not all(math.isfinite(v) and v > 0 for v in positive):
-            raise ValueError("simulation and resistance parameters must be positive and finite")
-        if self.nx < 3 or self.soil_ny < 3 or not math.isclose(self.duration_s/self.dt_s,
-                                                               round(self.duration_s/self.dt_s), abs_tol=1e-9):
-            raise ValueError("grid dimensions must be >= 3 and duration an integer multiple of dt")
-        if not self.train_return_points_km or any(not 0 <= x <= self.length_km for x in self.train_return_points_km):
-            raise ValueError("return stations must lie on the depot track")
-        if not self.trains:
-            raise ValueError("at least one moving train is required")
+        for f in fields(self):
+            if f.name not in ("trains", "substations_km", "nx", "soil_ny") and (not _number(getattr(self, f.name)) or getattr(self, f.name) <= 0):
+                raise ValueError(f"{f.name} must be a positive number")
+        for name in ("nx", "soil_ny"):
+            if isinstance(getattr(self, name), bool) or not isinstance(getattr(self, name), int) or getattr(self, name) < 3:
+                raise ValueError(f"{name} must be a whole number of at least 3")
+        if not math.isclose(self.duration_s / self.dt_s, round(self.duration_s / self.dt_s), abs_tol=1e-9):
+            raise ValueError("duration_s must be a multiple of dt_s")
+        s = self.substations_km
+        if not s or not all(_number(x) and 0 <= x <= self.length_km for x in s) or any(b <= a for a, b in zip(s, s[1:])):
+            raise ValueError("substations_km must lie on the track, in order and without repeats")
+        if not self.trains or len({t.name for t in self.trains}) != len(self.trains):
+            raise ValueError("at least one train is required, each with its own name")
         for train in self.trains:
             train.validate(self.duration_s, self.length_km)
 
 
-def _stamp_edge(rows: list[int], cols: list[int], data: list[float], a: int, b: int, resistance: float) -> None:
-    g = 1.0 / resistance
-    rows.extend((a, b, a, b))
-    cols.extend((a, b, b, a))
-    data.extend((g, g, -g, -g))
+def _number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def solve_step(config: Config, time_s: float) -> dict[str, np.ndarray | float]:
-    """Solve one DC step; all conductors couple through an explicit soil grid."""
-    config.validate()
-    nx, ny = config.nx, config.soil_ny
-    dx_km = config.length_km / (nx - 1)
-    dx_m = dx_km * 1000.0
-    dy_m = config.soil_width_m / (ny - 1)
-    n_rail = nx
-    n_rebar = 2 * nx
-    soil_base = n_rail + n_rebar
-    n_soil = nx * ny
-    n = soil_base + n_soil
-    rail_idx = np.arange(nx)
-    bar0 = n_rail + np.arange(nx)
-    bar1 = n_rail + nx + np.arange(nx)
-    soil_idx = lambda ix, iy: soil_base + ix * ny + iy
-    rows: list[int] = []
-    cols: list[int] = []
-    data: list[float] = []
-    rhs = np.zeros(n)
+def load(path: str | Path) -> Config:
+    raw = json.loads(Path(path).read_text())
+    raw["substations_km"] = tuple(raw["substations_km"])
+    raw["trains"] = tuple(Train(**{**t, "schedule": tuple(Segment(**s) for s in t["schedule"])}) for t in raw["trains"])
+    return Config(**raw)
 
-    for i in range(nx - 1):
-        _stamp_edge(rows, cols, data, int(rail_idx[i]), int(rail_idx[i+1]), config.rail_resistance_ohm_per_km * dx_km)
-        for bar in (bar0, bar1):
-            _stamp_edge(rows, cols, data, int(bar[i]), int(bar[i+1]), config.rebar_resistance_ohm_per_km * dx_km)
-    for i in range(nx):
-        _stamp_edge(rows, cols, data, int(bar0[i]), int(bar1[i]), config.rebar_cross_tie_resistance_ohm)
-        # Concrete provides leakage from each running rail to its local steel mesh.
-        _stamp_edge(rows, cols, data, int(rail_idx[i]), int(bar0[i]), config.rail_concrete_resistance_ohm_per_cell * 2)
-        _stamp_edge(rows, cols, data, int(rail_idx[i]), int(bar1[i]), config.rail_concrete_resistance_ohm_per_cell * 2)
-        for bar in (bar0, bar1):
-            iy = 0 if bar is bar0 else ny - 1
-            _stamp_edge(rows, cols, data, int(bar[i]), soil_idx(i, iy), config.rebar_soil_resistance_ohm_per_cell)
-    # Homogeneous 2-D soil slab: finite-volume resistances in the longitudinal and lateral directions.
-    for ix in range(nx):
-        for iy in range(ny):
-            node = soil_idx(ix, iy)
-            if ix + 1 < nx:
-                resistance = config.soil_resistivity_ohm_m * dx_m / (config.soil_effective_depth_m * dy_m)
-                _stamp_edge(rows, cols, data, node, soil_idx(ix+1, iy), resistance)
-            if iy + 1 < ny:
-                resistance = config.soil_resistivity_ohm_m * dy_m / (config.soil_effective_depth_m * dx_m)
-                _stamp_edge(rows, cols, data, node, soil_idx(ix, iy+1), resistance)
-            # Reference each soil control volume weakly to remote earth.
-            rows.append(node); cols.append(node); data.append(1.0/config.soil_remote_resistance_ohm_per_node)
-    for x_km in config.train_return_points_km:
-        ix = int(round(x_km / dx_km))
-        rows.append(int(rail_idx[ix])); cols.append(int(rail_idx[ix])); data.append(1.0/config.station_return_resistance_ohm)
-        for bar in (bar0, bar1):
-            rows.append(int(bar[ix])); cols.append(int(bar[ix])); data.append(1.0/config.mesh_ground_rod_resistance_ohm)
 
-    pos_km = []
-    active_current = []
-    for train in config.trains:
-        x = min(config.length_km, max(0.0, train.initial_km + train.speed_m_s * max(0.0, time_s-train.start_s)/1000.0))
-        elapsed = time_s - train.start_s
-        current = 0.0
-        if elapsed >= 0:
-            current = next((seg.current_a for seg in train.schedule if seg.start_s <= elapsed < seg.end_s), 0.0)
-        ix = int(round(x / dx_km))
-        rhs[ix] += current
-        pos_km.append(x)
-        active_current.append(current)
+def substation_shares(x_km: float, substations_km: tuple[float, ...]) -> np.ndarray:
+    """A train is fed by the substations on either side, the nearer one giving more; outside them, by the last one."""
+    return np.array([np.interp(x_km, substations_km, row) for row in np.eye(len(substations_km))])
 
-    matrix = coo_matrix((data, (rows, cols)), shape=(n, n)).tocsr()
-    voltage = spsolve(matrix, rhs)
-    if not np.isfinite(voltage).all():
-        raise FloatingPointError("depot grounding network solve produced non-finite potentials")
-    rail_v = voltage[:n_rail]
-    rebar_v = np.vstack((voltage[bar0], voltage[bar1])).T
-    soil_v = voltage[soil_base:].reshape(nx, ny)
-    rail_leak = (rail_v - rebar_v.mean(axis=1)) / config.rail_concrete_resistance_ohm_per_cell
-    # Positive outward current from reinforcement into soil is an anodic exposure proxy.
-    rebar_to_soil = np.zeros(nx)
-    for i in range(nx):
-        rebar_to_soil[i] = sum((rebar_v[i, b] - soil_v[i, iy]) / config.rebar_soil_resistance_ohm_per_cell
-                               for b, iy in ((0, 0), (1, ny-1)))
-    source_a = float(sum(active_current))
-    station_return_a = float(sum(rail_v[round(x/dx_km)]/config.station_return_resistance_ohm
-                                 for x in config.train_return_points_km))
-    leakage_a = float(np.sum(rail_leak))
-    return {"rail_voltage_v": rail_v, "rebar_voltage_v": rebar_v,
-            "soil_potential_v": soil_v, "rail_leakage_a_per_cell": rail_leak,
-            "rebar_to_soil_a_per_cell": rebar_to_soil, "train_position_km": np.asarray(pos_km),
-            "train_current_a": np.asarray(active_current), "source_current_a": source_a,
-            "station_return_current_a": station_return_a, "total_rail_leakage_a": leakage_a,
-            "x_km": np.linspace(0.0, config.length_km, nx),
-            "y_m": np.linspace(-config.soil_width_m/2, config.soil_width_m/2, ny)}
+
+class Network:
+    """The fixed resistor network, factorised once."""
+
+    def __init__(self, c: Config) -> None:
+        c.validate()
+        self.config, nx, ny = c, c.nx, c.soil_ny
+        self.x_km, self.y_m = np.linspace(0, c.length_km, nx), np.linspace(-c.soil_width_m / 2, c.soil_width_m / 2, ny)
+        # Each node stands for the track around it: half as much at the two ends.
+        self.cell_m, self.strip_m = _cells(self.x_km * 1000), _cells(self.y_m)
+        self.rail, self.bars = np.arange(nx), np.arange(nx, 3 * nx).reshape(2, nx)
+        self.soil = np.arange(3 * nx, 3 * nx + nx * ny).reshape(nx, ny)
+        self.size = 3 * nx + nx * ny
+        self.edges: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+        dx, dy, km = self.x_km[1] * 1000, c.soil_width_m / (ny - 1), self.cell_m / 1000
+        self._join(self.rail[:-1], self.rail[1:], 1000 / (c.rail_ohm_per_km * dx))
+        for bar, side in zip(self.bars, (0, -1)):
+            self._join(bar[:-1], bar[1:], 1000 / (c.rebar_ohm_per_km * dx))
+            self._join(self.rail, bar, km / (2 * c.rail_insulation_ohm_km))
+            self._join(bar, self.soil[:, side], km / c.rebar_soil_ohm_km)
+        sheet = c.soil_effective_depth_m / c.soil_resistivity_ohm_m
+        self._join(self.soil[:-1], self.soil[1:], sheet * self.strip_m[None, :] / dx)
+        self._join(self.soil[:, :-1], self.soil[:, 1:], sheet * self.cell_m[:, None] / dy)
+        earth = np.zeros(self.size)
+        earth[self.soil] = np.outer(self.cell_m, self.strip_m) / c.soil_remote_earth_ohm_m2
+        for x in c.substations_km:
+            for bar in self.bars:
+                earth[bar] += self.spread(x) / c.ground_rod_ohm
+        self.earth = earth
+        a, b, g = (np.concatenate(v) for v in zip(*self.edges))
+        n = np.arange(self.size)
+        matrix = coo_matrix((np.concatenate([g, g, -g, -g, earth]), (np.concatenate([a, b, a, b, n]), np.concatenate([a, b, b, a, n]))))
+        self.solver = splu(matrix.tocsc())
+
+    def _join(self, a: np.ndarray, b: np.ndarray, conductance: np.ndarray | float) -> None:
+        self.edges.append((a.ravel(), b.ravel(), np.broadcast_to(conductance, a.shape).ravel().astype(float)))
+
+    def spread(self, x_km: float) -> np.ndarray:
+        """A point between two nodes, shared between them by distance."""
+        where = x_km / self.x_km[1]
+        i = min(int(where), len(self.x_km) - 2)
+        out = np.zeros(len(self.x_km))
+        out[i], out[i + 1] = 1 - (where - i), where - i
+        return out
+
+
+def _cells(x: np.ndarray) -> np.ndarray:
+    return np.gradient(x) * np.r_[.5, np.ones(len(x) - 2), .5]
 
 
 def run(config: Config) -> dict[str, np.ndarray]:
-    config.validate()
-    times = np.arange(int(round(config.duration_s/config.dt_s)) + 1) * config.dt_s
-    steps = [solve_step(config, float(t)) for t in times]
-    array_keys = ("rail_voltage_v", "rebar_voltage_v", "soil_potential_v", "rail_leakage_a_per_cell",
-                  "rebar_to_soil_a_per_cell", "train_position_km", "train_current_a")
-    result = {key: np.stack([np.asarray(step[key]) for step in steps]) for key in array_keys}
-    result.update({"time_s": times, "x_km": np.asarray(steps[0]["x_km"]), "y_m": np.asarray(steps[0]["y_m"]),
-                   "source_current_a": np.array([step["source_current_a"] for step in steps]),
-                   "station_return_current_a": np.array([step["station_return_current_a"] for step in steps]),
-                   "total_rail_leakage_a": np.array([step["total_rail_leakage_a"] for step in steps])})
-    return result
+    net = Network(config)
+    c, nx = config, config.nx
+    t = np.arange(round(c.duration_s / c.dt_s) + 1) * c.dt_s
+    position = np.array([[tr.position_km(s, c.length_km) for tr in c.trains] for s in t])
+    current = np.array([[tr.current_a(s) for tr in c.trains] for s in t])
+    drawn = np.array([sum(i * substation_shares(x, c.substations_km) for x, i in zip(px, pi)) for px, pi in zip(position, current)])
+    source = np.zeros((net.size, len(t)))
+    for k in range(len(t)):
+        source[:nx, k] = sum(i * net.spread(x) for x, i in zip(position[k], current[k])) - sum(i * net.spread(x) for x, i in zip(c.substations_km, drawn[k]))
+    v = net.solver.solve(source).T
+    rail, bars = v[:, net.rail], np.stack([v[:, b] for b in net.bars], axis=2)
+    soil = v[:, net.soil]
+    leak = (rail - bars.mean(axis=2)) / (c.rail_insulation_ohm_km * 1000)
+    steel = (bars - soil[:, :, [0, -1]]).sum(axis=2) / (c.rebar_soil_ohm_km * 1000)
+    return {"time_s": t, "x_km": net.x_km, "y_m": net.y_m, "train_position_km": position, "train_current_a": current,
+            "substation_current_a": drawn, "rail_voltage_v": rail, "rebar_voltage_v": bars, "soil_potential_v": soil,
+            "rail_leakage_a_per_m": leak, "steel_to_soil_a_per_m": steel, "cell_m": net.cell_m,
+            "stray_current_a": np.maximum(leak, 0) @ net.cell_m, "returning_current_a": np.maximum(-leak, 0) @ net.cell_m,
+            "rod_current_a": np.array([[net.spread(x) @ b.sum(axis=1) / c.ground_rod_ohm for x in c.substations_km] for b in bars]),
+            "earth_current_a": v @ net.earth}
+
+
+def cases(config: Config) -> dict[str, Config]:
+    """The same traffic on a worn track, and with one substation out of service."""
+    out = {"as built": config, "insulation ten times worse": replace(config, rail_insulation_ohm_km=config.rail_insulation_ohm_km / 10)}
+    if len(config.substations_km) > 1:
+        out["last substation off"] = replace(config, substations_km=config.substations_km[:-1])
+    return out
+
+
+def steel_charge(result: dict) -> np.ndarray:
+    """Charge in C per metre of track that left the reinforcement into the soil. Current flowing back in does not undo it."""
+    out = np.maximum(result["steel_to_soil_a_per_m"], 0)
+    return np.trapezoid(out, result["time_s"], axis=0)
+
+
+def summarise(config: Config, r: dict) -> dict:
+    charge, k = steel_charge(r), int(np.argmax(r["stray_current_a"]))
+    return {"maximum_rail_potential_v": float(r["rail_voltage_v"].max()), "minimum_rail_potential_v": float(r["rail_voltage_v"].min()),
+            "maximum_stray_current_a": float(r["stray_current_a"][k]), "time_of_maximum_s": float(r["time_s"][k]),
+            "average_leakage_at_maximum_ma_per_m": float(r["stray_current_a"][k] / config.length_km),
+            "largest_local_leakage_ma_per_m": float(1000 * np.abs(r["rail_leakage_a_per_m"]).max()),
+            "largest_steel_to_soil_ua_per_m": float(1e6 * r["steel_to_soil_a_per_m"].max()),
+            "largest_ground_rod_current_ma": float(1000 * np.abs(r["rod_current_a"]).max()),
+            "most_exposed_steel_km": float(r["x_km"][charge.argmax()]), "most_exposed_steel_charge_uc_per_m": float(1e6 * charge.max()),
+            "smallest_substation_current_a": float(r["substation_current_a"].min()),
+            "largest_imbalance_a": float(np.abs(r["stray_current_a"] - r["returning_current_a"]).max())}

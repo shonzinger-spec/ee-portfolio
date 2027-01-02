@@ -1,146 +1,153 @@
-"""Battery/ultracapacitor power split with explicit energy and power limits."""
+"""Share a tram's power between a battery and an ultracapacitor, within energy and power limits."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, replace
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 
 
 @dataclass(frozen=True)
+class Store:
+    capacity_kwh: float
+    min_soc: float
+    max_soc: float
+    initial_soc: float
+    discharge_kw: float
+    charge_kw: float
+    eta_discharge: float
+    eta_charge: float
+
+    def __post_init__(self) -> None:
+        for item in fields(self):
+            value = getattr(self, item.name)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0 or value == 0 and item.name != "min_soc":
+                raise ValueError(f"{item.name} must be a positive number")
+        if not self.min_soc < self.initial_soc < self.max_soc <= 1:
+            raise ValueError("initial_soc must lie between min_soc and max_soc, which is at most 1")
+        if max(self.eta_discharge, self.eta_charge) > 1:
+            raise ValueError("eta must be at most 1")
+
+    def feasible(self, request_kw: float, energy_kwh: float, hours: float) -> float:
+        """Power at the terminals that the store can really give (+) or take (-) for this long."""
+        give = min(self.discharge_kw, max(0.0, energy_kwh - self.min_soc * self.capacity_kwh) * self.eta_discharge / hours)
+        take = min(self.charge_kw, max(0.0, self.max_soc * self.capacity_kwh - energy_kwh) / (self.eta_charge * hours))
+        return min(max(request_kw, -take), give)
+
+    def after(self, power_kw: float, energy_kwh: float, hours: float) -> float:
+        """Energy left. Losses make it fall faster and rise more slowly."""
+        return energy_kwh - hours * (power_kw / self.eta_discharge if power_kw > 0 else power_kw * self.eta_charge)
+
+
+@dataclass(frozen=True)
 class Config:
     dt_s: float = 1.0
-    battery_capacity_kwh: float = 60.0
-    battery_min_soc: float = 0.15
-    battery_max_soc: float = 0.90
-    battery_initial_soc: float = 0.60
-    battery_max_power_kw: float = 250.0
-    battery_charge_power_kw: float = 120.0
-    battery_eta_discharge: float = 0.96
-    battery_eta_charge: float = 0.94
-    cap_capacity_kwh: float = 2.0
-    cap_min_soc: float = 0.10
-    cap_max_soc: float = 0.95
-    cap_initial_soc: float = 0.50
-    cap_max_power_kw: float = 500.0
-    cap_eta_discharge: float = 0.98
-    cap_eta_charge: float = 0.98
-    battery_filter_tau_s: float = 30.0
+    battery: Store = Store(60.0, 0.15, 0.90, 0.60, 250.0, 120.0, 0.96, 0.94)
+    capacitor: Store = Store(2.0, 0.10, 0.95, 0.50, 500.0, 500.0, 0.98, 0.98)
+    filter_s: float = 20.0  # the battery follows the demand with this delay
+    recovery_s: float = 120.0  # time in which the battery brings the capacitor back to its resting charge
+    capacitor_rest_soc: float = 0.5
 
-    def validate(self) -> None:
-        vals = (self.dt_s, self.battery_capacity_kwh, self.battery_max_power_kw,
-                self.battery_charge_power_kw, self.cap_capacity_kwh, self.cap_max_power_kw,
-                self.battery_filter_tau_s)
-        if not all(math.isfinite(x) and x > 0 for x in vals):
-            raise ValueError("time step, capacities, power limits and filter time must be positive")
-        for lo, hi, initial in ((self.battery_min_soc, self.battery_max_soc, self.battery_initial_soc),
-                                (self.cap_min_soc, self.cap_max_soc, self.cap_initial_soc)):
-            if not (0 <= lo < initial < hi <= 1):
-                raise ValueError("initial SOC must lie strictly inside valid SOC bounds")
-        for eta in (self.battery_eta_discharge, self.battery_eta_charge,
-                    self.cap_eta_discharge, self.cap_eta_charge):
-            if not math.isfinite(eta) or not 0 < eta <= 1:
-                raise ValueError("charge and discharge efficiencies must be in (0, 1]")
+    def __post_init__(self) -> None:
+        for name in ("dt_s", "filter_s", "recovery_s", "capacitor_rest_soc"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+                raise ValueError(f"{name} must be a positive number")
+        if self.dt_s > self.filter_s / 4:
+            raise ValueError("dt_s must be at most a quarter of filter_s")
+        if not self.capacitor.min_soc < self.capacitor_rest_soc < self.capacitor.max_soc:
+            raise ValueError("capacitor_rest_soc must lie between the capacitor's limits")
 
 
-def _clip_store(request_kw: float, energy_kwh: float, capacity_kwh: float, min_soc: float, max_soc: float,
-                max_discharge_kw: float, max_charge_kw: float, eta_dis: float, eta_ch: float,
-                dt_h: float) -> tuple[float, float]:
-    """Return feasible bus power (positive discharge) and updated stored energy."""
-    min_e, max_e = min_soc*capacity_kwh, max_soc*capacity_kwh
-    discharge_limit = min(max_discharge_kw, max(0.0, (energy_kwh-min_e)*eta_dis/dt_h))
-    charge_limit = min(max_charge_kw, max(0.0, (max_e-energy_kwh)/(eta_ch*dt_h)))
-    bus_kw = float(np.clip(request_kw, -charge_limit, discharge_limit))
-    if bus_kw >= 0:
-        updated = energy_kwh - bus_kw*dt_h/eta_dis
-    else:
-        updated = energy_kwh + (-bus_kw)*dt_h*eta_ch
-    return bus_kw, float(np.clip(updated, min_e, max_e))
-
-
-def simulate(power_demand_kw: np.ndarray, config: Config) -> dict[str, np.ndarray | float]:
-    """Simulate a signed duty cycle: positive traction demand, negative regeneration."""
-    config.validate()
-    demand = np.asarray(power_demand_kw, dtype=float)
-    if demand.ndim != 1 or len(demand) == 0 or not np.isfinite(demand).all():
+def _check(demand_kw: np.ndarray) -> np.ndarray:
+    demand = np.asarray(demand_kw, dtype=float)
+    if demand.ndim != 1 or not len(demand) or not np.isfinite(demand).all():
         raise ValueError("power profile must be a non-empty finite one-dimensional array")
-    dt_h = config.dt_s/3600.0
-    n = len(demand)
-    batt_bus = np.zeros(n); cap_bus = np.zeros(n); base_bus = np.zeros(n)
-    batt_soc = np.zeros(n+1); cap_soc = np.zeros(n+1); base_soc = np.zeros(n+1)
-    batt_energy = config.battery_initial_soc*config.battery_capacity_kwh
-    cap_energy = config.cap_initial_soc*config.cap_capacity_kwh
-    base_energy = batt_energy
-    batt_soc[0], cap_soc[0], base_soc[0] = config.battery_initial_soc, config.cap_initial_soc, config.battery_initial_soc
-    filtered = 0.0
-    alpha = 1.0 - math.exp(-config.dt_s/config.battery_filter_tau_s)
-    unmet = np.zeros(n); curtailed = np.zeros(n)
-    for k, p in enumerate(demand):
-        filtered += alpha*(p-filtered)
-        batt_req = filtered
-        # First apply the slow component to the battery, then use cap headroom for fast residuals.
-        pb, eb = _clip_store(batt_req, batt_energy, config.battery_capacity_kwh,
-                             config.battery_min_soc, config.battery_max_soc,
-                             config.battery_max_power_kw, config.battery_charge_power_kw,
-                             config.battery_eta_discharge, config.battery_eta_charge, dt_h)
-        pc_req = p-pb
-        pc, ec = _clip_store(pc_req, cap_energy, config.cap_capacity_kwh,
-                             config.cap_min_soc, config.cap_max_soc,
-                             config.cap_max_power_kw, config.cap_max_power_kw,
-                             config.cap_eta_discharge, config.cap_eta_charge, dt_h)
-        # If the ultracap hits a limit, let the battery take any remaining feasible power.
-        residual = p-pb-pc
-        if abs(pb) < 1e-9 or abs(residual) < 1e-9 or pb*residual >= 0:
-            pb_extra, eb2 = _clip_store(residual, eb, config.battery_capacity_kwh,
-                                        config.battery_min_soc, config.battery_max_soc,
-                                        max(0.0, config.battery_max_power_kw-max(pb, 0.0)),
-                                        max(0.0, config.battery_charge_power_kw-max(-pb, 0.0)),
-                                        config.battery_eta_discharge, config.battery_eta_charge, dt_h)
-        else:
-            # Avoid simultaneous charging and discharging when the filtered battery
-            # request has not yet reversed sign; expose the unmet/curtailed residual.
-            pb_extra, eb2 = 0.0, eb
-        pb += pb_extra; eb = eb2
-        residual = p-pb-pc
-        base, base_energy = _clip_store(float(p), base_energy, config.battery_capacity_kwh,
-                                        config.battery_min_soc, config.battery_max_soc,
-                                        config.battery_max_power_kw, config.battery_charge_power_kw,
-                                        config.battery_eta_discharge, config.battery_eta_charge, dt_h)
-        batt_bus[k], cap_bus[k], base_bus[k] = pb, pc, base
-        batt_energy, cap_energy = eb, ec
-        batt_soc[k+1] = batt_energy/config.battery_capacity_kwh
-        cap_soc[k+1] = cap_energy/config.cap_capacity_kwh
-        base_soc[k+1] = base_energy/config.battery_capacity_kwh
-        unmet[k] = max(0.0, residual)
-        curtailed[k] = max(0.0, -residual)
-    batt_throughput = float(np.sum(np.abs(batt_bus))*dt_h)
-    base_throughput = float(np.sum(np.abs(base_bus))*dt_h)
-    usable_battery_kwh = config.battery_capacity_kwh*(config.battery_max_soc-config.battery_min_soc)
-    batt_efc = batt_throughput/(2*usable_battery_kwh)
-    base_efc = base_throughput/(2*usable_battery_kwh)
-    extension = 0.0 if base_efc <= 1e-15 else 100.0*(1.0-batt_efc/base_efc)
-    batt_losses = float(np.sum(np.where(batt_bus >= 0,
-                                        batt_bus*(1/config.battery_eta_discharge-1),
-                                        -batt_bus*(1-config.battery_eta_charge)))*dt_h)
-    cap_losses = float(np.sum(np.where(cap_bus >= 0,
-                                       cap_bus*(1/config.cap_eta_discharge-1),
-                                       -cap_bus*(1-config.cap_eta_charge)))*dt_h)
-    storage_delta = (batt_energy-config.battery_initial_soc*config.battery_capacity_kwh
-                     +cap_energy-config.cap_initial_soc*config.cap_capacity_kwh)
-    storage_bus_energy = float(np.sum(batt_bus+cap_bus)*dt_h)
-    balance_error = storage_delta + storage_bus_energy + batt_losses + cap_losses
-    return {"time_s": np.arange(n)*config.dt_s, "power_demand_kw": demand,
-            "battery_power_kw": batt_bus, "cap_power_kw": cap_bus, "battery_only_power_kw": base_bus,
-            "battery_soc": batt_soc[:-1], "battery_soc_end": batt_soc[1:],
-            "cap_soc": cap_soc[:-1], "cap_soc_end": cap_soc[1:],
-            "battery_only_soc": base_soc[:-1], "unmet_power_kw": unmet,
-            "curtailed_regen_kw": curtailed, "battery_throughput_kwh": batt_throughput,
-            "battery_only_throughput_kwh": base_throughput,
-            "battery_equivalent_full_cycles": batt_efc, "battery_only_equivalent_full_cycles": base_efc,
-            "battery_cycle_throughput_reduction_pct_proxy": extension,
-            "battery_peak_power_kw": float(np.max(np.abs(batt_bus))),
-            "battery_only_peak_power_kw": float(np.max(np.abs(base_bus))),
-            "net_storage_energy_change_kwh": float(storage_delta),
-            "storage_conversion_losses_kwh": batt_losses+cap_losses,
-            "storage_energy_balance_error_kwh": float(balance_error)}
+    return demand
+
+
+def _report(demand: np.ndarray, battery_kw: np.ndarray, other_kw: np.ndarray, hours: float, config: Config) -> dict[str, float]:
+    rest = demand - battery_kw - other_kw
+    served = float(np.sum(np.maximum(demand, 0) - np.maximum(rest, 0)) * hours)
+    throughput = float(np.sum(np.abs(battery_kw)) * hours)
+    usable = config.battery.capacity_kwh * (config.battery.max_soc - config.battery.min_soc)
+    return {
+        "battery_peak_kw": float(np.max(np.abs(battery_kw))),
+        "battery_rms_kw": float(np.sqrt(np.mean(battery_kw**2))),
+        "battery_throughput_kwh": throughput,
+        "battery_equivalent_full_cycles": throughput / (2 * usable),
+        "traction_served_kwh": served,
+        "battery_throughput_per_kwh_served": throughput / served if served > 1e-9 else None,
+        "traction_unserved_kwh": float(np.sum(np.maximum(rest, 0)) * hours),
+        "braking_energy_lost_kwh": float(np.sum(np.maximum(-rest, 0)) * hours),
+    }
+
+
+def simulate(demand_kw: np.ndarray, config: Config) -> dict:
+    """Positive demand is traction, negative is braking. The same trip is also run with the battery alone."""
+    demand = _check(demand_kw)
+    hours, n = config.dt_s / 3600, len(demand)
+    battery, capacitor = config.battery, config.capacitor
+    e_battery, e_cap = battery.initial_soc * battery.capacity_kwh, capacitor.initial_soc * capacitor.capacity_kwh
+    e_alone, start = e_battery, e_battery + e_cap
+    trace = {k: np.zeros(n) for k in ("battery_power_kw", "cap_power_kw", "battery_only_power_kw")}
+    soc = {k: np.zeros(n + 1) for k in ("battery_soc", "cap_soc", "battery_only_soc")}
+    slow, weight = 0.0, 1 - math.exp(-config.dt_s / config.filter_s)
+    for k in range(n + 1):
+        soc["battery_soc"][k], soc["cap_soc"][k] = e_battery / battery.capacity_kwh, e_cap / capacitor.capacity_kwh
+        soc["battery_only_soc"][k] = e_alone / battery.capacity_kwh
+        if k == n:
+            break
+        p = float(demand[k])
+        slow += weight * (p - slow)
+        refill = (config.capacitor_rest_soc * capacitor.capacity_kwh - e_cap) * 3600 / config.recovery_s
+        # The battery gets the slow part, the capacitor the rest. Whatever the capacitor cannot do goes back to the battery.
+        p_cap = capacitor.feasible(p - battery.feasible(slow + refill, e_battery, hours), e_cap, hours)
+        p_battery = battery.feasible(p - p_cap, e_battery, hours)
+        p_alone = battery.feasible(p, e_alone, hours)
+        e_battery, e_cap = battery.after(p_battery, e_battery, hours), capacitor.after(p_cap, e_cap, hours)
+        e_alone = battery.after(p_alone, e_alone, hours)
+        trace["battery_power_kw"][k], trace["cap_power_kw"][k], trace["battery_only_power_kw"][k] = p_battery, p_cap, p_alone
+    rest = demand - trace["battery_power_kw"] - trace["cap_power_kw"]
+    change = e_battery + e_cap - start
+    return {"time_s": np.arange(n) * config.dt_s, "power_demand_kw": demand, **trace,
+            **{k: v[:-1] for k, v in soc.items()}, **{k + "_end": v[1:] for k, v in soc.items()},
+            "unserved_kw": np.maximum(rest, 0), "lost_braking_kw": np.maximum(-rest, 0),
+            "hybrid": _report(demand, trace["battery_power_kw"], trace["cap_power_kw"], hours, config),
+            "battery_only": _report(demand, trace["battery_only_power_kw"], np.zeros(n), hours, config),
+            "stored_energy_change_kwh": change,
+            "conversion_losses_kwh": -change - float(np.sum(trace["battery_power_kw"] + trace["cap_power_kw"]) * hours)}
+
+
+def expand(segments: list[dict], dt_s: float) -> np.ndarray:
+    """Power for every time step from a list of durations and powers."""
+    pieces = []
+    for s in segments:
+        count = s["duration_s"] / dt_s
+        if not count > 0 or abs(count - round(count)) > 1e-6:
+            raise ValueError("each duration must be a multiple of dt_s")
+        pieces.append(np.full(round(count), float(s["power_kw"])))
+    return _check(np.concatenate(pieces) if pieces else np.array([]))
+
+
+def load(path: str | Path) -> tuple[Config, list[dict]]:
+    data = json.loads(Path(path).read_text())
+    segments = data.pop("duty_segments")
+    for name in ("battery", "capacitor"):
+        if name in data:
+            data[name] = Store(**data[name])
+    return Config(**data), segments
+
+
+def compare_sizes(config: Config, segments: list[dict], sizes_kwh=(0.25, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0)) -> list[dict]:
+    """The same trip with capacitors of different size; power grows with size, as with more cells."""
+    demand, rows = expand(segments, config.dt_s), []
+    for size in sizes_kwh:
+        share = size / config.capacitor.capacity_kwh
+        cap = replace(config.capacitor, capacity_kwh=size, discharge_kw=config.capacitor.discharge_kw * share, charge_kw=config.capacitor.charge_kw * share)
+        r = simulate(demand, replace(config, capacitor=cap))["hybrid"]
+        rows.append({"capacitor_kwh": size, **{k: r[k] for k in ("battery_peak_kw", "battery_rms_kw", "battery_throughput_kwh", "traction_unserved_kwh", "braking_energy_lost_kwh")}})
+    return rows

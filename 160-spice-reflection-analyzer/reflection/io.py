@@ -1,4 +1,4 @@
-"""Readers and report writers for SPICE transient reflection analysis."""
+"""Readers for SPICE output and writers for the reflection report."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -16,77 +17,65 @@ from .model import Waveform
 
 def read_csv(path: Path) -> Waveform:
     with path.open(newline="") as f:
-        reader = csv.DictReader(f)
-        required = {"time_s", "voltage_v", "current_a"}
-        if not reader.fieldnames or not required.issubset(reader.fieldnames):
-            raise ValueError(f"CSV must contain columns: {', '.join(sorted(required))}")
-        rows = list(reader)
-    if not rows:
-        raise ValueError("CSV contains no samples")
-    waveform = Waveform(np.array([float(r["time_s"]) for r in rows]),
-                        np.array([float(r["voltage_v"]) for r in rows]),
-                        np.array([float(r["current_a"]) for r in rows]))
-    waveform.validate()
-    return waveform
+        rows = list(csv.DictReader(f))
+    try:
+        return Waveform(*(np.array([float(r[k]) for r in rows]) for k in ("time_s", "voltage_v", "current_a")))
+    except (KeyError, TypeError) as error:
+        raise ValueError("CSV must contain full columns time_s, voltage_v and current_a") from error
 
 
 def read_wrdata(path: Path) -> Waveform:
-    """Read ngspice `wrdata` with `wr_singlescale`, time, v(probe), i(vsense)."""
+    """ngspice `wrdata` with `wr_singlescale` and `wr_vecnames`: a heading, then time, voltage and current."""
     lines = path.read_text().splitlines()
     if len(lines) < 3:
-        raise ValueError("ngspice wrdata file is empty or incomplete")
-    values = np.loadtxt(lines[1:], dtype=np.float64)
-    if values.ndim == 1:
-        values = values.reshape(1, -1)
+        raise ValueError("ngspice file is empty or incomplete")
+    values = np.loadtxt(lines[1:], ndmin=2)
     if values.shape[1] != 3:
-        raise ValueError("wrdata must have three columns: time, probe voltage, sense current")
-    waveform = Waveform(values[:, 0], values[:, 1], values[:, 2])
-    waveform.validate()
-    return waveform
+        raise ValueError("ngspice file must have three columns: time, voltage and current")
+    return Waveform(*values.T)
 
 
-def write_report(result: dict, output: Path) -> dict:
-    output.mkdir(parents=True, exist_ok=True)
-    t = result["time_s"]
-    gamma = result["gamma"]
-    vswr = result["vswr"]
-    with (output / "reflection_analysis.csv").open("w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(["time_s", "incident_v", "reflected_v", "gamma_real", "gamma_imag",
-                         "gamma_magnitude", "vswr", "over_limit"])
-        for i in range(len(t)):
-            writer.writerow([f"{t[i]:.10g}", f"{result['incident_v'][i]:.9g}", f"{result['reflected_v'][i]:.9g}",
-                             f"{gamma[i].real:.9g}", f"{gamma[i].imag:.9g}", f"{result['gamma_abs'][i]:.9g}",
-                             "infinite" if np.isinf(vswr[i]) else ("" if np.isnan(vswr[i]) else f"{vswr[i]:.9g}"),
-                             int(np.isinf(vswr[i]) or (np.isfinite(vswr[i]) and vswr[i] > result["vswr_limit"]))])
-    finite_vswr = vswr[np.isfinite(vswr)]
-    finite_gamma = result["gamma_abs"][np.isfinite(result["gamma_abs"])]
-    summary = {
-        "model": "transient_port_wave_decomposition_and_rolling_gamma",
-        "claim_boundary": "Single-reference-plane SPICE waveform post-processing; not a distributed location extractor, measured SI result, or compliance test.",
-        "sample_count": int(len(t)), "sample_interval_s": result["sample_interval_s"],
-        "duration_s": float(t[-1] - t[0]), "reference_impedance_ohm": result["z0_ohm"],
-        "rolling_window_samples": result["window_samples"], "rolling_window_s": result["window_samples"] * result["sample_interval_s"],
-        "vswr_limit": result["vswr_limit"],
-        "maximum_finite_gamma_magnitude": None if not len(finite_gamma) else float(np.max(finite_gamma)),
-        "maximum_finite_vswr": None if not len(finite_vswr) else float(np.max(finite_vswr)),
-        "unbounded_vswr_window_count": int(np.isinf(vswr).sum()),
-        "low_incident_energy_window_count": int(np.isnan(vswr).sum()),
-        "violation_intervals": result["violations"],
-    }
-    (output / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
-    fig, axes = plt.subplots(2, 1, figsize=(9, 6), sharex=True)
-    time_ns = t * 1e9
-    axes[0].plot(time_ns, result["gamma_abs"], color="#125b9a")
-    axes[0].set_ylabel("|Γ| (rolling)")
-    axes[0].grid(True, alpha=.3)
-    axes[1].plot(time_ns, np.minimum(vswr, 10), color="#9a4f12")
-    axes[1].axhline(result["vswr_limit"], color="#b22222", ls="--", label="VSWR limit")
-    axes[1].set(xlabel="Time (ns)", ylabel="VSWR (clipped at 10)")
-    axes[1].legend()
-    axes[1].grid(True, alpha=.3)
-    fig.suptitle("Rolling transient reflection analysis")
+def _finite(x) -> float | None:
+    return float(x) if x is not None and np.isfinite(x) else None
+
+
+def write_report(r: dict, out: Path) -> dict:
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "reflection_analysis.csv").open("w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["time_s", "incident_v", "reflected_v"])
+        w.writerows([f"{v:.9g}" for v in row] for row in zip(r["time_s"], r["incident_v"], r["reflected_v"]))
+    with (out / "frequencies.csv").open("w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["frequency_hz", "incident_amplitude_v", "gamma_real", "gamma_imag", "gamma_magnitude", "vswr", "load_real_ohm", "load_imag_ohm", "over_limit"])
+        for k, g in enumerate(r["gamma"]):
+            z = r["load_ohm"][k]
+            w.writerow([f"{v:.7g}" for v in (r["frequency_hz"][k], r["incident_amplitude_v"][k], g.real, g.imag, abs(g), r["vswr"][k], z.real, z.imag)] + [int(r["over_limit"][k])])
+    summary = {"claim_boundary": "One measuring point in a circuit simulation; not a measurement, a fault locator or a compliance test.",
+               "reference_impedance_ohm": r["z0_ohm"], "period_s": r["period_s"], "frequencies": len(r["gamma"]), "vswr_limit": r["vswr_limit"],
+               "last_frequency_within_limit_hz": r["last_within_limit_hz"], "first_frequency_over_limit_hz": r["first_over_limit_hz"],
+               "largest_vswr": _finite(r["vswr"].max()), "share_of_changing_power_returned": r["returned_power_share"],
+               "largest_reflected_voltage_share": r["largest_reflected_share"], "incident_wave_arrives_s": r["arrival_s"],
+               "difference_between_last_two_periods": r["change_between_periods"],
+               "warning": "more power comes back than is sent: check the direction of the current" if r["more_back_than_sent"] else None}
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
+    fig, ax = plt.subplots(3, 1, figsize=(9, 8.5))
+    t, f = r["time_s"] * 1e9, r["frequency_hz"] / 1e9
+    ax[0].plot(t, r["incident_v"], label="going to the load")
+    ax[0].plot(t, r["reflected_v"], label="coming back")
+    ax[0].axvspan(t[-1] - r["period_s"] * 1e9, t[-1], color="gray", alpha=.15, label="period used below")
+    ax[0].set(xlabel="Time (ns)", ylabel="Voltage (V)")
+    ax[1].plot(f, np.abs(r["gamma"]), "o-", ms=4, color="tab:purple", label="reflected share of the voltage")
+    limit = (r["vswr_limit"] - 1) / (r["vswr_limit"] + 1)
+    ax[1].axhline(limit, color="tab:red", ls="--", label=f"limit (VSWR {r['vswr_limit']:g})")
+    ax[1].set(xlabel="Frequency (GHz)", ylabel="|Γ|", ylim=(0, 1.05))
+    ax[2].plot(f, r["load_ohm"].real, "o-", ms=4, label="resistance")
+    ax[2].plot(f, r["load_ohm"].imag, "s-", ms=4, label="reactance")
+    ax[2].set(xlabel="Frequency (GHz)", ylabel="Load (Ω)")
+    for a in ax:
+        a.grid(alpha=.3)
+        a.legend(fontsize=8)
     fig.tight_layout()
-    fig.savefig(output / "reflection_vswr.svg")
+    fig.savefig(out / "reflection.png", dpi=150)
     plt.close(fig)
     return summary

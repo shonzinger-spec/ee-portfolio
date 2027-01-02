@@ -1,19 +1,21 @@
-# Wave decomposition and rolling metric
+# Reflection per frequency
 
-At the reference plane, with port current `I` defined positive into the device under test and a real reference impedance `Z0`, the voltage waves are:
+With current `I` positive into the load and line impedance `Z0`, the two waves are
 
-`V_inc = (V + Z0 I)/2`
+`a = (V + Z0 I)/2` (going to the load) and `b = (V − Z0 I)/2` (coming back).
 
-`V_ref = (V - Z0 I)/2`
+The last full period of both is resampled to evenly spaced points and split into harmonics with a Fourier transform. For harmonic `k`:
 
-The pointwise complex ratio is poorly conditioned near zero crossings. The tool forms analytic signals with a Hilbert transform and estimates a local complex coefficient over a sample window:
+- reflection coefficient `Γ = b_k/a_k`
+- standing wave ratio `(1 + |Γ|)/(1 − |Γ|)`, infinite when everything comes back
+- load impedance `Z0 (1 + Γ)/(1 − Γ)`
 
-`Γ_roll = Σ(V_ref,a · conj(V_inc,a)) / Σ(|V_inc,a|²)`.
+Because the period is complete, no window function is needed and frequencies do not leak into each other. Harmonics below 1 % of the strongest incident one are left out, and so is the upper half of the spectrum, where straight lines between samples are not accurate enough. The share of returned power is `Σ|b_k|²/Σ|a_k|²` without the steady part.
 
-Windows below the configured incident RMS floor are marked unavailable. For `|Γ| < 1`, `VSWR = (1 + |Γ|)/(1 - |Γ|)`; `|Γ| >= 1` is reported as unbounded. Threshold intervals use the sampled rolling metric, so their endpoints are limited by the time grid and window width.
+The record is refused if the last two periods differ by more than 1 % of the signal. Then it has not settled, or the period is wrong.
 
-The converter accepts ngspice `wrdata` exported with a single time scale, voltage at the reference-plane node, and current from a zero-volt series sense source oriented into the DUT. Irregular adaptive transient points are linearly resampled at their median time interval.
+For the example, a resistor `Z0` beside a capacitor `C`, theory gives `Γ = −jωCZ0/(2 + jωCZ0)`.
 
-## Claim boundary
+## Limits
 
-This is a one-plane wave decomposition. It does not de-embed fixture parasitics, estimate a spatial location, model a frequency-dependent reference impedance, or separate multiple overlapping echoes. Reflections can interact with the source and other discontinuities. The demo is simulated and its metric is not a calibrated TDR/VNA measurement.
+One measuring point cannot tell where along a line a fault sits, or separate several echoes. The line impedance is one real number. The circuit is simulated.

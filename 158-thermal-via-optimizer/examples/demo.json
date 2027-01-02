@@ -1,7 +1,7 @@
 {
-  "nx": 13,
-  "ny": 13,
-  "dx_m": 0.004,
+  "cell_m": 0.001,
+  "nx": 51,
+  "ny": 51,
   "layer_count": 3,
   "board_thickness_m": 0.0016,
   "copper_thickness_m": 3.5e-5,
@@ -14,9 +14,9 @@
   "top_convection_w_m2k": 8.0,
   "chassis_contact_w_m2k": 500.0,
   "junction_to_pad_k_w": 2.0,
-  "pad_center_xy": [6, 6],
-  "pad_width_cells": 3,
-  "candidate_radius_cells": 4,
-  "via_budget": 8,
-  "via_min_spacing_cells": 2.0
+  "pad_x_cells": 11,
+  "pad_y_cells": 11,
+  "search_cells": 17,
+  "via_budget": 25,
+  "via_spacing_m": 0.001
 }

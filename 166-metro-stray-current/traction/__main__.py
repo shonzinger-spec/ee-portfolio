@@ -5,20 +5,21 @@ import json
 from pathlib import Path
 
 from .io import write_outputs
-from .model import Config, Segment, Train, run
+from .model import load
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Quasi-static DC metro-depot stray-current profile.")
+    parser = argparse.ArgumentParser(description="DC stray current of a metro track with moving trains.")
     parser.add_argument("--config", type=Path, default=Path("examples/demo.json"))
     parser.add_argument("--out", type=Path, default=Path("output/demo"))
     args = parser.parse_args()
-    raw = json.loads(args.config.read_text())
-    raw["train_return_points_km"] = tuple(raw["train_return_points_km"])
-    raw["trains"] = tuple(Train(t["name"], t["initial_km"], t["speed_m_s"], t["start_s"],
-                                tuple(Segment(**seg) for seg in t["schedule"])) for t in raw["trains"])
-    config = Config(**raw)
-    print(json.dumps(write_outputs(config, run(config), args.out), indent=2, allow_nan=False))
+    try:
+        config = load(args.config)
+        config.validate()
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        parser.error(str(error))
+    summary = write_outputs(config, args.out)
+    print(json.dumps({k: v for k, v in summary.items() if k != "config"}, indent=2))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,1 @@
-"""Transmission-line transient reflection and VSWR analysis."""
-
-from .model import Waveform, analyze, find_violations, port_waves
-
-__all__ = ["Waveform", "analyze", "find_violations", "port_waves"]
+"""How much of a repeating signal is reflected, per frequency, from voltage and current at one point of a line."""
