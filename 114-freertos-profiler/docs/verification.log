@@ -1,5 +1,36 @@
-# Verification record — Prompt 114
+# Verification record
 
-- Strict C11 host build (`-Wall -Wextra -Werror -pedantic`) and test: PASS. Tests cover 32-bit cycle-counter wrap, cycle totals, stack minimum-free measurement, guard corruption, CSV reporting, and UART-ring overflow accounting.
-- Mutant gate: replacing total-cycle accumulation with zero causes the cycle-accounting assertion to fail; gate PASS.
-- No real FreeRTOS port, MCU cycle counter, UART hardware, or stack overflow event was exercised. Opus review and target integration remain pending.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ ./scripts/run_tests.sh
+PASS: cycle accounting, stack use, overflow alarm, report queue
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT running task missing from the report
+CAUGHT long runs lose whole counter turns
+CAUGHT only the last run counted
+CAUGHT longest run is the latest
+CAUGHT runs not separated
+CAUGHT switching time given to the next task
+CAUGHT missing switch-out not made up for
+CAUGHT unregistered time lost
+CAUGHT elapsed time lost
+CAUGHT guard partly checked
+CAUGHT guard counted as free
+CAUGHT alarm switches itself off
+CAUGHT free space can grow again
+CAUGHT stack not sampled for the report
+CAUGHT unfilled stack accepted
+CAUGHT same task registered twice
+CAUGHT removed task still found
+CAUGHT removed task keeps getting time
+CAUGHT lines cut off when full
+CAUGHT lost lines not counted
+CAUGHT comma in a name splits the column
+CAUGHT long name not cut
+CAUGHT lock not released
+CAUGHT share overflows after a long time
+PASS: 24/24 mutants caught
+exit 0
+

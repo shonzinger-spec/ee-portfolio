@@ -1,6 +1,82 @@
-# Verification record — Prompt 116
+# Verification record
 
-- `PYTHONPATH=. pytest -q`: 4 passed.
-- `bash tests/negative_gate.sh`: PASS; changing same-group non-preemption to allow preemption makes the subpriority behavior test fail.
-- Default six-event scenario: DMA/UART/ADC/TIMER first-service latencies 12/12/9/37 cycles; 2 preemptions, 2 tail-chains, 1 late arrival; generated JSON event trace and latency plot.
-- Simulation is an abstraction with configured overheads. No ARM reference-manual conformance, MCU execution, or worst-case timing guarantee has been verified. Opus review pending.
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
+
+$ python3 -m pytest -q -p no:cacheprovider
+...........                                                              [100%]
+11 passed
+exit 0
+
+$ bash tests/negative_gate.sh
+CAUGHT equal priority preempts
+CAUGHT subpriority ignored
+CAUGHT highest vector first
+CAUGHT only the first wait measured
+CAUGHT waiting requests served twice
+CAUGHT merged request restarts the wait
+CAUGHT tail-chain one cycle short
+CAUGHT tail-chain as slow as an entry
+CAUGHT late window off by one
+CAUGHT late arrival never taken
+CAUGHT preempted handler starts again
+CAUGHT return takes no time
+CAUGHT return cannot be abandoned
+CAUGHT handler one cycle too long
+CAUGHT preemption miscounted
+CAUGHT nested interrupt not tail-chained
+CAUGHT less urgent work before the interrupted handler
+CAUGHT empty handler accepted
+CAUGHT fractions accepted
+CAUGHT same vector twice accepted
+PASS: 20/20 mutants caught
+exit 0
+
+$ python3 -m nvic_sim --input examples/scenario.json --output output
+{
+  "first_service_cycle": {
+    "DMA": 22,
+    "UART": 52,
+    "ADC": 64,
+    "TIMER": 90
+  },
+  "latency_cycles": {
+    "DMA": 12,
+    "UART": 91,
+    "ADC": 9,
+    "TIMER": 38
+  },
+  "longest_latency_cycles": 91,
+  "interrupts": {
+    "DMA": {
+      "requests": 1,
+      "services": 1,
+      "shortest_wait": 12,
+      "longest_wait": 12
+    },
+    "UART": {
+      "requests": 2,
+      "services": 2,
+      "shortest_wait": 12,
+      "longest_wait": 91
+    },
+    "TIMER": {
+      "requests": 1,
+      "services": 1,
+      "shortest_wait": 38,
+      "longest_wait": 38
+    },
+    "ADC": {
+      "requests": 1,
+      "services": 1,
+      "shortest_wait": 9,
+      "longest_wait": 9
+    }
+  },
+  "preemptions": 2,
+  "tailchains": 2,
+  "late_arrivals": 1,
+  "merged_requests": 0,
+  "end_cycle": 365
+}
+exit 0
+

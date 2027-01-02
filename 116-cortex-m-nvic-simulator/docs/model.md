@@ -1,16 +1,25 @@
 # NVIC arbitration model and limitations
 
-## Scheduling semantics
+## Rules
 
-Events are discrete core-cycle arrivals. Lower numeric preemption priority wins; subpriority and vector number break ties among pending requests. An interrupt preempts an active handler only when its preemption priority is strictly higher. Exception entry has configurable cost. A higher-priority arrival during entry can replace the selected vector (late arrival). Pending work after an ISR completes can enter through a shorter tail-chain cost. Otherwise the simulator charges return-to-thread or resume cost. Each ISR has configured execution cycles. The trace records arrivals, late-arrival replacements, handler starts, and handler ends; latency is first handler start minus first arrival for each IRQ source.
+- A lower number is more urgent. Waiting interrupts are served in order of preemption priority, then subpriority, then vector number.
+- Only a strictly more urgent preemption priority interrupts a running handler. Subpriority never does.
+- **Entry** takes `entry_cycles`. A more urgent request can take over an entry while more than `late_arrival_cycles` of it remain.
+- **Tail-chaining:** when a handler ends and another interrupt may run, that one starts after `tailchain_cycles`.
+- **Return** takes `return_cycles`, to the interrupted handler or to the main program. If an interrupt that may run arrives during the return, the return is abandoned and the interrupt starts after `tailchain_cycles`.
+- **One pending bit per interrupt:** requests that arrive while one is waiting are merged and served by one run. A request during the interrupt's own handler is served by a second run.
+- At one cycle, requests are seen first, then whatever ends at that cycle.
 
-The default scenario is illustrative and reports first-service latency, preemption count, tail-chain count, late-arrival count, and completion cycle. It does not model instruction-level execution or the entire architectural state frame.
+Waiting time runs from the first merged request to the start of the handler. `trace.json` lists every event, every service and what the processor was doing at each moment.
+
+## Checks
+
+The tests compare hand-worked cases, and 1,500 random cases with a second version that counts down one cycle at a time. They also check that every handler gets exactly its cycles and that nothing overlaps.
 
 ## Limits
 
-- Priority grouping is supplied as precomputed preemption-priority and subpriority integers; AIRCR PRIGROUP bit encoding is not simulated.
-- Entry, return, and tail-chain costs are configured values, not guaranteed Cortex-M cycle constants. Flash wait states, FPU stacking, bus contention, sleep/wake, cache, and implementation-specific timing are omitted.
-- Events are retained as explicit arrivals; hardware pending-bit coalescing and level-sensitive source deassertion are not modeled.
-- Late-arrival eligibility uses a configured remaining-entry-cycle window and is an abstraction of the core's stacking/vector-fetch behavior.
-- No BASEPRI/PRIMASK/FAULTMASK, NMI/fault escalation, priority masking, RTOS critical section, or actual MCU trace comparison is implemented.
-- Reported latency is synthetic simulator output, not a worst-case execution-time guarantee. Validate against the selected Cortex-M reference manual and hardware before real-time design use.
+- Priorities are given as separate numbers; the register encoding (AIRCR PRIGROUP) is not simulated.
+- Entry, return and tail-chain times are settings. Wait states, floating-point registers, bus conflicts, sleep and caches are left out.
+- The late-arrival window and the cost of an abandoned return simplify what the core does.
+- Level-triggered sources, interrupt masking, faults and NMI are not modeled.
+- The longest wait belongs to the given requests. It is not a guaranteed worst case. Compare with the reference manual and hardware before real-time design use.

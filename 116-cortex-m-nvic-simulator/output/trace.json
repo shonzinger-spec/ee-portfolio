@@ -3,19 +3,46 @@
     "DMA": 22,
     "UART": 52,
     "ADC": 64,
-    "TIMER": 89
+    "TIMER": 90
   },
   "latency_cycles": {
     "DMA": 12,
-    "UART": 12,
+    "UART": 91,
     "ADC": 9,
-    "TIMER": 37
+    "TIMER": 38
   },
-  "worst_case_latency_cycles": 37,
+  "longest_latency_cycles": 91,
+  "interrupts": {
+    "DMA": {
+      "requests": 1,
+      "services": 1,
+      "shortest_wait": 12,
+      "longest_wait": 12
+    },
+    "UART": {
+      "requests": 2,
+      "services": 2,
+      "shortest_wait": 12,
+      "longest_wait": 91
+    },
+    "TIMER": {
+      "requests": 1,
+      "services": 1,
+      "shortest_wait": 38,
+      "longest_wait": 38
+    },
+    "ADC": {
+      "requests": 1,
+      "services": 1,
+      "shortest_wait": 9,
+      "longest_wait": 9
+    }
+  },
   "preemptions": 2,
   "tailchains": 2,
   "late_arrivals": 1,
-  "end_cycle": 363,
+  "merged_requests": 0,
+  "end_cycle": 365,
   "trace": [
     {
       "cycle": 10,
@@ -26,7 +53,8 @@
       "cycle": 22,
       "event": "handler_start",
       "irq": "DMA",
-      "kind": "entry"
+      "kind": "entry",
+      "latency": 12
     },
     {
       "cycle": 40,
@@ -35,14 +63,15 @@
     },
     {
       "cycle": 52,
-      "event": "handler_start",
-      "irq": "UART",
-      "kind": "preempt"
+      "event": "arrival",
+      "irq": "TIMER"
     },
     {
       "cycle": 52,
-      "event": "arrival",
-      "irq": "TIMER"
+      "event": "handler_start",
+      "irq": "UART",
+      "kind": "preempt",
+      "latency": 12
     },
     {
       "cycle": 55,
@@ -59,7 +88,8 @@
       "cycle": 64,
       "event": "handler_start",
       "irq": "ADC",
-      "kind": "preempt"
+      "kind": "preempt",
+      "latency": 9
     },
     {
       "cycle": 84,
@@ -67,10 +97,11 @@
       "irq": "ADC"
     },
     {
-      "cycle": 89,
+      "cycle": 90,
       "event": "handler_start",
       "irq": "TIMER",
-      "kind": "tailchain"
+      "kind": "tailchain",
+      "latency": 38
     },
     {
       "cycle": 100,
@@ -78,30 +109,159 @@
       "irq": "UART"
     },
     {
-      "cycle": 124,
+      "cycle": 125,
       "event": "handler_end",
       "irq": "TIMER"
     },
     {
-      "cycle": 184,
+      "cycle": 185,
       "event": "handler_end",
       "irq": "UART"
     },
     {
-      "cycle": 189,
+      "cycle": 191,
       "event": "handler_start",
       "irq": "UART",
-      "kind": "tailchain"
+      "kind": "tailchain",
+      "latency": 91
     },
     {
-      "cycle": 237,
+      "cycle": 239,
       "event": "handler_end",
       "irq": "UART"
     },
     {
-      "cycle": 351,
+      "cycle": 353,
       "event": "handler_end",
       "irq": "DMA"
+    }
+  ],
+  "services": [
+    {
+      "irq": "ADC",
+      "requested": 55,
+      "started": 64,
+      "ended": 84,
+      "requests": 1,
+      "latency": 9
+    },
+    {
+      "irq": "TIMER",
+      "requested": 52,
+      "started": 90,
+      "ended": 125,
+      "requests": 1,
+      "latency": 38
+    },
+    {
+      "irq": "UART",
+      "requested": 40,
+      "started": 52,
+      "ended": 185,
+      "requests": 1,
+      "latency": 12
+    },
+    {
+      "irq": "UART",
+      "requested": 100,
+      "started": 191,
+      "ended": 239,
+      "requests": 1,
+      "latency": 91
+    },
+    {
+      "irq": "DMA",
+      "requested": 10,
+      "started": 22,
+      "ended": 353,
+      "requests": 1,
+      "latency": 12
+    }
+  ],
+  "segments": [
+    {
+      "start": 10,
+      "end": 22,
+      "doing": "entry",
+      "irq": "DMA"
+    },
+    {
+      "start": 22,
+      "end": 40,
+      "doing": "handler",
+      "irq": "DMA"
+    },
+    {
+      "start": 40,
+      "end": 52,
+      "doing": "entry",
+      "irq": "UART"
+    },
+    {
+      "start": 52,
+      "end": 64,
+      "doing": "entry",
+      "irq": "ADC"
+    },
+    {
+      "start": 64,
+      "end": 84,
+      "doing": "handler",
+      "irq": "ADC"
+    },
+    {
+      "start": 84,
+      "end": 90,
+      "doing": "entry",
+      "irq": "TIMER"
+    },
+    {
+      "start": 90,
+      "end": 125,
+      "doing": "handler",
+      "irq": "TIMER"
+    },
+    {
+      "start": 125,
+      "end": 137,
+      "doing": "return",
+      "irq": "UART"
+    },
+    {
+      "start": 137,
+      "end": 185,
+      "doing": "handler",
+      "irq": "UART"
+    },
+    {
+      "start": 185,
+      "end": 191,
+      "doing": "entry",
+      "irq": "UART"
+    },
+    {
+      "start": 191,
+      "end": 239,
+      "doing": "handler",
+      "irq": "UART"
+    },
+    {
+      "start": 239,
+      "end": 251,
+      "doing": "return",
+      "irq": "DMA"
+    },
+    {
+      "start": 251,
+      "end": 353,
+      "doing": "handler",
+      "irq": "DMA"
+    },
+    {
+      "start": 353,
+      "end": 365,
+      "doing": "return",
+      "irq": null
     }
   ]
 }

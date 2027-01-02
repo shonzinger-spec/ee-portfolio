@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-cc -std=c11 -Wall -Wextra -Werror -pedantic -I"$root/include" "$root/src/profiler.c" "$root/tests/test_profiler.c" -o /tmp/profiler_test
-/tmp/profiler_test
+out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
+cc -std=c11 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-sanitize-recover=all -I"$root/include" "$root/src/profiler.c" "$root/tests/test_profiler.c" -o "$out/test"
+"$out/test"
