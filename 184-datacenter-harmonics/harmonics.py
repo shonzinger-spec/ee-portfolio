@@ -1,13 +1,13 @@
-"""Three-phase harmonic spectrum and radial data-center bus screening tool."""
+"""Harmonic currents of server power supplies, and the voltage distortion they cause at the supply of a data center."""
 
 from __future__ import annotations
 
 import argparse
 import csv
+from dataclasses import asdict, dataclass, fields, replace
 import json
-from dataclasses import asdict, dataclass
+import math
 from pathlib import Path
-from typing import Any
 
 import matplotlib
 
@@ -15,15 +15,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-
-CURRENT_LIMIT_ROWS = (
-    {"ratio_max": 20.0, "bands_pct_il": (4.0, 2.0, 1.5, 0.6, 0.3), "tdd_pct_il": 5.0},
-    {"ratio_max": 50.0, "bands_pct_il": (7.0, 3.5, 2.5, 1.0, 0.5), "tdd_pct_il": 8.0},
-    {"ratio_max": 100.0, "bands_pct_il": (10.0, 4.5, 4.0, 1.5, 0.7), "tdd_pct_il": 12.0},
-    {"ratio_max": 1000.0, "bands_pct_il": (12.0, 5.5, 5.0, 2.0, 1.0), "tdd_pct_il": 15.0},
-    {"ratio_max": float("inf"), "bands_pct_il": (15.0, 7.0, 6.0, 2.5, 1.4), "tdd_pct_il": 20.0},
-)
-HARMONIC_BANDS = ((2, 10), (11, 16), (17, 22), (23, 34), (35, 50))
+# Current limits in percent of the demand current for orders 2-10, 11-16, 17-22, 23-34, 35-50, and for all together.
+CURRENT_LIMITS = ((20.0, (4.0, 2.0, 1.5, 0.6, 0.3), 5.0), (50.0, (7.0, 3.5, 2.5, 1.0, 0.5), 8.0), (100.0, (10.0, 4.5, 4.0, 1.5, 0.7), 12.0),
+                  (1000.0, (12.0, 5.5, 5.0, 2.0, 1.0), 15.0), (math.inf, (15.0, 7.0, 6.0, 2.5, 1.4), 20.0))
+BAND_ENDS = (10, 16, 22, 34, 50)
+VOLTAGE_LIMIT_EACH_PCT, VOLTAGE_LIMIT_TOTAL_PCT = 5.0, 8.0
+ORDERS = np.arange(51)
+PHASES = np.array([0.0, -2 * np.pi / 3, 2 * np.pi / 3])
 
 
 @dataclass(frozen=True)
@@ -31,296 +29,209 @@ class Scenario:
     voltage_ll_v: float = 480.0
     fundamental_hz: float = 60.0
     cycles: int = 10
-    samples_per_cycle: int = 1024
+    samples_per_cycle: int = 512
     rack_count: int = 24
     rack_load_min_kw: float = 75.0
     rack_load_max_kw: float = 125.0
-    fundamental_power_factor: float = 0.99
-    short_circuit_mva: float = 20.0
-    diversity_phase_jitter_rad: float = 0.14
+    power_factor: float = 0.99
+    timing_spread_rad: float = 0.05  # racks do not switch at quite the same moment; angle at the supply frequency
     seed: int = 19
-
-
-@dataclass(frozen=True)
-class Network:
-    # Per-phase Thevenin and radial branch R/X at the fundamental, in ohms.
-    source_r_ohm: float = 0.0025
-    source_x_ohm: float = 0.008
-    transformer_r_ohm: float = 0.003
-    transformer_x_ohm: float = 0.014
-    pdu_r_ohm: float = 0.0012
-    pdu_x_ohm: float = 0.004
-    busway_r_ohm: float = 0.0015
-    busway_x_ohm: float = 0.0035
-    rack_drop_r_ohm: float = 0.001
-    rack_drop_x_ohm: float = 0.0018
+    short_circuit_mva: float = 20.0  # strength of the supply at the connection point
+    source_x_over_r: float = 5.0
+    capacitor_kvar: float = 165.0  # power-factor capacitor at the connection point; 0 for none
+    current_harmonics: tuple[tuple[int, float], ...] = ((3, .05), (5, .04), (7, .025), (9, .012), (11, .012), (13, .01), (17, .006), (19, .005), (23, .003), (25, .003))
     source_voltage_harmonics_pct: tuple[tuple[int, float], ...] = ((5, 0.2), (7, 0.15))
+    # Resistance and reactance per phase at the supply frequency, from the connection point towards a rack.
+    transformer_ohm: tuple[float, float] = (0.0008, 0.0038)
+    distribution_ohm: tuple[float, float] = (0.0006, 0.0015)  # one for each of three zones
+    busway_ohm: tuple[float, float] = (0.0008, 0.0012)  # likewise
+    rack_cable_ohm: tuple[float, float] = (0.002, 0.002)
+
+    def __post_init__(self) -> None:
+        for f in fields(self):
+            value = getattr(self, f.name)
+            if f.name in ("current_harmonics", "source_voltage_harmonics_pct"):
+                value = tuple(tuple(x) for x in value)
+                object.__setattr__(self, f.name, value)
+                if any(len(x) != 2 or not _number(x[0]) or x[0] != int(x[0]) or not 2 <= x[0] <= 50 or not _number(x[1]) or x[1] < 0 for x in value) or len({x[0] for x in value}) != len(value):
+                    raise ValueError(f"{f.name} needs each order from 2 to 50 at most once, with a size of at least 0")
+            elif f.name.endswith("_ohm"):
+                object.__setattr__(self, f.name, tuple(value))
+                if len(value) != 2 or not all(_number(x) and x >= 0 for x in value):
+                    raise ValueError(f"{f.name} needs a resistance and a reactance of at least 0")
+            elif not _number(value) or value < 0 or value == 0 and f.name not in ("timing_spread_rad", "seed", "capacitor_kvar"):
+                raise ValueError(f"{f.name} must be a positive number")
+            elif f.type == "int" and not isinstance(value, int):
+                raise ValueError(f"{f.name} must be a whole number")
+        if self.samples_per_cycle < 128:
+            raise ValueError("samples_per_cycle must be at least 128 to see order 50")
+        if self.rack_load_max_kw < self.rack_load_min_kw or self.power_factor > 1:
+            raise ValueError("rack_load_max_kw must not be below rack_load_min_kw, nor power_factor above 1")
 
 
-DEFAULT_HARMONIC_PROFILE_PU = ((3, 0.62), (5, 0.34), (7, 0.17), (9, 0.13), (11, 0.09), (13, 0.07), (17, 0.04), (19, 0.03), (23, 0.02), (25, 0.015))
-PHASE_NAMES = ("A", "B", "C")
+def _number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def validate(scenario: Scenario, network: Network, profile: tuple[tuple[int, float], ...]) -> None:
-    positive = {
-        "voltage_ll_v": scenario.voltage_ll_v,
-        "fundamental_hz": scenario.fundamental_hz,
-        "cycles": scenario.cycles,
-        "samples_per_cycle": scenario.samples_per_cycle,
-        "rack_count": scenario.rack_count,
-        "rack_load_min_kw": scenario.rack_load_min_kw,
-        "rack_load_max_kw": scenario.rack_load_max_kw,
-        "short_circuit_mva": scenario.short_circuit_mva,
-    }
-    for name, value in positive.items():
-        if not np.isfinite(value) or value <= 0:
-            raise ValueError(f"{name} must be finite and > 0")
-    if not isinstance(scenario.cycles, int) or not isinstance(scenario.samples_per_cycle, int):
-        raise ValueError("cycles and samples_per_cycle must be integers")
-    if scenario.samples_per_cycle < 128 or scenario.cycles < 1:
-        raise ValueError("use at least 128 samples per cycle and one cycle")
-    if scenario.rack_load_max_kw < scenario.rack_load_min_kw:
-        raise ValueError("rack_load_max_kw must be >= rack_load_min_kw")
-    if not 0 < scenario.fundamental_power_factor <= 1:
-        raise ValueError("fundamental_power_factor must be in (0, 1]")
-    if scenario.diversity_phase_jitter_rad < 0:
-        raise ValueError("diversity_phase_jitter_rad must be >= 0")
-    if not np.isfinite(scenario.diversity_phase_jitter_rad):
-        raise ValueError("diversity_phase_jitter_rad must be finite")
-    for field, value in asdict(network).items():
-        if field.endswith("_ohm") and (not np.isfinite(value) or value < 0):
-            raise ValueError(f"{field} must be finite and >= 0")
-    if any(h < 2 or h > 50 or pct < 0 or not np.isfinite(pct) for h, pct in network.source_voltage_harmonics_pct):
-        raise ValueError("source voltage harmonics must use orders 2..50 and finite non-negative percentages")
-    if any(h < 2 or h > 50 or a < 0 or not np.isfinite(a) for h, a in profile):
-        raise ValueError("current harmonic profile must use orders 2..50 and finite non-negative ratios")
-    if len({h for h, _ in profile}) != len(profile):
-        raise ValueError("current harmonic orders must be unique")
+def load(path: str | Path) -> Scenario:
+    return Scenario(**json.loads(Path(path).read_text()))
 
 
-def _spectrum_from_wave(wave: np.ndarray, samples_per_cycle: int, max_harmonic: int = 50) -> np.ndarray:
-    """Return RMS complex phasors for h=0..max_harmonic from a coherent window."""
-    if wave.ndim != 1 or len(wave) % samples_per_cycle:
-        raise ValueError("waveform must be one-dimensional and contain whole cycles")
-    spectrum_peak = np.fft.rfft(wave) * (2.0 / len(wave))
-    cycles = len(wave) // samples_per_cycle
-    bins = np.arange(max_harmonic + 1) * cycles
-    if bins[-1] >= len(spectrum_peak):
-        raise ValueError("samples_per_cycle is too small for the requested harmonic range")
-    return spectrum_peak[bins] / np.sqrt(2.0)
+def spectrum(wave: np.ndarray, samples_per_cycle: int) -> np.ndarray:
+    """Effective value and angle (relative to a cosine) of orders 0 to 50. The record must hold whole cycles."""
+    if wave.shape[-1] % samples_per_cycle or samples_per_cycle < 102:
+        raise ValueError("the record must hold whole cycles of at least 102 samples")
+    cycles = wave.shape[-1] // samples_per_cycle
+    return np.fft.rfft(wave, axis=-1)[..., ORDERS * cycles] * math.sqrt(2) / wave.shape[-1]
 
 
-def current_spectra(
-    scenario: Scenario | None = None,
-    profile: tuple[tuple[int, float], ...] = DEFAULT_HARMONIC_PROFILE_PU,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Synthesize nonlinear rack currents, FFT them, and return (loads, h, phasors).
+def rack_currents(s: Scenario) -> tuple[np.ndarray, np.ndarray]:
+    """Load of each rack in kW, and its current per phase, rack and order.
 
-    Phasor array dimensions are [phase, rack, harmonic]. All phasors are RMS.
-    The input wave is coherent over an integer number of fundamental cycles.
+    Each power supply repeats the same wave, a little earlier or later than the others. A shift in time turns a harmonic
+    by its order times the angle, which is why high orders partly cancel between racks.
     """
-    scenario = scenario or Scenario()
-    validate(scenario, Network(), profile)
-    rng = np.random.default_rng(scenario.seed)
-    samples = scenario.cycles * scenario.samples_per_cycle
-    sample = np.arange(samples) / scenario.samples_per_cycle
-    loads_kw = rng.uniform(scenario.rack_load_min_kw, scenario.rack_load_max_kw, scenario.rack_count)
-    fundamental_a_rms = loads_kw * 1000.0 / (np.sqrt(3.0) * scenario.voltage_ll_v * scenario.fundamental_power_factor)
-    phase_angles = np.array([0.0, -2.0 * np.pi / 3.0, 2.0 * np.pi / 3.0])
-    waves = np.zeros((3, scenario.rack_count, samples), dtype=float)
-    pf_angle = np.arccos(scenario.fundamental_power_factor)
-    for phase_idx, base_phase in enumerate(phase_angles):
-        for rack_idx, i1_rms in enumerate(fundamental_a_rms):
-            fundamental_jitter = rng.normal(0.0, scenario.diversity_phase_jitter_rad)
-            waves[phase_idx, rack_idx] = np.sqrt(2.0) * i1_rms * np.sin(
-                2.0 * np.pi * sample + base_phase - pf_angle + fundamental_jitter
-            )
-            for order, ratio in profile:
-                # Harmonic sequence follows h times the phase displacement;
-                # triplen components therefore align across phases in neutral.
-                jitter = rng.normal(0.0, scenario.diversity_phase_jitter_rad)
-                angle = order * (base_phase - pf_angle) + jitter
-                waves[phase_idx, rack_idx] += np.sqrt(2.0) * i1_rms * ratio * np.sin(
-                    2.0 * np.pi * order * sample + angle
-                )
-    spectrum_peak = np.fft.rfft(waves, axis=-1) * (2.0 / samples)
-    bins = np.arange(51) * scenario.cycles
-    phasors = spectrum_peak[..., bins] / np.sqrt(2.0)
-    return loads_kw, np.arange(51), phasors
+    rng = np.random.default_rng(s.seed)
+    loads = rng.uniform(s.rack_load_min_kw, s.rack_load_max_kw, s.rack_count)
+    size = loads * 1000 / (math.sqrt(3) * s.voltage_ll_v * s.power_factor)
+    shift = PHASES[:, None] - math.acos(s.power_factor) + rng.normal(0, s.timing_spread_rad, (3, s.rack_count))
+    angle = 2 * np.pi * np.arange(s.cycles * s.samples_per_cycle) / s.samples_per_cycle + shift[:, :, None]
+    shape = np.sin(angle) + sum(share * np.sin(order * angle) for order, share in s.current_harmonics)
+    return loads, spectrum(math.sqrt(2) * size[None, :, None] * shape, s.samples_per_cycle)
 
 
-def _source_phasors(scenario: Scenario, network: Network, harmonic_count: int = 51) -> np.ndarray:
-    source = np.zeros((3, harmonic_count), dtype=complex)
-    v_phase = scenario.voltage_ll_v / np.sqrt(3.0)
-    phase_angle = np.array([0.0, -2.0 * np.pi / 3.0, 2.0 * np.pi / 3.0])
-    for p in range(3):
-        source[p, 1] = -1j * v_phase * np.exp(1j * phase_angle[p])
-        for order, pct in network.source_voltage_harmonics_pct:
-            if 2 <= order <= 50 and pct >= 0:
-                source[p, order] = -1j * v_phase * pct / 100.0 * np.exp(1j * order * phase_angle[p])
-    return source
+def impedance(rx: tuple[float, float]) -> np.ndarray:
+    """Reactance grows with the order; resistance with its square root, as a simple stand-in for the skin effect."""
+    return rx[0] * np.sqrt(ORDERS) + 1j * ORDERS * rx[1]
 
 
-def _z_harmonic(r_ohm: float, x_ohm: float, order: int) -> complex:
-    return r_ohm * np.sqrt(order) + 1j * order * x_ohm
+def source_impedance(s: Scenario) -> tuple[float, float]:
+    size = s.voltage_ll_v**2 / (s.short_circuit_mva * 1e6)
+    r = size / math.hypot(1, s.source_x_over_r)
+    return r, r * s.source_x_over_r
 
 
-def limit_row(isc_over_il: float) -> dict[str, Any]:
-    if not np.isfinite(isc_over_il) or isc_over_il <= 0:
-        raise ValueError("Isc/IL must be finite and > 0")
-    for row in CURRENT_LIMIT_ROWS:
-        if isc_over_il < row["ratio_max"]:
-            return row
-    return CURRENT_LIMIT_ROWS[-1]
+def current_limits(ratio: float) -> tuple[np.ndarray, float]:
+    """Limit for each order, and for all together, from short-circuit current over demand current."""
+    if not _number(ratio) or ratio <= 0:
+        raise ValueError("the ratio of short-circuit to demand current must be positive")
+    _, bands, total = next(row for row in CURRENT_LIMITS if ratio < row[0])
+    each = np.array([math.inf, math.inf, *(bands[next(k for k, end in enumerate(BAND_ENDS) if h <= end)] * (.5 if h in (2, 4, 6) else 1) for h in range(2, 51))])
+    return each, total
 
 
-def _current_band_limit(order: int, row: dict[str, Any]) -> float:
-    idx = next(i for i, (lo, hi) in enumerate(HARMONIC_BANDS) if lo <= order <= hi)
-    limit = float(row["bands_pct_il"][idx])
-    if order <= 6 and order % 2 == 0:
-        limit *= 0.5
-    return limit
+def analyze(s: Scenario = Scenario()) -> dict:
+    """Currents and voltages at the connection point and below it, for every order."""
+    loads, racks = rack_currents(s)
+    phase_v = s.voltage_ll_v / math.sqrt(3)
+    turn = np.exp(1j * (PHASES[:, None] * ORDERS - np.pi / 2))
+    source = np.zeros(51)
+    source[1] = phase_v
+    for order, pct in s.source_voltage_harmonics_pct:
+        source[int(order)] = phase_v * pct / 100
+    source = source * turn
+    load_i, z = racks.sum(axis=1), impedance(source_impedance(s))[1:]
+    capacitor = 1j * ORDERS[1:] * s.capacitor_kvar * 1000 / s.voltage_ll_v**2
+    # The source feeds load and capacitor through its impedance. Solve for the voltage where they meet.
+    pcc, grid = np.zeros((3, 51), complex), np.zeros((3, 51), complex)
+    pcc[:, 1:] = (source[:, 1:] / z - load_i[:, 1:]) / (1 / z + capacitor)
+    grid[:, 1:] = (source[:, 1:] - pcc[:, 1:]) / z
+    zone = np.arange(s.rack_count) % 3
+    zone_i = np.stack([racks[:, zone == k].sum(axis=1) for k in range(3)], axis=1)
+    nodes = {"connection point": pcc, "transformer": pcc - load_i * impedance(s.transformer_ohm)}
+    for k in range(3):
+        nodes[f"distribution {k + 1}"] = nodes["transformer"] - zone_i[:, k] * impedance(s.distribution_ohm)
+        nodes[f"busway {k + 1}"] = nodes[f"distribution {k + 1}"] - zone_i[:, k] * impedance(s.busway_ohm)
+    for k in range(s.rack_count):
+        nodes[f"rack {k + 1}"] = nodes[f"busway {zone[k] + 1}"] - racks[:, k] * impedance(s.rack_cable_ohm)
+    demand = float(np.abs(grid[:, 1]).max())
+    short_circuit = s.short_circuit_mva * 1e6 / (math.sqrt(3) * s.voltage_ll_v)
+    each, total = current_limits(short_circuit / demand)
+    i_pct = 100 * np.abs(grid) / demand
+    v_pct = {name: 100 * np.abs(v) / np.abs(v[:, 1:2]) for name, v in nodes.items()}
+    def together(x: np.ndarray) -> np.ndarray:
+        return np.sqrt((x[:, 2:] ** 2).sum(axis=1))
+    worst_i, worst_v = i_pct[:, 2:].max(axis=0), v_pct["connection point"][:, 2:].max(axis=0)
+    return {"loads_kw": loads, "load_current_a": load_i, "grid_current_a": grid, "neutral_current_a": load_i.sum(axis=0), "voltage_v": nodes, "current_pct": i_pct, "voltage_pct": v_pct,
+            "current_limit_pct": each, "current_total_limit_pct": total, "current_total_pct": together(i_pct), "voltage_total_pct": {name: together(v) for name, v in v_pct.items()},
+            "demand_current_a": demand, "short_circuit_current_a": short_circuit, "remaining_share": np.abs(load_i).mean(axis=0) / np.maximum(np.abs(racks).sum(axis=1).mean(axis=0), 1e-12),
+            "current_ok": bool(np.all(worst_i <= each[2:]) and together(i_pct).max() <= total),
+            "voltage_ok": bool(worst_v.max() <= VOLTAGE_LIMIT_EACH_PCT and together(v_pct["connection point"]).max() <= VOLTAGE_LIMIT_TOTAL_PCT),
+            "largest_current_order": int(worst_i.argmax()) + 2, "largest_voltage_order": int(worst_v.argmax()) + 2}
 
 
-def analyze(
-    scenario: Scenario | None = None,
-    network: Network | None = None,
-    profile: tuple[tuple[int, float], ...] = DEFAULT_HARMONIC_PROFILE_PU,
-) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    scenario, network = scenario or Scenario(), network or Network()
-    validate(scenario, network, profile)
-    loads_kw, harmonics, rack_i = current_spectra(scenario, profile)
-    total_i = rack_i.sum(axis=1)
-    neutral_i = total_i.sum(axis=0)
-    zone_count = 3
-    rack_zones = np.arange(scenario.rack_count) % zone_count
-    zone_i = np.zeros((3, zone_count, 51), dtype=complex)
-    for rack, zone in enumerate(rack_zones):
-        zone_i[:, zone, :] += rack_i[:, rack, :]
-    pcc_i_l = float(np.max(np.abs(total_i[:, 1])))
-    isc_a = scenario.short_circuit_mva * 1e6 / (np.sqrt(3.0) * scenario.voltage_ll_v)
-    ratio = isc_a / pcc_i_l
-    current_limits = limit_row(ratio)
-    source = _source_phasors(scenario, network)
-    node_v: dict[str, np.ndarray] = {"pcc": np.zeros((3, 51), dtype=complex)}
-    node_v["transformer_secondary"] = np.zeros((3, 51), dtype=complex)
-    for zone in range(zone_count):
-        node_v[f"pdu_zone_{zone + 1}"] = np.zeros((3, 51), dtype=complex)
-        node_v[f"busway_zone_{zone + 1}"] = np.zeros((3, 51), dtype=complex)
-    for rack in range(scenario.rack_count):
-        node_v[f"rack_{rack + 1:02d}"] = np.zeros((3, 51), dtype=complex)
-
-    for phase in range(3):
-        for h in range(1, 51):
-            node_v["pcc"][phase, h] = source[phase, h] - total_i[phase, h] * _z_harmonic(network.source_r_ohm, network.source_x_ohm, h)
-            node_v["transformer_secondary"][phase, h] = node_v["pcc"][phase, h] - total_i[phase, h] * _z_harmonic(network.transformer_r_ohm, network.transformer_x_ohm, h)
-            for zone in range(zone_count):
-                pdu = f"pdu_zone_{zone + 1}"
-                busway = f"busway_zone_{zone + 1}"
-                node_v[pdu][phase, h] = node_v["transformer_secondary"][phase, h] - zone_i[phase, zone, h] * _z_harmonic(network.pdu_r_ohm, network.pdu_x_ohm, h)
-                node_v[busway][phase, h] = node_v[pdu][phase, h] - zone_i[phase, zone, h] * _z_harmonic(network.busway_r_ohm, network.busway_x_ohm, h)
-                for rack, rack_zone in enumerate(rack_zones):
-                    if rack_zone == zone:
-                        node_v[f"rack_{rack + 1:02d}"][phase, h] = node_v[busway][phase, h] - rack_i[phase, rack, h] * _z_harmonic(network.rack_drop_r_ohm, network.rack_drop_x_ohm, h)
-
-    voltage_limits = {"individual_pct": 5.0, "thd_pct": 8.0}
-    rows: list[dict[str, Any]] = []
-    pcc_current_checks = []
-    pcc_voltage_checks = []
-    current_tdd = []
-    pcc_v_individual_max = 0.0
-    pcc_v_thd = []
-    for phase in range(3):
-        i_pct = np.zeros(51)
-        i_pct[1:] = np.abs(total_i[phase, 1:]) / pcc_i_l * 100.0
-        i_tdd = float(np.sqrt(np.sum(np.abs(total_i[phase, 2:51]) ** 2)) / pcc_i_l * 100.0)
-        current_tdd.append(i_tdd)
-        for h in range(2, 51):
-            limit = _current_band_limit(h, current_limits)
-            passed = i_pct[h] <= limit
-            pcc_current_checks.append(passed)
-            rows.append({"node": "PCC", "phase": PHASE_NAMES[phase], "harmonic": h, "current_a_rms": float(abs(total_i[phase, h])), "current_pct_il": float(i_pct[h]), "current_limit_pct_il": limit, "current_pass": bool(passed), "voltage_v_rms": float(abs(node_v["pcc"][phase, h])), "voltage_pct_fundamental": float(abs(node_v["pcc"][phase, h]) / max(abs(node_v["pcc"][phase, 1]), 1e-12) * 100.0), "voltage_limit_pct": voltage_limits["individual_pct"]})
-        v_fund = max(abs(node_v["pcc"][phase, 1]), 1e-12)
-        v_pct = np.abs(node_v["pcc"][phase, 2:51]) / v_fund * 100.0
-        pcc_v_individual_max = max(pcc_v_individual_max, float(np.max(v_pct)))
-        v_thd = float(np.sqrt(np.sum(np.abs(node_v["pcc"][phase, 2:51]) ** 2)) / v_fund * 100.0)
-        pcc_v_thd.append(v_thd)
-        pcc_voltage_checks.extend(v_pct <= voltage_limits["individual_pct"])
-        # Per-node voltage spectra are included for diagnostics; only PCC is screenable.
-        for node, voltage in node_v.items():
-            if node == "pcc":
-                continue
-            fund = max(abs(voltage[phase, 1]), 1e-12)
-            for h in range(2, 51):
-                rows.append({"node": node, "phase": PHASE_NAMES[phase], "harmonic": h, "current_a_rms": None, "current_pct_il": None, "current_limit_pct_il": None, "current_pass": None, "voltage_v_rms": float(abs(voltage[phase, h])), "voltage_pct_fundamental": float(abs(voltage[phase, h]) / fund * 100.0), "voltage_limit_pct": None})
-    for h in range(2, 51):
-        rows.append({"node": "PCC_neutral", "phase": "N", "harmonic": h, "current_a_rms": float(abs(neutral_i[h])), "current_pct_il": None, "current_limit_pct_il": None, "current_pass": None, "voltage_v_rms": None, "voltage_pct_fundamental": None, "voltage_limit_pct": None})
-
-    current_pass = all(pcc_current_checks) and max(current_tdd) <= current_limits["tdd_pct_il"]
-    voltage_pass = all(pcc_voltage_checks) and max(pcc_v_thd) <= voltage_limits["thd_pct"]
-    summary = {
-        "standard_reference": "IEEE 519-2022 Table 1 voltage limits and Table 2 current limits, 120 V through 69 kV screening values",
-        "screen_type": "single coherent synthetic steady-state snapshot; not a compliance determination",
-        "pcc_voltage_class_v": scenario.voltage_ll_v,
-        "rack_count": scenario.rack_count,
-        "total_it_load_kw": float(np.sum(loads_kw)),
-        "fundamental_current_demand_il_a": pcc_i_l,
-        "short_circuit_current_isc_a": float(isc_a),
-        "isc_over_il": ratio,
-        "selected_current_limit_row": {"isc_over_il_max": current_limits["ratio_max"], "bands_pct_il": list(current_limits["bands_pct_il"]), "tdd_pct_il": current_limits["tdd_pct_il"]},
-        "voltage_limits": voltage_limits,
-        "pcc_voltage_thd_pct_by_phase": dict(zip(PHASE_NAMES, pcc_v_thd)),
-        "pcc_voltage_individual_max_pct": pcc_v_individual_max,
-        "pcc_voltage_screen_pass": bool(voltage_pass),
-        "pcc_current_tdd_pct_il_by_phase": dict(zip(PHASE_NAMES, current_tdd)),
-        "neutral_triplen_current_a_rms": {str(h): float(abs(neutral_i[h])) for h in range(3, 51, 3)},
-        "pcc_current_screen_pass": bool(current_pass),
-        "pcc_combined_screen_pass": bool(voltage_pass and current_pass),
-        "harmonic_window_cycles": scenario.cycles,
-        "samples_per_cycle": scenario.samples_per_cycle,
-        "limitations": ["No 3 s or 10 min standard aggregation/percentile assessment", "No field waveform or utility PCC model", "Internal bus nodes are diagnostic, not IEEE 519 compliance locations", "Synthetic nonlinear PSU spectrum and impedances"],
-    }
-    return rows, summary
+def resonance_order(s: Scenario) -> float | None:
+    """Order at which capacitor and supply inductance swing together."""
+    return math.sqrt(s.voltage_ll_v**2 / (source_impedance(s)[1] * s.capacitor_kvar * 1000)) if s.capacitor_kvar else None
 
 
-def write_results(output: Path, rows: list[dict[str, Any]], summary: dict[str, Any]) -> None:
-    output.mkdir(parents=True, exist_ok=True)
-    with (output / "harmonics.csv").open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
-    (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    pcc = [r for r in rows if r["node"] == "PCC" and r["phase"] == "A"]
-    orders = [r["harmonic"] for r in pcc]
-    fig, ax = plt.subplots(figsize=(9, 4.8), constrained_layout=True)
-    ax.stem(orders, [r["current_pct_il"] for r in pcc], linefmt="#176b87", markerfmt="o", basefmt=" ", label="PCC current (% IL)")
-    ax.plot(orders, [r["current_limit_pct_il"] for r in pcc], color="#a54c39", linestyle="--", label="selected Table 2 individual screen")
-    ax.set_xlabel("Harmonic order")
-    ax.set_ylabel("Current distortion (% IL)")
-    ax.set_title("Synthetic data-center PSU harmonic spectrum — PCC screen")
-    ax.grid(alpha=0.25)
-    ax.legend()
-    fig.savefig(output / "pcc_harmonics.svg")
+def describe(s: Scenario, r: dict) -> dict:
+    point = r["voltage_pct"]["connection point"]
+    return {"capacitor_kvar": s.capacitor_kvar, "resonance_order": resonance_order(s), "demand_current_a": r["demand_current_a"], "short_circuit_over_demand": r["short_circuit_current_a"] / r["demand_current_a"],
+            "largest_current_order": r["largest_current_order"], "largest_current_pct": float(r["current_pct"][:, 2:].max()), "largest_voltage_order": r["largest_voltage_order"],
+            "largest_voltage_pct": float(point[:, 2:].max()), "current_distortion_pct": float(r["current_total_pct"].max()), "current_distortion_limit_pct": r["current_total_limit_pct"],
+            "voltage_distortion_pct": float(r["voltage_total_pct"]["connection point"].max()), "voltage_distortion_limit_pct": VOLTAGE_LIMIT_TOTAL_PCT,
+            "voltage_distortion_at_worst_rack_pct": float(max(v.max() for name, v in r["voltage_total_pct"].items() if name.startswith("rack"))),
+            "neutral_current_a": float(np.sqrt((np.abs(r["neutral_current_a"][1:]) ** 2).sum())), "current_within_limits": r["current_ok"], "voltage_within_limits": r["voltage_ok"]}
+
+
+def compare(s: Scenario) -> dict[str, tuple[Scenario, dict]]:
+    bare = replace(s, capacitor_kvar=0.0)
+    return {"without capacitor": (bare, analyze(bare)), "with capacitor": (s, analyze(s))}
+
+
+def plot(cases: dict[str, tuple[Scenario, dict]], path: Path) -> None:
+    orders, (without, with_cap) = ORDERS[2:31], (r for _, r in cases.values())
+    fig, ax = plt.subplots(3, 1, figsize=(10, 9), sharex=True, constrained_layout=True)
+    ax[0].bar(orders, 100 * np.abs(with_cap["load_current_a"][0, 2:31]) / with_cap["demand_current_a"], color="#176b87")
+    ax[0].set(ylabel="Racks (% of demand)", title="Harmonic current the racks draw: a few percent")
+    for a, key in ((ax[1], "current_pct"), (ax[2], "voltage_pct")):
+        for r, color, name, move in ((without, "#8fb8de", "without capacitor", -.2), (with_cap, "#c65336", "with capacitor", .2)):
+            values = r[key] if key == "current_pct" else r[key]["connection point"]
+            a.bar(orders + move, values[0, 2:31], .4, color=color, label=name)
+            if key == "voltage_pct":
+                a.plot(orders, np.round(values[0, 2:31], 6), ".", ms=3, color=color)
+    ax[1].step(orders, with_cap["current_limit_pct"][2:31], where="mid", color="k", ls=":", label="limit")
+    ax[2].axhline(VOLTAGE_LIMIT_EACH_PCT, color="k", ls=":", label="limit")
+    ax[1].set(ylabel="From the supply (% of demand)", title="Current from the supply")
+    ax[2].set(ylabel="Voltage (% of 60 Hz)", xlabel="Harmonic order", title="Voltage disturbance at the connection point")
+    for a in ax:
+        a.grid(alpha=.3)
+    ax[1].legend()
+    ax[2].legend()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=150)
     plt.close(fig)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+def write_results(out: Path, cases: dict[str, tuple[Scenario, dict]]) -> dict:
+    out.mkdir(parents=True, exist_ok=True)
+    with (out / "harmonics.csv").open("w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["case", "phase", "order", "rack_current_a", "supply_current_a", "supply_current_pct", "current_limit_pct", "voltage_pct", "voltage_limit_pct"])
+        for name, (_, r) in cases.items():
+            for p, phase in enumerate("ABC"):
+                for h in range(2, 51):
+                    w.writerow([name, phase, h, *(f"{x:.5g}" for x in (abs(r["load_current_a"][p, h]), abs(r["grid_current_a"][p, h]), r["current_pct"][p, h], r["current_limit_pct"][h],
+                                                                       r["voltage_pct"]["connection point"][p, h], VOLTAGE_LIMIT_EACH_PCT))])
+    summary = {"claim_boundary": "One synthetic snapshot compared with limits modelled on IEEE 519-2022; not a compliance assessment.", "scenario": asdict(next(reversed(cases.values()))[0]),
+               "cases": {name: describe(s, r) for name, (s, r) in cases.items()}}
+    (out / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
+    plot(cases, out / "pcc_harmonics.png")
+    return summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Harmonics at the supply of a data center, with and without a power-factor capacitor.")
+    parser.add_argument("--config", type=Path, default=Path(__file__).with_name("examples") / "demo.json")
     parser.add_argument("--out", type=Path, default=Path("output/demo"))
-    args = parser.parse_args(argv)
-    rows, summary = analyze()
-    write_results(args.out, rows, summary)
-    print(
-        f"PCC screening: V-THD max={max(summary['pcc_voltage_thd_pct_by_phase'].values()):.3f}% "
-        f"({'pass' if summary['pcc_voltage_screen_pass'] else 'screen fail'}), "
-        f"TDD max={max(summary['pcc_current_tdd_pct_il_by_phase'].values()):.1f}% IL "
-        f"({'pass' if summary['pcc_current_screen_pass'] else 'screen fail'}); "
-        f"Isc/IL={summary['isc_over_il']:.2f}"
-    )
-    print("This is a single-window model screen, not an IEEE 519 compliance determination.")
-    print(f"Wrote {args.out / 'harmonics.csv'}, {args.out / 'summary.json'}, {args.out / 'pcc_harmonics.svg'}")
-    return 0
+    args = parser.parse_args()
+    try:
+        cases = compare(load(args.config))
+    except (OSError, ValueError, TypeError) as error:
+        parser.error(str(error))
+    print(json.dumps(write_results(args.out, cases)["cases"], indent=2))
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

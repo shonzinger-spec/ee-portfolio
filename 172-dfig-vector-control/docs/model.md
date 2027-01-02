@@ -1,13 +1,30 @@
-# DFIG dq model and control
+# Generator model and control
 
-The simulator uses a synchronous frame and the coupled flux equations
+All electrical quantities are complex numbers in a frame that turns with the grid (`ω = 2π·50`). Their size is the peak value of one phase; rotor values are referred to the stator.
 
-`psi_s = L_s i_s + L_m i_r`, `psi_r = L_m i_s + L_r i_r`.
+```text
+dψs/dt = vs − Rs is − jω ψs
+dψr/dt = vr − Rr ir − j(ω − p Ω) ψr
+J dΩ/dt = Pwind/Ω + T,     T = 1.5 p Im(ψs* is)
+ψs = Ls is + Lm ir,        ψr = Lm is + Lr ir
+```
 
-At each sample the 2×2 inductance matrix is inverted to recover stator and rotor currents. Stator flux is integrated from `dpsi_s/dt = v_s - R_s i_s - omega_s J psi_s`; rotor-current state updates are limited by the rotor voltage needed from `v_r = R_r i_r + L_sigma d(i_r)/dt - omega_slip J psi_r + (L_m/L_s)d(psi_s)/dt`. The controller rotates quantities into a frame aligned with measured stator flux. Algebraic P/Q current references are corrected by separate active and reactive PI loops, followed by a rotor-current loop and a vector voltage limit.
+Power to the grid is the stator power `−1.5 Re(vs is*)` plus the rotor power `−1.5 Re(vr ir*)`. The converter between rotor and grid is taken as lossless.
 
-The turbine uses a bounded synthetic Cp(lambda) curve, gearbox ratio, and a lumped rotor inertia. Electromagnetic torque and turbine torque update rotor speed. Generated stator power is reported with sign positive outward from the machine.
+The equations are solved with a fourth-order Runge-Kutta method. The stator flux swings at 50 Hz and is only lightly damped. A simple Euler step adds `ω²Δt/2` to its growth rate, which is more than the damping at any practical step.
+
+## Turbine
+
+`Cp(λ) = 0.22 (116 u − 5) exp(−12.5 u)` with `u = 1/λ − 0.035`. The best value, 0.438, lies at `λ = 6.32`. The requested power is the power the turbine would give at this best ratio for the present rotor speed. If the wind is stronger, the turbine gives more than requested and speeds up, until both agree. Copper losses keep it slightly below the best speed. Above rated power, turbine power is simply cut off.
+
+## Controller
+
+It runs once per step (5 kHz) in a frame aligned with the stator flux.
+
+1. The requested total power is divided between stator and rotor by the ratio of synchronous speed to actual speed. Two integrals correct what is left of the active and reactive error.
+2. This gives the target of the rotor current, limited in size.
+3. A proportional-integral controller sets the rotor voltage. The voltage caused by slip is added in advance. The voltage is limited in size, and the integrals wait while a limit is active.
 
 ## Limits
 
-The current regulator is represented as a commanded current derivative with a corresponding required rotor-voltage vector; it is not a switching converter or hardware controller. The model omits DC-link and grid-side converter dynamics, pitch control, drivetrain torsion, saturation, temperature, unbalanced faults, crowbar protection, and validated parameter identification. Voltage/current limiting can cause power-reference tracking error. The wind profile and machine values are illustrative and do not establish grid-code compliance or turbine performance.
+Left out: converter switching, the DC link, blade angle control, twisting of the shaft, magnetic saturation, temperature, grid faults and protection, sensor errors. Machine values are typical for 2 MW but not measured.

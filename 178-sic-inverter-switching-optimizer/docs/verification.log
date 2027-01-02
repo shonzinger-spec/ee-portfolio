@@ -1,16 +1,65 @@
-# Prompt 178 verification log
+# Verification record
 
-## Environment
-- Python 3.13.2
-- Test command: `python3 -m pytest -q`
-- CLI command: `python3 optimizer.py --config examples/demo.json --out /private/tmp/prompt178-final`
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-## Results
-- Test suite: 6 passed.
-- Example: 20 gate-resistance candidates evaluated; 18 passed the configured Vds and dv/dt screening limits.
-- Selected candidate: 1.7105 Ω external gate resistance; modeled total loss 456.35 W; peak Vds 837.38 V against the example's 840.0 V screen; peak dv/dt 7.94 V/ns.
-- `transient.csv` contains 3,081 turn-on/turn-off time samples; the transient file, sweep CSV, JSON summary, and SVG trade-off plot were generated and parsed from `/private/tmp/prompt178-final`.
-- Sensitivity tests cover gate resistance, commutation inductance, interleaved-lane scaling, input validation, finite numerical traces, and result artifacts.
+$ python3 -m pytest -q -p no:cacheprovider
+............                                                             [100%]
+12 passed
+exit 0
 
-## Limits
-All numerical values are synthetic outputs of a reduced-order constant-Coss model. They are not device-characterization results or an engineering recommendation. The example's voltage and slew screens are configurable illustrative limits. See README and `OPUS_REVIEW_REQUIRED.md` for model omissions and review scope.
+$ bash tests/negative_gate.sh
+CAUGHT spikes judged at mean current
+CAUGHT every transistor charged with a full loss
+CAUGHT voltage rise left out of the loss
+CAUGHT speed of the voltage rise left out
+CAUGHT recovery charge forgotten
+CAUGHT capacitor charge forgotten at turn-on
+CAUGHT loop inductance ignored at turn-on
+CAUGHT internal gate resistance forgotten
+CAUGHT whole source charge used
+CAUGHT turn-off driven to zero volts
+CAUGHT no damping
+CAUGHT output capacitance halved
+CAUGHT transistor current falls too slowly
+CAUGHT capacitances charged instantly
+CAUGHT lanes ignored in conduction
+CAUGHT gate loss for half of the transistors
+CAUGHT voltage limit ignored
+CAUGHT speed limit ignored
+CAUGHT best value only from the sweep
+CAUGHT losses at the peak instead of over the wave
+PASS: 20/20 mutants caught
+exit 0
+
+$ python3 optimizer.py --out /tmp/o178
+smallest allowed resistor 10.05 ohm: 510 W, 840 V, 14 V/ns
+exit 0
+
+$ cut -d, -f1,2,7,12 /tmp/o178/sweep.csv
+gate_resistance_ohm,peak_vds_v,fastest_v_per_ns,gate_loss_w
+0.5,988.3067,42.49453,0.8664
+1,958.5334,34.61538,0.8664
+1.5,936.8065,34.61538,0.8664
+2,920.2528,34.61538,0.8664
+2.5,907.2217,34.61538,0.8664
+3,896.696,33.56643,0.8664
+3.5,888.0163,30.62201,0.8664
+4,880.7368,28.15249,0.8664
+4.5,874.5451,26.05156,0.8664
+5,869.2127,24.24242,0.8664
+5.5,864.5724,22.66824,0.8664
+6,860.8774,21.28603,0.8664
+6.5,857.2504,20.0627,0.8664
+7,854.0178,18.97233,0.8664
+7.5,851.1172,17.99438,0.8664
+8,848.502,17.1123,0.8664
+8.5,846.1323,16.31266,0.8664
+9,843.972,15.58442,0.8664
+9.5,841.9967,14.91841,0.8664
+10,840.1833,14.307,0.8664
+10.5,838.5154,13.74374,0.8664
+11,837.2129,13.22314,0.8664
+11.5,835.7762,12.74054,0.8664
+12,834.4356,12.29193,0.8664
+exit 0
+

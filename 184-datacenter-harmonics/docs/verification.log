@@ -1,19 +1,75 @@
-# Prompt 184 verification log
+# Verification record
 
-## Environment and commands
-- Python 3.13.2
-- `python3 -m pytest -q`
-- `python3 harmonics.py --out /private/tmp/prompt184-final`
+Linux, Python 3.13.18, Icarus Verilog version 12.0 (stable) ()
 
-## Results
-- Test suite: 7 passed.
-- Deterministic example: 24 racks, 2,438.8 kW aggregate synthetic IT load, 480 V, 10 coherent 60 Hz cycles at 1,024 samples/cycle, harmonic orders 2–50.
-- Estimated PCC `IL` 2,940.3 A, `Isc`/`IL` 8.18; current screen selected the `<20` Table 2 band.
-- Maximum phase PCC voltage THD: 30.75%; voltage screen fails its configured 8% snapshot threshold.
-- Maximum phase PCC TDD: 74.95% `IL`; current screen fails its selected 5% snapshot threshold.
-- Synthetic neutral triplen current: 5,446.1 A RMS at the third harmonic. No neutral-impedance voltage drop is included.
-- CSV, JSON, and SVG outputs were generated; CSV contains 4,851 rows across PCC, internal node, and neutral spectra.
-- A single-harmonic RMS/FFT test and harmonic-order recovery test pass; impedance sensitivity, Isc/IL boundary selection, even-harmonic derating, and deterministic report checks pass.
+$ python3 -m pytest -q -p no:cacheprovider
+............                                                             [100%]
+12 passed
+exit 0
 
-## Limits
-The failed screens are outputs of deliberately synthetic spectra and lumped impedances, not a facility measurement. This is one coherent snapshot, not the IEEE 519 aggregation/percentile assessment, and internal bus nodes are not compliance points. Confirm limit application, thresholds, PCC, and measurement process against the licensed IEEE 519-2022 standard and the serving utility.
+$ bash tests/negative_gate.sh
+CAUGHT spectrum half too small
+CAUGHT power factor ignored
+CAUGHT current ahead instead of behind
+CAUGHT time shift not multiplied by the order
+CAUGHT no timing differences
+CAUGHT reactance the same for all orders
+CAUGHT resistance grows too fast
+CAUGHT supply strength used only for the limit
+CAUGHT short-circuit current wrong
+CAUGHT capacitor wrong by root three
+CAUGHT capacitor does not react to frequency
+CAUGHT load current raises the voltage
+CAUGHT supply current without the capacitor's part
+CAUGHT zone carries all racks
+CAUGHT rack cable forgotten
+CAUGHT limit for the sum of currents ignored
+CAUGHT limit for single currents ignored
+CAUGHT limit for single voltages ignored
+CAUGHT limit for the sum of voltages ignored
+CAUGHT even orders not halved
+CAUGHT limit row off by one at the border
+PASS: 21/21 mutants caught
+exit 0
+
+$ python3 harmonics.py --out /tmp/o184
+{
+  "without capacitor": {
+    "capacitor_kvar": 0.0,
+    "resonance_order": null,
+    "demand_current_a": 2960.1195108239153,
+    "short_circuit_over_demand": 8.126787154461416,
+    "largest_current_order": 3,
+    "largest_current_pct": 4.9610097264960835,
+    "largest_voltage_order": 5,
+    "largest_voltage_pct": 2.3098640111522184,
+    "current_distortion_pct": 7.0013049120993704,
+    "current_distortion_limit_pct": 5.0,
+    "voltage_distortion_pct": 4.525004498504423,
+    "voltage_distortion_limit_pct": 8.0,
+    "voltage_distortion_at_worst_rack_pct": 6.654713591728696,
+    "neutral_current_a": 456.99453952298734,
+    "current_within_limits": false,
+    "voltage_within_limits": true
+  },
+  "with capacitor": {
+    "capacitor_kvar": 165.0,
+    "resonance_order": 11.11812008699834,
+    "demand_current_a": 2964.540328944354,
+    "short_circuit_over_demand": 8.114668227434985,
+    "largest_current_order": 11,
+    "largest_current_pct": 16.96732259143085,
+    "largest_voltage_order": 11,
+    "largest_voltage_pct": 23.241802185233123,
+    "current_distortion_pct": 19.234381738552255,
+    "current_distortion_limit_pct": 5.0,
+    "voltage_distortion_pct": 24.277715748271977,
+    "voltage_distortion_limit_pct": 8.0,
+    "voltage_distortion_at_worst_rack_pct": 25.25268951824324,
+    "neutral_current_a": 456.99453952298734,
+    "current_within_limits": false,
+    "voltage_within_limits": false
+  }
+}
+exit 0
+

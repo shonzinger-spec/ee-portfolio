@@ -4,7 +4,7 @@
   "dt_hours": 1.0,
   "charge_efficiency": 0.94,
   "discharge_efficiency": 0.94,
-  "degradation_cost_per_kwh": 0.01,
+  "wear_cost_per_kwh": 0.01,
   "import_limit_kw": 2500.0,
   "export_limit_kw": 1000.0,
   "min_soc": 0.10,
